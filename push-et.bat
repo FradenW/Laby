@@ -27,7 +27,7 @@ echo ================================================
 echo   TAMAM! Yayina gonderildi.
 echo.
 echo   Render'in siteleri yenilemesi 1-2 dakika surer:
-echo     LABY     : https://laby.onrender.com
+echo     LABY     : https://laby-portal.onrender.com
 echo     GameLaby : https://gamelaby.onrender.com
 echo ================================================
 echo.
