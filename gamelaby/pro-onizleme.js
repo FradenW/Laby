@@ -1,10 +1,11 @@
-// pro-onizleme.js — GameLaby YONETICI ONIZLEME KAPISI.
+// pro-onizleme.js — GameLaby YEREL & MOBIL ONIZLEME KAPISI.
 //
 // NE YAPAR: Pro'nun ARAYUZ ozelliklerini (tema, izgara, rozet, efekt,
-// reklamsizlik) YALNIZCA sunucunun dogruladigi yonetici hesabi (Fraden)
-// giris yaptiginda acip kapatabilmeni saglar.
-// Giris yapilmamisken veya baska bir hesapla girildiginde Pro onizleme
-// ve dugmesi HICBIR ZAMAN acilmaz.
+// reklamsizlik) hem PC hem mobilde (canli adres dahil) pro.html uzerindeki
+// onizleme dugmesiyle bu cihazda acip kapatabilmeni saglar.
+// Yerel adreslerde (localhost/file) veya yonetici hesabinda (Fraden)
+// varsayilan olarak acilir; canli adreste diger cihazlarda kullanici
+// pro.html'den dugmeye basarak acip kapatabilir.
 'use strict';
 (function () {
   var ANAHTAR = 'gamelaby_pro';
@@ -30,24 +31,27 @@
     } catch (_) { return false; }
   }
 
-  // Sadece yonetici hesabiyla giris yapildiginda izinli!
+  // Mobil dahil tum cihazlarda pro.html'de onizleme dugmesi kullanilabilsin.
   function izinliMi() {
-    return yoneticiMi();
+    return true;
   }
 
   function acikMi() {
-    if (!izinliMi()) return false;
     try { return localStorage.getItem(ANAHTAR) === '1'; } catch (_) { return false; }
   }
   function yerelVeEtkin() {
-    if (!izinliMi()) return false;
-    try { return localStorage.getItem(KAPALI) !== '0'; } catch (_) { return false; }
+    try {
+      var k = localStorage.getItem(KAPALI);
+      if (k === '1') return true;
+      if (k === '0') return false;
+      return yerelMi() || yoneticiMi();
+    } catch (_) { return false; }
   }
 
   function ac() {
     try {
       localStorage.setItem(ANAHTAR, '1');
-      localStorage.removeItem(KAPALI);
+      localStorage.setItem(KAPALI, '1');
     } catch (_) {}
   }
   function kapat() {
@@ -68,16 +72,12 @@
   };
 
   try {
-    // Giris yapilmamissa eski yerel onizlemeden kalma gamelaby_pro bayragini temizle.
-    if (!localStorage.getItem(JETON)) {
-      localStorage.removeItem(YONETICI);
-      localStorage.removeItem(ANAHTAR);
-      return;
+    var durum = localStorage.getItem(KAPALI);
+    if (durum === '1') {
+      localStorage.setItem(ANAHTAR, '1');
+    } else if (durum !== '0' && (yerelMi() || yoneticiMi())) {
+      localStorage.setItem(ANAHTAR, '1');
     }
-    if (!izinliMi()) return;
-    if (localStorage.getItem(KAPALI) === '0') return;
-    if (localStorage.getItem(ANAHTAR) === '1') return;
-    localStorage.setItem(ANAHTAR, '1');
   } catch (_) {}
 
   try {
@@ -85,9 +85,8 @@
         /[?&]onizleme=1/.test(location.search)) {
       window.addEventListener('DOMContentLoaded', function () {
         var not = document.getElementById('pro-durum-notu');
-        if (not && !not.textContent) {
-          not.textContent = 'Yönetici önizlemesi: Pro yalnızca senin hesabında açık. ' +
-            'Diğer kullanıcılar bunu görmez.';
+        if (not && !not.textContent && acikMi()) {
+          not.textContent = 'Yerel önizleme: Pro bu cihazda açık.';
           not.style.color = '#ffb454';
         }
       });

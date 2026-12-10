@@ -398,7 +398,7 @@
 @media screen and (max-width: 900px) {
 
     html, body {
-        overflow-x: hidden !important;
+        overflow-x: clip !important;
         max-width: 100% !important;
     }
 

@@ -373,8 +373,8 @@
     }
 
     d.textContent = pro
-      ? 'Yönetici önizlemesi AÇIK — kapat (Pro kapalı görünsün)'
-      : 'Yönetici önizlemesini aç (Pro sadece sende)';
+      ? 'Yerel önizleme AÇIK — kapat (Pro kapalı görünsün)'
+      : 'Yerel önizlemeyi aç (Pro bu cihazda)';
 
     d.onclick = function () {
       if (pro) O.kapat(); else O.ac();

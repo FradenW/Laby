@@ -774,11 +774,14 @@
     // robot kotasi bunun ornegi (DB'den okunur, istemciyi takmaz).
     function proBayraginiYaz(kul) {
         try {
+            var O = window.GameLabyOnizleme;
             var yonetici = !!(kul && kul.yonetici);
             if (yonetici) localStorage.setItem('gamelaby_yonetici', '1');
             else localStorage.removeItem('gamelaby_yonetici');
 
-            var onizlemeAcik = yonetici && localStorage.getItem('gamelaby_onizleme') !== '0';
+            var k = localStorage.getItem('gamelaby_onizleme');
+            var onizlemeAcik = (k === '1') ||
+                (k !== '0' && (yonetici || (O && O.yerelMi && O.yerelMi())));
 
             if ((kul && kul.pro) || onizlemeAcik) {
                 localStorage.setItem('gamelaby_pro', '1');
@@ -792,11 +795,16 @@
         } catch (_) {}
     }
 
-    // Cikis/yetkisiz otorumda cagrilir: bayragi gercekten temizle.
+    // Cikis/yetkisiz otorumda cagrilir: bayragi gercekten temizle (manuel onizleme haric).
     function proBayraginiTemizle() {
         try {
             localStorage.removeItem('gamelaby_yonetici');
-            localStorage.removeItem('gamelaby_pro');
+            if (localStorage.getItem('gamelaby_onizleme') !== '1') {
+                var O = window.GameLabyOnizleme;
+                if (!O || !O.yerelMi || !O.yerelMi() || localStorage.getItem('gamelaby_onizleme') === '0') {
+                    localStorage.removeItem('gamelaby_pro');
+                }
+            }
         } catch (_) {}
     }
 
