@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.25" y2="1">
+<stop offset="0" stop-color="#0f2630"/><stop offset="1" stop-color="#03090d"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.5" r="0.62">
+<stop offset="0" stop-color="#6fd8e8" stop-opacity="0.30"/>
+<stop offset="1" stop-color="#6fd8e8" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.76">
+<stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+</radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#z)"/>
+<rect width="600" height="800" fill="url(#h)"/>
+<g fill="#6fd8e8" opacity="0.92">
+<circle cx="300" cy="392" r="104"/>
+</g>
+<g fill="#0a0f14">
+<circle cx="300" cy="392" r="54"/>
+</g>
+<g fill="#6fd8e8" opacity="0.92">
+<rect x="286" y="254" width="28" height="52" rx="6"/>
+<rect x="286" y="478" width="28" height="52" rx="6"/>
+<rect x="162" y="378" width="52" height="28" rx="6"/>
+<rect x="386" y="378" width="52" height="28" rx="6"/>
+<rect x="206" y="302" width="46" height="26" rx="6" transform="rotate(-45 229 315)"/>
+<rect x="348" y="302" width="46" height="26" rx="6" transform="rotate(45 371 315)"/>
+<rect x="206" y="456" width="46" height="26" rx="6" transform="rotate(45 229 469)"/>
+<rect x="348" y="456" width="46" height="26" rx="6" transform="rotate(-45 371 469)"/>
+</g>
+<circle cx="300" cy="392" r="104" fill="none" stroke="#04060a" stroke-width="4" opacity="0.35"/>
+<path d="M300 366 L316 380 L312 400 L288 404 L282 384 Z" fill="#6fd8e8" opacity="0.55"/>
+<rect width="600" height="800" fill="url(#v)"/>
+</svg>

@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GameLaby | Hesabım</title>
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        body { background-color: var(--zemin, #061310); color: #f0f3f6; margin: 0; padding: 0; }
+
+        .hesap-kap { max-width: 720px; margin: 0 auto; padding: 80px 20px 60px; }
+
+        .geri { display: inline-block; margin-bottom: 26px; color: var(--aksan);
+                text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+        .geri:hover { color: var(--aksan-2); }
+
+        h1 { font-size: 1.9rem; margin: 0 0 6px; letter-spacing: -0.5px; }
+        .alt-yazi { color: #8b949e; font-size: 0.92rem; margin: 0 0 30px; }
+
+        /* Cikis butonu — sade, kirmizi tonlu; silme/geri donusu olmayan
+           bir islem oldugu icin gorsel olarak ayrisir. */
+        .cikis-btn {
+            display: inline-block;
+            margin: 0 0 24px;
+            padding: 9px 18px;
+            font-size: 0.88rem;
+            font-family: inherit;
+            color: #f85149;
+            background: transparent;
+            border: 1px solid #5c2b2b;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .cikis-btn:hover { background: rgba(248, 81, 73, 0.12); border-color: #f85149; }
+        .cikis-btn:active { background: rgba(248, 81, 73, 0.2); }
+
+        /* ── Sekmeler ─────────────────────────────────────────────── */
+        /* KULLANICI ISTEGI (4 Ekim 2026) ile sekme sayisi 3'ten 6'ya
+           cikti (giris/kayit/listelerim/puanladiklarim/yorumlarim/
+           begendigim). Dar ekranda hepsi sigmaz; flex-wrap:nowrap +
+           overflow-x:auto ile YATAY KAYDIRILIR. Kaydirma cubugu ince
+           tutulur ki sekmeleri ezmesin. */
+        .sekmeler { display: flex; gap: 6px; margin-bottom: 26px;
+                    border-bottom: 1px solid #21262d;
+                    overflow-x: auto; flex-wrap: nowrap;
+                    scrollbar-width: thin; }
+        .sekmeler::-webkit-scrollbar { height: 4px; }
+        .sekmeler::-webkit-scrollbar-thumb { background: #30363d;
+                                             border-radius: 4px; }
+        .sekme { padding: 11px 18px; font-family: inherit; font-size: 0.9rem;
+                 font-weight: 600; color: #8b949e; background: none;
+                 border: none; border-bottom: 2px solid transparent;
+                 cursor: pointer; transition: color .2s, border-color .2s;
+                 white-space: nowrap; }   /* sekme metni iki satira bolunmesin */
+        .sekme:hover { color: #c9d1d9; }
+        .sekme.aktif { color: var(--aksan); border-bottom-color: var(--aksan); }
+
+        .panel { display: none; }
+        .panel.aktif { display: block; }
+
+        /* ── Profil: puanlanan/yorumlanan oyunlar (4 Ekim 2026) ────────
+           Liste satirlari liste.html'deki .film-satir ile ayni gorunumde
+           (tutarlilik); orada oldugu gibi agir basli ortak CSS dosyasina
+           tasinmadi — proje sayfa-ici stil deseni kullaniyor.
+
+           IKI SUTUN (kullanici istegi): ".oyunlar-izgara" mantiginin aynisi
+           — `1fr` DEGIL `minmax(0, 1fr)`. `1fr` alt siniri icerigin
+           min-content genisligidir; film adi/kunye nowrap oldugu icin
+           sutunlar siser. `minmax(0,1fr)` kucultulebilir yapar. */
+        .grid-ikili { display: grid;
+                      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                      gap: 8px; }
+        /* Bos durum / yukleniyor yazisi tek basina gelince TUM genisligi
+           kaplasin — yoksa yariya sikisip ortalanmis gorunmez. */
+        .grid-ikili > .bos-durum,
+        .grid-ikili > p { grid-column: 1 / -1; }
+
+        .film-satir { display: flex; align-items: center; gap: 12px;
+                      padding: 10px 12px;
+                      background: #161b22; border: 1px solid #21262d;
+                      border-radius: 10px; transition: border-color .2s; }
+        .film-satir:hover { border-color: #30363d; }
+        .film-afis { width: 52px; height: 76px; object-fit: cover;
+                     border-radius: 5px; flex-shrink: 0; background: #21262d; }
+        .film-bilgi { flex: 1; min-width: 0; }
+        /* Başlık 2 satıra kadar sarar (20 Ekim 2026 — liste.html ile aynı;
+           Pro=4'te dar sütunda tek satırda kesiliyordu). */
+        .film-ad { font-size: 0.98rem; font-weight: 700; color: #f0f3f6;
+                   text-decoration: none; display: block; margin-bottom: 4px;
+                   line-height: 1.25;
+                   white-space: normal; overflow-wrap: break-word; word-break: normal;
+                   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+                   overflow: hidden; }
+        .film-ad:hover { color: var(--aksan); }
+        .film-yan { font-size: 0.8rem; color: #8b949e;
+                    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* Kullanicinin verdigi puan rozeti (sag tarafta) */
+        .film-puan { flex-shrink: 0; font-weight: 700; font-size: 0.95rem;
+                     color: var(--aksan); background: rgba(88,166,255,.12);
+                     border: 1px solid #1f6feb; border-radius: 8px;
+                     padding: 6px 12px; white-space: nowrap; }
+
+        /* ── Yorumlar ─────────────────────────────────────────────────
+           Her yorum film basligi + kirpilmis metin. TAMAMINA tiklaninca
+           oyuna gider (tam metin zaten film sayfasinda). */
+        .yorum-satir { display: block; text-decoration: none; padding: 12px 14px;
+                       background: #161b22;
+                       border: 1px solid #21262d; border-radius: 10px;
+                       transition: border-color .2s; }
+        .yorum-satir:hover { border-color: #30363d; }
+        .yorum-baslik { font-weight: 700; color: #f0f3f6; margin-bottom: 6px;
+                        font-size: 0.95rem; }
+        .yorum-tarih { font-weight: 400; color: #6e7681;
+                       font-size: 0.78rem; margin-left: 6px; }
+        /* 3 SATIRA KIRP. -webkit-line-clamp modern tarayicilarda
+           (Chrome/Safari/Edge/Firefox) calisir; max-height emniyet agi. */
+        .yorum-kirp { color: #c9d1d9; font-size: 0.87rem; line-height: 1.5;
+                      display: -webkit-box; -webkit-box-orient: vertical;
+                      -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+                      white-space: pre-wrap; }
+
+        /* ── Form ─────────────────────────────────────────────────── */
+        .form-satir { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 7px; font-size: 0.86rem;
+                color: #c9d1d9; font-weight: 600; }
+
+        .girdi { width: 100%; box-sizing: border-box; min-height: 46px;
+                 padding: 12px 14px; font-family: inherit; font-size: 0.92rem;
+                 color: #f0f3f6; background: #0d1117;
+                 border: 1px solid #30363d; border-radius: 8px; outline: none;
+                 transition: border-color .2s; }
+        .girdi:focus { border-color: var(--aksan); }
+        .girdi::placeholder { color: #6e7681; }
+
+        .ipucu { margin-top: 6px; font-size: 0.78rem; color: #6e7681; }
+
+        .ana-buton { width: 100%; min-height: 48px; margin-top: 8px;
+                     font-family: inherit; font-size: 0.95rem; font-weight: 700;
+                     color: #0d1117; background: var(--aksan); border: none;
+                     border-radius: 8px; cursor: pointer;
+                     transition: background .2s, opacity .2s; }
+        .ana-buton:hover { background: var(--aksan-2); }
+        .ana-buton:disabled { opacity: .55; cursor: default; }
+
+        .hata-kutu { margin-top: 16px; padding: 12px 16px; font-size: 0.86rem;
+                     color: #ff7b72; background: rgba(248, 81, 73, 0.1);
+                     border: 1px solid rgba(248, 81, 73, 0.35);
+                     border-radius: 8px; display: none; }
+        .hata-kutu.gorunur { display: block; }
+
+        /* ── Hesap silme (25 Ekim 2026) ──────────────────────────────
+           Google Play, hesap oluşturulabilen uygulamalarda silme yolunu
+           hem uygulama içinde hem WEB'den erişilebilir ister; KVKK/GDPR
+           da aynı şeyi ister. Bu yüzden kalıcı, herkese açık bir yol var. */
+        .tehlike-bolum { margin-top: 44px; padding-top: 22px;
+                         border-top: 1px solid #21262d; }
+        .tehlike-bolum h2 { font-size: 0.98rem; color: #ff7b72;
+                            margin: 0 0 8px 0; }
+        .tehlike-bolum p { font-size: 0.82rem; color: #8b949e;
+                           margin: 0 0 14px 0; line-height: 1.55; }
+        .tehlike-buton { width: 100%; min-height: 46px; margin-top: 4px;
+                         font-family: inherit; font-size: 0.9rem; font-weight: 700;
+                         color: #ff7b72; background: rgba(248, 81, 73, 0.1);
+                         border: 1px solid rgba(248, 81, 73, 0.45);
+                         border-radius: 8px; cursor: pointer; }
+        .tehlike-buton:hover { background: rgba(248, 81, 73, 0.18); }
+        .tehlike-buton:disabled { opacity: .55; cursor: default; }
+
+        /* ── Liste kartlari ───────────────────────────────────────── */
+        .liste-kart { display: flex; align-items: center; justify-content: space-between;
+                      gap: 14px; padding: 16px 18px; margin-bottom: 10px;
+                      background: #161b22; border: 1px solid #21262d;
+                      border-radius: 10px; transition: border-color .2s; }
+        .liste-kart:hover { border-color: #30363d; }
+
+        .liste-bilgi { min-width: 0; flex: 1; }
+        /* ⚠️ KIRPMA KALDIRILDI (24 Ekim 2026 — kullanıcı: "film isimleri
+           her yerde TAM olmalı"). ÖNCEKİ: nowrap + ellipsis. Telefonda
+           "Fraden'in En Sevdiği 83 Film" tek satıra sığmayıp
+           "Fraden'in En Sevdiği 83…" diye kesiliyordu. Artık ad kaç satır
+           sürerse görünür; kart yüksekliği içerikten gelir (`.liste-kart`
+           flex, satırlar alt alta değil — hiza bozulmaz). */
+        .liste-adi { font-size: 1.02rem; font-weight: 700; color: #f0f3f6;
+                     text-decoration: none; display: block; margin-bottom: 4px;
+                     white-space: normal; overflow-wrap: break-word; }
+        .liste-adi:hover { color: var(--aksan); }
+        .liste-meta { font-size: 0.8rem; color: #8b949e; }
+        /* Açıklama da tam görünür (aynı gerekçe). */
+        .liste-aciklama { font-size: 0.84rem; color: #8b949e; margin-top: 6px;
+                          white-space: normal; overflow-wrap: break-word; }
+
+        .liste-islem { display: flex; gap: 8px; flex-shrink: 0; }
+        .kucuk { min-height: 38px; padding: 8px 14px; font-family: inherit;
+                 font-size: 0.82rem; font-weight: 600; border-radius: 7px;
+                 cursor: pointer; border: 1px solid #30363d; background: none;
+                 color: #c9d1d9; transition: border-color .2s, color .2s; }
+        .kucuk:hover { border-color: var(--aksan); color: var(--aksan); }
+        .kucuk.sil:hover { border-color: #ff7b72; color: #ff7b72; }
+
+        .bos-durum { padding: 40px 20px; text-align: center; color: #8b949e;
+                     font-size: 0.92rem; border: 1px dashed #30363d;
+                     border-radius: 10px; }
+
+        .yeni-form { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+        .yeni-form .girdi { flex: 1; min-width: 160px; }
+
+        /* ── Görünürlük seçimi ────────────────────────────────────────
+           Liste oluştururken "sadece ben göreyim" kutusu.
+           NEDEN ayrı sınıf: form flex; bu etiket kendi satırına
+           geçebilmeli (flex-wrap) ve dikey olarak ortalanmalı. */
+        .gorunurluk-sec {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.85rem;
+            color: #8b949e;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .gorunurluk-sec input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--aksan);
+            cursor: pointer;
+            margin: 0;
+        }
+        .gorunurluk-sec:hover { color: #c9d1d9; }
+
+        @media (max-width: 560px) {
+            .hesap-kap { padding: 64px 16px 40px; }
+            h1 { font-size: 1.5rem; }
+            .liste-kart { flex-direction: column; align-items: stretch; }
+            .liste-islem { justify-content: flex-end; }
+            .liste-islem .kucuk { flex: 1; }
+            .yeni-form { flex-direction: column; }
+
+            /* Sekmeler mobilde kaydirilir; padding'i kucult ki metin
+               kesilmesin ve daha cok sekme gorunsun. */
+            .sekme { padding: 10px 13px; font-size: 0.85rem; }
+
+            /* Puanlanan film: afis+metin+puan dar ekranda sigmazsa puan
+               rozetini kucult (satir tek satirda kalsin). */
+            .film-afis { width: 44px; height: 64px; }
+            .film-puan { padding: 5px 9px; font-size: 0.88rem; }
+        }
+    </style>
+    <!-- kullanici.css EN SONDA: mobil kurallari sayfa kurallarini ezebilsin -->
+    <link rel="stylesheet" href="kullanici.css">
+    <!-- Mobil uyum katmani - en son yuklenmeli -->
+    <!-- Font onceden indirilir. NEDEN: olcum, tarayicinin fontu ancak
+         CSS parse edilip @font-face goruldukten SONRA istedigini gosterdi
+         (index.html: istek 179 ms de basliyor, 239 ms suruyor). preload ile
+         istek sayfa taramasiyla PARALEL baslar; font hazir olunca metin
+         takilmadan cizilir. crossorigin SART: font istekleri CORS modunda
+         yapilir, bu ozellik olmadan onbellekte IKINCI kez indirilir. -->
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <!-- Dolu (filled) SVG ikon seti: emoji yerine. Bkz. ikonlar.js basligi. -->
+    <link rel="stylesheet" href="ikonlar.css">
+    <!-- Yapay zeka rehberi (sag altta yuzen dugme + sohbet paneli) -->
+    <link rel="stylesheet" href="dehliz-robot.css">
+<script src="oy-bicim.js"></script>
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+
+<div class="hesap-kap">
+    <a class="geri" href="index.html">← Ana Sayfa</a>
+
+    <h1>Hesabım</h1>
+    <p class="alt-yazi" id="alt-yazi">Giriş yap veya yeni hesap oluştur.</p>
+
+    <!-- Cikis butonu: mobilde sag ustteki hesap seridi gizlendigi icin
+         cikis yapmanin tek yolu burasidir. Masaustunde serit zaten cikis
+         sunuyor ama buton orada da gorunur — zarari yok, erisimi
+         kolaylastirir. -->
+    <button class="cikis-btn" type="button" id="cikis-buton" style="display:none;">
+        Çıkış Yap
+    </button>
+
+    <div class="sekmeler" id="sekmeler">
+        <button class="sekme" type="button" data-sekme="giris">Giriş Yap</button>
+        <button class="sekme" type="button" data-sekme="kayit">Kayıt Ol</button>
+        <!-- Giris yapilinca gorunen sekmeler (bkz basla/cmHesapYenile).
+             KULLANICI ISTEGI (4 Ekim 2026): "kullanici olusturmasa bile
+             puanladigi oyunlar, yorumlarim ve begendigi listeler kismi
+             yapalim." Bu ucu, kullanicinin LISTE OLUSTURMADAN da dolan
+             kendi etkinligidir. -->
+        <button class="sekme" type="button" data-sekme="listelerim" id="sekme-listelerim"
+                style="display:none;">Listelerim</button>
+        <button class="sekme" type="button" data-sekme="puanladiklarim" id="sekme-puanladiklarim"
+                style="display:none;">Puanladıklarım</button>
+        <button class="sekme" type="button" data-sekme="yorumlarim" id="sekme-yorumlarim"
+                style="display:none;">Yorumlarım</button>
+        <button class="sekme" type="button" data-sekme="begendigim" id="sekme-begendigim"
+                style="display:none;">Beğendiğim Listeler</button>
+    </div>
+
+    <!-- ── GİRİŞ ─────────────────────────────────────────────────────── -->
+    <div class="panel" id="panel-giris">
+        <div class="form-satir">
+            <label for="giris-ad">Kullanıcı Adı</label>
+            <input class="girdi" type="text" id="giris-ad" autocomplete="username"
+                   placeholder="kullanici_adi">
+        </div>
+        <div class="form-satir">
+            <label for="giris-sifre">Şifre</label>
+            <input class="girdi" type="password" id="giris-sifre" autocomplete="current-password"
+                   placeholder="••••••••">
+        </div>
+        <button class="ana-buton" type="button" id="giris-buton">Giriş Yap</button>
+        <div class="hata-kutu" id="giris-hata"></div>
+    </div>
+
+    <!-- ── KAYIT ─────────────────────────────────────────────────────── -->
+    <div class="panel" id="panel-kayit">
+        <div class="form-satir">
+            <label for="kayit-ad">Kullanıcı Adı</label>
+            <input class="girdi" type="text" id="kayit-ad" autocomplete="username"
+                   placeholder="en az 3 karakter" maxlength="32">
+            <div class="ipucu">Harf, rakam ve alt çizgi kullanabilirsin.</div>
+        </div>
+        <div class="form-satir">
+            <label for="kayit-sifre">Şifre</label>
+            <input class="girdi" type="password" id="kayit-sifre" autocomplete="new-password"
+                   placeholder="en az 8 karakter">
+        </div>
+        <div class="form-satir">
+            <label for="kayit-sifre2">Şifre (tekrar)</label>
+            <input class="girdi" type="password" id="kayit-sifre2" autocomplete="new-password"
+                   placeholder="••••••••">
+        </div>
+        <button class="ana-buton" type="button" id="kayit-buton">Kayıt Ol</button>
+        <div class="hata-kutu" id="kayit-hata"></div>
+    </div>
+
+    <!-- ── LİSTELERİM ────────────────────────────────────────────────── -->
+    <div class="panel" id="panel-listelerim">
+        <div class="yeni-form">
+            <input class="girdi" type="text" id="yeni-ad" placeholder="Yeni liste adı…" maxlength="120">
+            <!-- Görünürlük seçimi. VARSAYILAN: herkese açık.
+                 NEDEN varsayılan açık: site bir KEŞİF sitesi; kimse
+                 listesini yayınlamayı düşünmezse kullanıcı listeleri
+                 bölümü hiç dolmaz. Kullanıcı isterse tek dokunuşla
+                 özele çevirir — ve bu tercih kart üzerindeki düğmeyle
+                 her zaman değiştirilebilir. -->
+            <label class="gorunurluk-sec">
+                <input type="checkbox" id="yeni-gizli">
+                <span>Sadece ben göreyim</span>
+            </label>
+            <button class="kucuk" type="button" id="yeni-buton">Liste Oluştur</button>
+        </div>
+        <div id="listeler-kap"></div>
+    </div>
+
+    <!-- ── PUANLADIKLARIM / YORUMLARIM / BEĞENDİĞİM LİSTELER ────────────
+         KULLANICI ISTEGI (4 Ekim 2026). Icerikleri JS doldurur
+         (puanlariYukle / yorumlariYukle / begendiklerimiYukle).
+         Tembel: yalnizca sekmeye ilk tiklanista yuklenir (bkz sekmeAc). -->
+    <div class="panel" id="panel-puanladiklarim">
+        <div id="puanlanan-kap"></div>
+    </div>
+
+    <div class="panel" id="panel-yorumlarim">
+        <div id="yorumlar-kap"></div>
+    </div>
+
+    <div class="panel" id="panel-begendigim">
+        <div id="begendigim-kap"></div>
+    </div>
+
+    <!-- ── HESAP SİLME (25 Ekim 2026) ──────────────────────────────────
+         Google Play "hesap silme" şartı + KVKK/GDPR. Sekme DEĞİL, giriş
+         yapmış herkese açık bir bölüm: aramak zorunda kalınmasın.
+         Sunucu şifre + 'SİL' onayı ister (sunucu/uclar/kimlik.js → hesapSil). -->
+    <div class="tehlike-bolum" id="hesap-sil-bolum" style="display:none;">
+        <h2>Hesabımı sil</h2>
+        <p>
+            Hesabın, listelerin, puanların ve yorumların kalıcı olarak silinir.
+            Bu işlem <strong>geri alınamaz</strong>.
+        </p>
+        <div class="form-satir">
+            <label for="sil-sifre">Şifren</label>
+            <input class="girdi" type="password" id="sil-sifre"
+                   autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <div class="form-satir">
+            <label for="sil-onay">Onaylamak için <strong>SİL</strong> yaz</label>
+            <input class="girdi" type="text" id="sil-onay" autocomplete="off"
+                   placeholder="SİL">
+        </div>
+        <button class="tehlike-buton" type="button" id="sil-buton">
+            Hesabımı kalıcı olarak sil
+        </button>
+        <div class="hata-kutu" id="sil-hata"></div>
+    </div>
+</div>
+
+<script src="kullanici.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script>
+// hesap.html — Giris / kayit / listelerim sayfasi
+//
+// kullanici.js yuklendikten SONRA calisir (defer). Ancak kullanici.js de
+// defer oldugu icin siralama garanti: HTML'de once kullanici.js, sonra bu
+// blok var; ikisi de defer oldugundan sira korunur.
+document.addEventListener('DOMContentLoaded', function () {
+    var CM = window.CM;
+
+    // ── Sekme yonetimi ──────────────────────────────────────────────
+    var sekmeler = document.querySelectorAll('.sekme');
+    var paneller = {
+        giris: document.getElementById('panel-giris'),
+        kayit: document.getElementById('panel-kayit'),
+        listelerim: document.getElementById('panel-listelerim'),
+        puanladiklarim: document.getElementById('panel-puanladiklarim'),
+        yorumlarim: document.getElementById('panel-yorumlarim'),
+        begendigim: document.getElementById('panel-begendigim'),
+    };
+
+    // Tembel yukleme: her profil sekmesi YALNIZCA ilk acilista yuklenir.
+    // NEDEN: sayfa acilisinda uc ayri istek atmak (puanlar+yorumlar+
+    // begeniler) mobilde gereksiz yuk olurdu; kullanici cogu zaman
+    // yalnizca birine bakar. Cikista (cmHesapYenile) sifirlanir.
+    var yuklendi = { puanladiklarim: false, yorumlarim: false, begendigim: false };
+
+    function sekmeAc(ad) {
+        if (!paneller[ad]) ad = 'giris';
+        sekmeler.forEach(function (s) {
+            s.classList.toggle('aktif', s.dataset.sekme === ad);
+        });
+        Object.keys(paneller).forEach(function (k) {
+            paneller[k].classList.toggle('aktif', k === ad);
+        });
+        // Adres cubugunu guncelle (paylasilabilir/yer imine eklenebilir olsun)
+        if (history.replaceState) {
+            history.replaceState(null, '', '?sekme=' + ad);
+        }
+        if (ad === 'listelerim') listeleriYukle();
+        else if (ad === 'puanladiklarim' && !yuklendi.puanladiklarim) {
+            yuklendi.puanladiklarim = true; puanlariYukle();
+        } else if (ad === 'yorumlarim' && !yuklendi.yorumlarim) {
+            yuklendi.yorumlarim = true; yorumlariYukle();
+        } else if (ad === 'begendigim' && !yuklendi.begendigim) {
+            yuklendi.begendigim = true; begendiklerimiYukle();
+        }
+    }
+
+    sekmeler.forEach(function (s) {
+        s.addEventListener('click', function () { sekmeAc(s.dataset.sekme); });
+    });
+
+    // ── Hata gosterimi ──────────────────────────────────────────────
+    function hataGoster(kapId, mesaj) {
+        var k = document.getElementById(kapId);
+        k.textContent = mesaj || '';
+        k.classList.toggle('gorunur', !!mesaj);
+    }
+
+    // Sunucudan gelen hata kodlarini Turkce mesaja cevir
+    var HATA_MESAJLARI = {
+        kullanici_adi_veya_sifre_hatali: 'Kullanıcı adı veya şifre hatalı',
+        kullanici_adi_alindi: 'Bu kullanıcı adı zaten alınmış',
+        sifre_kisa: 'Şifre en az 8 karakter olmalı',
+        sifre_uzun: 'Şifre çok uzun',
+        sifre_gerekli: 'Şifre gerekli',
+        kullanici_adi_kisa: 'Kullanıcı adı en az 3 karakter olmalı',
+        kullanici_adi_uzun: 'Kullanıcı adı en fazla 32 karakter olabilir',
+        kullanici_adi_gecersiz: 'Kullanıcı adı yalnızca harf, rakam ve alt çizgi içerebilir',
+        cok_fazla_deneme: 'Çok fazla deneme yaptın. 15 dakika sonra tekrar dene.',
+        ag_hatasi: 'Sunucuya ulaşılamadı. Bağlantını kontrol et.',
+        // Hesap silme (25 Ekim 2026)
+        onay_gerekli: 'Onay için kutuya SİL yaz.',
+        sifre_hatali: 'Şifre hatalı.',
+        kullanici_bulunamadi: 'Hesap bulunamadı.',
+        silme_hatasi: 'Hesap silinemedi. Birazdan tekrar dene.',
+    };
+
+    function mesajCevir(e) {
+        if (e && e.hataKodu && HATA_MESAJLARI[e.hataKodu]) return HATA_MESAJLARI[e.hataKodu];
+        if (e && (e.message === 'Failed to fetch' || e.name === 'TypeError')) {
+            return HATA_MESAJLARI.ag_hatasi;
+        }
+        return (e && e.message) || 'Bir hata oluştu';
+    }
+
+    // ── Giris ───────────────────────────────────────────────────────
+    var girisButon = document.getElementById('giris-buton');
+    function girisYap() {
+        var ad = document.getElementById('giris-ad').value.trim();
+        var sif = document.getElementById('giris-sifre').value;
+        hataGoster('giris-hata', '');
+
+        if (!ad || !sif) { hataGoster('giris-hata', 'Kullanıcı adı ve şifre gerekli'); return; }
+
+        girisButon.disabled = true;
+        girisButon.textContent = 'Giriş yapılıyor…';
+
+        CM.api('/api/giris', { yontem: 'POST', kimlik: false, govde: { kullanici_adi: ad, sifre: sif } })
+            .then(function (sonuc) {
+                try { localStorage.setItem('gamelaby_jeton', sonuc.jeton); } catch (_) {}
+                // kullanici.js'e haber ver: serit ve sayfa aksiyonlari
+                // guncellensin. Bu cagri olmadan serit "Giris Yap" yazmaya
+                // devam ediyordu (test yakaladi).
+                if (CM.kullaniciAyarla) CM.kullaniciAyarla(sonuc.kullanici);
+                CM.bildir('Hoş geldin, ' + sonuc.kullanici.kadi, 'basari');
+                donVeyaYenile();
+            })
+            .catch(function (e) {
+                hataGoster('giris-hata', mesajCevir(e));
+            })
+            .then(function () {
+                girisButon.disabled = false;
+                girisButon.textContent = 'Giriş Yap';
+            });
+    }
+    girisButon.addEventListener('click', girisYap);
+    document.getElementById('giris-sifre').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') girisYap();
+    });
+
+    // ── Kayit ───────────────────────────────────────────────────────
+    var kayitButon = document.getElementById('kayit-buton');
+    function kayitOl() {
+        var ad = document.getElementById('kayit-ad').value.trim();
+        var s1 = document.getElementById('kayit-sifre').value;
+        var s2 = document.getElementById('kayit-sifre2').value;
+        hataGoster('kayit-hata', '');
+
+        if (!ad) { hataGoster('kayit-hata', 'Kullanıcı adı gerekli'); return; }
+        if (s1.length < 8) { hataGoster('kayit-hata', 'Şifre en az 8 karakter olmalı'); return; }
+        if (s1 !== s2) { hataGoster('kayit-hata', 'Şifreler birbiriyle uyuşmuyor'); return; }
+
+        kayitButon.disabled = true;
+        kayitButon.textContent = 'Kayıt olunuyor…';
+
+        CM.api('/api/kayit', { yontem: 'POST', kimlik: false, govde: { kullanici_adi: ad, sifre: s1 } })
+            .then(function (sonuc) {
+                try { localStorage.setItem('gamelaby_jeton', sonuc.jeton); } catch (_) {}
+                if (CM.kullaniciAyarla) CM.kullaniciAyarla(sonuc.kullanici);
+                CM.bildir('Hesabın oluşturuldu', 'basari');
+                donVeyaYenile();
+            })
+            .catch(function (e) {
+                hataGoster('kayit-hata', mesajCevir(e));
+            })
+            .then(function () {
+                kayitButon.disabled = false;
+                kayitButon.textContent = 'Kayıt Ol';
+            });
+    }
+    kayitButon.addEventListener('click', kayitOl);
+    document.getElementById('kayit-sifre2').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') kayitOl();
+    });
+
+    // Giris/kayit basarili: don parametresi varsa oraya, yoksa listelerime
+    function donVeyaYenile() {
+        var don = new URLSearchParams(location.search).get('don');
+        if (don) { window.location.href = decodeURIComponent(don); return; }
+        CM.seritGuncelle();
+        profilSekmeleriniGoster();
+        document.getElementById('alt-yazi').textContent =
+            (CM.kullaniciAl() ? CM.kullaniciAl().kadi + ' olarak giriş yaptın.' : '');
+        sekmeAc('listelerim');
+    }
+
+    // ── Listelerim ──────────────────────────────────────────────────
+    var listelerKap = document.getElementById('listeler-kap');
+
+    function listeleriYukle() {
+        if (!CM.jetonaSahip()) {
+            listelerKap.innerHTML = '';
+            var bos = document.createElement('div');
+            bos.className = 'bos-durum';
+            bos.textContent = 'Listelerini görmek için giriş yapmalısın.';
+            listelerKap.appendChild(bos);
+            return;
+        }
+
+        listelerKap.innerHTML = '';
+        var yuk = document.createElement('p');
+        yuk.style.cssText = 'color:#8b949e;text-align:center;';
+        yuk.textContent = 'Yükleniyor…';
+        listelerKap.appendChild(yuk);
+
+        CM.api('/api/listelerim').then(function (sonuc) {
+            CM.listeOnbellegiSil();
+            listelerKap.innerHTML = '';
+            var listeler = sonuc.listeler || [];
+
+            if (!listeler.length) {
+                var bos = document.createElement('div');
+                bos.className = 'bos-durum';
+                bos.textContent = 'Henüz listen yok. Yukarıdan ilk listeyi oluştur.';
+                listelerKap.appendChild(bos);
+                return;
+            }
+
+            listeler.forEach(function (l) {
+                listelerKap.appendChild(listeKarti(l));
+            });
+        }).catch(function (e) {
+            listelerKap.innerHTML = '';
+            var h = document.createElement('div');
+            h.className = 'bos-durum';
+            h.textContent = 'Listeler yüklenemedi: ' + mesajCevir(e);
+            listelerKap.appendChild(h);
+        });
+    }
+
+    // ══ Profil sekmeleri (4 Ekim 2026) ══════════════════════════════
+    // Uc yukleyici de ayni iskeleti paylasir: giris yoksa bilgi, yukleniyor
+    // yazisi, sonuc bos ise bos-durum, hata ise mesaj. Ortak parcalar
+    // yardimci fonksiyonlara alindi.
+
+    function bosDurum(kap, mesaj) {
+        kap.innerHTML = '';
+        var d = document.createElement('div');
+        d.className = 'bos-durum';
+        d.textContent = mesaj;
+        kap.appendChild(d);
+    }
+
+    function yukleniyorYaz(kap) {
+        kap.innerHTML = '';
+        var y = document.createElement('p');
+        y.style.cssText = 'color:#8b949e;text-align:center;';
+        y.textContent = 'Yükleniyor…';
+        kap.appendChild(y);
+    }
+
+    // Icerik kabi: IKI SUTUNLU grid (kullanici istegi). Bos durumda tek
+    // sutuna iner (bkz .grid-ikili CSS: bos-durum/p tam genislik).
+    function gridKur(kap) {
+        kap.className = 'grid-ikili';
+        kap.innerHTML = '';
+    }
+
+    // Film adi -> film-detay baglantisi (guvenli: textContent)
+    function filmBaglantisi(f) {
+        var ad = document.createElement('a');
+        ad.className = 'film-ad';
+        ad.href = 'oyun-detay.html?id=' + encodeURIComponent(f.film_id);
+        ad.textContent = f.ad || f.film_id;
+        return ad;
+    }
+
+    // Film konyesi: yil · Metacritic · yonetmen (bos alanlar atlanir)
+    function filmYani(f) {
+        var p = [];
+        if (f.yil) p.push(f.yil);
+        if (f.imdb) {
+            var oyStr = (window.OyBicim && window.OyBicim.oy(f.imdb_oy));
+            p.push('Metacritic ' + f.imdb + (oyStr ? ' · ' + oyStr + ' oy' : ''));
+        }
+        if (f.yonetmen_adi) p.push(f.yonetmen_adi);
+        return p.join(' · ');
+    }
+
+    function afisEkle(satir, f) {
+        if (!f.afis) return;
+        var img = document.createElement('img');
+        img.className = 'film-afis';
+        img.loading = 'lazy';
+        img.alt = f.ad || '';
+        img.src = f.afis;
+        img.addEventListener('error', function () { img.style.visibility = 'hidden'; });
+        satir.appendChild(img);
+    }
+
+    // ── Puanladıklarım ──────────────────────────────────────────────
+    function puanlariYukle() {
+        var kap = document.getElementById('puanlanan-kap');
+        if (!CM.jetonaSahip()) {
+            return bosDurum(kap, 'Puanlarını görmek için giriş yapmalısın.');
+        }
+        yukleniyorYaz(kap);
+        CM.api('/api/puanladiklarim').then(function (sonuc) {
+            var liste = sonuc.puanlar || [];
+            if (!liste.length) return bosDurum(kap, 'Henüz film puanlamadın.');
+            kap.innerHTML = '';
+            liste.forEach(function (f) {
+                var satir = document.createElement('div');
+                satir.className = 'film-satir';
+                afisEkle(satir, f);
+                var bilgi = document.createElement('div');
+                bilgi.className = 'film-bilgi';
+                bilgi.appendChild(filmBaglantisi(f));
+                var yan = document.createElement('div');
+                yan.className = 'film-yan';
+                yan.textContent = filmYani(f);
+                bilgi.appendChild(yan);
+                satir.appendChild(bilgi);
+                var puan = document.createElement('span');
+                puan.className = 'film-puan';
+                puan.textContent = f.puan + '/10';
+                satir.appendChild(puan);
+                kap.appendChild(satir);
+            });
+        }).catch(function (e) {
+            bosDurum(kap, 'Puanlar yüklenemedi: ' + mesajCevir(e));
+        });
+    }
+
+    // ── Yorumlarım ──────────────────────────────────────────────────
+    function yorumlariYukle() {
+        var kap = document.getElementById('yorumlar-kap');
+        if (!CM.jetonaSahip()) {
+            return bosDurum(kap, 'Yorumlarını görmek için giriş yapmalısın.');
+        }
+        yukleniyorYaz(kap);
+        CM.api('/api/yorumlarim').then(function (sonuc) {
+            var liste = sonuc.yorumlar || [];
+            if (!liste.length) return bosDurum(kap, 'Henüz yorum yazmadın.');
+            kap.innerHTML = '';
+            liste.forEach(function (y) {
+                var a = document.createElement('a');
+                a.className = 'yorum-satir';
+                a.href = 'oyun-detay.html?id=' + encodeURIComponent(y.film_id);
+
+                var bas = document.createElement('div');
+                bas.className = 'yorum-baslik';
+                bas.appendChild(document.createTextNode(y.ad || y.film_id));
+                if (y.yil) {
+                    var t = document.createElement('span');
+                    t.className = 'yorum-tarih';
+                    t.textContent = y.yil;
+                    bas.appendChild(t);
+                }
+                a.appendChild(bas);
+
+                var metin = document.createElement('div');
+                metin.className = 'yorum-kirp';   // CSS ile 3 satira kirpilir
+                metin.textContent = y.metin;      // GUVENLIK: textContent
+                a.appendChild(metin);
+
+                kap.appendChild(a);
+            });
+        }).catch(function (e) {
+            bosDurum(kap, 'Yorumlar yüklenemedi: ' + mesajCevir(e));
+        });
+    }
+
+    // ── Beğendiğim Listeler ─────────────────────────────────────────
+    function begendiklerimiYukle() {
+        var kap = document.getElementById('begendigim-kap');
+        if (!CM.jetonaSahip()) {
+            return bosDurum(kap, 'Beğendiğin listeleri görmek için giriş yapmalısın.');
+        }
+        yukleniyorYaz(kap);
+        CM.api('/api/begendigim-listeler').then(function (sonuc) {
+            var liste = sonuc.listeler || [];
+            if (!liste.length) return bosDurum(kap, 'Henüz liste beğenmedin.');
+            kap.innerHTML = '';
+            liste.forEach(function (l) {
+                kap.appendChild(listeKarti(l, true));   // saltOkunur
+            });
+        }).catch(function (e) {
+            bosDurum(kap, 'Listeler yüklenemedi: ' + mesajCevir(e));
+        });
+    }
+
+    // `saltOkunur` (4 Ekim 2026): "Begendigim Listeler" icin. Orada
+    // gosterilen listeler BASKASININ — Gizlilik/Sil dugmeleri anlamsiz
+    // (ve cagrilirsa 403/404 uretir). true iken islem dugmeleri yerine
+    // yalnizca sahibi gosterilir.
+    function listeKarti(l, saltOkunur) {
+        var kart = document.createElement('div');
+        kart.className = 'liste-kart';
+
+        var bilgi = document.createElement('div');
+        bilgi.className = 'liste-bilgi';
+
+        var ad = document.createElement('a');
+        ad.className = 'liste-adi';
+        ad.href = 'liste.html?id=' + encodeURIComponent(l.id);
+        ad.textContent = l.ad;              // GUVENLIK: textContent
+        bilgi.appendChild(ad);
+
+        var meta = document.createElement('div');
+        meta.className = 'liste-meta';
+        meta.textContent = (l.film_sayisi || 0) + ' film' + (l.gizli ? ' · gizli' : ' · herkese açık');
+        bilgi.appendChild(meta);
+
+        if (l.aciklama) {
+            var ac = document.createElement('div');
+            ac.className = 'liste-aciklama';
+            ac.textContent = l.aciklama;    // GUVENLIK: textContent
+            bilgi.appendChild(ac);
+        }
+        kart.appendChild(bilgi);
+
+        if (saltOkunur) {
+            // Baskasinin listesi: yalnizca sahibini goster, islem dugmesi yok.
+            var sahip = document.createElement('div');
+            sahip.className = 'liste-meta';
+            sahip.textContent = l.sahip ? (l.sahip + ' · ' + (l.begeni || 0) + ' beğeni') : '';
+            kart.appendChild(sahip);
+            return kart;
+        }
+
+        var islem = document.createElement('div');
+        islem.className = 'liste-islem';
+
+        // ── Gizlilik anahtarı ────────────────────────────────────────────
+        // KULLANICI İSTEĞİ: "kullanıcıların listelerini kendilerine özel ve
+        // halka açık yapma tercihleri ekleyelim."
+        //
+        // VERİTABANI VE API ZATEN HAZIRDI: `gizli` kolonu (sema.sql) ve
+        // PATCH /api/listeler/:id ucu (listeler.js → listeGuncelle) vardı.
+        // Eksik olan yalnızca arayüz — tercih yazı olarak GÖRÜNÜYORDU ama
+        // DEĞİŞTİRİLEMİYORDU.
+        //
+        // NEDEN BUTON, NEDEN CHECKBOX DEĞİL: "Herkese açık" / "Sadece ben"
+        // gibi bir etiket, durumu iki kelimeyle anlatır ve tek dokunuşla
+        // değişir. Checkbox etiketi ("gizli") olumsuz kurulur ve kullanıcı
+        // "işaretlersem gizli mi olur, açık mı" diye düşünür.
+        var gizlilik = document.createElement('button');
+        gizlilik.className = 'kucuk';
+        gizlilik.type = 'button';
+        gizlilik.textContent = l.gizli ? 'Sadece ben' : 'Herkese açık';
+        gizlilik.title = 'Görünürlüğü değiştir';
+        gizlilik.addEventListener('click', function () { gizlilikDegistir(l, gizlilik); });
+        islem.appendChild(gizlilik);
+
+        var sil = document.createElement('button');
+        sil.className = 'kucuk sil';
+        sil.type = 'button';
+        sil.textContent = 'Sil';
+        sil.addEventListener('click', function () { listeSil(l); });
+        islem.appendChild(sil);
+
+        kart.appendChild(islem);
+        return kart;
+    }
+
+    // Gizlilik durumunu değiştirir: PATCH /api/listeler/:id {gizli}
+    //
+    // İYİMSER GÜNCELLEME YOK: önce sunucuya sorup cevabı bekliyoruz.
+    // Neden: yanlış yazılmış bir görünürlük, kullanıcının farkında olmadan
+    // özel listesini yayınlamasına yol açabilir. Bu, hızdan önemli.
+    function gizlilikDegistir(l, dugme) {
+        var yeni = !l.gizli;
+        dugme.disabled = true;
+
+        CM.api('/api/listeler/' + l.id, {
+            yontem: 'PATCH',
+            govde: { gizli: yeni },
+        }).then(function () {
+            l.gizli = yeni;
+            dugme.disabled = false;
+            dugme.textContent = yeni ? 'Sadece ben' : 'Herkese açık';
+
+            // Meta satırını da güncelle (film sayısı + görünürlük yazısı)
+            var kart = dugme.closest('.liste-kart');
+            var meta = kart && kart.querySelector('.liste-meta');
+            if (meta) {
+                meta.textContent = (l.film_sayisi || 0) + ' film' +
+                    (yeni ? ' · gizli' : ' · herkese açık');
+            }
+            CM.listeOnbellegiSil();
+        }).catch(function (e) {
+            dugme.disabled = false;
+            alert('Görünürlük değiştirilemedi: ' + mesajCevir(e));
+        });
+    }
+
+    function listeSil(l) {
+        if (!confirm('"' + l.ad + '" listesi silinsin mi? Bu işlem geri alınamaz.')) return;
+        CM.api('/api/listeler/' + l.id, { yontem: 'DELETE' })
+            .then(function () {
+                CM.bildir('Liste silindi', 'basari');
+                listeleriYukle();
+            })
+            .catch(function (e) { CM.bildir(mesajCevir(e), 'hata'); });
+    }
+
+    var yeniButon = document.getElementById('yeni-buton');
+    yeniButon.addEventListener('click', function () {
+        var giris = document.getElementById('yeni-ad');
+        var ad = giris.value.trim();
+        if (!ad) { CM.bildir('Liste adı boş olamaz', 'uyari'); return; }
+
+        // Görünürlük kutusu. ÖNCEDEN burada `gizli: false` SABİTTİ —
+        // yani kullanıcı ne seçerse seçsin liste her zaman herkese açık
+        // oluşuyordu. Kullanıcı isteği: "listelerini kendilerine özel ve
+        // halka açık yapma tercihleri ekleyelim."
+        var gizliKutu = document.getElementById('yeni-gizli');
+        var gizli = !!(gizliKutu && gizliKutu.checked);
+
+        yeniButon.disabled = true;
+        CM.api('/api/listeler', { yontem: 'POST', govde: { ad: ad, gizli: gizli } })
+            .then(function () {
+                giris.value = '';
+                if (gizliKutu) gizliKutu.checked = false;   // sonraki liste için sıfırla
+                CM.bildir('"' + ad + '" oluşturuldu' +
+                    (gizli ? ' (sadece sen göreceksin)' : ''), 'basari');
+                listeleriYukle();
+            })
+            .catch(function (e) { CM.bildir(mesajCevir(e), 'hata'); })
+            .then(function () { yeniButon.disabled = false; });
+    });
+    document.getElementById('yeni-ad').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') yeniButon.click();
+    });
+
+    // kullanici.js cikis yaptiginda sayfayi guncelleyebilsin
+    window.cmHesapYenile = function () {
+        profilSekmeleriniGizle();
+        document.getElementById('cikis-buton').style.display = 'none';
+        // Hesap silme bolumu de yalnizca girisliyken gorunur.
+        document.getElementById('hesap-sil-bolum').style.display = 'none';
+        // Tembel yukleme bayraklarini sifirla: sonraki giris BASKA bir
+        // kullanici olabilir; onceki kullanicinin verisi gorunmesin.
+        yuklendi.puanladiklarim = false;
+        yuklendi.yorumlarim = false;
+        yuklendi.begendigim = false;
+        sekmeAc('giris');
+    };
+
+    // ── Cikis butonu ────────────────────────────────────────────────
+    // NEDEN GEREKLI: Mobilde sag ustteki hesap seridi gizlendi (ekrani
+    // kapliyordu). Serit hem kullanici adini hem cikis menusunu
+    // barindiriyordu; serit gizlenince mobilde cikis yapmanin yolu
+    // kalmayacakti. Bu buton o boslugu doldurur.
+    document.getElementById('cikis-buton').addEventListener('click', function () {
+        CM.cikisYap();
+        // cikisYap() -> cmHesapYenile() cagirir, buton kendiliginden gizlenir.
+        CM.bildir('Çıkış yapıldı', 'basari');
+    });
+
+    // ── HESAP SİLME (25 Ekim 2026) ──────────────────────────────────
+    // Google Play "hesap silme" şartı + KVKK/GDPR. Sunucu tarafı
+    // (sunucu/uclar/kimlik.js → hesapSil) şifre + 'SİL' onayı ister;
+    // burada yalnızca aynı kuralları arayüzde hatırlatıyoruz.
+    // ⚠️ Başarıda JETON SİLİNİR: hesap yok, jeton geçersiz.
+    document.getElementById('sil-buton').addEventListener('click', function () {
+        var sifreEl = document.getElementById('sil-sifre');
+        var onayEl = document.getElementById('sil-onay');
+        var hataEl = document.getElementById('sil-hata');
+        var dugme = this;
+        var sifre = sifreEl.value;
+        var onay = onayEl.value.trim();
+
+        function hata(m) {
+            hataEl.textContent = m || '';
+            hataEl.classList.toggle('gorunur', !!m);
+        }
+        hata('');
+
+        if (!sifre) return hata('Şifreni gir.');
+        if (onay.toLocaleUpperCase('tr') !== 'SİL') return hata('Onay için SİL yaz.');
+
+        if (!confirm('Hesabın ve tüm içeriğin KALICI olarak silinecek. Emin misin?')) return;
+
+        dugme.disabled = true;
+        dugme.textContent = 'Siliniyor…';
+
+        CM.api('/api/hesap', {
+            yontem: 'DELETE',
+            govde: { sifre: sifre, onay: 'SIL' }
+        })
+            .then(function () {
+                CM.cikisYap();
+                hata('');
+                CM.bildir('Hesabın silindi', 'basari');
+                setTimeout(function () { location.href = 'index.html'; }, 1200);
+            })
+            .catch(function (e) {
+                dugme.disabled = false;
+                dugme.textContent = 'Hesabımı kalıcı olarak sil';
+                hata(mesajCevir(e));
+            });
+    });
+
+    // Giris yapmis kullaniciya gorunen sekmelerin ORTAK listesi.
+    // NEDEN ORTAK: ayni id listesi hem basla() hem cmHesapYenile() icinde
+    // gerekli; tek yerde tutmak, yeni sekme eklendiginde ikisinden birini
+    // guncellemeyi unutma riskini kaldirir.
+    var PROFIL_SEKME_IDLERI = [
+        'sekme-listelerim', 'sekme-puanladiklarim',
+        'sekme-yorumlarim', 'sekme-begendigim',
+    ];
+    function profilSekmeleriniGoster() {
+        PROFIL_SEKME_IDLERI.forEach(function (id) {
+            document.getElementById(id).style.display = '';
+        });
+    }
+    function profilSekmeleriniGizle() {
+        PROFIL_SEKME_IDLERI.forEach(function (id) {
+            document.getElementById(id).style.display = 'none';
+        });
+    }
+
+    // ── Acilis ──────────────────────────────────────────────────────
+    // kullanici.js jetonu dogrulayana kadar bekle, sonra sekmeyi kur
+    function basla() {
+        var girisli = CM.jetonaSahip() && CM.kullaniciAl();
+        if (girisli) {
+            profilSekmeleriniGoster();
+            document.getElementById('cikis-buton').style.display = '';
+            document.getElementById('hesap-sil-bolum').style.display = '';
+            document.getElementById('alt-yazi').textContent =
+                CM.kullaniciAl().kadi + ' olarak giriş yaptın.';
+        }
+        var istenen = new URLSearchParams(location.search).get('sekme');
+        sekmeAc(istenen || (girisli ? 'listelerim' : 'giris'));
+    }
+
+    // kullanici.js jetonu asenkron dogruluyor; kisa bir gecikmeyle bekle
+    setTimeout(basla, 60);
+    // Jeton dogrulanip kullanici geldiginde tekrar kur
+    var bekleme = setInterval(function () {
+        if (CM.kullaniciAl()) { clearInterval(bekleme); basla(); }
+    }, 150);
+    setTimeout(function () { clearInterval(bekleme); }, 3000);
+});
+</script>
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

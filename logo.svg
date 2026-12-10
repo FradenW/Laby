@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="LABY">
+  <title>LABY — labirent</title>
+  <!--
+    LABY LOGOSU — labirent + merkez goz
+
+    TASARIM: Iki alt sitenin ortak noktasi "dehliz" fikri. Dis cerceve bir
+    labirent duvari; icerideki kiriklarmalar merkezdeki noktaya daralir.
+    Tek renk + currentColor: portalda mor, gerektiginde baska renk.
+  -->
+  <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="4" width="56" height="56" rx="7" opacity="0.45"/>
+    <path d="M13 13v20h13V20h13v13h13V13"/>
+    <path d="M13 51v-8h8v-8h8v8h8V27h8"/>
+    <circle cx="32" cy="44" r="3.4" fill="currentColor" stroke="none"/>
+  </g>
+</svg>

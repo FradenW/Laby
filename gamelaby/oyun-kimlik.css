@@ -1,0 +1,525 @@
+/* ==========================================================================
+   OYUN KIMLIGI — GameLaby'ye OZGU TASARIM KATMANI
+   --------------------------------------------------------------------------
+   NEDEN AYRI DOSYA: GameLaby CineLaby'nin kodu uzerine kuruldu; renk ve
+   efekt disinda her sey ayni gorunuyordu ("bu sadece baska renkli CineLaby").
+   Bu katman, LAYOUT'u degistirir — renk degil, YAPI.
+
+   CineLaby (sinema)           GameLaby (oyun)
+   --------------------------  ------------------------------------------
+   yumusak 8px kose            0px — keskin, piksel hizali kose
+   poster 2:3, contain         kapak 2:3, cover + alt HUD seridi
+   baslik afisin ALTINDA       baslik seridin ICINDE, mono punto
+   hover: yukari kayma         hover: cerceve parlamasi + kose braket
+   yumusak golge               piksel taramali kenar, sert golge
+
+   YUKLEME SIRASI KRITIK: bu dosya TUM sayfalarda `mobil.css` ve
+   `pro-uygula.css`ten SONRA gelmeli (en son). Ayni ozgullukte sonra gelen
+   kural kazanir; aksi halde mobil katmani bu tasarimi ezer.
+   Bkz. CineLaby'de yasanan "CSS sira tuzagi" (iki kez yasandi).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0) TASARIM DEGISKENLERI
+   -------------------------------------------------------------------------- */
+:root {
+    --oy-kose: 0px;              /* keskin kose: piksel dilinin temeli */
+    --oy-cizgi: rgba(var(--aksan-rgb), 0.34);
+    --oy-cizgi-soluk: rgba(140, 170, 210, 0.16);
+    --oy-yuzey: #10151c;
+    --oy-yuzey-2: #161d26;
+    --oy-mono: ui-monospace, 'SFMono-Regular', 'Consolas', 'Liberation Mono', monospace;
+}
+
+/* --------------------------------------------------------------------------
+   1) KART — CineLaby'nin film kartindan yapisal olarak farkli
+   --------------------------------------------------------------------------
+   CineLaby: yumusak kose, hover'da yukari kayma, golge.
+   GameLaby: keskin kose, hover'da YERINDE kalir; onun yerine cerceve
+             parlar ve dort kosede kucuk braketler belirir (HUD secimi).
+             Golge yok — "golge" yerine 1px piksel cizgisi.
+   -------------------------------------------------------------------------- */
+
+.movie-card {
+    border-radius: var(--oy-kose) !important;
+    background: var(--oy-yuzey) !important;
+    /* ⚠️ CERCEVE GORUNUR OLMALI (olculdu): 1px soluk cizgi, koyu zeminde
+       kartlari tek bir yigina birlestiriyordu — "grid" okunmuyordu.
+       2px + daha yuksek alfa, kartlari ayri "kartus" gibi gosterir. */
+    border: 2px solid rgba(140, 170, 210, 0.22) !important;
+    box-shadow: none !important;
+    transition: border-color 0.18s steps(3, end),
+                background-color 0.18s steps(3, end) !important;
+    position: relative;
+    /* Kartus "cikinti" hissi: ust kenarda ince acik cizgi */
+    border-top-color: rgba(190, 215, 240, 0.34) !important;
+}
+
+/* Hover'da YUKARI KAYMAZ (CineLaby'nin imzası); yerinde kalıp seçilir. */
+.movie-card:hover {
+    transform: none !important;
+    border-color: rgba(var(--aksan-rgb), 0.85) !important;
+    box-shadow: 0 0 0 1px rgba(var(--aksan-rgb), 0.55),
+                inset 0 0 26px rgba(var(--aksan-rgb), 0.09) !important;
+}
+
+/* Köşe braketleri — HUD'ta "seçili" öğenin işareti.
+   ::before/::after ikişer köşe çizer; kartın overflow'u kırpmasın diye
+   içeri değil DIŞARI taşmayacak biçimde konumlanır. */
+.movie-card::before,
+.movie-card::after {
+    content: '';
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s steps(2, end);
+    z-index: 3;
+}
+.movie-card::before {
+    top: -1px; left: -1px;
+    border-top: 2px solid var(--aksan);
+    border-left: 2px solid var(--aksan);
+}
+.movie-card::after {
+    bottom: -1px; right: -1px;
+    border-bottom: 2px solid var(--aksan);
+    border-right: 2px solid var(--aksan);
+}
+.movie-card:hover::before,
+.movie-card:hover::after {
+    opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   2) KAPAK ALANI
+   --------------------------------------------------------------------------
+   CineLaby `object-fit: contain` kullanır (afişin TAMAMI görünsün diye).
+   GameLaby `cover` kullanır: Steam kütüphane kapakları zaten 2:3 üretilir,
+   yani kırpılma olmaz — ama daha önemlisi, kapak KUTUYU DOLDURUR ve alt
+   bilgi şeridiyle tek bir "kart" gibi durur (oyun kapağı hissi).
+   -------------------------------------------------------------------------- */
+
+.movie-poster {
+    position: relative;
+    border-radius: 0 !important;
+    background: var(--oy-yuzey-2) !important;
+    overflow: hidden;
+}
+
+.movie-poster img {
+    object-fit: cover !important;
+    /* Oyun kapağı: piksel dokusu bozulmasın, köşelerde yumuşama olmasın */
+    border-radius: 0 !important;
+}
+
+/* Kapağın dibinde ince tarama çizgisi — CRT / kartuş etiketi hissi.
+   Fotografın üstünde değil, ALTINDA durur; okunabilirliği bozmaz. */
+.movie-poster::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 38%;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(6, 9, 13, 0.82));
+    z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   3) BILGI SERIDI
+   --------------------------------------------------------------------------
+   CineLaby: başlık + etiketler, dikey yığın.
+   GameLaby: üstte MONO bir "künye satırı" (yıl · puan), altında başlık.
+             Bu, oyun mağaza kartlarının künye düzenidir.
+   -------------------------------------------------------------------------- */
+
+.movie-info {
+    padding: 10px 11px 11px !important;
+    border-top: 1px solid var(--oy-cizgi-soluk) !important;
+    background: linear-gradient(180deg, var(--oy-yuzey-2), var(--oy-yuzey)) !important;
+    position: relative;
+}
+
+/* ── KUNYE SATIRI (oyun kartlarina ozgu) ────────────────────────────────
+   Yil · Metacritic. Mono, kucuk, harf araligi genis, aksan renginde.
+   CineLaby'nin film kartinda bu satir YOKTUR — iki sitenin kart dili
+   buradan ayrilir. */
+.oy-kunye {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 5px 0;
+    font-family: var(--oy-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.10em;
+    color: #7e8fa3;
+    line-height: 1;
+}
+
+.oy-kunye .oy-ayrac {
+    opacity: 0.45;
+    font-size: 0.7rem;
+}
+
+/* Puan kismi aksan renginde: "■ 96" */
+.oy-kunye .oy-ayrac + * {
+    color: rgba(var(--aksan2-rgb), 0.9);
+}
+
+.movie-title {
+    margin: 0 0 7px 0 !important;
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.005em !important;
+    color: #f2f6fb !important;
+    /* İki satırdan uzun başlıklar kartın ritmini bozmasın */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Etiketler: CineLaby'de yuvarlak hap; GameLaby'de keskin, mono, sol çizgili
+   küçük "veri etiketi". */
+.movie-card .tag {
+    display: inline-block;
+    border-radius: 0 !important;
+    background: rgba(var(--aksan-rgb), 0.07) !important;
+    border: none !important;
+    border-left: 2px solid rgba(var(--aksan-rgb), 0.55) !important;
+    padding: 2px 7px 2px 6px !important;
+    font-family: var(--oy-mono) !important;
+    font-size: 0.6rem !important;
+    letter-spacing: 0.04em !important;
+    color: rgba(var(--aksan2-rgb), 0.95) !important;
+    text-transform: uppercase;
+}
+
+.movie-card .tag:hover {
+    background: rgba(var(--aksan-rgb), 0.20) !important;
+    color: #fff !important;
+}
+
+/* --------------------------------------------------------------------------
+   4) IZGARA — CineLaby'ye gore daha dar aralik, "konsol rafi" hissi
+   -------------------------------------------------------------------------- */
+
+.movie-grid {
+    gap: 14px !important;
+}
+
+/* --------------------------------------------------------------------------
+   5) SAYFA BASLIKLARI — HUD panel dili
+   -------------------------------------------------------------------------- */
+
+.page-header h1 {
+    font-weight: 800 !important;
+    letter-spacing: 0.01em !important;
+    position: relative;
+    padding-left: 16px !important;
+}
+
+/* Başlığın solunda dikey HUD çubuğu (CineLaby'de yok) */
+.page-header h1::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.18em;
+    bottom: 0.18em;
+    width: 4px;
+    background: linear-gradient(180deg, var(--aksan), rgba(var(--aksan2-rgb), 0.15));
+    box-shadow: 0 0 14px rgba(var(--aksan-rgb), 0.55);
+}
+
+.page-header p {
+    font-family: var(--oy-mono) !important;
+    font-size: 0.78rem !important;
+    letter-spacing: 0.02em !important;
+    color: #7d8b9c !important;
+}
+
+/* Bölüm başlıkları: solda küçük piksel kare işaretçi */
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    flex: 0 0 auto;
+    background: var(--aksan);
+    box-shadow: 0 0 10px rgba(var(--aksan-rgb), 0.9);
+    /* Piksel kare: döndürme yok, keskin kalır */
+}
+
+/* --------------------------------------------------------------------------
+   6) ARAMA KUTUSU — terminal imleci hissi
+   -------------------------------------------------------------------------- */
+
+#movieSearch,
+#ana-arama,
+.page-search-container input {
+    border-radius: 0 !important;
+    font-family: var(--oy-mono) !important;
+    font-size: 0.86rem !important;
+    letter-spacing: 0.01em !important;
+}
+
+#movieSearch:focus,
+#ana-arama:focus,
+.page-search-container input:focus {
+    outline: none;
+    border-color: rgba(var(--aksan2-rgb), 0.10);
+    box-shadow: 0 0 0 1px rgba(var(--aksan-rgb), 0.55),
+                inset 0 0 18px rgba(var(--aksan-rgb), 0.07);
+}
+
+/* --------------------------------------------------------------------------
+   7) DETAY SAYFASI — kapak ve künye
+   -------------------------------------------------------------------------- */
+
+/* Detay kapağı da keskin köşeli olsun */
+#film-afis img,
+.film-afis img {
+    border-radius: 0 !important;
+}
+
+/* Künye satırı (yıl · geliştirici · puan) mono */
+.film-meta,
+#film-meta {
+    font-family: var(--oy-mono) !important;
+}
+
+/* "Nereden Oynanır" rozetleri: yuvarlak hap yerine keskin mağaza düğmesi */
+.izle-rozet {
+    border-radius: 0 !important;
+    font-family: var(--oy-mono) !important;
+    font-size: 0.76rem !important;
+    letter-spacing: 0.05em !important;
+    text-transform: uppercase;
+    padding: 8px 14px !important;
+    border-width: 1px !important;
+    position: relative;
+}
+
+/* Düğmenin solunda küçük bir "mağaza" işareti çizgisi */
+.izle-rozet::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 10px;
+    margin-right: 8px;
+    vertical-align: -1px;
+    background: currentColor;
+    opacity: 0.75;
+}
+
+.izle-link {
+    border-radius: 0 !important;
+    font-family: var(--oy-mono) !important;
+    font-size: 0.78rem !important;
+    letter-spacing: 0.02em !important;
+}
+
+.izle-konteyner {
+    border-radius: 0 !important;
+    border-left: 3px solid rgba(var(--aksan-rgb), 0.75) !important;
+}
+
+/* --------------------------------------------------------------------------
+   8) MOBIL DUZELTMELER
+   Mobil katmanı kartları 3/4 sütun yapıyor ve bazı kuralları !important ile
+   sabitliyor; bu dosya ondan SONRA geldiği için burada yalnızca köşe/etiket
+   düzeltmelerini tekrar vermek yeterli.
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+    .movie-card,
+    .movie-poster,
+    .movie-poster img,
+    .movie-info {
+        border-radius: 0 !important;
+    }
+    .movie-title {
+        font-size: 0.74rem !important;
+        line-height: 1.25 !important;
+    }
+    .movie-card .tag {
+        font-size: 0.52rem !important;
+        padding: 1px 5px 1px 4px !important;
+    }
+    .movie-card::before,
+    .movie-card::after {
+        /* Dokunmatikte hover yok; braketleri gizli tut */
+        display: none;
+    }
+    .page-header h1 {
+        padding-left: 12px !important;
+    }
+    .page-header h1::before {
+        width: 3px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   8b) CRT TARAMA KATMANI
+   --------------------------------------------------------------------------
+   ⚠️ NEDEN AYRI BIR ELEMAN, body::before/::after DEGIL:
+   body::before arka plan dokusunu (radial gradient'ler) tasiyor,
+   body::after ile oyun-efekt.css'teki ornek katmani cakisiyor. Ayni
+   pseudo-elemani iki kural birden yazarsa SONRA gelen digerini EZER —
+   mucadele kirilgan. Kimlik katmani kendi elemanini kurar.
+   -------------------------------------------------------------------------- */
+.oy-crt {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9997;
+    opacity: 0.30;
+    background: repeating-linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.46) 0 1px,
+        transparent 1px 3px
+    );
+    animation: crtKaymaK 8s linear infinite;
+}
+
+@keyframes crtKaymaK {
+    from { background-position: 0 0; }
+    to   { background-position: 0 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .oy-crt { animation: none; }
+}
+
+/* --------------------------------------------------------------------------
+   8c) EKIP / YAYINCI KARTI — fotografsuz halde de okunur olmali
+   --------------------------------------------------------------------------
+   CineLaby: kisi kartidir, kare fotografi vardir.
+   GameLaby: yayinci bir SIRKETTIR; cogu zaman fotograf yok. Bos kare ve
+   tek harf yerine kompakt bir kunye karti cizilir.
+   -------------------------------------------------------------------------- */
+.ekip-serit {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 10px !important;
+    align-items: stretch;
+}
+
+.ekip-kart {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: 240px;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px !important;
+    border-radius: 0 !important;
+    background: var(--oy-yuzey-2) !important;
+    border: 1px solid rgba(140, 170, 210, 0.22) !important;
+    border-left: 3px solid rgba(var(--aksan-rgb), 0.7) !important;
+    text-decoration: none;
+}
+
+/* Fotoğraf varsa küçük kare rozet olarak durur */
+.ekip-kart .ekip-foto {
+    width: 34px !important;
+    height: 34px !important;
+    flex: 0 0 auto;
+    object-fit: contain;
+    background: #0b0f14;
+}
+
+.ekip-kart .ekip-alt {
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.ekip-kart .ekip-isim {
+    font-family: var(--oy-mono) !important;
+    font-size: 0.76rem !important;
+    letter-spacing: 0.03em;
+    color: #dfe8f2 !important;
+    line-height: 1.2;
+}
+
+.ekip-kart .ekip-karakter {
+    font-size: 0.68rem !important;
+    color: #7d8b9c !important;
+}
+
+/* Baş harf kutusu artık kullanılmıyor; yine de kalmışsa gizle */
+.ekip-foto-yok {
+    display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   9) NEON PERSPEKTIF IZGARA — oyun kimliginin en belirgin arka plan ogesi
+   --------------------------------------------------------------------------
+   CineLaby'nin arka plani yumusak isik lekeleri (aurora) uzerine kuruludur.
+   GameLaby'de ekranin ALT yarisinda ufka dogru daralan ince bir izgara
+   durur — 80'ler arcade kabini / synthwave manzarasi.
+
+   UST KISMI KAPATILIR (maske): izgara yalnizca en altta soluk gorunur,
+   icerigin arkasina gecmez, yazi okunurlugunu bozmaz.
+   pointer-events:none oldugu icin tiklamayi engellemez.
+   -------------------------------------------------------------------------- */
+.oy-ufuk {
+    position: fixed;
+    left: -10%;
+    right: -10%;
+    bottom: 0;
+    height: 34vh;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+    /* Perspektif: izgarayi yukari dogru daraltan donusum */
+    transform: perspective(320px) rotateX(58deg);
+    transform-origin: 50% 100%;
+    background-image:
+        linear-gradient(rgba(var(--aksan-rgb), 0.42) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--aksan-rgb), 0.42) 1px, transparent 1px);
+    background-size: 56px 56px;
+    /* Ufka dogru kayma: sonsuz ilerleme hissi */
+    animation: ufukAkisi 3.4s linear infinite;
+    /* Ustte solma — izgara gokyuzune karismasin */
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 45%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 45%, #000 100%);
+}
+
+@keyframes ufukAkisi {
+    from { background-position: 0 0; }
+    to   { background-position: 0 56px; }
+}
+
+/* Mobilde perspektif donusumu pahali olabiliyor: daha kisa ve daha soluk */
+@media (max-width: 900px) {
+    .oy-ufuk {
+        height: 22vh;
+        opacity: 0.34;
+        background-size: 40px 40px;
+        animation-duration: 4.6s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .oy-ufuk { animation: none; opacity: 0.30; }
+}
+
+/* Hareket azaltma: geçişler kapanır, tasarım (keskin köşe) kalır */
+@media (prefers-reduced-motion: reduce) {
+    .movie-card,
+    .movie-card::before,
+    .movie-card::after {
+        transition: none !important;
+    }
+}

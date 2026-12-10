@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GameLaby | Listeleri Keşfet</title>
+    <meta name="description" content="GameLaby kullanıcılarının oluşturduğu film listelerini keşfedin. Kendi listenizi oluşturun, beğendiğiniz listeleri inceleyin.">
+    <link rel="canonical" href="https://gamelaby.onrender.com/kesfet.html">
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        body { background-color: var(--zemin, #061310); color: #f0f3f6; margin: 0; padding: 0; }
+        .kesfet-kap { max-width: 1100px; margin: 0 auto; padding: 80px 20px 60px; }
+
+        .geri { display: inline-block; margin-bottom: 22px; color: var(--aksan);
+                text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+        .geri:hover { color: var(--aksan-2); }
+
+        h1 { font-size: 1.9rem; margin: 0 0 8px; letter-spacing: -0.5px; }
+        .alt { color: #8b949e; font-size: 0.92rem; margin: 0 0 30px; }
+
+        /* ── Liste kartları ───────────────────────────────────────── */
+        .izgara { display: grid; gap: 18px;
+                  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+        .kart { display: flex; gap: 14px; padding: 14px;
+                background: #161b22; border: 1px solid #21262d;
+                border-radius: 11px; text-decoration: none; color: inherit;
+                transition: border-color .2s, transform .2s; }
+        .kart:hover { border-color: var(--aksan); transform: translateY(-3px); }
+
+        /* Kapak kırpılmaz — kendi oranında tam görünür (bkz. index.html
+           aynı kural). `cover` burada da yakınlaşmış gösterirdi. */
+        .kapak { width: 64px; height: 96px; object-fit: contain; border-radius: 6px;
+                 background: #161b22; flex-shrink: 0; }
+
+        .kart-bilgi { min-width: 0; flex: 1; display: flex;
+                      flex-direction: column; justify-content: center; gap: 5px; }
+        /* ⚠️ KIRPMA KALDIRILDI (24 Ekim 2026 — kullanıcı: "film isimleri
+           her yerde TAM olmalı"). ÖNCEKİ: nowrap + ellipsis; dar sütunda
+           liste adı "Fraden'in En Sevdiği 83…" diye kesiliyordu. */
+        .kart-ad { font-size: 1rem; font-weight: 700; color: #f0f3f6;
+                   white-space: normal; overflow-wrap: break-word; }
+        .kart-sahip { font-size: 0.78rem; color: #8b949e; }
+        .kart-aciklama { font-size: 0.82rem; color: #8b949e; line-height: 1.4;
+                         display: -webkit-box; -webkit-line-clamp: 2;
+                         -webkit-box-orient: vertical; overflow: hidden; }
+        .kart-sayi { font-size: 0.74rem; color: var(--aksan); font-weight: 600; }
+
+        .bos { padding: 60px 20px; text-align: center; color: #8b949e;
+               border: 1px dashed #30363d; border-radius: 10px; }
+
+        .daha { display: block; width: 100%; max-width: 320px; margin: 26px auto 0;
+                min-height: 46px; font-family: inherit; font-size: 0.9rem;
+                font-weight: 700; color: #0d1117; background: var(--aksan);
+                border: none; border-radius: 8px; cursor: pointer;
+                transition: background .2s; }
+        .daha:hover { background: var(--aksan-2); }
+        .daha:disabled { opacity: .5; cursor: default; }
+
+        @media (max-width: 560px) {
+            .kesfet-kap { padding: 64px 14px 40px; }
+            h1 { font-size: 1.45rem; }
+            .izgara { grid-template-columns: 1fr; gap: 12px; }
+        }
+    </style>
+    <link rel="stylesheet" href="oyun-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <!-- Mobil uyum katmani - en son yuklenmeli -->
+    <!-- Font onceden indirilir. NEDEN: olcum, tarayicinin fontu ancak
+         CSS parse edilip @font-face goruldukten SONRA istedigini gosterdi
+         (index.html: istek 179 ms de basliyor, 239 ms suruyor). preload ile
+         istek sayfa taramasiyla PARALEL baslar; font hazir olunca metin
+         takilmadan cizilir. crossorigin SART: font istekleri CORS modunda
+         yapilir, bu ozellik olmadan onbellekte IKINCI kez indirilir. -->
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <!-- Dolu (filled) SVG ikon seti: emoji yerine. Bkz. ikonlar.js basligi. -->
+    <link rel="stylesheet" href="ikonlar.css">
+    <!-- Yapay zeka rehberi (sag altta yuzen dugme + sohbet paneli) -->
+    <link rel="stylesheet" href="dehliz-robot.css">
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+
+<div class="kesfet-kap">
+    <a class="geri" href="index.html">← Ana Sayfa</a>
+    <h1>Listeleri Keşfet</h1>
+    <p class="alt">GameLaby kullanıcılarının herkese açık listeleri.</p>
+
+    <div class="izgara" id="izgara"></div>
+    <div id="durum"></div>
+</div>
+
+<script src="kullanici.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script>
+// kesfet.html — Herkese acik listelerin izgarasi
+//
+// GUVENLIK: Liste adi, aciklama ve kullanici adi kullanicidan gelir.
+// Hepsi textContent ile yazilir; innerHTML kullanilmaz.
+
+document.addEventListener('DOMContentLoaded', function () {
+    var CM = window.CM;
+    var izgara = document.getElementById('izgara');
+    var durum = document.getElementById('durum');
+
+    var sayfa = 1;
+    var limit = 24;
+    var toplam = 0;
+    var yukleniyor = false;
+
+    function yukle() {
+        if (yukleniyor) return;
+        yukleniyor = true;
+
+        if (sayfa === 1) {
+            izgara.innerHTML = '';
+            durum.innerHTML = '';
+            var y = document.createElement('p');
+            y.className = 'bos';
+            y.textContent = 'Yükleniyor…';
+            durum.appendChild(y);
+        }
+
+        CM.api('/api/kesfet?sayfa=' + sayfa + '&limit=' + limit)
+            .then(function (sonuc) {
+                yukleniyor = false;
+                durum.innerHTML = '';
+                toplam = sonuc.toplam || 0;
+
+                var listeler = sonuc.listeler || [];
+
+                if (sayfa === 1 && !listeler.length) {
+                    var bos = document.createElement('div');
+                    bos.className = 'bos';
+                    bos.textContent = 'Henüz herkese açık liste yok. İlk listeyi sen oluştur!';
+                    durum.appendChild(bos);
+                    return;
+                }
+
+                listeler.forEach(function (l) { izgara.appendChild(kart(l)); });
+
+                // Devam var mi?
+                if (sayfa * limit < toplam) {
+                    var daha = document.createElement('button');
+                    daha.className = 'daha';
+                    daha.type = 'button';
+                    daha.textContent = 'Daha fazla yükle';
+                    daha.addEventListener('click', function () {
+                        sayfa++;
+                        yukle();
+                    });
+                    durum.appendChild(daha);
+                } else if (toplam > 0) {
+                    var son = document.createElement('p');
+                    son.style.cssText = 'text-align:center;color:#6e7681;font-size:.82rem;margin-top:20px;';
+                    son.textContent = 'Toplam ' + toplam + ' liste';
+                    durum.appendChild(son);
+                }
+            })
+            .catch(function (e) {
+                yukleniyor = false;
+                durum.innerHTML = '';
+                var h = document.createElement('div');
+                h.className = 'bos';
+                h.textContent = 'Listeler yüklenemedi: ' + (e.message || '');
+                durum.appendChild(h);
+            });
+    }
+
+    function kart(l) {
+        var a = document.createElement('a');
+        a.className = 'kart';
+        a.href = 'liste.html?id=' + encodeURIComponent(l.id);
+
+        if (l.kapak_afis) {
+            var img = document.createElement('img');
+            img.className = 'kapak';
+            img.src = l.kapak_afis;
+            img.alt = l.kapak_ad || '';
+            img.loading = 'lazy';
+            img.addEventListener('error', function () { img.style.visibility = 'hidden'; });
+            a.appendChild(img);
+        }
+
+        var bilgi = document.createElement('div');
+        bilgi.className = 'kart-bilgi';
+
+        var ad = document.createElement('div');
+        ad.className = 'kart-ad';
+        ad.textContent = l.ad;                     // GUVENLIK: textContent
+        bilgi.appendChild(ad);
+
+        var sahip = document.createElement('div');
+        sahip.className = 'kart-sahip';
+        sahip.textContent = l.sahip || '';         // GUVENLIK: textContent
+        bilgi.appendChild(sahip);
+
+        if (l.aciklama) {
+            var ac = document.createElement('div');
+            ac.className = 'kart-aciklama';
+            ac.textContent = l.aciklama;           // GUVENLIK: textContent
+            bilgi.appendChild(ac);
+        }
+
+        var sayi = document.createElement('div');
+        sayi.className = 'kart-sayi';
+        sayi.textContent = (l.film_sayisi || 0) + ' film';
+        bilgi.appendChild(sayi);
+
+        a.appendChild(bilgi);
+        return a;
+    }
+
+    setTimeout(yukle, 80);
+});
+</script>
+<script src="basa-don.js" defer></script>
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

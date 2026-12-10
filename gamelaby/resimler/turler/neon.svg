@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.25" y2="1">
+<stop offset="0" stop-color="#161a2c"/><stop offset="1" stop-color="#04050d"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.5" r="0.62">
+<stop offset="0" stop-color="#ff7ac8" stop-opacity="0.30"/>
+<stop offset="1" stop-color="#ff7ac8" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.76">
+<stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+</radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#z)"/>
+<rect width="600" height="800" fill="url(#h)"/>
+<g fill="none" stroke="#ff7ac8" stroke-linecap="round">
+<rect x="146" y="258" width="308" height="262" rx="44" stroke-width="30" opacity="0.14"/>
+<rect x="146" y="258" width="308" height="262" rx="44" stroke-width="15" opacity="0.30"/>
+<rect x="146" y="258" width="308" height="262" rx="44" stroke-width="7" opacity="0.95"/>
+</g>
+<path d="M258 442 L300 316 L342 442" fill="none" stroke="#ff7ac8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="276" y1="404" x2="324" y2="404" stroke="#ff7ac8" stroke-width="15" stroke-linecap="round"/>
+<rect width="600" height="800" fill="url(#v)"/>
+</svg>

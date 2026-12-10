@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="SEGA">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.3" y2="1">
+<stop offset="0" stop-color="#1c1e2c"/><stop offset="1" stop-color="#05060c"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.42" r="0.62">
+<stop offset="0" stop-color="#a8b4ff" stop-opacity="0.22"/>
+<stop offset="1" stop-color="#a8b4ff" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.75">
+<stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+</radialGradient>
+</defs>
+<rect width="400" height="400" fill="url(#z)"/>
+<rect width="400" height="400" fill="url(#h)"/>
+<path d="M200 70 L330 200 L200 330 L70 200 Z"
+        fill="none" stroke="#a8b4ff" stroke-width="9" opacity="0.55"/>
+<text x="200" y="200" text-anchor="middle" dominant-baseline="central"
+      font-family="'Segoe UI', system-ui, sans-serif" font-size="132"
+      font-weight="800" letter-spacing="4" fill="#a8b4ff" opacity="0.92">SE</text>
+<rect width="400" height="400" fill="url(#v)"/>
+</svg>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GameLaby Pro | Arşivin Derinliklerine</title>
+    <meta name="description" content="GameLaby Pro — temalar, ızgara yoğunluğu, güçlü yapay zeka rehberi ve günlük bilgi yenileme. 139,99 TL.">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- ⚠️ TEMA MOTORU CSS'LERDEN ONCE: pro-tema.js :root degiskenlerini
+         boya oncesi yazar; sonra gelen stiller dogru rengi okur (flas yok). -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="oyun-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="ikonlar.css">
+    <link rel="stylesheet" href="pro.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+
+    <style>
+        /* ⚠️ Arka plan BURADA SABİTLENMEZ: tema motoru (pro-tema.js +
+           pro-uygula.css) zemin rengini verir. Burada sabit renk yazmak
+           tema değişimini ezerdi (12 Ekim 2026'da tam bu hata vardı —
+           sayfa hep aynı koyu renkte kalıyordu). */
+        body { color: #f0f3f6; margin: 0; padding: 0; }
+
+    </style>
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+
+<!-- ══ EFEKT KATMANLARI (12 Ekim 2026) ══════════════════════════════════
+     pro.html başta bu katmanları YÜKLEMİYORDU; sayfa düz ve ölü görünüyordu
+     — "writing effects, shinings" isteği bunun içindi. oyun-efekt.js
+     aurora + parçacıkları + ışık lekelerini kurar. -->
+<div class="aurora" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+<div class="arka-plan-doku" aria-hidden="true"></div>
+<div class="arka-plan-isik" aria-hidden="true">
+    <span></span><span></span><span></span>
+</div>
+
+<div class="pro-kap">
+
+    <a class="geri" href="index.html">← Ana Sayfa</a>
+
+    <!-- ══ KAHRAMAN BÖLÜM ═══════════════════════════════════════════ -->
+    <header class="pro-kahraman">
+        <div class="pro-tac">
+            <svg viewBox="0 0 24 24" width="52" height="52" fill="none"
+                 stroke="#d9a441" stroke-width="1.6" stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M3 8l4 3.5L12 5l5 6.5L21 8l-1.5 10h-15z"/>
+                <path d="M4 21h16"/>
+            </svg>
+        </div>
+        <h1 class="pro-baslik">GameLaby <span class="pro-altin">Pro</span></h1>
+        <p class="pro-slogan">
+            Arşivin derinliklerine in. Rengini seç, ekranını ayarla,
+            rehberini güçlendir.
+        </p>
+        <p class="pro-fiyat">
+            <span class="pro-fiyat-sayi" id="pro-fiyat-sayi">139,99</span><span class="pro-fiyat-birim">TL</span>
+            <span class="pro-fiyat-not">/ yıllık</span>
+        </p>
+        <button class="pro-cta" id="pro-al" type="button" disabled
+                style="opacity: .7; cursor: default;">Pro · Android uygulamasında</button>
+        <p class="pro-cta-not" id="pro-durum-notu"></p>
+    </header>
+
+    <!-- ══ 1. TEMALAR ══════════════════════════════════════════════ -->
+    <section class="pro-bolum" aria-labelledby="b-tema">
+        <h2 id="b-tema" class="pro-bolum-bas">
+            <span class="pro-ikon" data-ikon="parilti"></span> Temalar
+        </h2>
+        <p class="pro-bolum-alt">
+            Sitenin rengi sizin olsun. Efektler aynı kalır — yalnızca renk değişir:
+            logo parlaması, parçacıklar, arka plan ışıkları, hepsi seçtiğiniz tona bürünür.
+        </p>
+
+        <!-- Tema kartlari: renk ornegi CSS degiskenleriyle cizilir.
+             Secili olan .secili sinifi alir; tiklayinca pro.js uygular. -->
+        <div class="pro-tema-izgara" id="pro-tema-izgara">
+            <button class="pro-tema" data-tema="zumrut-fosfor" type="button">
+                <span class="pro-tema-ornek" data-ornek="zumrut-fosfor"></span>
+                <span class="pro-tema-ad">Zümrüt Fosfor</span>
+                <span class="pro-tema-etiket">Varsayılan</span>
+            </button>
+            <button class="pro-tema" data-tema="kehribar-arcade" type="button">
+                <span class="pro-tema-ornek" data-ornek="kehribar-arcade"></span>
+                <span class="pro-tema-ad">Kehribar Arcade</span>
+                <span class="pro-tema-etiket">Pro</span>
+            </button>
+            <button class="pro-tema" data-tema="kizil-safak" type="button">
+                <span class="pro-tema-ornek" data-ornek="kizil-safak"></span>
+                <span class="pro-tema-ad">Kışlak</span>
+                <span class="pro-tema-etiket">Pro</span>
+            </button>
+            <button class="pro-tema" data-tema="mor-gece" type="button">
+                <span class="pro-tema-ornek" data-ornek="mor-gece"></span>
+                <span class="pro-tema-ad">Ametist Sunucu</span>
+                <span class="pro-tema-etiket">Pro</span>
+            </button>
+        </div>
+
+        <!-- ══ EFEKT SEÇİMİ (12 Ekim 2026 — tema bölümünün DEVAMI) ═════
+             Önce ekran-yoğunluğu bölümündeydi; kullanıcı "temaların hemen
+             altına koy" dedi — efekt TEMA kararının devamıdır (renk tamam,
+             peki hareket de olsun mu?). Varsayılan AÇIK; isteyen Sade'yi
+             seçer. Seçim localStorage'da (oyun-efekt.js okur). -->
+        <div class="pro-efekt-secim">
+            <button class="pro-efekt-dugme" id="pro-efekt-acik" type="button">
+                <span class="pro-efekt-ikon" data-ikon="parilti"></span>
+                <span class="pro-efekt-metin">
+                    <strong>Efektli</strong>
+                    <span>Aurora, parçacıklar, ışıklar</span>
+                </span>
+            </button>
+            <button class="pro-efekt-dugme" id="pro-efekt-kapali" type="button">
+                <span class="pro-efekt-ikon" data-ikon="kilit"></span>
+                <span class="pro-efekt-metin">
+                    <strong>Sade</strong>
+                    <span>Yalnızca renk, hareket yok</span>
+                </span>
+            </button>
+        </div>
+        <p class="pro-yogunluk-notu" id="pro-efekt-notu"></p>
+    </section>
+
+    <!-- ══ 2. IZGARA YOĞUNLUĞU ═════════════════════════════════════ -->
+    <section class="pro-bolum" aria-labelledby="b-izgara">
+        <h2 id="b-izgara" class="pro-bolum-bas">
+            <span class="pro-ikon" data-ikon="klaket"></span> Ekran Yoğunluğu
+        </h2>
+        <p class="pro-bolum-alt">
+            Bir satırda kaç film görmek istediğinizi siz seçin. Ekranına göre
+            ayarlanır — telefonda ayrı, bilgisayarda ayrı.
+        </p>
+
+        <!-- TEK SATIR: 1'den 8'e kadar bütün seçenekler yan yana.
+             Eskiden iki ayrı blok (PC 4-8 / telefon 1-6) vardı ve aynı
+             sayılar iki yerde tekrarlanıyordu — kullanıcı haklı olarak
+             "iki satır, aynı şeyi seçiyor" dedi (12 Ekim 2026). Artık tek
+             seçim var; hem masaüstü hem mobil ızgara aynı sayıyı kullanır. -->
+        <div class="pro-yogunluk" id="pro-yogunluk" role="group"
+             aria-label="Satır başına oyun sayısı"></div>
+        <p class="pro-yogunluk-notu">
+            Seçilen sayı hem bilgisayarda hem telefonda geçerli olur.
+        </p>
+    </section>
+
+    <!-- ══ 3. GÜÇLÜ YAPAY ZEKA ═════════════════════════════════════ -->
+    <section class="pro-bolum" aria-labelledby="b-ai">
+        <h2 id="b-ai" class="pro-bolum-bas">
+            <span class="pro-ikon" data-ikon="pusula"></span> Rehber<span class="pro-altin">+</span>
+        </h2>
+        <p class="pro-bolum-alt">
+            GameLaby Rehberi Pro'da daha derin düşünür, daha çok film hatırlar,
+            daha uzun yanıtlar yazar.
+        </p>
+
+        <div class="pro-karsilastir">
+            <div class="pro-sutun">
+                <h3 class="pro-sutun-bas">Ücretsiz</h3>
+                <ul class="pro-liste">
+                    <li><span class="pro-sayi">12</span> oyun bağlamı</li>
+                    <li><span class="pro-sayi">8</span> mesaj geçmişi</li>
+                    <li><span class="pro-sayi">2.048</span> token yanıt</li>
+                    <li><span class="pro-sayi">6</span> soru / dakika</li>
+                    <li>Hızlı yanıt kipi</li>
+                </ul>
+            </div>
+            <div class="pro-sutun pro-sutun-vurgu">
+                <h3 class="pro-sutun-bas">Pro</h3>
+                <ul class="pro-liste">
+                    <li><span class="pro-sayi pro-sayi-iyi">48</span> oyun bağlamı</li>
+                    <li><span class="pro-sayi pro-sayi-iyi">16</span> mesaj geçmişi</li>
+                    <li><span class="pro-sayi pro-sayi-iyi">8.192</span> token yanıt</li>
+                    <li><span class="pro-sayi pro-sayi-iyi">24</span> soru / dakika</li>
+                    <li>Derin düşünme kipi</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 4. GÜNÜN BİLGİSİ YENİLEME ═══════════════════════════════ -->
+    <section class="pro-bolum" aria-labelledby="b-bilgi">
+        <h2 id="b-bilgi" class="pro-bolum-bas">
+            <span class="pro-ikon" data-ikon="parilti"></span> Günün Bilgisi Yenileme
+        </h2>
+        <p class="pro-bolum-alt">
+            Günün bilgisi günde bir kez değişir — Pro'da üç kez yenileyebilirsiniz.
+            Beğenmediğiniz bilgiyi atlayın, yenisi gelsin.
+        </p>
+        <div class="pro-mini-kart">
+            <div class="pro-mini-ikon">3×</div>
+            <div class="pro-mini-metin">
+                <strong>Günde üç yenileme hakkı</strong>
+                <span>Gece yarısı yeniden dolar · ana sayfadaki bilgi kutusunda altın düğme</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ 5. ROZETLER ═════════════════════════════════════════════ -->
+    <section class="pro-bolum" aria-labelledby="b-rozet">
+        <h2 id="b-rozet" class="pro-bolum-bas">
+            <span class="pro-ikon" data-ikon="kupa"></span> Profil Rozeti
+        </h2>
+        <p class="pro-bolum-alt">
+            Adınızın yanında taşıyacağınız işareti seçin. Beğendiğinizi değiştirebilirsiniz.
+        </p>
+        <div class="pro-rozet-izgara" id="pro-rozet-izgara"></div>
+    </section>
+
+    <!-- ══ 6. REKLAMSIZ ════════════════════════════════════════════ -->
+    <section class="pro-bolum" aria-labelledby="b-reklam">
+        <h2 id="b-reklam" class="pro-bolum-bas">
+            <span class="pro-ikon" data-ikon="kilit"></span> Reklamsız Deneyim
+        </h2>
+        <p class="pro-bolum-alt">
+            GameLaby'de şimdilik reklam yok ve Pro üyelerde hiç olmayacak.
+            Pro'ya geçerek siteyi ayakta tutanlardan biri olun.
+        </p>
+    </section>
+
+    <!-- ══ ALT ÇAĞRI ═══════════════════════════════════════════════ -->
+    <div class="pro-son">
+        <p class="pro-son-yazi">Hazır mısınız?</p>
+        <!-- ⚠️ SİTEDE ÖDEME YOK (25 Ekim 2026). Satın alma yalnızca Android
+             uygulamasında (Google Play). Düğme bilgi verir, tıklanmaz.
+             Pro yine sunucudan gelir (`/api/ben` → kullanici.pro). -->
+        <button class="pro-cta" id="pro-al-alt" type="button" disabled
+                style="opacity: .7; cursor: default;">Pro · Android uygulamasında</button>
+        <p class="pro-odeme-notu" id="pro-odeme-notu">
+            GameLaby Pro satın alımı Android uygulamasındaki Google Play
+            ekranından yapılır. Aynı hesapla giriş yaptığınızda burada da açılır.
+            Sorunuz varsa <a href="index.html" style="color: var(--aksan);">ana sayfadaki kutuya</a> yazın.
+        </p>
+    </div>
+
+</div>
+
+
+<script src="oyun-efekt.js" defer></script>
+<script src="rozet.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="pro.js" defer></script>
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

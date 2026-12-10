@@ -1,0 +1,983 @@
+// kullanici.js — Hesap seridi, giris/kayit, liste secim modali
+//
+// NE YAPAR:
+//   - Sayfanin sag ustune "hesap seridi" ekler (Giris Yap / kullanici adi)
+//   - Jetonu localStorage'da tutar, /api/ben ile dogrular
+//   - Film kartlarindaki "listeye ekle" butonunu listelere baglar
+//   - Liste secim modalini acar (oyun-detay.js'teki buyut() kalibiyla)
+//
+// HER SAYFAYA EKLENIR: 7 sayfanin <body> sonuna, sayfanin KENDI script
+// blogundan SONRA eklenir. Ortak header olmadigi icin arayuzu bu dosya
+// kendisi olusturur — sayfa HTML'lerine dokunulmaz.
+//
+// GUVENLIK: Kullanici verisi (liste adi, aciklama, kullanici adi) DOM'a
+// YALNIZCA textContent ile yazilir. innerHTML kullanilmaz — kullanici
+// adini "<img onerror=...>" gibi yazip kod calistirmasin.
+
+(function () {
+    'use strict';
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  API ADRESI — yapilandirilabilir
+    //  Web'de (sunucudan servis edilirken) bos string: ayni origin, CORS yok.
+    //  Live Server'da gelistirme yaparken localStorage.gamelaby_api ile
+    //  http://localhost:3000 adresine yonlendirilir.
+    //  Capacitor (Play Store) surumunde native katman CINEMAZE_API global
+    //  degiskenini enjekte eder — kodda DEGISIKLIK GEREKMEZ.
+    // ══════════════════════════════════════════════════════════════════════
+    function apiAdresi() {
+        if (window.CINEMAZE_API) return String(window.CINEMAZE_API).replace(/\/$/, '');
+        var meta = document.querySelector('meta[name="cinemaze-api"]');
+        if (meta && meta.content) return meta.content.replace(/\/$/, '');
+        try {
+            var ls = localStorage.getItem('gamelaby_api');
+            if (ls) return String(ls).replace(/\/$/, '');
+        } catch (_) {}
+        // file:// altinda (Capacitor paketi) sunucu adresi sabit olmali
+        if (location.protocol === 'file:') return 'https://gamelaby.onrender.com';
+        return '';   // ayni origin
+    }
+
+    var API = apiAdresi();
+    var JETON_ANAHTARI = 'gamelaby_jeton';
+
+    // ── Jeton okuma/yazma ───────────────────────────────────────────────
+    function jetonAl() {
+        try { return localStorage.getItem(JETON_ANAHTARI) || null; } catch (_) { return null; }
+    }
+    function jetonYaz(t) {
+        try { localStorage.setItem(JETON_ANAHTARI, t); } catch (_) {}
+    }
+    function jetonSil() {
+        try { localStorage.removeItem(JETON_ANAHTARI); } catch (_) {}
+    }
+
+    // ── Durum ───────────────────────────────────────────────────────────
+    var kullanici = null;      // {id, kadi} veya null
+    var listelerOnbellek = null;  // liste secim modalini her acilista yeniden cekmemek icin
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  DOM YARDIMCILARI — tum kullanici metni buradan gecer
+    // ══════════════════════════════════════════════════════════════════════
+    function cmEleman(etiket, sinif, metin) {
+        var e = document.createElement(etiket);
+        if (sinif) e.className = sinif;
+        if (metin !== undefined && metin !== null) e.textContent = String(metin);
+        return e;
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  API CAGRILARI
+    // ══════════════════════════════════════════════════════════════════════
+    function api(yol, secenekler) {
+        secenekler = secenekler || {};
+        var basliklar = { 'Content-Type': 'application/json' };
+        var t = jetonAl();
+        if (t && secenekler.kimlik !== false) basliklar['Authorization'] = 'Bearer ' + t;
+
+        return fetch(API + yol, {
+            method: secenekler.yontem || 'GET',
+            headers: basliklar,
+            body: secenekler.govde ? JSON.stringify(secenekler.govde) : undefined,
+        }).then(function (yanit) {
+            return yanit.json().catch(function () { return {}; }).then(function (govde) {
+                if (!yanit.ok) {
+                    var hata = new Error(govde.hata || ('HTTP ' + yanit.status));
+                    hata.kod = yanit.status;
+                    hata.hataKodu = govde.hata;
+                    throw hata;
+                }
+                return govde;
+            });
+        });
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  HESAP SERIDI
+    //  z-index 10002: efekt katmanlari 9996-9999, film-detay lightbox 10000.
+    // ══════════════════════════════════════════════════════════════════════
+    var serit = null, seritMenu = null;
+
+    function seritKur() {
+        if (serit) return;
+        serit = cmEleman('div', 'cm-serit');
+        serit.setAttribute('aria-label', 'Hesap');
+
+        var dugme = cmEleman('button', 'cm-serit-dugme');
+        dugme.type = 'button';
+        serit.appendChild(dugme);
+
+        seritMenu = cmEleman('div', 'cm-serit-menu');
+        seritMenu.style.display = 'none';
+        serit.appendChild(seritMenu);
+
+        dugme.addEventListener('click', function (e) {
+            e.stopPropagation();
+            seritMenu.style.display = seritMenu.style.display === 'none' ? 'block' : 'none';
+        });
+        document.addEventListener('click', function () {
+            if (seritMenu) seritMenu.style.display = 'none';
+        });
+
+        // Şerit normalde body'ye eklenir ve CSS'te `position: fixed` ile
+        // sağ üste yapışır. ANA SAYFADA ise header'ın içine girer — orada
+        // zaten logo ve arama var, şeridin ayrıca yüzen bir kutu olması
+        // karmaşa yaratırdı.
+        //
+        // NEDEN BURADA KONTROL: kullanici.js 10 sayfada yükleniyor; header
+        // yalnızca index.html'de var. Kap varsa header'a, yoksa eski
+        // davranışla body'ye eklenir. Böylece diğer sayfalar etkilenmez.
+        var kap = document.getElementById('cm-header-hesap');
+        if (kap) {
+            kap.appendChild(serit);
+            serit.classList.add('cm-serit-header');
+        } else {
+            document.body.appendChild(serit);
+        }
+
+        seritGuncelle();
+    }
+
+    function seritGuncelle() {
+        if (!serit) return;
+        var dugme = serit.querySelector('.cm-serit-dugme');
+        var menu = seritMenu;
+        menu.innerHTML = '';
+
+        if (kullanici) {
+            // Emoji yerine dolu SVG ikon. ikonlar.js yuklenmemis olabilir
+            // (bu dosya tek basina da calisir) — o durumda yalnizca ad kalir.
+            dugme.textContent = '';
+            if (window.CMIkon) {
+                dugme.innerHTML = CMIkon.html('kullanici', 16) + ' ';
+            }
+            dugme.appendChild(document.createTextNode(kullanici.kadi));
+            dugme.classList.add('cm-girisli');
+
+            // ── Pro rozeti (12 Ekim 2026) ──────────────────────────────
+            // Kullanici adinin yanindaki isaret. Rozet secimi pro.html'de;
+            // pro-uygula.js GameLabyPro.rozet() ile sunar. Pro degilse
+            // hicbir sey eklenmez.
+            //
+            // ⚠️ ÇİZGİ SVG, EMOJİ DEĞİL. Emoji her işletim sisteminde farklı
+            // çiziliyor ve sitenin çizgi dilini tutmuyordu; kullanıcı haklı
+            // olarak "berbat" dedi (12 Ekim 2026). Rozetler artık 24×24
+            // viewBox çizgi ikonlar — currentColor ile tema aksanını alır.
+            if (window.GameLabyPro && window.GameLabyPro.proMu()) {
+                var rozetId = window.GameLabyPro.rozet();
+                var rz = rozetSvgOlustur(rozetId);
+                if (rz) dugme.appendChild(rz);
+                // ── Ad parlamasi (12 Ekim 2026) ──────────────────────────
+                // Secilen rozetin RENGI adin parlamasinda da kullanilir:
+                // sari efekt -> yildiz ikonu ikisi de sari parlar.
+                rozetShaderYaz(dugme, rozetId);
+            } else {
+                dugme.classList.remove('cm-pro-isim');
+            }
+
+            menu.appendChild(menuSatiri('Listelerim', 'hesap.html?sekme=listelerim'));
+            menu.appendChild(menuSatiri('Keşfet', 'kesfet.html'));
+            menu.appendChild(menuSatiri('GameLaby Pro ✦', 'pro.html'));
+
+            var cik = cmEleman('button', 'cm-menu-cikis', 'Çıkış Yap');
+            cik.type = 'button';
+            cik.addEventListener('click', function (e) {
+                e.stopPropagation();
+                cikisYap();
+            });
+            menu.appendChild(cik);
+        } else {
+            dugme.textContent = 'Giriş Yap';
+            dugme.classList.remove('cm-girisli');
+
+            menu.appendChild(menuSatiri('Giriş Yap', 'hesap.html?sekme=giris'));
+            menu.appendChild(menuSatiri('Kayıt Ol', 'hesap.html?sekme=kayit'));
+            menu.appendChild(menuSatiri('Keşfet', 'kesfet.html'));
+        }
+    }
+
+    function menuSatiri(metin, adres) {
+        var a = cmEleman('a', 'cm-menu-satir', metin);
+        a.href = adres;
+        return a;
+    }
+
+    // ── Rozet: TEK KAYNAK rozet.js ──────────────────────────────────────────
+    // Ikon yollari + renkler artik orada tanimli (Rozet.YOLLAR/RENKLER).
+    // Eski kopyalar KALDIRILDI (12 Ekim 2026) — uc ayri tanim birbirinden
+    // sapiyordu. rozet.js yuklenmemisse (tek basina test) sessizce atla.
+    function rozetSvgOlustur(rozetId) {
+        if (window.Rozet && typeof window.Rozet.svg === 'function') {
+            return window.Rozet.svg(rozetId, 14);
+        }
+        return null;
+    }
+
+    // ── Rozet rengi -> ad parlamasi ────────────────────────────────────────
+    // Dugmeye --rz-renk / --rz-isik yazilir; CSS nefes animasyonu bunlari
+    // okur. Rozet yoksa parlayan isim de yok.
+    function rozetShaderYaz(dugme, rozetId) {
+        var renk = (window.Rozet && window.Rozet.RENKLER) ?
+            window.Rozet.RENKLER[rozetId] : null;
+        if (!renk) return;
+        dugme.classList.add('cm-pro-isim');
+        dugme.style.setProperty('--rz-renk', renk[0]);
+        dugme.style.setProperty('--rz-isik', renk[1]);
+    }
+
+    function cikisYap() {
+        jetonSil();
+        kullanici = null;
+        listelerOnbellek = null;
+        // Cikis: Pro bayragi GERCEKTEN silinir (baska hesap acinca kalinti
+        // kalmasin). Sunucu `false` donunce degil, YALNIZCA burada silinir.
+        proBayraginiTemizle();
+        seritGuncelle();
+        // Film detay sayfasindaki "Listeye Ekle" butonunu guncelle
+        filmAksiyonGuncelle();
+        kullaniciDegistiBildir();
+        // Hesap sayfasindaysak sekmeyi yenile
+        if (typeof window.cmHesapYenile === 'function') window.cmHesapYenile();
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  KUCUK BILDIRIM (toast)
+    // ══════════════════════════════════════════════════════════════════════
+    function bildir(metin, tur) {
+        var k = cmEleman('div', 'cm-toast' + (tur ? ' cm-toast-' + tur : ''), metin);
+        document.body.appendChild(k);
+        requestAnimationFrame(function () { k.classList.add('acik'); });
+        setTimeout(function () {
+            k.classList.remove('acik');
+            setTimeout(function () { if (k.parentNode) k.parentNode.removeChild(k); }, 300);
+        }, 2600);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  LISTE SECIM MODALI
+    //  Kalip oyun-detay.js:244-276 buyut() fonksiyonundan alindi:
+    //  body'ye ekle -> rAF ile .acik -> ESC/dis tikla kapat -> 300ms sonra sil
+    // ══════════════════════════════════════════════════════════════════════
+    var modalAcik = null;
+
+    function modalKapat() {
+        if (!modalAcik) return;
+        var k = modalAcik;
+        modalAcik = null;
+        k.classList.remove('acik');
+        // Alt bar geri gelsin (modal acilirken gizlenmisti)
+        document.body.classList.remove('cm-modal-acik');
+        setTimeout(function () { if (k.parentNode) k.parentNode.removeChild(k); }, 300);
+        document.removeEventListener('keydown', escKapat);
+    }
+
+    function escKapat(e) {
+        if (e.key === 'Escape') modalKapat();
+    }
+
+    // filmId: eklenecek film, filmAd: baslikta gosterilecek ad
+    function listeSecimAc(filmId, filmAd) {
+        if (!kullanici) {
+            bildir('Listeye eklemek için giriş yapmalısın', 'uyari');
+            setTimeout(function () {
+                window.location.href = 'hesap.html?sekme=giris&don=' +
+                    encodeURIComponent(location.pathname.split('/').pop() + location.search);
+            }, 900);
+            return;
+        }
+
+        var katman = cmEleman('div', 'cm-modal');
+        katman.setAttribute('role', 'dialog');
+
+        var kutu = cmEleman('div', 'cm-modal-kutu');
+
+        kutu.appendChild(cmEleman('h3', 'cm-modal-baslik', 'Listeye Ekle'));
+        var alt = cmEleman('p', 'cm-modal-alt', filmAd || '');
+        kutu.appendChild(alt);
+
+        var listeKap = cmEleman('div', 'cm-modal-liste');
+        listeKap.appendChild(cmEleman('p', 'cm-yukleniyor', 'Yükleniyor…'));
+        kutu.appendChild(listeKap);
+
+        var kapat = cmEleman('button', 'cm-modal-kapat');
+        if (window.CMIkon) kapat.innerHTML = CMIkon.html('capraz', 16);
+        else kapat.textContent = '✕';   // ikon seti yoksa eski davranis
+        kapat.type = 'button';
+        kapat.setAttribute('aria-label', 'Kapat');
+        kapat.addEventListener('click', modalKapat);
+        kutu.appendChild(kapat);
+
+        katman.appendChild(kutu);
+        katman.addEventListener('click', function (e) {
+            if (e.target === katman) modalKapat();
+        });
+        document.addEventListener('keydown', escKapat);
+
+        document.body.appendChild(katman);
+        modalAcik = katman;
+        // Alt bar modal acikken gizlenir (CSS kurali bu sinifa bagli)
+        document.body.classList.add('cm-modal-acik');
+        requestAnimationFrame(function () { katman.classList.add('acik'); });
+
+        listeleriYukle(listeKap, filmId);
+    }
+
+    function listeleriYukle(kap, filmId) {
+        kap.innerHTML = '';
+
+        var islem = listelerOnbellek
+            ? Promise.resolve({ listeler: listelerOnbellek })
+            : api('/api/listelerim');
+
+        islem.then(function (sonuc) {
+            var listeler = (sonuc.listeler || []).filter(function (l) { return l; });
+            listelerOnbellek = listeler;
+            kap.innerHTML = '';
+
+            if (!listeler.length) {
+                kap.appendChild(cmEleman('p', 'cm-bos', 'Henüz listen yok. Aşağıdan oluştur.'));
+            }
+
+            listeler.forEach(function (l) {
+                var satir = cmEleman('button', 'cm-liste-satir');
+                satir.type = 'button';
+
+                var ad = cmEleman('span', 'cm-liste-ad', l.ad);
+                satir.appendChild(ad);
+
+                var sag = cmEleman('span', 'cm-liste-sag');
+                if (l.gizli) sag.appendChild(cmEleman('span', 'cm-rozet', 'gizli'));
+                sag.appendChild(cmFilmSayisi(l.film_sayisi));
+                satir.appendChild(sag);
+
+                satir.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    filmeEkle(l.id, filmId, satir);
+                });
+
+                kap.appendChild(satir);
+            });
+
+            // Yeni liste olusturma formu
+            var yeniKap = cmEleman('div', 'cm-yeni-liste');
+            var giris = cmEleman('input', 'cm-girdi');
+            giris.type = 'text';
+            giris.placeholder = 'Yeni liste adı…';
+            giris.maxLength = 120;
+            yeniKap.appendChild(giris);
+
+            var ekle = cmEleman('button', 'cm-kucuk-buton', 'Oluştur');
+            ekle.type = 'button';
+            ekle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                yeniListeOlustur(giris.value, kap, filmId, giris);
+            });
+            yeniKap.appendChild(ekle);
+
+            giris.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    yeniListeOlustur(giris.value, kap, filmId, giris);
+                }
+            });
+
+            kap.appendChild(yeniKap);
+        }).catch(function (e) {
+            kap.innerHTML = '';
+            kap.appendChild(cmEleman('p', 'cm-hata', 'Listeler yüklenemedi: ' + (e.message || '')));
+        });
+    }
+
+    function cmFilmSayisi(n) {
+        return cmEleman('span', 'cm-sayi', (n || 0) + ' oyun');
+    }
+
+    function filmeEkle(listeId, filmId, satir) {
+        satir.disabled = true;
+        api('/api/listeler/' + listeId + '/filmler', {
+            yontem: 'POST',
+            govde: { film_id: filmId },
+        }).then(function () {
+            bildir('Listeye eklendi', 'basari');
+            listelerOnbellek = null;   // sayilar degisti
+            modalKapat();
+            filmAksiyonGuncelle();
+        }).catch(function (e) {
+            satir.disabled = false;
+            if (e.hataKodu === 'film_zaten_listede') {
+                bildir('Bu oyun zaten listede', 'uyari');
+            } else if (e.kod === 401) {
+                bildir('Oturum süresi doldu, tekrar giriş yap', 'uyari');
+                cikisYap();
+            } else {
+                bildir('Eklenemedi: ' + (e.message || ''), 'hata');
+            }
+        });
+    }
+
+    function yeniListeOlustur(ad, kap, filmId, giris) {
+        ad = (ad || '').trim();
+        if (!ad) { bildir('Liste adı boş olamaz', 'uyari'); return; }
+
+        giris.disabled = true;
+        api('/api/listeler', { yontem: 'POST', govde: { ad: ad, gizli: false } })
+            .then(function (sonuc) {
+                listelerOnbellek = null;
+                giris.value = '';
+                giris.disabled = false;
+                bildir('"' + ad + '" oluşturuldu', 'basari');
+                // Yeni liste acildi: oyunu dogrudan ona ekle
+                if (filmId && sonuc.liste) {
+                    filmeEkle(sonuc.liste.id, filmId, kap);
+                } else {
+                    listeleriYukle(kap, filmId);
+                }
+            })
+            .catch(function (e) {
+                giris.disabled = false;
+                var mesajlar = {
+                    liste_siniri: 'Liste sınırına ulaştın (50)',
+                    ad_uzun: 'Liste adı çok uzun (en fazla 120 karakter)',
+                };
+                bildir(mesajlar[e.hataKodu] || ('Oluşturulamadı: ' + (e.message || '')), 'hata');
+            });
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  FILM KARTLARINDAKI "+" BUTONU
+    //  kartlar.js tarafindan uretilen butonlara baglanir.
+    // ══════════════════════════════════════════════════════════════════════
+    // ══════════════════════════════════════════════════════════════════════
+    //  UZUN BASMA MENUSU — karta basili tutunca acilir
+    //
+    //  Kullanici istegi: "oyunların uzerindeki ekleme ikonunu kaldiralim,
+    //  kaba duruyor. Isteyen afise uzun tiklayarak secenekler menusu acsin
+    //  ve ordan listeye ekleyebilsin."
+    //
+    //  NEDEN UZUN BASMA: Kart kosesindeki "＋" dugmesi her afisin uzerinde
+    //  duruyordu ve gorseli kirletiyordu. Uzun basma, gorsel alani temiz
+    //  tutar; islem isteyene gorunur.
+    //
+    //  NASIL CALISIR:
+    //    - Dokunmatik: 500ms basili tutunca menu acilir. Parmak kaydirirsa
+    //      (10px'den fazla) iptal edilir — boylece sayfayi kaydirirken
+    //      yanlislikla menu acilmaz.
+    //    - Fare (masaustu): sag tik ile de acilir; ayrica 500ms basili
+    //      tutma yine calisir (kullanici isterse).
+    //
+    //  ERISILEBILIRLIK: Menuye klavye ile erisilemez cunku odaklanabilir
+    //  bir tetikleyici yok. Bu bilincli bir odun: kullanici gorsel sade-
+    //  lik istedi. Masaustunde sag tik alternatifi var; mobilde ekran
+    //  okuyucular icin kartin kendisi zaten film detayina goturur.
+    // ══════════════════════════════════════════════════════════════════════
+
+    var UZUN_BASMA_MS = 500;   // basili tutma suresi
+    var KAYDIRMA_TOLERANS = 10; // bu kadar px kayarsa iptal (sayfa kaydirma)
+
+    var basmaZamanlayici = null;
+    var baslangicX = 0, baslangicY = 0;
+    var acikMenu = null;
+
+    function menuKapat() {
+        if (acikMenu && acikMenu.parentNode) acikMenu.parentNode.removeChild(acikMenu);
+        acikMenu = null;
+    }
+
+    function menuAc(kart, x, y) {
+        menuKapat();
+
+        var filmId = kart.getAttribute('data-film-id');
+        var filmAd = kart.getAttribute('data-film-ad') || '';
+        if (!filmId) return;
+
+        var menu = cmEleman('div', 'cm-menu');
+        menu.setAttribute('role', 'menu');
+
+        var baslik = cmEleman('div', 'cm-menu-baslik', filmAd);
+        menu.appendChild(baslik);
+
+        var ekle = cmEleman('button', 'cm-menu-oge', '＋  Listeye ekle');
+        ekle.type = 'button';
+        ekle.setAttribute('role', 'menuitem');
+        ekle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            menuKapat();
+            listeSecimAc(filmId, filmAd);
+        });
+        menu.appendChild(ekle);
+
+        var detay = cmEleman('a', 'cm-menu-oge', '▶  Oyunu aç');
+        detay.href = 'oyun-detay.html?id=' + encodeURIComponent(filmId);
+        detay.setAttribute('role', 'menuitem');
+        menu.appendChild(detay);
+
+        document.body.appendChild(menu);
+        acikMenu = menu;
+
+        // Konum: dokunulan noktanin yaninda, ekran disina tasmadan
+        var mw = menu.offsetWidth, mh = menu.offsetHeight;
+        var sol = Math.min(x, window.innerWidth - mw - 8);
+        var ust = Math.min(y, window.innerHeight - mh - 8);
+        menu.style.left = Math.max(8, sol) + 'px';
+        menu.style.top = Math.max(8, ust) + 'px';
+    }
+
+    // Kartlara uzun basma davranisi baglar. Yalnizca bir kez baglanir
+    // (data-ub-bagli isareti ile).
+    function uzunBasmaBagla(kap) {
+        var kok = kap || document;
+        // `.movie-card` (ızgara kartları) ve `.satir` (liste içi film satırları)
+        // birlikte bağlanır. Liste satırları `data-film-id` taşır (listeler.html)
+        // → sağ tık / uzun basma menüsü onlarda da çalışır (7 Ekim 2026).
+        var kartlar = kok.querySelectorAll(
+            '.movie-card:not([data-ub-bagli]), .satir:not([data-ub-bagli])');
+
+        Array.prototype.forEach.call(kartlar, function (kart) {
+            kart.dataset.ubBagli = '1';
+
+            kart.addEventListener('touchstart', function (e) {
+                var d = e.touches[0];
+                baslangicX = d.clientX;
+                baslangicY = d.clientY;
+
+                basmaZamanlayici = setTimeout(function () {
+                    basmaZamanlayici = null;
+                    // Menu acildi: kartin varsayilan tiklamasini engellemek
+                    // icin kisa bir kilit kur (touchend'de temizlenir)
+                    kart.dataset.ubAcildi = '1';
+                    menuAc(kart, baslangicX, baslangicY);
+                }, UZUN_BASMA_MS);
+            }, { passive: true });
+
+            kart.addEventListener('touchmove', function (e) {
+                if (!basmaZamanlayici) return;
+                var d = e.touches[0];
+                if (Math.abs(d.clientX - baslangicX) > KAYDIRMA_TOLERANS ||
+                    Math.abs(d.clientY - baslangicY) > KAYDIRMA_TOLERANS) {
+                    clearTimeout(basmaZamanlayici);
+                    basmaZamanlayici = null;
+                }
+            }, { passive: true });
+
+            kart.addEventListener('touchend', function (e) {
+                if (basmaZamanlayici) {
+                    clearTimeout(basmaZamanlayici);
+                    basmaZamanlayici = null;
+                }
+                // Menu acildiysa karta "tiklandi" olayini yut
+                if (kart.dataset.ubAcildi === '1') {
+                    e.preventDefault();
+                    kart.dataset.ubAcildi = '';
+                }
+            });
+
+            kart.addEventListener('touchcancel', function () {
+                if (basmaZamanlayici) {
+                    clearTimeout(basmaZamanlayici);
+                    basmaZamanlayici = null;
+                }
+                kart.dataset.ubAcildi = '';
+            });
+
+            // Masaustu: sag tik ile ayni menu
+            kart.addEventListener('contextmenu', function (e) {
+                e.preventDefault();
+                menuAc(kart, e.clientX, e.clientY);
+            });
+        });
+    }
+
+    // Menu disina dokununca / baska yere tiklayinca kapat
+    document.addEventListener('touchstart', function (e) {
+        if (acikMenu && !acikMenu.contains(e.target)) menuKapat();
+    }, { passive: true });
+
+    document.addEventListener('click', function (e) {
+        if (acikMenu && !acikMenu.contains(e.target)) menuKapat();
+    });
+
+    document.addEventListener('scroll', function () {
+        if (acikMenu) menuKapat();
+    }, { passive: true });
+
+    // Geriye uyumluluk: eski cagrilar artik uzun basma baglar.
+    // (kartlar.js "kartButonlariniBagla" adiyla cagiriyor.)
+    function kartButonlariniBagla(kap) {
+        uzunBasmaBagla(kap);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  KULLANICI DEGISIM KANCASI
+    //
+    // NEDEN GEREKLI: kullanici bilgisi ASENKRON geliyor (/api/ben, satir ~600).
+    // Sayfa acilirken once `kullanici = null` olur, arayuz "Giris Yap" der;
+    // yanit gelince kullanici dolar. Kendi arayuzunu kuran sayfalar (orn.
+    // dehliz-puan.js) bu ani KACIRIR: bir kez cizip kalirlar ve giris yapmis
+    // kullaniciya hala "giris yapmalisin" gosterirler.
+    //
+    // Bu kanca sayesinde ilgili modul kayit olur ve kullanici bilgisi
+    // degistiginde kendini yeniden cizer. filmAksiyonGuncelle() zaten bu
+    // deseni kullaniyordu; digerleri icin genel bir yol eklendi.
+    // ══════════════════════════════════════════════════════════════════════
+    var kullaniciDinleyiciler = [];
+
+    function kullaniciDegistiBildir() {
+        for (var i = 0; i < kullaniciDinleyiciler.length; i++) {
+            try { kullaniciDinleyiciler[i](kullanici); } catch (e) {}
+        }
+    }
+
+    function kullaniciDinle(fn) {
+        if (typeof fn !== 'function') return;
+        kullaniciDinleyiciler.push(fn);
+        // Kayit aninda mevcut durumu HEMEN bildir: ilk cizim de kacmasin.
+        try { fn(kullanici); } catch (e) {}
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  FILM DETAY SAYFASI AKSIYONU
+    // ══════════════════════════════════════════════════════════════════════
+    function filmAksiyonGuncelle() {
+        var kap = document.getElementById('cm-film-aksiyon');
+        if (!kap) return;
+        kap.innerHTML = '';
+
+        var params = new URLSearchParams(location.search);
+        var filmId = params.get('id');
+        if (!filmId) return;
+
+        // Sayfadaki baslik elemaninin GERCEK id'si "film-adi". Ilk surumde
+        // yanlislikla "film-baslik" yazilmisti; buton yine olusuyordu ama
+        // listede film adi bos gorunurdu.
+        var filmAd = '';
+        var baslik = document.getElementById('film-adi');
+        if (baslik) filmAd = (baslik.textContent || '').trim();
+        // Baslik henuz yuklenmediyse ("Film Bilgisi Yukleniyor...") film
+        // verisinden adi al — boylece modal dogru adi gosterir.
+        if ((!filmAd || /yükleniyor/i.test(filmAd)) && typeof FILM_KUTUPHANESI !== 'undefined') {
+            var kayit = FILM_KUTUPHANESI.find(function (f) { return f.id === filmId; });
+            if (kayit) filmAd = kayit.ad;
+        }
+
+        var dugme = cmEleman('button', 'cm-buton', '＋  Listeye Ekle');
+        dugme.type = 'button';
+        dugme.addEventListener('click', function () {
+            listeSecimAc(filmId, filmAd);
+        });
+        kap.appendChild(dugme);
+
+        // ── "Oyuncu Notları" — birincil butonun SİMETRİĞİ ────────────────
+        // Kullanıcı istegi: "yorum da listeye ekle butonunun yanında olsun
+        // ama simetrik olması lazım." Stil .cm-buton-ikincil'de; ikisi aynı
+        // yükseklik ve dolguda, yalnızca renkleri farklı.
+        //
+        // Sayfada DEĞİL, yorumlara KAYDIRIR. Mobilde yorumlar alt sıraya
+        // düştüğü için (sağ sütun alta iner) kaydırma tek doğru davranış.
+        var notlar = cmEleman('button', 'cm-buton-ikincil');
+        notlar.type = 'button';
+        notlar.appendChild(document.createTextNode('Oyun Notları'));
+        notlar.appendChild(cmEleman('span', 'cm-buton-sayi', ''));
+        notlar.title = 'Bu oyuna bırakılan notlara git';
+        notlar.addEventListener('click', function () {
+            var hedef = document.getElementById('yorum-alani');
+            if (!hedef) return;
+            hedef.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // Kaydırma bitince yazma alanına odaklan: kullanıcı butona
+            // bastıysa muhtemelen not bırakmak istiyor. Kısa gecikme
+            // şart — kaydırma sürerken odaklanmak zıplamaya yol açar.
+            var ta = hedef.querySelector('textarea');
+            if (ta) setTimeout(function () { ta.focus({ preventScroll: true }); }, 450);
+        });
+        kap.appendChild(notlar);
+
+        // Buton üzerindeki yorum sayısını güncel tut. Yorumlar ayrı bir
+        // uçtan geldiği için ilk çizimde sayı yok; dehliz-puan.js sayıyı
+        // öğrenince bu olayı tetikler (bkz. orada yorumSayisiBildir).
+        kap._notlarDugmesi = notlar;
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  BASLATMA
+    // ══════════════════════════════════════════════════════════════════════
+    // Dokunmatik cihaz tespiti.
+    //
+    // NEDEN JS ile: CSS'teki "@media (hover: none)" kurali cogu telefonda
+    // dogru calisir, ama bazi ortamlarda (masaustu tarayicinin dokunmatik
+    // modu, bazi WebView'ler, masaustu Chrome'un mobil taklidi) eslesmez —
+    // test sirasinda opacity:0 kaldigini gorduk ve buton gorunmez olurdu.
+    // Beden burada bir kez tespit edilip <html> etiketine sinif olarak
+    // yazilir; CSS bu sinifi da hedefler. Iki katmanli garanti.
+    function dokunmatikMi() {
+        try {
+            if (navigator.maxTouchPoints > 0) return true;
+            if (window.matchMedia && window.matchMedia('(hover: none)').matches) return true;
+            if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+        } catch (_) {}
+        return false;
+    }
+
+    function dokunmatikSinifi() {
+        if (dokunmatikMi()) {
+            document.documentElement.classList.add('cm-dokunmatik');
+        }
+    }
+
+    function basla() {
+        dokunmatikSinifi();
+        seritKur();
+        filmAksiyonGuncelle();
+        kartButonlariniBagla();
+
+        // Jetonu dogrula (tek istek). Gecersizse sessizce temizle.
+        if (jetonAl()) {
+            api('/api/ben').then(function (sonuc) {
+                kullanici = sonuc.kullanici || null;
+                listelerOnbellek = null;
+                proBayraginiYaz(kullanici);
+                seritGuncelle();
+                filmAksiyonGuncelle();
+                kullaniciDegistiBildir();
+            }).catch(function (e) {
+                if (e.kod === 401) { jetonSil(); proBayraginiTemizle(); }
+                kullanici = null;
+                seritGuncelle();
+                kullaniciDegistiBildir();
+            });
+        }
+        // ⚠️ JETON YOKKEN BAYRAĞA DOKUNMA (12 Ekim 2026, testte yakalandı):
+        // önce burada `proBayraginiYaz(null)` çağrılıyordu ve giriş
+        // yapmamış kullanıcının yerel Pro bayrağını SİLİYORDU — demo/ödeme
+        // akışıyla açılan Pro, sayfa yenilenince kayboluyordu. Doğru
+        // davranış: yalnızca OTURUM SONLANDIĞINDA (401 / çıkış) temizle.
+    }
+
+    // ── Pro bayragi ───────────────────────────────────────────────────────
+    // SUNUCUDAN gelen pro durumu localStorage'a yazilir; pro-tema.js,
+    // pro-uygula.js ve gunluk-bilgi.js bunu okur. Boylece Pro uye hangi
+    // sayfaya giderse gitsin ozellikleri acik kalir.
+    //
+    // ══════════════════════════════════════════════════════════════════════
+    // ⚠️ SUNUCU TEK GERCEK KAYNAK (25 Ekim 2026 — DEGISTI)
+    // ══════════════════════════════════════════════════════════════════════
+    // ONCEKI KURAL "sunucu false derse yerel secime DOKUNMA" idi. O kural
+    // pro.html'deki DEMO dugmesini korumak icin vardi (dugme yerel olarak
+    // Pro aciyordu). Demo dugmesi KALDIRILDI: artik Pro yalnizca sunucudan
+    // gelir. Dolayisiyla eski kural zararli hale geldi — demo ile Pro acmis
+    // herkesin bayragı sonsuza kadar kalirdi.
+    //
+    // YENI KURAL: sunucu ne derse o. `pro: false` ise bayrak SILINIR.
+    // Giris yapmamis ziyaretcide bu fonksiyon CAGRILMAZ (bkz. basla()),
+    // yani Pro olmayan anonim kullanici etkilenmez.
+    //
+    // Bu hala bir ISTEMCI KOPYASI: elle '1' yazan biri temayi acabilir.
+    // Odeme eklenince Pro'ya bagli GERCEK yetkiler sunucuda dogrulanmali —
+    // robot kotasi bunun ornegi (DB'den okunur, istemciyi takmaz).
+    function proBayraginiYaz(kul) {
+        try {
+            var yonetici = !!(kul && kul.yonetici);
+            if (yonetici) localStorage.setItem('gamelaby_yonetici', '1');
+            else localStorage.removeItem('gamelaby_yonetici');
+
+            var onizlemeAcik = yonetici && localStorage.getItem('gamelaby_onizleme') !== '0';
+
+            if ((kul && kul.pro) || onizlemeAcik) {
+                localStorage.setItem('gamelaby_pro', '1');
+            } else {
+                localStorage.removeItem('gamelaby_pro');
+            }
+
+            if (kul && kul.rozet && kul.rozet !== 'yok') {
+                localStorage.setItem('gamelaby_rozet', kul.rozet);
+            }
+        } catch (_) {}
+    }
+
+    // Cikis/yetkisiz otorumda cagrilir: bayragi gercekten temizle.
+    function proBayraginiTemizle() {
+        try {
+            localStorage.removeItem('gamelaby_yonetici');
+            localStorage.removeItem('gamelaby_pro');
+        } catch (_) {}
+    }
+
+    // Sayfa kendi script'iyle kart urettikten SONRA da butonlar baglanmali.
+    // MutationObserver ile yeni eklenen kartlar yakalanir.
+    function degisiklikIzle() {
+        if (!('MutationObserver' in window)) return;
+        var zaman = null;
+        var izleyici = new MutationObserver(function () {
+            if (zaman) clearTimeout(zaman);
+            zaman = setTimeout(function () { kartButonlariniBagla(); }, 120);
+        });
+        izleyici.observe(document.body, { childList: true, subtree: true });
+    }
+
+    // Disariya acilan arayuz (hesap.html ve kartlar.js kullanir)
+    window.CM = {
+        api: api,
+        cmEleman: cmEleman,
+        bildir: bildir,
+        listeSecimAc: listeSecimAc,
+        kartButonlariniBagla: kartButonlariniBagla,
+        listeOnbellegiSil: function () { listelerOnbellek = null; },
+        kullaniciAl: function () { return kullanici; },
+        jetonaSahip: function () { return !!jetonAl(); },
+        // Giris/kayit sonrasi kullaniciyi burada tanit. NEDEN gerekli:
+        // hesap.html formu dogrudan API'ye istek atiyor, kullanici.js'in
+        // kendi /api/ben dogrulamasindan gecmiyor. Bu cagri olmadan serit
+        // "Giris Yap" yazmaya devam ediyordu (gercek hata, test yakaladi).
+        kullaniciAyarla: function (k) {
+            kullanici = k || null;
+            listelerOnbellek = null;
+            if (kullanici) proBayraginiYaz(kullanici);
+            seritGuncelle();
+            filmAksiyonGuncelle();
+            kullaniciDegistiBildir();
+        },
+        // Kendi arayuzunu kuran moduller icin (orn. dehliz-puan.js).
+        // Kayit aninda mevcut durum hemen bildirilir, sonra her
+        // degisiklikte tekrar cagrilir.
+        kullaniciDinle: kullaniciDinle,
+        cikisYap: cikisYap,
+        seritGuncelle: seritGuncelle,
+        filmAksiyonGuncelle: filmAksiyonGuncelle,
+        API: API,
+    };
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  ALT BAR (mobil gezinme cubugu) — Letterboxd tarzi
+    //
+    //  Kullanici istegi: "letterboxd'da oldugu gibi asagiya bir bar yapalim,
+    //  bu barda ikonlar olsun ve asagiya kaydirma ile bu bar kaymasin, hep
+    //  asagidaki yerini korusun."
+    //
+    //  NEDEN BURADA: kullanici.js ZATEN her sayfaya yukleniyor (10 sayfa).
+    //  Cubugu buraya koymak, her HTML dosyasina ayri ayri eklemekten cok
+    //  daha az riskli ve bakimi tek yerden yapilir. Ortak header olmadigi
+    //  icin arayuzu bu dosya kendisi olusturuyor (hesap seridi gibi).
+    //
+    //  GORUNURLUK: Yalnizca mobilde (900px alti). Masaustunde gizlenir —
+    //  orada zaten ust menu var ve bar ekranin altini gereksiz kaplar.
+    //  Gizleme CSS ile yapilir (mobil.css), JS ile degil.
+    //
+    //  KONUM: position: fixed; bottom: 0 — kaydirma ile KAYMAZ. z-index
+    //  10001: hesap seridi 10002, efekt katmanlari 9996-9999, lightbox
+    //  10000. Bar, lightbox'in ustunde kalmali ki modal acikken de erisim
+    //  devam etsin; hesap seridinin altinda kalir.
+    //
+    //  ERISILEBILIRLIK: <nav> + aria-label, aktif sayfa aria-current="page"
+    //  ile isaretlenir. Ikonlar SVG'dir (harici bagimlilik yok).
+    // ══════════════════════════════════════════════════════════════════════
+
+    var altBar = null;
+
+    // Ikonlar: 24x24 SVG, currentColor ile renklenir.
+    // NEDEN SVG: emoji her cihazda farkli gorunur ve hizali durmaz;
+    // ikon fontu ise harici dosya indirmeyi gerektirir.
+    function ikon(yol) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '22');
+        svg.setAttribute('height', '22');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.9');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        var p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', yol);
+        svg.appendChild(p);
+        return svg;
+    }
+
+    // Menu ogeleri: etiket + hedef sayfa + ikon yolu
+    // Kullanici istegi (16 Eylul): "bardaki kesif kismini sil ve sira soyle
+    // olsun: ana sayfa, oyunlar, yonetmenler, oyuncular, turler, hesap."
+    // Kesfet sekmesi kaldirildi (sayfa duruyor, yalnizca bardan cikti).
+    // Yonetmenler ve Oyuncular eklendi — boylece ana sayfadaki "Yaraticilar"
+    // kutusuna (mobilde gizlendi) gerek kalmadi.
+    var BAR_OGELERI = [
+        { ad: 'Ana Sayfa', sayfa: 'index.html',
+          yol: 'M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5' },
+        { ad: 'Oyunlar', sayfa: 'tumoyunlar.html',
+          yol: 'M4 5h16v14H4zM4 9h16M9 9v10' },
+        { ad: 'Geliştiriciler', sayfa: 'gelistiriciler.html',
+          yol: 'M4 4h16v12H4zM8 20h8M12 16v4M9 8l4 2.5L9 13z' },
+        { ad: 'Oyuncular', sayfa: 'yayincilar.html',
+          yol: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c0-2.9 3.1-5 7-5s7 2.1 7 5M17 11.5a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.2-2.4-5.4' },
+        { ad: 'Kategoriler', sayfa: 'kategoriler.html',
+          yol: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+        { ad: 'Hesap', sayfa: 'hesap.html',
+          yol: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5' },
+        // Pro sekmesi (12 Ekim 2026): hesap bir sola kaydi, Pro en saga
+        // geldi. Tac ikonu — ucretsiz/pro farkini bardan hissettirir.
+        { ad: 'Pro', sayfa: 'pro.html', pro: true,
+          yol: 'M3 8l4 3.5L12 5l5 6.5L21 8l-1.5 10h-15zM4 21h16' },
+    ];
+
+    // Sayfa eslesmesi: hangi HTML dosyasi hangi sekmeyi "aktif" yapar?
+    function aktifSayfa() {
+        var dosya = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+        if (dosya === '') dosya = 'index.html';
+
+        // Profil sayfasi Hesap sekmesinin altinda sayilir
+        if (dosya === 'profil.html') return 'hesap.html';
+        // Film detay sayfasi Oyunlar altinda sayilir
+        if (dosya === 'oyun-detay.html') return 'tumoyunlar.html';
+        // Liste goruntuleme de Oyunlar altinda (paylasilan liste bir arşiv)
+        if (dosya === 'liste.html') return 'tumoyunlar.html';
+        // Kesfet sayfasi bardan kaldirildi ama sayfa duruyor; oraya
+        // dogrudan gidilirse hicbir sekme aktif gorunmez (dogru davranis).
+
+        return dosya;
+    }
+
+    function altBarKur() {
+        if (altBar) return;
+        // Ayni sayfada iki kez cagrilirsa ikinci cubuk eklenmesin
+        if (document.querySelector('.cm-altbar')) return;
+
+        altBar = document.createElement('nav');
+        altBar.className = 'cm-altbar';
+        altBar.setAttribute('aria-label', 'Alt gezinme');
+
+        var aktif = aktifSayfa();
+
+        BAR_OGELERI.forEach(function (oge) {
+            var a = document.createElement('a');
+            a.className = 'cm-altbar-oge' + (oge.pro ? ' cm-altbar-pro' : '');
+            a.href = oge.sayfa;
+
+            // Aktif sayfa vurgusu hem renkle hem aria-current ile verilir
+            // pro.html de bardaki Pro sekmesinin altinda sayilir
+            if (oge.sayfa === aktif || (oge.pro && aktif === 'pro.html')) {
+                a.classList.add('cm-altbar-aktif');
+                a.setAttribute('aria-current', 'page');
+            }
+
+            a.appendChild(ikon(oge.yol));
+
+            var etiket = document.createElement('span');
+            etiket.textContent = oge.ad;
+            a.appendChild(etiket);
+
+            altBar.appendChild(a);
+        });
+
+        document.body.appendChild(altBar);
+    }
+
+    function hazir() {
+        basla();
+        degisiklikIzle();
+        altBarKur();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', hazir);
+    } else {
+        hazir();
+    }
+})();

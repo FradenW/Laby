@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GameLaby | Küratörlü Listeler</title>
+    <meta name="description" content="GameLaby küratörlü film listeleri: Metacritic zirvesi, Oscar kazananları ve adayları, en çok ödüllü oyunlar. Kütüphaneye film eklendikçe listeler kendiliğinden büyür.">
+    <link rel="canonical" href="https://gamelaby.onrender.com/listeler.html">
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        body { background-color: var(--zemin, #061310); color: #f0f3f6; margin: 0; padding: 0; }
+        .kap { max-width: 1100px; margin: 0 auto; padding: 34px 20px 70px; }
+
+        .geri { display: inline-block; margin-bottom: 22px; color: var(--aksan);
+                text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+        .geri:hover { color: var(--aksan-2); }
+
+        h1 { font-size: 1.9rem; margin: 0 0 8px; letter-spacing: -0.5px;
+             display: flex; align-items: center; gap: 10px; }
+        .alt { color: #8b949e; font-size: 0.92rem; margin: 0 0 30px; line-height: 1.55; }
+
+        /* ══ Liste kartları ══ */
+        .izgara { display: grid; gap: 16px;
+                  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+
+        .kart { display: block; background: #161b22; border: 1px solid #21262d;
+                border-radius: 10px; overflow: hidden; text-decoration: none;
+                transition: border-color .2s, transform .15s; }
+        .kart:hover { border-color: var(--aksan); transform: translateY(-3px); }
+
+        /* 2x2 kapak kolajı. Kare oran hücreler fazla kırpmaz. */
+        /* Kapak kolajı — 4 kapak, FARKLI BOYUTLARDA (index.html ile aynı).
+           Kullanıcı isteği: "biraz daha farklı bir boyutta olsun; her kutu
+           aynı boyutta olunca göze çarpıyor."
+
+           Asimetrik düzen: solda bir BÜYÜK kapak (tam yükseklik), sağda
+           üst üste iki KÜÇÜK. Kart "kapak duvarı" değil, seçilmiş bir
+           kompozisyon gibi durur. */
+        .kapak { position: relative; display: grid;
+                 grid-template-columns: 1.55fr 1fr; grid-template-rows: 1fr 1fr;
+                 gap: 2px; aspect-ratio: 4 / 5; background: #0d1117; }
+        /* AFİŞ KIRPILMAZ (bkz. index.html aynı kural): `cover` kapaki
+           hücreye sığdırmak için kırpar ve yakınlaşmış gösterir; `contain`
+           kendi oranında tam gösterir. */
+        .kapak img { width: 100%; height: 100%; object-fit: contain; display: block;
+                     background: #0d1117; }
+        /* Boş kapak karesi HÜCREYİ DOLDURMALI (bkz. index.html aynı kural):
+           `img` 100%×100% alırken `div` hiç ölçü almıyordu ve kolajda
+           eksik/küçük duruyordu. */
+        .kapak .bos-kare {
+            width: 100%;
+            height: 100%;
+            background: #0d1117;
+            box-shadow: inset 0 0 0 1px #161b22;
+            display: block;
+        }
+
+        /* Kolaj yerleşimi SINIFLA verilir — `nth-child` kullanılmaz.
+           SEBEP: kapakta kapaklerin yanında sayı rozeti (span) da var;
+           `nth-child` onu da sayar ve yerleşim kayar. Ayrıntı:
+           bkz. index.html aynı kural. */
+        .kapak > .kolaj-1 { grid-row: 1 / 3; grid-column: 1; }
+        .kapak > .kolaj-2 { grid-column: 2; grid-row: 1; }
+        .kapak > .kolaj-3 { grid-column: 2; grid-row: 2; }
+        .kapak > .kolaj-fazla { display: none; }
+
+        .sayi { position: absolute; top: 8px; right: 8px; padding: 3px 9px;
+                font-size: .72rem; font-weight: 700; color: #0d1117;
+                background: #d9a441; border-radius: 20px;
+                box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+
+        .bilgi { padding: 11px 12px 13px; }
+        .bilgi h3 { margin: 0 0 4px; font-size: .92rem; color: #f0f3f6;
+                    line-height: 1.3; }
+        .bilgi p { margin: 0; font-size: .75rem; color: #6e7681; line-height: 1.45; }
+
+        /* ══ Tek liste görünümü ══ */
+        .liste-bas { margin-bottom: 26px; padding-bottom: 16px;
+                     border-bottom: 1px solid #21262d; }
+        .liste-bas h1 { font-size: 2rem; margin-bottom: 6px; }
+        .liste-bas .aciklama { color: #8b949e; font-size: .94rem;
+                               margin: 0 0 4px; line-height: 1.55; }
+        .liste-bas .adet { color: var(--aksan); font-size: .85rem; font-weight: 600; }
+
+        /* Film satırları: kapak + ad + yıl + Metacritic. Küratörlü listeler
+           SIRALI olduğu için başta numara gösterilir — "zirve" hissi.
+
+           İKİ SÜTUN: kullanıcı "oyunlar teker teker aşağıya uzanıyor,
+           onları İKİŞER İKİŞER yapalım; 1-2 yan yada, 3-4 altta"
+           dedi. Grid otomatik akışı tam bunu yapar: 1 ve 2 üst satıra,
+           3 ve 4 alt satıra — soldan sağa, sonra aşağı.
+
+           NEDEN 2 SABİT (auto-fit değil): sıralı bir "zirve" listesinde
+           sütun sayısı ekrana göre değişirse numaralar zıplar ve okuma
+           sırası belirsizleşir. Sabit 2 sütun, numaralandırmayı net
+           tutar. Mobilde de 2 sütun kalır (kullanıcı isteği 4 Ekim 2026).
+
+           ⚠️ `1fr` DEĞİL `minmax(0, 1fr)` (4 Ekim 2026): `1fr` aslında
+           `minmax(auto, 1fr)` demektir ve alt sınır `auto` = sütunun
+           MİN-CONTENT genişliği. Film adı/meta `nowrap` olduğu için sütunlar
+           metne göre şişip (ölçüldü: 408px + 466px = 884px) 362px'lik
+           kapsayıcıdan TAŞIYORDU. Mobilde ikinci sütun ekranın dışında
+           kalınca liste "tek sütun" gibi görünüyordu — kullanıcının
+           bildirdiği sorun buydu. `minmax(0, 1fr)` alt sınırı 0 yapar. */
+        .oyunlar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 10px;
+        }
+
+        .satir { display: flex; align-items: center; gap: 14px; padding: 10px 14px;
+                 background: #161b22; border: 1px solid #21262d; border-radius: 9px;
+                 text-decoration: none; color: inherit;
+                 transition: border-color .2s, background .2s; }
+        .satir:hover { border-color: var(--aksan); background: #1a2129; }
+
+        .sira { min-width: 30px; font-size: 1.05rem; font-weight: 800;
+                color: #6e7681; text-align: right; flex-shrink: 0; }
+        .satir:hover .sira { color: var(--aksan); }
+
+        .mini-afis { width: 46px; height: 68px; object-fit: cover;
+                     border-radius: 5px; background: #21262d; flex-shrink: 0; }
+
+        .satir-bilgi { min-width: 0; flex: 1; }
+        /* ⚠️ BAŞLIK ARTIK SARAR (18 Ekim 2026 — kullanıcı: "listeler dörtlü
+           olmuş ama isimleri tam değil, 'Lord of the...' olmuş; tüm
+           dehlizlerdeki kapakler gibi olsun, sığsın"). ÖNCEKİ: `nowrap` +
+           ellipsis → 4 sütunda (267px) uzun adlar kesiliyordu. ŞİMDİ: en
+           fazla 2 satır sarar; kelimeler ortadan bölünmez. */
+        /* ⚠️ KIRPMA KALDIRILDI (23 Ekim 2026 — kullanıcı: "film isimleri
+           her yerde TAM olmalı"). Geçmiş: nowrap+ellipsis → 2 satır → 3
+           satır. Her eşik bir sonrakine yetmedi; kırpma çözüm değildi.
+           ŞİMDİ: ad kaç satır sürerse sürsün TAM görünür. `-webkit-box`
+           + line-clamp kaldırıldı; yalnız satır kırma kuralları kaldı.
+           Hiza bozulmaz: `.oyunlar` ızgarası `align-items: start` ve her
+           kart kendi yüksekliğini alır (bkz. aşağıdaki `align-self`). */
+        .satir-ad { font-size: .9rem; font-weight: 700; color: #f0f3f6;
+                    line-height: 1.25;
+                    white-space: normal; overflow-wrap: break-word; word-break: normal; }
+        .satir-meta { font-size: .78rem; color: #8b949e; margin-top: 3px; }
+        .puan { color: #f5c518; font-weight: 700; }
+
+        /* ══ DİKEY POSTER KARTI (18 Ekim 2026 — kullanıcı) ═════════════════
+           "Kapakten bahsediyorum; kapakte zaten bir şey görünmüyor. Tüm
+           dehlizlerdeki kapakler gibi yap, sığsın."
+           ÖNCEKİ: satır düzeni (46×68 mini kapak + sağda metin). 4 sütunda
+           sütun 267px'e düşünce kapak minicik kalıyordu.
+           ŞİMDİ: Tüm Oyunlar ile AYNI dil — kapak ÜSTTE tam genişlik
+           (2:3 oran), altında ad. Sıra numarası kapakin köşesinde rozet. */
+        html[data-pro-izgara] .oyunlar .satir {
+            position: relative;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        html[data-pro-izgara] .oyunlar .satir .mini-afis {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 2 / 3;
+            object-fit: contain;
+            border-radius: 0;
+            background: #0d1117;
+        }
+        html[data-pro-izgara] .oyunlar .satir .sira {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            min-width: 0;
+            padding: 2px 9px;
+            border-radius: 20px;
+            font-size: .78rem;
+            text-align: center;
+            background: rgba(12, 17, 22, .82);
+            color: #e6edf3;
+            backdrop-filter: blur(4px);
+        }
+        html[data-pro-izgara] .oyunlar .satir .satir-bilgi { padding: 9px 10px 11px; }
+        html[data-pro-izgara] .oyunlar .satir .satir-ad { font-size: .88rem; }
+        /* 4 sütunda meta 3 satıra yayılıyordu; yalnız Metacritic + oy kalsın. */
+        html[data-pro-izgara] .oyunlar .satir .satir-meta { font-size: .72rem; margin-top: 4px; }
+
+        .yukleniyor { padding: 50px 20px; text-align: center; color: #8b949e; }
+        .bos { padding: 50px 20px; text-align: center; color: #8b949e;
+               border: 1px dashed #30363d; border-radius: 10px; }
+
+        /* ══ MOBİL: DİKEY KART (4 Ekim 2026) ═══════════════════════════════
+           Liste mobilde de 2 sütun (kullanıcı isteği). Ama 176px'lik sütunda
+           YATAY satır düzeni (numara + kapak + metin) metne yalnızca ~70px
+           bırakıyordu; "Francis Ford Coppola" dört satıra bölünüyor,
+           başlıklar "The Go…" diye kesiliyordu — ölçüldü ve ekran görüntüsüyle
+           doğrulandı.
+
+           ÇÖZÜM: mobilde kart DİKEY olur — kapak üstte tam genişlik, ad ve
+           künye altta. Sıra numarası kapakin köşesine rozet olarak taşınır
+           ("zirve" hissi korunur). Masaüstü yatay düzeni DEĞİŞMEZ. */
+        @media (max-width: 640px) {
+            .kap { padding: 26px 14px 50px; }
+            h1 { font-size: 1.45rem; }
+            .liste-bas h1 { font-size: 1.5rem; }
+            .izgara { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+
+            .oyunlar { gap: 8px; }
+            .satir { position: relative; flex-direction: column;
+                     align-items: stretch; gap: 0; padding: 0;
+                     overflow: hidden; }
+            .satir .mini-afis { width: 100%; height: auto;
+                                aspect-ratio: 2 / 3; border-radius: 0; }
+            .sira { position: absolute; top: 6px; left: 6px; min-width: 0;
+                    padding: 2px 7px; border-radius: 20px;
+                    font-size: .74rem; text-align: center;
+                    background: rgba(12,17,22,.82); color: #c9d1d9; }
+            .satir-bilgi { padding: 8px 9px 10px; }
+            .satir-ad { font-size: .8rem; }
+            .satir-meta { font-size: .68rem; margin-top: 3px; }
+
+            /* ⚠️ MOBİLDE META GİZLENİR (17 Ekim 2026 — kullanıcı kararı:
+               "4 sütun + dikey kart"). Telefonda 4 sütunda sütun ~85px kalır;
+               "Metacritic 9,3 · 3,2M oy · Christopher Nolan" beş satıra yayılıp
+               kartı okunamaz yapıyordu (ekran görüntüsüyle doğrulandı).
+               Dikey kartta kapak üstte tam genişlik, altında YALNIZCA ad.
+               Yıl/Metacritic/oy/geliştirici masaüstünde görünmeye devam eder. */
+            .satir-meta { display: none; }
+            /* ⚠️ KELİME ORTADAN BÖLÜNMESİN (17 Ekim 2026): global
+               `overflow-wrap: anywhere` (mobil.css) 85px sütunda uzun
+               kelimeleri harf harf kırıyordu — ekran görüntüsünde
+               "Redempti/on", "Schindl/ers". `break-word` yalnızca kelime
+               sığmazsa kırar.
+               ⚠️ SATIR SINIRI YOK (23 Ekim 2026): line-clamp: 3 kaldırıldı.
+               Kullanıcı adların HER YERDE tam görünmesini istiyor; 390px'te
+               3 satır "The Lord of the Rings: The Return of the…" için
+               yetmiyordu. Ad artık kaç satır sürüyorsa görünür. */
+            .satir-ad {
+                white-space: normal;
+                overflow-wrap: break-word;
+                word-break: normal;
+                line-height: 1.25;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="oyun-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <link rel="stylesheet" href="ikonlar.css">
+    <link rel="stylesheet" href="dehliz-robot.css">
+<script src="oy-bicim.js"></script>
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body class="sayfa-listeler">
+
+<div class="kap">
+    <a class="geri" href="index.html">← Ana Sayfa</a>
+
+    <!-- İki görünümden biri JS tarafından açılır:
+           id YOKSA  -> liste kartları ızgarası
+           id VARSA  -> tek listenin film listesi -->
+    <div id="izgara-gorunum">
+        <h1><span data-ikon="kitaplik" data-ikon-boyut="26"></span>Küratörlü Listeler</h1>
+        <p class="alt">
+            Oyun tarihinin öne çıkanları. Bu listeler SABİT DEĞİL — kütüphaneye
+            film eklendikçe kendiliğinden büyürler. Kimse elle güncellemez.
+        </p>
+        <div class="izgara" id="izgara"></div>
+    </div>
+
+    <div id="tek-gorunum" style="display:none;">
+        <div class="liste-bas" id="liste-bas"></div>
+        <div class="oyunlar" id="oyunlar"></div>
+    </div>
+</div>
+
+<script src="veriler-liste.js" defer></script>
+<!-- Ödül verisi: "Oscar Kazananlar" kuralı buna dayanıyor -->
+<script src="veriler-odul.js" defer></script>
+<script src="afis-kuyruk.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="listeler-kurator.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script>
+// listeler.html — Küratörlü listeler
+//
+// İKİ MOD (tek sayfa):
+//   ?id=YOK   -> tüm listelerin kart ızgarası
+//   ?id=VAR   -> o listenin oyunları, sıralı ve numaralı
+//
+// NEDEN TEK SAYFA: iki ayrı dosya (listeler.html + liste-detay.html)
+// neredeyse aynı CSS'i taşırdı. Tek sayfada iki görünüm daha az tekrar.
+//
+// GÜVENLİK: liste adı/açıklaması BİZDEN gelir (küratörlü), kullanıcıdan
+// değil. Yine de textContent kullanılıyor — alışkanlık.
+
+document.addEventListener('DOMContentLoaded', function () {
+    var izgara = document.getElementById('izgara');
+    var izgaraGorunum = document.getElementById('izgara-gorunum');
+    var tekGorunum = document.getElementById('tek-gorunum');
+    var listeBas = document.getElementById('liste-bas');
+    var filmlerKap = document.getElementById('oyunlar');
+
+    if (typeof ListelerKurator === 'undefined') {
+        izgara.innerHTML = '';
+        var h = document.createElement('p');
+        h.className = 'bos';
+        h.textContent = 'Liste verisi yüklenemedi.';
+        izgara.appendChild(h);
+        return;
+    }
+
+    function el(etiket, sinif, metin) {
+        var e = document.createElement(etiket);
+        if (sinif) e.className = sinif;
+        if (metin !== undefined && metin !== null) e.textContent = String(metin);
+        return e;
+    }
+
+    // `konum`: kolajdaki sıra (1..3) — CSS yerleşimi bu sınıftan alır.
+    function afis(film, konum) {
+        var ek = konum ? ' kolaj-' + konum : '';
+        if (!film || !film.afis) return el('div', 'bos-kare' + ek);
+        var img = el('img');
+        img.className = ('mini-afis' + ek).trim();
+        img.alt = film.ad || '';
+        img.loading = 'lazy';
+        // Yedek bağlama src'den ÖNCE (afis-kuyruk.js notu)
+        if (window.afisYedekBagla) window.afisYedekBagla(img, film.ad, film.yil);
+        img.src = film.afis;
+        return img;
+    }
+
+    // ── MOD 1: ızgara ────────────────────────────────────────────────────
+    function izgarayiCiz() {
+        izgaraGorunum.style.display = '';
+        tekGorunum.style.display = 'none';
+
+        // 3 kapak kapaki — kolaj düzeni 3'lü (bkz. yukarıdaki .kapak notu)
+        var listeler = ListelerKurator.hepsi(3).filter(function (l) { return l.sayi > 0; });
+
+        if (!listeler.length) {
+            izgara.appendChild(el('p', 'bos', 'Henüz gösterilecek liste yok.'));
+            return;
+        }
+
+        listeler.forEach(function (l) {
+            var a = el('a', 'kart');
+            a.href = 'listeler.html?id=' + encodeURIComponent(l.id);
+
+            var kapak = el('div', 'kapak');
+            // 3'lü asimetrik kolaj (bkz. yukarıdaki .kapak notu).
+            // `i + 1` = kolaj sırası.
+            for (var i = 0; i < 3; i++) kapak.appendChild(afis(l.kapaklar[i], i + 1));
+            kapak.appendChild(el('span', 'sayi', l.sayi));
+            a.appendChild(kapak);
+
+            // AÇIKLAMA GERİ EKLENDİ (16 Ekim 2026). Önce sıkışıklık yüzünden
+            // kaldırılmıştı; kart ızgarası pro'dan bağımsız 2 sütuna alınıp
+            // kartlar ferahlayınca geri konuldu (kullanıcı isteği: "sığıyorsa
+            // ve yanlış kesme olmuyorsa açıklamaları geri ekleyebilirsin").
+            var bilgi = el('div', 'bilgi');
+            bilgi.appendChild(el('h3', null, l.ad));
+            bilgi.appendChild(el('p', null, l.aciklama));
+            a.appendChild(bilgi);
+
+            izgara.appendChild(a);
+        });
+    }
+
+    // ── MOD 2: tek liste ─────────────────────────────────────────────────
+    function tekListeCiz(id) {
+        var l = ListelerKurator.oyunlar(id);
+
+        if (!l) {
+            izgaraGorunum.style.display = '';
+            tekGorunum.style.display = 'none';
+            izgarayiCiz();
+            return;
+        }
+
+        izgaraGorunum.style.display = 'none';
+        tekGorunum.style.display = '';
+
+        document.title = 'GameLaby | ' + l.ad;
+
+        listeBas.appendChild(el('h1', null, l.ad));
+        // ⚠️ AÇIKLAMA KALDIRILDI (16 Ekim 2026 — kullanıcı: "tek açıklama
+        // uzun olduğu için çok uzun bir sütun olmuş, kelimeler yanlış
+        // kesiliyor"; kullanıcı silinmesini istedi). Yalnızca başlık + adet.
+        listeBas.appendChild(el('p', 'adet',
+            l.oyunlar.length + ' oyun'));
+
+        l.oyunlar.forEach(function (f, i) {
+            var a = el('a', 'satir');
+            a.href = 'oyun-detay.html?id=' + encodeURIComponent(f.id);
+            // Sağ tık / uzun basma menüsü için (kullanici.js): kart oyunu
+            // tanıyabilsin diye id + ad taşınır. Diğer kart kategorileri gibi.
+            a.setAttribute('data-film-id', f.id);
+            a.setAttribute('data-film-ad', f.ad || '');
+
+            // Sıra numarası: küratörlü listeler SIRALI. "Zirve" listesinde
+            // 1. sırada olmak bilgi taşır; numarasız liste bunu kaybederdi.
+            a.appendChild(el('div', 'sira', i + 1));
+            a.appendChild(afis(f, 'mini-afis'));
+
+            var bilgi = el('div', 'satir-bilgi');
+            bilgi.appendChild(el('div', 'satir-ad', f.ad));
+
+            var meta = el('div', 'satir-meta');
+            if (f.yil) meta.appendChild(document.createTextNode(f.yil));
+            if (f.imdb) {
+                if (f.yil) meta.appendChild(document.createTextNode('  ·  '));
+                // Metacritic puanı + oy sayısı (17 Ekim 2026)
+                var oyStr = (window.OyBicim && window.OyBicim.oy(f.imdb_oy));
+                var p = el('span', 'puan', 'Metacritic ' + f.imdb + (oyStr ? ' · ' + oyStr + ' oy' : ''));
+                meta.appendChild(p);
+            }
+            if (f.yonetmen_adi) {
+                meta.appendChild(document.createTextNode('  ·  ' + f.yonetmen_adi));
+            }
+            bilgi.appendChild(meta);
+            a.appendChild(bilgi);
+
+            filmlerKap.appendChild(a);
+        });
+
+        // ⚠️ SAĞ TIK / UZUN BASMA MENÜSÜ (7 Ekim 2026). Liste satırları
+        // `data-film-id` taşır ama `kullanici.js` bunları KENDİLİĞİNDEN
+        // bağlamaz (izgara kartları `.movie-card` üzerinden bağlanıyordu).
+        // Çizimden SONRA bağla. `kullanici.js` `defer` ile yükleniyor;
+        // gecikmeli olabilir → kısa bir yeniden-deneme kancası kur.
+        baglaSatirlar();
+    }
+
+    function baglaSatirlar() {
+        var kap = document.getElementById('oyunlar') || document;
+        if (window.CM && typeof window.CM.kartButonlariniBagla === 'function') {
+            window.CM.kartButonlariniBagla(kap);
+        } else {
+            setTimeout(baglaSatirlar, 120);   // kullanici.js henüz hazır değil
+        }
+    }
+
+    var id = new URLSearchParams(location.search).get('id');
+    if (id) tekListeCiz(id); else izgarayiCiz();
+});
+</script>
+<script src="basa-don.js" defer></script>
+
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

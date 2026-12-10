@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.25" y2="1">
+<stop offset="0" stop-color="#231a33"/><stop offset="1" stop-color="#08060f"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.5" r="0.62">
+<stop offset="0" stop-color="#b9a6ff" stop-opacity="0.30"/>
+<stop offset="1" stop-color="#b9a6ff" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.76">
+<stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+</radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#z)"/>
+<rect width="600" height="800" fill="url(#h)"/>
+<path d="M300 300 C240 262 168 258 132 272 L132 500 C168 486 240 490 300 528 Z"
+      fill="#b9a6ff" opacity="0.90"/>
+<path d="M300 300 C360 262 432 258 468 272 L468 500 C432 486 360 490 300 528 Z"
+      fill="#b9a6ff" opacity="0.70"/>
+<path d="M300 300 L300 528" stroke="#04060a" stroke-width="7" opacity="0.55"/>
+<g stroke="#04060a" stroke-width="6" stroke-linecap="round" opacity="0.32">
+<line x1="176" y1="320" x2="262" y2="332"/><line x1="176" y1="352" x2="262" y2="364"/>
+<line x1="176" y1="384" x2="240" y2="394"/>
+<line x1="338" y1="332" x2="424" y2="320"/><line x1="338" y1="364" x2="424" y2="352"/>
+</g>
+<path d="M300 176 L312 214 L352 216 L320 240 L331 278 L300 256 L269 278 L280 240 L248 216 L288 214 Z"
+      fill="#b9a6ff" opacity="0.95"/>
+<rect width="600" height="800" fill="url(#v)"/>
+</svg>

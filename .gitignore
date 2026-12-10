@@ -1,0 +1,14 @@
+# Arac / gecici / ekran goruntusu dosyalari
+_*
+gamelaby/_*
+_portal_dist/
+
+# Sirlar ve yerel veritabani
+.env
+gamelaby/.env
+gamelaby/gamelaby-yerel-db.json
+
+# Bagimliliklar ve loglar
+node_modules/
+gamelaby/node_modules/
+*.log

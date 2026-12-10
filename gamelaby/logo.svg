@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="CineLaby">
+  <title>CineLaby — sinema makarası ve labirent</title>
+
+  <!--
+    CineLaby LOGOSU — sinema + labirent
+
+    TASARIM FIKRI:
+      Dis halka bir FILM MAKARASI. Icindeki kivrilan cizgi bir LABIRENT
+      (dehliz). Gobege dogru daralan spiral, "makaranin icine dusuyorsun"
+      hissi verir — sitenin adi da bu: sinema + labirent.
+
+    NEDEN TEK RENK + `currentColor`:
+      Logo hem koyu header'da hem favicon olarak kullanilacak. Sabit renk
+      gomersek koyu zeminde kaybolurdu. Tum cizgiler `currentColor` kullanir;
+      rengi CSS verir (header'da mavi, favicon'da altin).
+
+    NEDEN CIZGI STILI (dolu degil):
+      Sitenin ikon seti (ikonlar.js) dolu SVG kullanir AMA logo farkli bir
+      is: 24px favicon boyutunda dolu bir labirent lekeye donusur. Esit
+      kalinlikta cizgiler kucukte de okunur.
+
+    GEOMETRI (elle hesaplandi):
+      Merkez (32,32). Spiral, yarim turdan buyuk yaylarla (320 derece)
+      icerleyerek doner; her yayin ardindan RADYAL bir gecis bir sonraki
+      halkaya baglanir. Bosluklar (gap) labirentin "yolu"dur.
+
+      Giris: dis halkanin 340 derecesinden baslar, 20 yaricapina iner.
+      Yol:   20 -> 11 -> merkez. Her adimda yaricao kuculur.
+  -->
+
+  <g fill="none" stroke="currentColor" stroke-width="3"
+     stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Dis halka: film makarasinin cemberi -->
+    <circle cx="32" cy="32" r="28"/>
+
+    <!-- Labirent yolu: dis halkadan merkeze inen spiral.
+         Her `A` komutu bir halka yayi, her `L` komutu halkalar arasi
+         radyal gecistir. -->
+    <path d="M 58.3 22.4
+             L 50.8 25.2
+             A 20 20 0 1 1 42 14.7
+             L 37.5 22.5
+             A 11 11 0 1 1 30.1 21.2
+             L 31.3 28.1"/>
+
+    <!-- Merkez: labirentin sonu / makara gobegi -->
+    <circle cx="32" cy="32" r="2.4" fill="currentColor" stroke="none"/>
+  </g>
+</svg>

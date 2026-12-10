@@ -1,0 +1,636 @@
+/* kullanici.css — Hesap seridi, liste modali ve MOBIL UYUM katmani
+   --------------------------------------------------------------------------
+   7 sayfaya eklenir. Sayfalarin KENDI <style> blogundan SONRA yuklenmeli;
+   boylece asagidaki mobil kurallar sayfa ici kurallari ezebilir.
+
+   z-index duzeni (mevcut katmanlarla cakismamali):
+     9996  .tarama-cizgisi
+     9997  body::after   (vignette)
+     9998  body::before  (film greni)
+     9999  sabit arama cubugu / arama sonuclari
+    10000  .kare-buyutme  (film-detay lightbox)
+    10002  .cm-serit      <- hesap seridi
+    10003  .cm-modal      <- liste secim modali
+    10100  .cm-toast      <- bildirim
+   -------------------------------------------------------------------------- */
+
+/* ==========================================================================
+   0) İMLEC — okunacak metinde "yazma imleci" ÇIKMASIN
+   ==========================================================================
+
+   KULLANICI GERİ BİLDİRİMİ (23 Eylül 2026):
+     "sitedeki bir yere yönlendirmeyen tüm yazılar tıklanabilir halde. Sanki
+      yazı yazıcakmışız gibi çubuk çıkıyor yazıya tıkladığımızda bu bir hata."
+   Netleştirme: "Yazının üzerine gelince yazma imleci (I) çıkıyor → kullanıcı
+   'buraya yazabilirim' sanıyor."
+
+   SEBEP: Tarayıcılar <p>, <h1>, <span> gibi metin öğelerinde varsayılan
+   olarak `cursor: text` (yazma imleci) gösterir. Bu, sayfa DÜZENLENEBİLİR
+   olduğunda anlamlıdır; okunacak bir sitede yanıltıcıdır — kullanıcı
+   tıklayıp yazabileceğini sanıyor.
+
+   ÇÖZÜM: Metin öğelerinde imleç `default` (ok) olur. Ama ÜÇ ŞEY korunur:
+
+     1) SEÇİLEBİLİRLİK: `user-select` ELLENMEZ. Kullanıcı metni fareyle
+        seçip kopyalayabilmeli — imleç değişikliği bunu engellemez.
+        (Yanlış "çözüm" user-select:none olurdu; kopyalamayı da bozardı.)
+
+     2) GİRİŞ ALANLARI: input/textarea hâlâ `cursor: text` gösterir —
+        oraya gerçekten yazılır. Aşağıdaki kural onları kapsamaz.
+
+     3) TIKLANABİLİRLER: a, button ve [role=button] `pointer` (el) gösterir.
+        Bu zaten tarayıcı varsayılanıdır; burada AÇIKÇA yazılıyor çünkü
+        aşağıdaki geniş kural onları da "default" yapabilirdi.
+
+   NEDEN `body` ALTINDA GENİŞ SEÇİCİ: sorun tüm sayfalarda ve tüm metin
+   öğelerinde var. Tek tek sınıf listelemek yerine kapsayıcı düzeyinde
+   çözülüyor. Film detaydaki ödül adları (.odul-ad), yorum metinleri
+   (.yorum-metin), özetler — hepsi bu kuralla düzelir.
+
+   İLK DENEME BAŞARISIZ OLDU (23 Eylül 2026):
+     `body { cursor: default }` yazıldı — miras yoluyla çocuklara geçmesi
+     bekleniyordu. Kullanıcı ekran görüntüsü gönderdi: metin üzerinde
+     HÂLÂ yazma imleci çıkıyordu.
+
+   SEBEP: Tarayıcı, İÇİNDE METİN BULUNAN öğelere yazma imleci uygular ve
+   bu davranış `body`'den miras alınan değeri YER. Yani ebeveyne yazmak
+   yetmiyor; kuralın HER ÖĞEYE doğrudan uygulanması gerekiyor.
+
+   ÇÖZÜM: `*` (evrensel seçici). Böylece her öğe kendi `cursor` değerini
+   alır; hiçbiri tarayıcı varsayılanına düşmez. Ardından üç istisna
+   AÇIKÇA geri verilir (aşağıda).
+
+   NOT: `cursor` MİRAS ALINAN bir özelliktir ama tarayıcının metin
+   öğelerine uyguladığı varsayılan, mirası geçersiz kılar. Bu yüzden
+   `*` şart — "ebeveyne yazmak yeter" varsayımı yanlıştı. */
+* {
+    cursor: default;
+}
+
+/* 1) Gerçekten yazı yazılan yerler: yazma imleci KORUNUR.
+   `select` burada YOK — açılır liste yazma alanı değil, orada yazma
+   imleci yanıltıcı olur (aşağıda pointer veriliyor). */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+textarea,
+[contenteditable="true"] {
+    cursor: text;
+}
+
+/* 2) Tıklanabilirler: el imleci.
+   `a` etiketi `.tag` gibi link görünümlü öğeleri de kapsar. */
+a,
+button,
+select,
+summary,
+label[for],
+[role="button"],
+[onclick],
+input[type="checkbox"],
+input[type="radio"],
+input[type="submit"],
+input[type="button"],
+input[type="reset"] {
+    cursor: pointer;
+}
+
+/* 3) Devre dışı butonlar: el imleci yanıltıcı olur */
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[role="button"][aria-disabled="true"] {
+    cursor: default;
+}
+
+/* ==========================================================================
+   1) HESAP SERIDI
+   ========================================================================== */
+.cm-serit {
+    position: fixed;
+    top: 8px;
+    right: 10px;
+    z-index: 10002;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ── Header içindeki şerit (yalnızca ana sayfa) ────────────────────────
+   kullanici.js, ana sayfada şeridi header'ın sağ bölgesine taşır
+   (bkz. seritKur). Orada `fixed` konum YANLIŞ olurdu: header zaten
+   sabit ve ortalanmış; şerit onun akışında durmalı.
+
+   NEDEN `position: static !important`: `.cm-serit` kuralı yukarıda
+   `fixed` veriyor ve aynı özgüllükte. Sonra gelen kural kazansa da
+   burada niyeti AÇIKÇA belirtmek için !important kullanılıyor —
+   ileride biri yukarıdaki kuralı değiştirirse bu bozulmasın. */
+.cm-serit.cm-serit-header {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    z-index: auto !important;
+}
+
+/* Menü, header içinde de doğru hizalanmalı: şeridin sağ altına açılır */
+.cm-serit.cm-serit-header .cm-serit-menu {
+    top: calc(100% + 6px);
+    right: 0;
+}
+
+.cm-serit-dugme {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #c9d1d9;
+    background: rgba(13, 17, 23, 0.82);
+    border: 1px solid #30363d;
+    border-radius: 20px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: color .2s, border-color .2s, background .2s;
+}
+.cm-serit-dugme:hover {
+    color: var(--aksan);
+    border-color: var(--aksan);
+    background: rgba(13, 17, 23, 0.95);
+}
+.cm-serit-dugme.cm-girisli {
+    color: var(--aksan);
+    border-color: rgba(var(--aksan-rgb), 0.5);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PRO KULLANICI ADI PARLAMASI (12 Ekim 2026)
+   --------------------------------------------------------------------------
+   Kullanici istegi ("batches"): ucretsiz ad duz durur; Pro uye adi,
+   sectigi ROZETIN rengiyle parlar. Sari efekt -> yildiz ikonu gibi:
+   rozet ikonu ile ad yazisinin rengi/isigi AYNI ton olmali ki "birbirine
+   ait" gorunsun. Degerleri JS verir (kullanici.js: rozetShaderYaz):
+   --rz-renk (yazi), --rz-isik (parlama).
+
+   Efekt DILI: sitenin neon nefesiyle aynidir (hala yumusak nefes, tiklama
+   YOK) — ama filtre KULLANMAZ; yalnizca text-shadow gecisi yapar (mobilde
+   de ucuz). Pro degilse bu sinif hic eklenmez, davranis degismez.
+   ══════════════════════════════════════════════════════════════════════════ */
+.cm-serit-dugme.cm-pro-isim {
+    font-weight: 800;
+    color: var(--rz-renk, #e8c660);
+    border-color: var(--rz-isik, rgba(217, 164, 65, 0.55));
+    animation: cmProIsimNefes 3.6s ease-in-out infinite;
+}
+@keyframes cmProIsimNefes {
+    0%, 100% {
+        text-shadow: 0 0 6px var(--rz-isik, rgba(217, 164, 65, 0.5));
+    }
+    50% {
+        text-shadow: 0 0 16px var(--rz-isik, rgba(217, 164, 65, 0.9)),
+                     0 0 30px var(--rz-isik, rgba(217, 164, 65, 0.4));
+    }
+}
+.cm-serit-dugme.cm-pro-isim .cm-rozet {
+    color: var(--rz-renk, #e8c660);
+    filter: drop-shadow(0 0 6px var(--rz-isik, rgba(217, 164, 65, 0.65)));
+}
+
+.cm-serit-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 180px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+}
+
+.cm-menu-satir {
+    display: block;
+    padding: 11px 16px;
+    color: #c9d1d9;
+    text-decoration: none;
+    font-size: 0.88rem;
+    transition: background .15s, color .15s;
+}
+.cm-menu-satir:hover {
+    background: #21262d;
+    color: var(--aksan);
+}
+
+.cm-menu-cikis {
+    display: block;
+    width: 100%;
+    padding: 11px 16px;
+    text-align: left;
+    font-size: 0.88rem;
+    font-family: inherit;
+    color: #ff7b72;
+    background: none;
+    border: none;
+    border-top: 1px solid #21262d;
+    cursor: pointer;
+    transition: background .15s;
+}
+.cm-menu-cikis:hover { background: #21262d; }
+
+/* ==========================================================================
+   2) LISTE SECIM MODALI
+   ========================================================================== */
+.cm-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10003;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 8, 12, 0.78);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity .28s ease;
+}
+.cm-modal.acik { opacity: 1; }
+
+.cm-modal-kutu {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    max-height: 82vh;
+    overflow-y: auto;
+    padding: 24px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    transform: translateY(14px) scale(.97);
+    transition: transform .28s cubic-bezier(.2, .8, .3, 1);
+}
+.cm-modal.acik .cm-modal-kutu { transform: translateY(0) scale(1); }
+
+.cm-modal-baslik {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+    color: #f0f3f6;
+}
+.cm-modal-alt {
+    margin: 0 0 18px;
+    font-size: 0.85rem;
+    color: #8b949e;
+}
+
+.cm-modal-kapat {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+    color: #8b949e;
+    background: none;
+    border: 1px solid #30363d;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: color .2s, border-color .2s;
+}
+.cm-modal-kapat:hover { color: #f0f3f6; border-color: var(--aksan); }
+
+/* ── Liste satirlari ─────────────────────────────────────────────────── */
+.cm-liste-satir {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;              /* dokunma hedefi */
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    text-align: left;
+    color: #f0f3f6;
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: border-color .18s, background .18s;
+}
+.cm-liste-satir:hover:not(:disabled) {
+    border-color: var(--aksan);
+    background: #161b22;
+}
+.cm-liste-satir:disabled { opacity: .5; cursor: default; }
+
+.cm-liste-ad { font-weight: 600; }
+
+.cm-liste-sag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.cm-sayi {
+    font-size: 0.76rem;
+    color: #8b949e;
+}
+.cm-rozet {
+    padding: 2px 7px;
+    font-size: 0.68rem;
+    color: #d29922;
+    background: rgba(210, 153, 34, 0.12);
+    border: 1px solid rgba(210, 153, 34, 0.35);
+    border-radius: 10px;
+}
+
+/* ── Yeni liste formu ────────────────────────────────────────────────── */
+.cm-yeni-liste {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #21262d;
+}
+
+.cm-girdi {
+    flex: 1;
+    min-height: 42px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: #f0f3f6;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    outline: none;
+}
+.cm-girdi:focus { border-color: var(--aksan); }
+
+.cm-kucuk-buton {
+    min-height: 42px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0d1117;
+    background: var(--aksan);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .18s;
+}
+.cm-kucuk-buton:hover { background: var(--aksan-2); }
+.cm-kucuk-buton:disabled { opacity: .55; cursor: default; }
+
+.cm-bos, .cm-yukleniyor, .cm-hata {
+    margin: 10px 0;
+    font-size: 0.86rem;
+    color: #8b949e;
+    text-align: center;
+}
+.cm-hata { color: #ff7b72; }
+
+/* ==========================================================================
+   3) FILM KARTI "LISTEYE EKLE" BUTONU
+   --------------------------------------------------------------------------
+   Kartlarin uzerine gelince belirir. Dokunmatik cihazlarda hover olmadigi
+   icin HER ZAMAN gorunur (@media hover:none kuralina bakin).
+   ========================================================================== */
+.cm-ekle {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    /* 44x44: dokunma hedefi icin onerilen en kucuk olcu.
+       ONEMLI: box-sizing sart. Varsayilan "content-box" ile 44px genislik
+       + 1px kenarlik = 46px olur; bazi tarayicilar bunu kirpar ve buton
+       kucuk kalir (olcumde 37x37 cikmisti). border-box ile 44x44 sabit. */
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--aksan);
+    background: rgba(13, 17, 23, 0.85);
+    border: 1px solid #30363d;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 3;                   /* oyun-efekt katmaninin ustunde */
+    opacity: 0;
+    transform: scale(.85);
+    transition: opacity .2s, transform .2s, border-color .2s, background .2s;
+    backdrop-filter: blur(6px);
+    -webkit-tap-highlight-color: transparent;
+}
+.movie-card:hover .cm-ekle {
+    opacity: 1;
+    transform: scale(1);
+}
+.cm-ekle:hover {
+    color: var(--aksan-2);
+    border-color: var(--aksan);
+    background: rgba(13, 17, 23, 0.98);
+}
+
+/* Kart sarmalayicisi: butonun konumlanmasi icin gerekli.
+   Kartlar farkli sayfalarda farkli sekilde konumlanmis olabilir; butonu
+   kartin kendisine gore hizaladigimiz icin position:relative sart. */
+.movie-card { position: relative; }
+
+/* Kart linki: mevcut gorunumu BOZMADAN <a>'yi kartin icine yerlestirir.
+   display:contents sayesinde <a> yerlesimde yok sayilir; cocuklari
+   dogrudan .movie-card'in akisina katilir. Boylece kartin flex/block
+   duzeni bire bir ayni kalir. */
+.movie-card-link {
+    display: contents;
+    color: inherit;
+    text-decoration: none;
+}
+
+/* ==========================================================================
+   4) FILM DETAY SAYFASI BUTONU
+   ========================================================================== */
+.cm-buton {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 18px;
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #0d1117;
+    background: var(--aksan);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+}
+.cm-buton:hover { background: var(--aksan-2); transform: translateY(-1px); }
+.cm-buton:active { transform: translateY(0); }
+
+/* ── İkincil buton: "Oyuncu Notları" ──────────────────────────────────
+   Kullanıcı isteği: "yorum da listeye ekle butonunun yanında olsun ama
+   simetrik olması lazım tabi bunların."
+
+   SİMETRİ: birincil butonla AYNI min-height (44px), AYNI dolgu
+   (12px 22px), AYNI yuvarlaklık (8px), AYNI margin-top (18px), AYNI yazı
+   boyutu. Yalnızca renk şeması farklı — birincil dolu mavi, bu çerçeveli.
+   Böylece yan yana tam hizalı dururlar.
+
+   NOT: 1px kenarlık dolguyu 1px artırır; kutuyu tam eşitlemek için
+   dolgu 12px yerine 11px verilir (11+1 = 12). */
+.cm-buton-ikincil {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 18px;
+    padding: 11px 21px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #c9d1d9;
+    background: transparent;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s, transform .15s;
+}
+.cm-buton-ikincil:hover {
+    color: #f0f3f6;
+    border-color: var(--aksan);
+    transform: translateY(-1px);
+}
+.cm-buton-ikincil:active { transform: translateY(0); }
+
+/* Buton içindeki yorum sayısı: "(12)" gibi, biraz soluk */
+.cm-buton-sayi {
+    color: #6e7681;
+    font-weight: normal;
+}
+
+/* ==========================================================================
+   5) BILDIRIM (toast)
+   ========================================================================== */
+.cm-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    z-index: 10100;
+    padding: 13px 22px;
+    font-size: 0.88rem;
+    color: #f0f3f6;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 9px;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.6);
+    transform: translateX(-50%) translateY(20px);
+    opacity: 0;
+    transition: opacity .28s, transform .28s;
+    pointer-events: none;
+    max-width: calc(100vw - 40px);
+    text-align: center;
+}
+.cm-toast.acik { opacity: 1; transform: translateX(-50%) translateY(0); }
+.cm-toast-basari { border-color: rgba(63, 185, 80, 0.5); }
+.cm-toast-uyari { border-color: rgba(210, 153, 34, 0.5); }
+.cm-toast-hata { border-color: rgba(248, 81, 73, 0.5); }
+
+/* ==========================================================================
+   6) MOBIL UYUM
+   --------------------------------------------------------------------------
+   ONEMLI: sayfalarin <style> bloklarinda .movie-card { width: 220px } gibi
+   sabit genislikler var ve mobil media query YOK. index.css:336'daki
+   mevcut media query ise .movies-container/.grid-yapisi secicilerini
+   hedefliyor — bu siniflar hicbir sayfada kullanilmiyor (olu kural).
+   Bu yuzden mobil duzen burada, tek yerden kurulur.
+   ========================================================================== */
+@media (max-width: 768px) {
+    .container { padding: 16px !important; }
+
+    /* Film izgarasi: 2 sutun */
+    .movie-grid,
+    .main-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 14px !important;
+    }
+    .movie-card {
+        width: auto !important;
+        max-width: none !important;
+    }
+    .movie-poster { height: 240px !important; }
+
+    /* Hesap seridi: mobilde biraz kucultup saga yasla */
+    .cm-serit { top: 6px; right: 6px; }
+    .cm-serit-dugme { padding: 6px 11px; font-size: 0.78rem; min-height: 34px; }
+
+    /* Film detay butonu tam genislik */
+    .cm-buton { width: 100%; justify-content: center; }
+
+    /* Modal kenarlardan bosluk */
+    .cm-modal { padding: 14px; }
+    .cm-modal-kutu { padding: 20px; max-height: 86vh; }
+}
+
+@media (max-width: 420px) {
+    /* Cok dar ekran: tek sutun */
+    .movie-grid,
+    .main-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
+    .movie-poster { height: 300px !important; }
+
+    .cm-yeni-liste { flex-direction: column; }
+    .cm-kucuk-buton { width: 100%; }
+}
+
+/* ── Dokunmatik cihazlar: hover yok ──────────────────────────────────────
+   Fare olmayan cihazlarda "hover ile beliren" butonlar erisilemez olur.
+   Bu kural onlari HER ZAMAN gorunur yapar. Ayni sekilde hover'a bagli
+   transform efektleri dokunmatikte "takili" kalir; onlari da kapatiriz.
+
+   IKI KATMAN: hem standart medya sorgusu hem de kullanici.js'in <html>
+   etiketine ekledigi .cm-dokunmatik sinifi. Sebep: medya sorgusu bazi
+   ortamlarda (masaustu tarayicinin dokunmatik modu, bazi WebView'ler)
+   eslesmiyor ve buton gorunmez kaliyordu — testte olculdu.
+   Iki kuraldan biri tutarsa buton gorunur. */
+@media (hover: none), (pointer: coarse) {
+    .cm-ekle {
+        opacity: 1 !important;
+        transform: scale(1) !important;
+    }
+    .movie-card:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+    /* Dokunma hedeflerini buyut */
+    .cm-liste-satir { min-height: 52px; }
+    .tag { padding: 7px 11px !important; }
+}
+
+/* Ayni kurallar, JS tespiti icin (medya sorgusu tutmadiginda devreye girer) */
+html.cm-dokunmatik .cm-ekle {
+    opacity: 1 !important;
+    transform: scale(1) !important;
+}
+html.cm-dokunmatik .movie-card:hover {
+    transform: none !important;
+    box-shadow: none !important;
+}
+html.cm-dokunmatik .cm-liste-satir { min-height: 52px; }
+html.cm-dokunmatik .tag { padding: 7px 11px !important; }
+
+/* ── Hareket azaltma tercihi ─────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .cm-modal,
+    .cm-modal-kutu,
+    .cm-toast,
+    .cm-ekle { transition: none !important; }
+}

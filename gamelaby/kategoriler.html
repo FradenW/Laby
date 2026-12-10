@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Kategoriler & Dünyalar | GameLaby</title>
+    <meta name="description" content="Film kategorileri ve oynanış dünyalar rehberi. Korku, dram, bilim kurgu ve daha fazlasında derinlemesine analizler.">
+    <link rel="canonical" href="https://gamelaby.onrender.com/kategoriler.html">
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <link rel="stylesheet" href="index.css">
+    
+    <style>
+        body {
+            background-color: var(--zemin, #061310);
+            color: #f0f3f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .back-nav {
+            padding-bottom: 20px;
+            border-bottom: 1px solid #21262d;
+            margin-bottom: 40px;
+        }
+
+        .back-nav a {
+            color: var(--aksan);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+            transition: color 0.2s ease;
+        }
+
+        .back-nav a:hover { color: var(--aksan); }
+
+        .page-header h1 { color: #ffffff; font-size: 2rem; margin: 0 0 10px 0; }
+        .page-header p  { color: #8b949e; margin: 0; font-size: 1rem; }
+
+        /* ── Bölüm başlıkları ve kart ızgarası ──────────────── */
+        /* TUZAK: bu kapsayici ESKIDEN `main-grid` sinifini tasiyordu ve
+           mobil.css onu `!important` ile 3 sutunlu IZGARAYA zorluyor.
+           Artik icinde bolum basligi + ayri izgaralar var; o kural
+           basligi da bir hucreye dusururdu. Bu yuzden sinif adi
+           DEGISTIRILDI (mobil.css'teki .main-grid kurali baska hicbir
+           sayfada kullanilmiyor, orada olu kalir — zararsiz). */
+        .tur-kapsayici { margin-top: 40px; }
+
+        .kart-izgara {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .bolum-baslik { margin: 8px 0 20px 0; }
+        .bolum-baslik + .kart-izgara { margin-bottom: 48px; }
+        .bolum-baslik h2 {
+            color: #ffffff;
+            font-size: 1.3rem;
+            margin: 0 0 6px 0;
+        }
+        .bolum-baslik p {
+            color: #8b949e;
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .genre-card {
+            position: relative;
+            height: 180px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #30363d;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            background-color: #161b22;
+            display: block;
+            cursor: pointer;
+        }
+
+        .genre-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--aksan);
+            box-shadow: 0 8px 25px rgba(var(--aksan-rgb), 0.15);
+        }
+
+        /* NOT — eski `filter: brightness(0.35) grayscale(0.3)` KALDIRILDI.
+           O ayar stok FOTOĞRAFLAR içindi: parlak fotoğrafı karartıp
+           başlığın okunmasını sağlıyordu. Yeni SVG illüstrasyonlar zaten
+           koyu tasarlandı (kendi ışık halesi + vinyeti var); üstüne
+           %35 parlaklık bindirmek onları siyaha boğuyordu. */
+        .genre-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+            display: block;
+        }
+
+        /* GEÇİCİ — dünya kartlarında hâlâ stok FOTOĞRAF var ve başlık
+           onların üstünde kayboluyor. SVG illüstrasyonlarla değiştirilince
+           bu kural SİLİNMELİ (illüstrasyonlar zaten koyu tasarlanıyor). */
+        .genre-card[data-foto] .genre-bg {
+            filter: brightness(0.42) grayscale(0.35);
+        }
+        .genre-card[data-foto]:hover .genre-bg {
+            filter: brightness(0.58) grayscale(0);
+        }
+
+        .genre-card:hover .genre-bg {
+            transform: scale(1.04);
+        }
+
+        /* ⚠️ BAŞLIK EN ALTA İNDİ (18 Ekim 2026 — kullanıcı: "tür kapaklerindeki
+           imgeler çok güzel ama tür adını ortaladığın için ad imgeyi kapıyor;
+           tür adını imgeyi kapamayacak şekilde kapak içerisinde aşağı indir").
+           ÖNCEKİ: bottom 20px + büyük punto + yalnız metin gölgesi -> imgenin
+           ORTA kısmını örtüyordu. ŞİMDİ: en alta yapışık, ince bir altlık
+           şeridi üzerinde; imgenin üst/orta kısmı tamamen açık. */
+        .genre-title {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            margin: 0;
+            padding: 8px 16px;
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+            background: linear-gradient(to top,
+                rgba(6, 10, 14, 0.92) 0%,
+                rgba(6, 10, 14, 0.72) 62%,
+                rgba(6, 10, 14, 0) 100%);
+        }
+
+        .genre-count {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(var(--aksan-rgb), 0.85);
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+
+        /* ── Film Kartları (tür sayfası) ────────────────────── */
+        .movie-card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--aksan);
+            box-shadow: 0 6px 20px rgba(var(--aksan-rgb), 0.1);
+        }
+
+        /* ── POSTER (13 Ekim 2026, kullanıcı: "posterler görünmüyor") ─────
+           ÖNCEKİ DURUM: height 200px SABİT + `filter: brightness(0.8)`.
+           İki sorun birden:
+             1) Sabit yükseklik kartla birlikte BÜYÜMÜYOR — masaüstünde
+                kart 402px, poster yalnızca 200px (yarısı) kalıyordu.
+             2) `brightness(0.8)` posteri KASITLI olarak karartıyordu.
+           YENİ: kart genişliğine göre ölçeklenir (kapak oranı 2:3),
+           karartma YOK, kartın boş yerini poster doldurur.
+           Bilgi bloğu artık KISA (başlık + yıl + Metacritic); eskiden özet
+           metni/etiketler vardı ve posteri sıkıştırıyordu. */
+        /* ⚠️ KART YAPISI: .movie-card > a.movie-card-link > (görsel + bilgi).
+           Kartın kendisi flex KAPSAYICI DEĞİL — içeriği taşıyan `<a>`.
+           Bu yüzden `<a>` flex yapılmalı; aksi hâlde içerik karttan taşıp
+           `overflow: hidden` ile kırpılır. */
+        .movie-card-link {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .movie-img-wrapper {
+            width: 100%;
+            aspect-ratio: 2 / 3;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: hidden;
+            border-bottom: 1px solid #30363d;
+            background-color: #21262d;
+        }
+
+        .movie-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 22%;   /* kapakin ÜST kısmı (yüz/başlık) kalsın */
+            filter: brightness(1);
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+
+        .movie-card:hover .movie-img {
+            transform: scale(1.04);
+            filter: brightness(1.08);
+        }
+
+        .movie-info {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .movie-title {
+            color: #ffffff;
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: bold;
+        }
+
+        .movie-year-imdb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .movie-year {
+            color: #8b949e;
+            font-size: 0.82rem;
+        }
+
+        .movie-imdb {
+            background: #f5c518;
+            color: #000;
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 1px 6px;
+            border-radius: 3px;
+        }
+
+        /* Tema etiketleri (özet yerine). tümdehlizler kartındaki `.tag`
+           dilinin aynısı; kartta kısa çipler hâlinde sarar. */
+        .movie-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin: 0;
+        }
+        /* ⚠️ MOBILDE GÖRÜNÜR KALMALI (13 Ekim 2026).
+           mobil.css'te `.movie-card .tag { display: none !important }`
+           var (iki yerde) — o kural kapak ÜZERİNDEKİ etiketler içindi
+           ("Letterboxd ızgarasında doku bozuluyor"). Buradaki etiketler
+           kapakin ALTINDAKİ bilgi bloğunda ve özet metninin YERİNE
+           geçtiler; gizlenmeleri için sebep kalmadı.
+           ÖZGÜLLÜK: mobil.css'teki seçici `.movie-card .tag` (0,0,2,0).
+           Aynı seviyeyi yakalamak için `.movie-card .movie-info .movie-tags .tag`
+           (0,0,4,0) kullanılır — böylece !important'lar eşitken SONRA
+           gelen/DAHA ÖZGÜL olan kazanır. */
+        .movie-card .movie-info .movie-tags .tag {
+            color: #8b949e;
+            background: #21262d;
+            border: 1px solid #30363d;
+            font-size: 0.68rem;
+            padding: 1px 6px;
+            border-radius: 3px;
+            white-space: nowrap;
+            display: inline-block !important;
+        }
+
+        .empty-msg {
+            color: #8b949e;
+            font-style: italic;
+            grid-column: 1 / -1;
+            padding: 20px 0;
+        }
+
+        /* ── Ters Köşe spoiler kapısı ───────────────────────── */
+        .spoil-kapi {
+            max-width: 520px;
+            margin: 20px auto 0;
+            padding: 32px 28px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-left: 4px solid #d29922;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        /* Emoji yerine SVG ikon (ikonlar.js). Renk kapi kenarligiyla ayni
+           amber tonda; `font-size` kaldirildi cunku boyut artik
+           data-ikon-boyut ile veriliyor. */
+        .spoil-ikon {
+            display: flex;
+            justify-content: center;
+            color: #d29922;
+            line-height: 1;
+            margin-bottom: 14px;
+        }
+
+        .spoil-kapi h2 {
+            color: #ffffff;
+            font-size: 1.25rem;
+            margin: 0 0 14px 0;
+        }
+
+        .spoil-kapi p {
+            color: #8b949e;
+            font-size: 0.92rem;
+            line-height: 1.65;
+            margin: 0 0 12px 0;
+        }
+
+        .spoil-kapi strong { color: #d29922; }
+
+        .spoil-soru { color: #c9d1d9 !important; font-weight: bold; }
+
+        .spoil-dugme {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+
+        .spoil-dugme button {
+            font: inherit;
+            font-size: 0.9rem;
+            padding: 11px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            border: 1px solid #30363d;
+            transition: all 0.2s ease;
+        }
+
+        .spoil-iptal {
+            background: transparent;
+            color: #8b949e;
+        }
+
+        .spoil-iptal:hover { color: #f0f3f6; border-color: #8b949e; }
+
+        .spoil-oku {
+            background: #d29922;
+            color: #0c1116;
+            font-weight: bold;
+            border-color: #d29922;
+        }
+
+        .spoil-oku:hover { background: #e3ac3d; }
+
+        /* ── Yıl kartları — "altın kapak" ───────────────────── */
+        /* Film kapaki YOK (bir yılın kapaki olmaz), bu yüzden kart
+           tipografik: altın çerçeve + büyük yıl rakamı. Tür/dünya
+           kartlarından görsel olarak ayrışsın diye farklı dil kullanır. */
+        .yil-izgara {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 14px;
+        }
+
+        .yil-kart {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            aspect-ratio: 3 / 2;
+            border-radius: 8px;
+            text-decoration: none;
+            background:
+                linear-gradient(160deg, rgba(212,175,55,0.14) 0%, rgba(212,175,55,0.03) 55%, rgba(0,0,0,0) 100%),
+                linear-gradient(180deg, #1a1710 0%, #0d0b07 100%);
+            border: 1.5px solid rgba(212, 175, 55, 0.45);
+            box-shadow: inset 0 1px 0 rgba(255, 226, 150, 0.18);
+            transition: all 0.25s ease;
+        }
+
+        .yil-kart:hover {
+            border-color: rgba(232, 198, 96, 0.95);
+            box-shadow: 0 6px 22px rgba(212, 175, 55, 0.22),
+                        inset 0 1px 0 rgba(255, 226, 150, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .yil-rakam {
+            font-size: 1.75rem;
+            font-weight: bold;
+            line-height: 1;
+            letter-spacing: 0.04em;
+            color: #e8c660;
+            text-shadow: 0 1px 6px rgba(212, 175, 55, 0.35);
+        }
+
+        .yil-adet {
+            font-size: 0.68rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: rgba(232, 198, 96, 0.62);
+        }
+
+        /* Henüz oyunu olmayan yıl — soluk, ama tıklanabilir kalır.
+           Kart tamamen gizlenmiyor: kullanıcı "bu yıl var ama boş"
+           ayrımını görebilmeli (oyunlar sonradan eklenecek). */
+        .yil-kart.yil-bos {
+            background: linear-gradient(180deg, #12100b 0%, #0a0806 100%);
+            border-color: rgba(212, 175, 55, 0.16);
+        }
+        .yil-kart.yil-bos .yil-rakam {
+            color: rgba(232, 198, 96, 0.34);
+            text-shadow: none;
+        }
+        .yil-kart.yil-bos .yil-adet {
+            color: rgba(232, 198, 96, 0.26);
+            font-style: italic;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        .yil-kart.yil-bos:hover {
+            border-color: rgba(212, 175, 55, 0.45);
+            transform: translateY(-2px);
+        }
+
+        /* ── Yıl bölümü başlığı — altın ayraç ──────────────── */
+        .bolum-baslik.altin h2 { color: #e8c660; }
+        .bolum-baslik.altin {
+            border-top: 1px solid rgba(212, 175, 55, 0.28);
+            padding-top: 22px;
+        }
+    </style>
+
+    <!-- hesap katmani -->
+    <link rel="stylesheet" href="oyun-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <!-- Mobil uyum katmani - en son yuklenmeli -->
+    <!-- Font onceden indirilir. NEDEN: olcum, tarayicinin fontu ancak
+         CSS parse edilip @font-face goruldukten SONRA istedigini gosterdi
+         (index.html: istek 179 ms de basliyor, 239 ms suruyor). preload ile
+         istek sayfa taramasiyla PARALEL baslar; font hazir olunca metin
+         takilmadan cizilir. crossorigin SART: font istekleri CORS modunda
+         yapilir, bu ozellik olmadan onbellekte IKINCI kez indirilir. -->
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <!-- Dolu (filled) SVG ikon seti: emoji yerine. Bkz. ikonlar.js basligi. -->
+    <link rel="stylesheet" href="ikonlar.css">
+    <!-- Yapay zeka rehberi (sag altta yuzen dugme + sohbet paneli) -->
+    <link rel="stylesheet" href="dehliz-robot.css">
+<script src="oy-bicim.js"></script>
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="back-nav" id="navBar">
+            <a href="index.html">← GameLaby ANA SAYFA</a>
+        </div>
+
+        <div class="page-header">
+            <h1 id="pageTitle"><span class="cm-ikonli"><span data-ikon="katman"></span>Tüm Kategoriler &amp; Dünyalar</span></h1>
+            <p id="pageDesc">Seni içine çekecek atmosferi seç, dehlizlerinde kaybol.</p>
+        </div>
+
+        <div class="tur-kapsayici" id="mainGrid"></div>
+        <!-- Sonsuz kaydırma nöbeti (5 Ekim 2026): bir türe girildiğinde
+             TÜM oyunlar tek seferde basılıyordu (Drama: 1109 kart →
+             24.757 DOM düğümü, sayfa 60 sn'de açılmıyordu). Artık
+             `renderMovies` ilk partiyi basar, bu nöbet görününce devamı
+             eklenir. tumoyunlar.html'deki aynı desen. -->
+        <div id="kaydirma-nobeti" style="height:1px"></div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         DÜZELTME: veriler.js eklendi.
+         Olmadığı için FILM_KUTUPHANESI tanımsız kalıyor,
+         yeni oyunlar hiçbir türde görünmüyordu.
+    ═══════════════════════════════════════════════════════════ -->
+    <!-- HAFIF VERI: veriler-liste.js (bkz. o dosyanin basligi) -->
+    <script src="veriler-liste.js"></script>
+    <script src="kartlar.js"></script>
+    <!-- SENKRON yuklenir (defer DEGIL). NEDEN: asagidaki script initPage()'i
+         parse sirasinda cagiriyor ve CMIkon.html()'e ihtiyac duyuyor. defer
+         olsaydi initPage ikonsuz calisir, bolum basliklari bos kalirdi. -->
+    <script src="ikonlar.js"></script>
+
+    <script>
+
+    // ══════════════════════════════════════════════════════════════════
+    //  İKİ AYRI LİSTE — eskiden tek `genresData` vardı ve içinde hem
+    //  gerçek kategoriler (Korku, Dram) hem dünyalar (#Ayna, #Bilinçaltı)
+    //  karışık duruyordu. İkisi farklı şeyler: tür TMDB'de otoriter bir
+    //  sınıflandırma, dünya ise oyunun ruh halini anlatan bir etiket.
+    //  Artık ayrı listeler ve ayrı bölümler olarak gösteriliyor.
+    // ══════════════════════════════════════════════════════════════════
+
+    // ── TÜRLER ──────────────────────────────────────────────────────
+    // İki kaynaktan beslenir ve İKİSİ DE "tür" sayılır:
+    //   a) film kayıtlarındaki `turler` alanı (TMDB, 21 Eylül 2026)
+    //   b) `temalar` içindeki tür niteliğindeki etiketler (22 Eylül'de
+    //      kullanıcı kararıyla dünyalardan buraya taşındı: Dystopia,
+    //      Surrealizm, Mitoloji, Siyah beyaz, Ters Köşe)
+    //
+    // GÖRSELLER: svg illüstrasyonlar, `resimler/turler/<id>.svg`. Hepsi aynı
+    // tasarım dilinde (600x800, renk geçişli zemin + silüet motif, metin yok).
+    // NEDEN FOTOĞRAF DEĞİL: eski görseller karışık kalitede stok fotoğraftı;
+    // biri (dram.jpg) 123RF filigranlıydı — telif riski. SVG hem telifsiz
+    // hem toplam ~40 KB. Üretici: `_tur_gorsel_uret.js`.
+    // `renk` yedeği: SVG yüklenmezse kart yine de dolu görünür.
+    //
+    // SIRA: film sayısına göre azalan. Listenin sonundaki 5 etiketin sayısı
+    // temalardan geldiği için kesin değil; sayfadaki rozet doğruyu gösterir.
+    const turData = [
+        // ⚠️ 10 Kasım 2026: LİSTE OYUN TÜRLERİNE ÇEVRİLDİ.
+        // Önceki liste CineLaby'den devralınan FİLM türleriydi (dram,
+        // western, belgesel...). Oyun külliyatında bu türlerin karşılığı
+        // yok: 110 oyunda yalnızca 'aksiyon' ve 'macera' eşleşiyordu,
+        // diğer 21 kart BOŞ kalıyordu (kullanıcı: "kategoriler için foto
+        // yok"). Steam'in kendi tür sözlüğü 12 etiket — kart sayısı 23'ten
+        // 12'ye indi ama ARTIK HER KARTTA OYUN VAR.
+        { id: "aksiyon",        title: "Aksiyon",       img: "resimler/turler/aksiyon.svg",   renk: "#2c1b11,#0c0603" },
+        { id: "macera",         title: "Macera",        img: "resimler/turler/macera.svg",    renk: "#122630,#040e13" },
+        { id: "ryo",            title: "Rol Yapma",     img: "resimler/turler/ryo.svg",       renk: "#231a33,#08060f" },
+        { id: "simulasyon",     title: "Simülasyon",    img: "resimler/turler/simulasyon.svg", renk: "#0f2630,#03090d" },
+        { id: "strateji",       title: "Strateji",      img: "resimler/turler/strateji.svg",  renk: "#1a2436,#050810" },
+        { id: "spor",           title: "Spor",          img: "resimler/turler/spor.svg",      renk: "#12291a,#040b07" },
+        { id: "yaris",          title: "Yarış",         img: "resimler/turler/yaris.svg",     renk: "#2b1520,#0a0407" },
+        { id: "basit-eglence",  title: "Basit Eğlence", img: "resimler/turler/basit-eglence.svg", renk: "#2b2515,#0c0904" },
+        { id: "devasa-cok-oyunculu", title: "Çok Oyunculu", img: "resimler/turler/devasa-cok-oyunculu.svg", renk: "#1b1533,#05030d" },
+        { id: "oynamasi-ucretsiz", title: "Ücretsiz",   img: "resimler/turler/oynamasi-ucretsiz.svg", renk: "#232a14,#080a04" },
+        { id: "bagimsiz-yapimci", title: "Bağımsız",    img: "resimler/turler/bagimsiz-yapimci.svg", renk: "#2a1c2e,#0a060c" },
+        { id: "erken-erisim",   title: "Erken Erişim",  img: "resimler/turler/erken-erisim.svg", renk: "#2e2414,#0b0803" }
+    ];
+
+    // ── METAFORLAR (atmosfer etiketleri) ────────────────────────────
+    // Kaynak: film kayıtlarındaki `temalar` alanı. Bunlar tür değil;
+    // oyunun içine girdiğin "arşiv"in ruh halini anlatır.
+    // Görseller: 22 Eylül'de stok FOTOĞRAFLARDAN SVG illüstrasyona çevrildi.
+    // ── DÜNYALAR (metafor etiketleri) ─────────────────────────────
+    // ⚠️ BOŞALTILDI (10 Kasım 2026). CineLaby'de bu 8 kart filmlerin
+    // "temalar" etiketlerinden (#Klostrofobi, #Ayna...) besleniyordu.
+    // Oyun temaları TAMAMEN FARKLI bir sözlük kullanıyor (#FPS, #Roguelike,
+    // #Co-op, #Bulmaca...) ve bu 8 etiket HİÇBİR oyunla eşleşmiyordu:
+    // kartlar boş, tıklanınca sonuçsuz. Oyun temaları ayrı bir sürümde
+    // (dünya sözlüğü) ele alınacak.
+    const dünyaData = [];
+
+    // `temalar` alanında tür adları da geçiyor ("#Korku", "#Dram") — bunlar
+    // artık turData'da temsil edildiği için dünya bölümünde tekrar
+    // gösterilmez; aksi halde aynı film iki bölümde birden belirir.
+    //
+    // TUZAK — düz metin karşılaştırması YETMEZ: etiketlerin yazımı tutarsız
+    // ("#Ters Kose" 35 kez, "#Ters Köşe" 3 kez; "#Yabancilasma" 60,
+    // "#Yabancılaşma" 4). `title` ile düz karşılaştırma yapılırsa
+    // "ters kose" ≠ "ters köşe" olur ve süzme tutmaz. Karşılaştırma
+    // slugify ÜZERİNDEN yapılır: ikisi de "ters-kose" verir.
+    const TUR_IDler = turData.map(g => g.id);
+
+    // ── YILLAR ──────────────────────────────────────────────────────
+    const ILK_YIL = 1888;   // oyunnın ilk yılı (Roundhay Garden Scene)
+    // SON_YIL sabit ve gelecekte: kullanıcı isteği "2026'dan başlayıp geriye
+    // gitsin, o yıllardan film olmasa bile — sonuçta oyunlar eklenecek".
+    // Film sayısı 0 olan yıllar da listelenir; kart soluk görünür ki
+    // "henüz boş" olduğu belli olsun, tıklanınca da bunu söyler.
+    const SON_YIL = 2026;
+
+    // Yıl sayıları kütüphaneden türetilir — elle yazılmaz. Yeni film
+    // eklenince ilgili yılın sayısı kendiliğinden artar.
+    function yilListesi() {
+        const sayac = {};
+        FILM_KUTUPHANESI.forEach(film => {
+            const y = Number(film.yil);
+            if (Number.isFinite(y) && y >= ILK_YIL) sayac[y] = (sayac[y] || 0) + 1;
+        });
+        // ⚠️ BAŞLANGIÇ VERİDEN (11 Kasım 2026). Eskiden sabit ILK_YIL (1888)
+        // idi; oyun külliyatında en eski oyun 1993 olduğu için 1888-1992
+        // arası ~105 kart "henüz yok" diyen ÖLÜ KUTULARDI (ekran görüntüsü).
+        const doluYillar = Object.keys(sayac).map(Number).filter(function (y) {
+            return Number.isFinite(y);
+        });
+        const ilkYil = doluYillar.length
+            ? Math.max(ILK_YIL, Math.min.apply(null, doluYillar))
+            : ILK_YIL;
+        const liste = [];
+        for (let y = SON_YIL; y >= ilkYil; y--) {
+            liste.push({ yil: y, adet: sayac[y] || 0 });
+        }
+        return liste;
+    }
+
+    // ── Türkçe karakter destekli slugify ───────────────────────────
+    function slugify(text) {
+        const trMapping = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', ' ': '-' };
+        return text.replace("#", "").trim().toLowerCase()
+                   .split('').map(l => trMapping[l] || l).join('');
+    }
+
+    // ── Film nesnesini listeye uygun hale getir ─────────────────────
+    // ⚠️ ÖZET METNİ KALDIRILDI (13 Ekim 2026, kullanıcı: "kategoriler'de
+    // posterlerdeki özetin ilk cümlelerini sil, tümdehlizler gibi olsun").
+    // ÖNCEKİ DURUM: `film.ozet.substring(0, 110)` — konu özetinin İLK
+    // cümlesi kartın altında duruyordu. İki sorun: (1) çoğu zaman
+    // spoiler'ın başlangıcı, (2) 110 karakterde ortadan kesiliyordu →
+    // "…19. yüzyılın sonlarında…" gibi yarım cümle.
+    // YENİ: tema etiketleri (tümdehlizler kartıyla aynı dil) — kısa,
+    // kesilmez, spoiler taşımaz.
+    function filmOzeti(film) {
+        return {
+            id   : film.id,
+            title: film.ad,
+            img  : film.afis,
+            yil  : film.yil,
+            imdb : film.imdb,
+            imdb_oy: film.imdb_oy,   // Metacritic oy sayısı (17 Ekim 2026)
+            tags : film.temalar || []
+        };
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  moviesByGenre — iki kaynaktan doldurulur:
+    //    gerçek kategoriler -> film.turler  (TMDB, otoriter)
+    //    dünyalar    -> film.temalar (elle yazılmış atmosfer etiketleri)
+    //  Dünya tarafında `temalar` içindeki gerçek tür adları ("#Korku"
+    //  gibi) süzülür; aksi halde aynı film hem tür hem dünya bölümünde
+    //  görünür. Yeni film eklenince bu sayfaya dokunmak gerekmez.
+    // ══════════════════════════════════════════════════════════════════
+    function buildMoviesByGenre() {
+        const result = {};
+        [...turData, ...dünyaData].forEach(g => result[g.id] = []);
+
+        function ekle(genreId, film) {
+            if (result[genreId] === undefined) return;
+            if (result[genreId].find(f => f.id === film.id)) return;
+            result[genreId].push(filmOzeti(film));
+        }
+
+        // Karta hangi kaynaktan film toplanacağı. Üç ayrı kaynak var ve
+        // karıştırılmaları kartların BOŞ kalmasına yol açıyordu:
+        //   'tur'  -> film.turler  (TMDB; gerçek kategorilerin çoğu)
+        //   'tema' -> film.temalar (TMDB'de karşılığı olmayan 4 etiket)
+        //   'ozel' -> film.tersKose (spoiler olduğu için ayrı alanda)
+        const KAYNAK = {};
+        turData.forEach(g => KAYNAK[g.id] = g.kaynak || 'tur');
+        dünyaData.forEach(g => KAYNAK[g.id] = 'tema');
+
+        FILM_KUTUPHANESI.forEach(film => {
+            // TMDB kategorileri
+            (film.turler || []).forEach(tur => {
+                const sid = slugify(tur);
+                // Yalnızca 'tur' kaynaklı kartlara eklenir; 'tema' kartlarına
+                // TMDB türü zaten denk gelmez ama yine de süzülür.
+                if (KAYNAK[sid] === 'tur') ekle(sid, film);
+            });
+
+            // Temalardan beslenen kategoriler + dünyalar
+            (film.temalar || []).forEach(tema => {
+                const sid = slugify(tema);
+                if (KAYNAK[sid] === 'tema' || KAYNAK[sid] === undefined) ekle(sid, film);
+            });
+
+            // Ters Köşe — ayrı alan, hiçbir sayfada yazılmaz
+            if (film.tersKose) ekle('ters-kose', film);
+
+            // Yıl — ayrı bir bölüm; tür/dünya sözlüğüne karışmaz
+            const yil = Number(film.yil);
+            if (Number.isFinite(yil) && yil >= 1888) {
+                const yid = 'yil-' + yil;
+                if (result[yid] === undefined) result[yid] = [];
+                if (!result[yid].find(f => f.id === film.id)) result[yid].push(filmOzeti(film));
+            }
+        });
+
+        return result;
+    }
+
+    // ── TERS KÖŞE — spoiler uyarısı ─────────────────────────────────
+    // "Bu oyunda ters köşe var" bilgisi tek başına spoiler. Film kartlarında
+    // ve detay sayfasında HİÇBİR YERDE yazılmaz (veriler.js'ten de çıkarıldı,
+    // bkz. _ters_kose_ayir.js). Yalnızca burada, kullanıcı bilinçli olarak
+    // tıkladığında sorulur.
+    //
+    // sessionStorage ile oturum boyunca hatırlanır: kullanıcı uyarıyı bir kez
+    // kabul edip listeye baktıktan sonra geri dönüp her seferinde aynı soruyu
+    // görmek zorunda kalmaz.
+    var TK_ANAHTAR = 'cm-ters-kose-kabul';
+
+    function tersKoseKapisi(devam) {
+        try { if (sessionStorage.getItem(TK_ANAHTAR) === '1') return devam(); } catch (e) {}
+
+        var kutu = document.getElementById('mainGrid');
+        kutu.innerHTML = `
+            <div class="spoil-kapi">
+                <div class="spoil-ikon">${etiketHtml('uyari', 34)}</div>
+                <h2>Dikkat: Spoiler</h2>
+                <p>Bir oyunun <strong>ters köşe</strong> içerdiğini öğrenmek, o oyunun
+                   sürprizini bozar. Bu listedeki oyunların adını görmek, onları
+                   izlemeden önce beklentinizi değiştirebilir.</p>
+                <p class="spoil-soru">Devam etmek istediğinize emin misiniz?</p>
+                <div class="spoil-dugme">
+                    <button id="spoil-geri" class="spoil-iptal">Vazgeç</button>
+                    <button id="spoil-devam" class="spoil-oku">Riski biliyorum, göster</button>
+                </div>
+            </div>`;
+
+        document.getElementById('spoil-geri').addEventListener('click', function () {
+            window.location.href = 'kategoriler.html';
+        });
+        document.getElementById('spoil-devam').addEventListener('click', function () {
+            try { sessionStorage.setItem(TK_ANAHTAR, '1'); } catch (e) {}
+            devam();
+        });
+    }
+
+    // ── Sayfa başlatıcı ─────────────────────────────────────────────
+    function initPage() {
+        const secilenTurId = new URLSearchParams(window.location.search).get('tur');
+        const moviesByGenre = buildMoviesByGenre();
+
+        // Yıl id'leri sözlükte YOKTUR (buildMoviesByGenre yalnızca oyunu olan
+        // yılları açar). "2026" gibi henüz oyunu olmayan bir yıla tıklanınca
+        // koşul tutmaz ve sayfa ana listeye dönerdi — yani boş yıl kartı
+        // hiçbir şey yapmıyor gibi görünürdü. Yıl id'si ayrıca kabul edilir.
+        const yilId = secilenTurId && /^yil-\d{4}$/.test(secilenTurId);
+
+        if (secilenTurId && (moviesByGenre[secilenTurId] !== undefined || yilId)) {
+            if (moviesByGenre[secilenTurId] === undefined) moviesByGenre[secilenTurId] = [];
+            const hepsi        = [...turData, ...dünyaData];
+            const bulunan      = hepsi.find(g => g.id === secilenTurId);
+            const turMu        = turData.some(g => g.id === secilenTurId);
+            const yilEsle      = /^yil-(\d{4})$/.exec(secilenTurId);
+            const baslik       = bulunan ? bulunan.title
+                               : (yilEsle ? yilEsle[1] : "#" + secilenTurId);
+
+            document.getElementById('navBar').innerHTML =
+                `<a href="kategoriler.html">← TÜM TÜRLERE GERİ DÖN</a>`;
+            // Baslik ikonu: ters-kose -> uyari, yil -> kupa, tur -> klaket,
+            // dünya -> parilti. (ters-kose turData icinde duruyor ama
+            // "tur" degil, spoiler kapisi olan ozel bir bolum.)
+            // etiketHtml() icin bkz. asagidaki yardimci.
+            const basIkon = (secilenTurId === 'ters-kose') ? 'uyari'
+                          : yilEsle ? 'kupa'
+                          : (turMu ? 'klaket' : 'parilti');
+            document.getElementById('pageTitle').innerHTML =
+                `<span class="cm-ikonli">${etiketHtml(basIkon, 24)}` +
+                (yilEsle ? `${baslik} Yılı` : baslik) + `</span>`;
+            document.getElementById('pageDesc').innerHTML =
+                yilEsle ? `${baslik} yılında çekilmiş yapıtlar listeleniyor.`
+                        : (turMu
+                            ? `GameLaby kütüphanesinden bu türdeki yapıtlar listeleniyor.`
+                            : `GameLaby kütüphanesinden bu atmosfere sahip yapıtlar listeleniyor.`);
+
+            if (secilenTurId === 'ters-kose') {
+                tersKoseKapisi(function () { renderMovies(secilenTurId, moviesByGenre); });
+            } else {
+                renderMovies(secilenTurId, moviesByGenre);
+            }
+        } else {
+            renderGenres(moviesByGenre);
+        }
+    }
+
+    // ── Kart çizimi ─────────────────────────────────────────────────
+    // `genre` bir tür, dünya ya da yıl kaydı olabilir; üçü de aynı
+    // iskeleti paylaşır (id / title / img / renk).
+    function kartHtml(genre, moviesByGenre) {
+        const filmSayisi = (moviesByGenre[genre.id] || []).length;
+        const saySinifi  = filmSayisi > 0
+            ? `<span class="genre-count">${filmSayisi} oyun</span>`
+            : '';
+        const zemin = genre.img
+            ? `<img src="${genre.img}" alt="" class="genre-bg" onerror="this.style.display='none'">`
+            : '';
+        const stil = (!genre.img && genre.renk)
+            ? ` style="background: linear-gradient(135deg, ${genre.renk.replace(',', ' 0%, ')} 100%)"`
+            : '';
+        return `
+                <a href="kategoriler.html?tur=${genre.id}" class="genre-card"${stil}>
+                    ${zemin}
+                    ${saySinifi}
+                    <h3 class="genre-title">${genre.title}</h3>
+                </a>
+            `;
+    }
+
+    // Şablon dizeleri içinde <span data-ikon> bırakmak yerine doğrudan SVG
+    // üretir. NEDEN: bu sayfa innerHTML ile parça parça kuruluyor ve
+    // ikonlar.js'in MutationObserver'ı gecikmeli (80 ms) çalışıyor; doğrudan
+    // gömmek ikonun ilk boyamada yerinde olmasını sağlar.
+    function etiketHtml(ad, boyut) {
+        return window.CMIkon ? CMIkon.html(ad, boyut || 18) : '';
+    }
+
+    function bolumBasligi(baslik, aciklama, ekSinif) {
+        return `<div class="bolum-baslik${ekSinif ? ' ' + ekSinif : ''}">
+                    <h2>${baslik}</h2>
+                    <p>${aciklama}</p>
+                </div>`;
+    }
+
+    function renderGenres(moviesByGenre) {
+        const grid = document.getElementById('mainGrid');
+        // TEK string olarak kurulur. `innerHTML +=` ile parça parça eklemek
+        // yanlış olurdu: ikinci += önceki DOM düğümlerini yeniden ayrıştırır.
+        grid.innerHTML =
+            bolumBasligi(etiketHtml('klaket', 20) + ' Kategoriler',
+                'TMDB sınıflandırmasına göre oyunun türü. Bir türe gir, o türdeki tüm oyunlari gör.') +
+            '<div class="kart-izgara">' +
+                turData.map(g => kartHtml(g, moviesByGenre)).join('') +
+            '</div>' +
+            // ⚠️ DÜNYALAR BÖLÜMÜ KOŞULLU (11 Kasım 2026). Liste boşken
+            // başlık + açıklama görünüp ALTINDA HİÇ KART OLMUYORDU —
+            // ekran görüntüsünde boş "Dünyalar" şeridi olarak yakalandı.
+            // Liste dolduğunda bölüm kendiliğinden geri gelir.
+            (dünyaData.length
+                ? bolumBasligi(etiketHtml('parilti', 20) + ' Dünyalar',
+                    'Tür değil, atmosfer. Oyunun içine girdiğin arşivin ruh halini anlatan etiketler.') +
+                  '<div class="kart-izgara">' +
+                      dünyaData.map(g => kartHtml(g, moviesByGenre)).join('') +
+                  '</div>'
+                : '') +
+            bolumBasligi(etiketHtml('kupa', 20) + ' Yıllar',
+                'Oyunnın ilk yıllarından bugüne, yıldan yıla. Bir yıla gir, o yıl çekilmiş tüm oyunlari gör. ' +
+                'Henüz oyunu olmayan yıllar soluk görünür — kütüphane büyüdükçe dolacaklar.',
+                'altin') +
+            '<div class="yil-izgara">' +
+                yilListesi().map(y => yilKartHtml(y)).join('') +
+            '</div>';
+    }
+
+    // Yıl kartı — tür/dünya kartlarından ayrı, altın temalı.
+    // Film kapaki yerine yılın kendisi "kapak" işlevi görür.
+    // `adet === 0` ise kart soluk çizilir ve tıklanabilir kalır: kullanıcı
+    // "bu yıldan henüz yok" bilgisini almalı, kart kaybolmamalı.
+    function yilKartHtml(y) {
+        if (!y.adet) {
+            return `
+                <a href="kategoriler.html?tur=yil-${y.yil}" class="yil-kart yil-bos" title="Bu yıldan henüz oyun yok">
+                    <span class="yil-rakam">${y.yil}</span>
+                    <span class="yil-adet">henüz yok</span>
+                </a>
+            `;
+        }
+        return `
+                <a href="kategoriler.html?tur=yil-${y.yil}" class="yil-kart">
+                    <span class="yil-rakam">${y.yil}</span>
+                    <span class="yil-adet">${y.adet} oyun</span>
+                </a>
+            `;
+    }
+
+    // ── Film kartlarını çiz ─────────────────────────────────────────
+    //
+    // ⚠️ SAYFALAMA (5 Ekim 2026, mobil hız). ÖNCE: bir türe girildiğinde
+    // TÜM oyunlar tek `innerHTML` ile basılıyordu. Kütüphane 3132 oyuna
+    // çıkınca Drama 1109 kart → 24.757 DOM düğümü oldu ve sayfa ölçümde
+    // 60 sn'de AÇILMADI (test zaman aşımına uğradı). Bu, kullanıcının
+    // "sayfa üstü hemen gelsin" isteğinin önündeki en büyük engeldi.
+    //
+    // ÇÖZÜM: ilk parti hemen basılır, kalan oyunlar ekrana yaklaştıkça
+    // eklenir (tumoyunlar.html'deki aynı desen; `#kaydirma-nobeti`).
+    var SAYFA_BOYU = (window.matchMedia && window.matchMedia('(max-width:900px)').matches) ? 42 : 84;
+    var _liste = [];        // o an gösterilen oyunlar (tür/yıl/dünya)
+    var _indeks = 0;        // DOM'a basılmış son konum
+    var _nobet = null;
+
+    function kartUret(movie) {
+        return CMKart.html(
+            { id: movie.id, ad: movie.title, afis: movie.img },
+            {
+                gorselSinif: 'movie-img-wrapper',
+                resimSinif: 'movie-img',
+                icerikHtml:
+                    // ⚠️ YIL + Metacritic + OY KALDIRILDI (17 Ekim 2026 — kullanıcı:
+                    // "kategorilere tıkladığımızda çıkan oyunlarda Metacritic ve oy
+                    // verisi var; kapaklerinden Metacritic, oy ve yıl bilgisini sil,
+                    // gerek yok." Kart yalnızca başlık + (temiz) kapak taşır;
+                    // tüm yer POSTERE gider.
+                    '<div class="movie-info">' +
+                        '<h3 class="movie-title">' + etiketHtml('klaket', 15) + ' ' + CMKart.kacis(movie.title) + '</h3>' +
+                        // ⚠️ ÖZET/EТİKET BLOĞU KALDIRILDI (13 Ekim 2026).
+                        // Önce özet metni vardı ("19. yüzyılın sonlarında…"),
+                        // sonra yerine tema çipleri koydum — ama 3 çip 122px
+                        // yer kaplayıp POSTERİ ŞERİDE sıkıştırdı; kullanıcının
+                        // istediği "poster daha görünür olsun"un TERSİ oldu.
+                        // Kart artık yalnızca başlık + yıl + Metacritic taşır;
+                        // kalan tüm yer POSTERE gider. (film-temalar zaten
+                        // film detay sayfasında gösteriliyor.)
+                    '</div>',
+            }
+        );
+    }
+
+    function _nobetiKapat() { if (_nobet) { _nobet.disconnect(); _nobet = null; } }
+
+    function _partiEkle() {
+        if (_indeks >= _liste.length) { _nobetiKapat(); return; }
+        var bitis = Math.min(_indeks + SAYFA_BOYU, _liste.length);
+        var izgara = document.querySelector('#mainGrid .kart-izgara');
+        if (!izgara) return;
+        var gecici = document.createElement('div');
+        gecici.innerHTML = _liste.slice(_indeks, bitis).map(kartUret).join('');
+        while (gecici.firstChild) izgara.appendChild(gecici.firstChild);
+        _indeks = bitis;
+        CMKart.bagla(izgara, { tembel: true });
+        if (_indeks >= _liste.length) _nobetiKapat();
+    }
+
+    function _nobetiKur() {
+        _nobetiKapat();
+        var kap = document.getElementById('kaydirma-nobeti');
+        if (!kap || !('IntersectionObserver' in window)) return;
+        _nobet = new IntersectionObserver(function (g) {
+            if (g[0] && g[0].isIntersecting) _partiEkle();
+        }, { rootMargin: '600px' });
+        _nobet.observe(kap);
+    }
+
+    function renderMovies(turId, moviesByGenre) {
+        const kapsayici = document.getElementById('mainGrid');
+        const oyunlar   = moviesByGenre[turId] || [];
+        _nobetiKapat();
+
+        if (oyunlar.length === 0) {
+            // Mesaj bağlama göre: yıl sayfasında "bu türe" demek yanlış olur
+            const yilEsle = /^yil-(\d{4})$/.exec(turId);
+            kapsayici.innerHTML = `
+                <p class="empty-msg">
+                    ${yilEsle
+                        ? yilEsle[1] + ' yılından henüz bir film eklenmedi. İlk film eklendiğinde burada görünecek.'
+                        : 'Bu türe henüz bir film eklenmedi.'}
+                </p>`;
+            return;
+        }
+
+        // İlk partiyi bas, kalanı nöbete bırak (sayfalama).
+        _liste = oyunlar;
+        _indeks = Math.min(SAYFA_BOYU, oyunlar.length);
+        kapsayici.innerHTML =
+            '<div class="kart-izgara">' +
+                oyunlar.slice(0, _indeks).map(kartUret).join('') +
+            '</div>';
+
+        // Afis yedegi ve + butonlari (data-src -> src atamasi burada yapilir).
+        // `tembel: true` → yalnizca ekrana yaklasan kartlarin resmi yuklenir.
+        CMKart.bagla(kapsayici, { tembel: true });
+        if (_indeks < _liste.length) _nobetiKur();
+    }
+
+    initPage();
+
+    </script>
+
+    <!-- Arka plan suslemeleri. ONCEDEN bu etiket kosullu bir yukleyiciydi:
+         yalnizca min-width:901px ekranlarda yukleniyordu, cunku dosya mobilde
+         hicbir is yapmiyordu. Artik mobilde de efektler ACIK (kullanici istegi),
+         bu yuzden kosullu yukleme kaldirildi. -->
+    <script src="oyun-efekt.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script src="basa-don.js" defer></script>
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

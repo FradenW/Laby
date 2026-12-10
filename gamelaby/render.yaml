@@ -1,0 +1,49 @@
+# render.yaml — Render.com yayin yapilandirmasi
+#
+# Render bu dosyayi repoda gorunce servisi otomatik kurar.
+# Elle ayar girmeye gerek kalmaz.
+#
+# ORTAM DEGISKENLERI:
+#   JWT_SECRET   -> Render her kurulumda kendisi uretir (repoya GIRMEZ)
+#   DATABASE_URL -> Neon'dan alinip Render panelinden ELLE girilir
+#                   (sync: false = "bu deger repoda yok, panelden al")
+#
+# ONEMLI: Bu dosyada HICBIR SIR tutulmaz. Sirlar Render panelinde durur.
+
+services:
+  - type: web
+    name: gamelaby
+    runtime: node
+    plan: free
+    region: frankfurt          # Turkiye'ye en yakin ucretsiz bolge
+    buildCommand: npm install
+    startCommand: npm run basla
+    healthCheckPath: /api/saglik
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Statik dosya onbellegi (sunucu/sunucu.js maxAge): production'da
+      # JS/CSS 1 saat onbellege alinir, sayfa gecisleri hizlanir.
+      # Yoksa maxAge 0 kalir, her geciste tum dosyalar yeniden iner.
+      - key: NODE_ENV
+        value: production
+      # Oturum jetonlarini imzalar. Render uretir, kimse gormez.
+      - key: JWT_SECRET
+        generateValue: true
+      # Neon baglanti adresi. sync: false -> deger panelden girilir.
+      - key: DATABASE_URL
+        sync: false
+      # NOT — GEMINI_API_KEY BURADAN KALDIRILDI (22 Eylul 2026).
+      #
+      # Eskiden burada `sync: false` ile duruyordu; yani "degeri panelden
+      # elle gir" demekti. Servis bu dosyadan (Blueprint) kuruldugu icin
+      # Render degiskeni PANELDEKI SERVIS KAYDINDAN bekliyordu. Kullanici
+      # bunun yerine Environment Group olusturdu — ama gruplar environment
+      # kapsaminda tanimlanir ve servise baglanamaz. Panelde "Services (0)"
+      # yaziyordu; saatler suren denemeler sonuc vermedi.
+      #
+      # COZUM: anahtar artik sunucu/anahtar.js icinde, kodla birlikte
+      # geliyor. Ortam degiskeni TANIMLIYSA yine o kazanir (ileride panelden
+      # tanimlamak istersen buraya geri ekleyebilirsin) — ama tanimsizken
+      # robot kodun icindeki anahtarla calisir. Yani bu adim ARTIK ZORUNLU
+      # DEGIL, panelde hicbir sey yapmak gerekmiyor.

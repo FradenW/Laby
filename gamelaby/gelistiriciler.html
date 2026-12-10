@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Geliştiriciler Odası | GameLaby</title>
+    <meta name="description" content="Geliştiricilerin oynanış dünyası: oyun katalogları, üslup analizleri ve imza sahneleri. Oyunnın ustalarını keşfedin.">
+    <link rel="canonical" href="https://gamelaby.onrender.com/gelistiriciler.html">
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        body { background-color: var(--zemin, #061310); color: #f0f3f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        .back-nav { padding-bottom: 20px; border-bottom: 1px solid #21262d; margin-bottom: 40px; }
+        .back-nav a { color: var(--aksan); text-decoration: none; font-weight: bold; }
+        .back-nav a:hover { color: var(--aksan); }
+        .page-header h1 { color: #fff; font-size: 2rem; margin: 0 0 10px 0; }
+        .page-header p  { color: #8b949e; margin: 0; font-size: 1rem; }
+        .page-search-container { margin-top: 25px; }
+        .page-search-container input {
+            width: 100%; max-width: 400px; padding: 11px 16px;
+            background-color: #161b22; border: 1px solid #30363d;
+            border-radius: 20px; color: #fff; font-size: 0.9rem;
+            outline: none; transition: border-color 0.2s; box-sizing: border-box;
+        }
+        .page-search-container input:focus { border-color: var(--aksan); }
+        .directors-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px; margin-top: 40px;
+        }
+        .director-card {
+            background-color: #161b22; border: 1px solid #30363d; border-radius: 12px;
+            overflow: hidden; display: flex; flex-direction: column;
+            transition: all 0.3s; text-decoration: none; color: inherit;
+        }
+        .director-card:hover { transform: translateY(-5px); border-color: var(--aksan); box-shadow: 0 8px 25px rgba(88,166,255,0.1); }
+        /* ⚠️ SABİT 220px YÜKSEKLİK KALDIRILDI (24 Ekim 2026 — kullanıcı:
+           "ı cant see the poster"). Sabit yükseklik, kart genişliği
+           büyüdükçe fotoğrafı yatay şeride sıkıştırıyordu (4 sütunda
+           278px kart → 278x220 kutu, dikey portrelerin yarısı boş).
+           Kare oran her sütun genişliğinde aynı doluluğu verir. */
+        .director-img-wrapper {
+            width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
+            background-color: #0d1117; position: relative;
+        }
+        .director-img {
+            /* contain: yuzun tamami gorunur, kirpilmaz/yakinlasmaz */
+            width: 100%; height: 100%; object-fit: contain;
+            /* 11 Kasım 2026: grayscale KALDIRILDI — kart artık renkli plaka
+               (bkz. _studyo_plaka.js). Portre döneminden kalan filtre,
+               bütün paletleri aynı kurşuni griye indiriyordu. */
+            transition: transform 0.4s ease, filter 0.4s ease;
+            position: absolute; top: 0; left: 0;
+            /* GORSEL YUKLENENE KADAR SEFFAF (1 Ekim 2026) — .actor-img ile
+               AYNI gerekce (bkz. yayincilar.html): resmi olmayan kayitta
+               data-src BOS kalir, bos src'li <img> gorunur kalip `alt`
+               metnini bas harfin arkasina basar.
+               ⚠️ display:none DEGIL: layout kutusu olmayan elemani
+               IntersectionObserver gormez, src hic atanmaz ve FOTOGRAFI
+               OLAN yonetmenler de bas harfe duser (denendi, regresyon). */
+            opacity: 0;
+        }
+        .director-card:hover .director-img { filter: brightness(1.18) saturate(1.15); transform: scale(1.05); }
+        .director-fallback {
+            width: 100%; height: 100%; display: flex; align-items: center;
+            justify-content: center; font-size: 4.5rem; font-weight: bold;
+            color: #2d333b; background: linear-gradient(135deg, #161b22, #21262d);
+            user-select: none;
+        }
+        /* ⚠️ KÜNYE VE ETİKETLER KALDIRILDI (24 Ekim 2026 — kullanıcı:
+           "remove those informations ı cant see the poster", oyuncular ve
+           geliştiriciler için). ÖNCEKİ: 220px sabit fotoğraf + altında ad +
+           tür etiketi ("Duyusal, Minimal") + "N oyun arşivde" + tema
+           etiketleri. Metin bloğu kartın yarısını kaplayınca fotoğraf
+           küçük kalıyordu.
+           Fotoğraf artık kare ve TAM GENİŞLİK (aşağıda aspect-ratio: 1/1),
+           altında yalnızca ad. Geliştirici hakkındaki ayrıntı kendi
+           profil sayfasında durur. */
+        .director-info { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 2px; }
+        .director-name { color: #fff; font-size: 1.05rem; margin: 0; font-weight: bold; }
+        .director-style,
+        .director-film-count,
+        .director-tags { display: none; }
+        .empty-msg { color: #8b949e; font-style: italic; grid-column: 1/-1; padding: 20px 0; }
+    </style>
+
+    <!-- hesap katmani -->
+    <link rel="stylesheet" href="oyun-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <!-- Mobil uyum katmani - en son yuklenmeli -->
+    <!-- Font onceden indirilir. NEDEN: olcum, tarayicinin fontu ancak
+         CSS parse edilip @font-face goruldukten SONRA istedigini gosterdi
+         (index.html: istek 179 ms de basliyor, 239 ms suruyor). preload ile
+         istek sayfa taramasiyla PARALEL baslar; font hazir olunca metin
+         takilmadan cizilir. crossorigin SART: font istekleri CORS modunda
+         yapilir, bu ozellik olmadan onbellekte IKINCI kez indirilir. -->
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <!-- Dolu (filled) SVG ikon seti: emoji yerine. Bkz. ikonlar.js basligi. -->
+    <link rel="stylesheet" href="ikonlar.css">
+    <!-- Yapay zeka rehberi (sag altta yuzen dugme + sohbet paneli) -->
+    <link rel="stylesheet" href="dehliz-robot.css">
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+    <div class="container">
+        <div class="back-nav"><a href="index.html">← GameLaby ANA SAYFA</a></div>
+        <div class="page-header">
+            <h1><span class="cm-ikonli"><span data-ikon="kamera"></span>Geliştiriciler Odası</span></h1>
+            <p>Zihnimizi büküntülere uğratan, dehlizlerin arkasındaki o büyük yaratıcılar.</p>
+        </div>
+        <div class="page-search-container">
+            <input type="text" id="directorSearch" placeholder="Geliştirici adı ara...">
+        </div>
+        <div class="directors-grid" id="directorsGrid">
+            <p class="empty-msg">Yükleniyor...</p>
+        </div>
+    </div>
+
+    <!-- IKI DOSYA: cerceve (YONETMEN_KUTUPHANESI) + hafif film verisi. -->
+    <script src="veriler-yonetmen.js"></script>
+    <script src="veriler-liste.js"></script>
+    <!-- SENKRON: asagidaki script parse sirasinda CMIkon.html() kullaniyor.
+         defer olsaydi ikonlar bos kalirdi. -->
+    <script src="ikonlar.js"></script>
+    <script>
+    function slugify(t) {
+        const m = {'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u',' ':'-'};
+        return t.replace("#","").trim().toLowerCase().split('').map(l=>m[l]||l).join('');
+    }
+
+    // Yonetmen kartindaki film sayisi ikonu. Sablon dizesi icinde dogrudan
+    // SVG (ikonlar.js yuklenmemisse bos doner, metin yine gorunur).
+    function yonetmenIkon() {
+        return window.CMIkon ? CMIkon.html('klaket', 14) : '';
+    }
+
+    // ── Wikipedia'dan otomatik geliştirici fotoğrafı ────────────────
+    async function wikiGorselGetir(imgEl, fallbackEl, isim) {
+        // Wikipedia'da dogru sayfayi bulmak icin aday listesi
+        const isimHarita = {
+            'Ethan & Joel Coen': 'Coen brothers',
+            'Richard Kelly': 'Richard Kelly (filmmaker)',
+            'Park Chan-wook': 'Park Chan-wook',
+            'Bong Joon-ho': 'Bong Joon-ho',
+        };
+        const adayIsimler = [isimHarita[isim] || isim];
+        if (!isimHarita[isim]) {
+            adayIsimler.push(isim + ' (filmmaker)', isim + ' (director)');
+        }
+
+        for (const aday of adayIsimler) {
+            try {
+                const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(aday);
+                const resp = await fetch(url);
+                if (!resp.ok) continue;
+                const data = await resp.json();
+                // Boyut DEGISTIRILMEZ: Wikipedia'nin thumb.wikimedia.org alan adi
+                // farkli boyut istegini 400 ile reddediyor.
+                const wikiUrl = (data.thumbnail && data.thumbnail.source) ? data.thumbnail.source : null;
+                if (!wikiUrl) continue;
+
+                // .director-img CSS'te `opacity:0` baslar; gorunur
+                // yapilmazsa fallback gizlenir ama GORSEL GORUNMEZ.
+                imgEl.onload = function() {
+                    this.style.opacity = '1';
+                    if (fallbackEl) fallbackEl.style.display = 'none';
+                };
+                imgEl.onerror = function() {};
+                imgEl.src = wikiUrl;
+                return;
+            } catch (e) {}
+        }
+    }
+
+    // ONBELLEK: buildDirectorsData() her cagrilda 92 yonetmen x 427 film
+    // tarayip temalari duzlestiriyordu. renderDirectors her tus vurusunda
+    // cagrildigi icin (debounce yoktu) bu bosuna tekrarlaniyordu.
+    // Veri sabit; sonuc bir kez hesaplanir. (Bkz. yayincilar.html ayni cozum.)
+    var yonetmenVerisi = null;
+
+    function buildDirectorsData() {
+        if (yonetmenVerisi) return yonetmenVerisi;
+        yonetmenVerisi = YONETMEN_KUTUPHANESI.map(y => {
+            const oyunlar = FILM_KUTUPHANESI.filter(f => f.yonetmen_adi === y.ad);
+            const temalar = [...new Set(oyunlar.flatMap(f => f.temalar||[]))].slice(0,4);
+            return {
+                name: y.ad,
+                nameKucuk: y.ad.toLowerCase(),
+                // ⚠️ `y.gorsel` DEĞİL `y.resim` (11 Kasım 2026). Veri üreticisi bu alanı
+                // `resim` adıyla yazıyor; `gorsel` CineLaby'nin eski alan adıydı ve
+                // oyun verisinde hiç yok — 99 kart da bu yüzden boş kalıyordu.
+                tarz: (y.oyunlar && y.oyunlar.length) ? y.oyunlar.length + ' oyun' : 'Geliştirici',
+                img: y.resim, filmSayisi: oyunlar.length, temalar,
+            };
+        }).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+        return yonetmenVerisi;
+    }
+
+    const grid      = document.getElementById('directorsGrid');
+    const searchBox = document.getElementById('directorSearch');
+
+    // Fotograflari ekrana yaklasinca yukle (afislerdeki gibi).
+    // Boylece 92 kisi icin ayni anda istek atilmaz.
+    // rootMargin 2500px -> 350px (kartlar.js:49-60 ile ayni gerekce).
+    var gozlemci = ('IntersectionObserver' in window)
+        ? new IntersectionObserver(function(girisler) {
+            girisler.forEach(function(g) {
+                if (!g.isIntersecting) return;
+                var img = g.target;
+                gozlemci.unobserve(img);
+                if (img.dataset.src) img.src = img.dataset.src;
+            });
+        }, { rootMargin: '350px' })
+        : null;
+
+    function renderDirectors(q = "") {
+        grid.innerHTML = "";
+        const kucuk = q.toLowerCase();
+        const liste = buildDirectorsData()
+            .filter(d => !kucuk || d.nameKucuk.includes(kucuk));
+
+        if (!liste.length) {
+            grid.innerHTML = `<p class="empty-msg">Aradığınız kriterde geliştirici bulunamadı.</p>`;
+            return;
+        }
+
+        var kartlar = '';
+        liste.forEach((dir, i) => {
+            // ⚠️ TEMA ETİKETİ ÜRETİMİ KALDIRILDI (24 Ekim 2026 — kullanıcı:
+            // "remove those informations ı cant see the poster"). Etiketler
+            // kartın yarısını kaplayıp fotoğrafı küçültüyordu. Temalar
+            // geliştiriciin profil sayfasında ve kategoriler.html'de duruyor.
+            const fbId  = `dfb${i}`;
+            const imgId = `dimg${i}`;
+
+            // src'yi burada vermiyoruz; once handler baglanmali, sonra yuklenmeli.
+            kartlar += `
+                <a href="profil.html?isim=${encodeURIComponent(dir.name)}" class="director-card">
+                    <div class="director-img-wrapper">
+                        <div class="director-fallback" id="${fbId}">${dir.name.charAt(0)}</div>
+                        <img id="${imgId}" data-src="${dir.img}" alt="${dir.name}" class="director-img">
+                    </div>
+                    <div class="director-info">
+                        <h3 class="director-name">${dir.name}</h3>
+                    </div>
+                </a>`;
+        });
+
+        grid.innerHTML = kartlar;
+
+        // Handler'lari bagla, sonra yuklemeyi baslat
+        liste.forEach((dir, i) => {
+            const img = document.getElementById ? document.getElementById('dimg' + i) : null;
+            if (!img) return;
+            const fb = document.getElementById('dfb' + i);
+
+            // .director-img CSS'te `opacity:0` baslar (gerekce orada).
+            // Gorunurluk YALNIZCA gercekten yuklendiginde acilir.
+            img.onload = function () {
+                this.style.opacity = '1';
+                if (fb) fb.style.display = 'none';
+            };
+            // ── OYUN TEMASI: VIKIPEDI FOTOGRAFI KAPATILDI ─────────────────
+            // SINEMA: yonetmen bir INSANDIR; Vikipedi ozetinde portresi olur.
+            // OYUN  : gelistirici bir SIRKETTIR. Vikipedi aramasına şirket adı
+            //         girilince ya logo ya da ALAKASIZ bir insan fotoğrafı
+            //         dönüyor (yaşandı: "ConcernedApe" adına bir portre).
+            //         Yanlış bir yüz göstermektense harf monogramı dürüsttür.
+            img.onerror = function () {
+                if (fb) fb.style.display = 'flex';
+            };
+            if (!img.dataset.src) {
+                if (fb) fb.style.display = 'flex';
+                return;
+            }
+            if (gozlemci) gozlemci.observe(img);
+            else img.src = img.dataset.src;
+        });
+    }
+
+    renderDirectors();
+
+    // DEBOUNCE: her tus vurusunda tum listeyi yeniden uretmek yerine
+    // yazma durunca calisir (tumoyunlar.html:266-268 deseni).
+    var aramaZamani = null;
+    searchBox.addEventListener('input', function (e) {
+        var deger = e.target.value;
+        if (aramaZamani) clearTimeout(aramaZamani);
+        aramaZamani = setTimeout(function () { renderDirectors(deger); }, 180);
+    });
+    </script>
+    <!-- Arka plan suslemeleri. ONCEDEN bu etiket kosullu bir yukleyiciydi:
+         yalnizca min-width:901px ekranlarda yukleniyordu, cunku dosya mobilde
+         hicbir is yapmiyordu. Artik mobilde de efektler ACIK (kullanici istegi),
+         bu yuzden kosullu yukleme kaldirildi. -->
+    <script src="oyun-efekt.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script src="basa-don.js" defer></script>
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

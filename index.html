@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>LABY — Dijital Dehlizler Ağı</title>
+    <meta name="description" content="LABY — her konuyu kendi dehlizinde toplayan bir keşif ağı. Sinema, oyun ve daha fazlası; tek ağ, sayısız arşiv.">
+    <meta name="theme-color" content="#080b10">
+
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <!-- Sosyal medya paylasimi -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LABY">
+    <meta property="og:title" content="LABY — Dijital Dehlizler Ağı">
+    <meta property="og:description" content="Her konu kendi dehlizinde. Tek ağ, sayısız arşiv.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LABY — Dijital Dehlizler Ağı">
+    <meta name="twitter:description" content="Her konu kendi dehlizinde. Tek ağ, sayısız arşiv.">
+
+    <style>
+        /* ==================================================================
+           LABY PORTALI
+           ------------------------------------------------------------------
+           Tek sayfa. Amac: ziyaretçiyi doğru arşive göndermek.
+           Tasarım dili iki alt sitenin ortak zemini: koyu, neon, dehliz.
+           Efekt katmanı BİLEREK hafif tutuldu — portal bir "kapı"dır,
+           kendisi bir destinasyon değil. Ağır animasyon burada yük getirir,
+           karşılığında hiçbir şey vermez.
+           ================================================================== */
+
+        :root {
+            --zemin: #080b10;
+            --zemin-2: #0d1219;
+            --cizgi: rgba(140, 170, 210, 0.14);
+            --metin: #e8eef6;
+            --metin-soluk: #8b98a9;
+
+            /* İki alt sitenin imza renkleri */
+            --sinema: #40a9ff;
+            --sinema-rgb: 64, 169, 255;
+            --oyun: #ffb454;
+            --oyun-rgb: 255, 180, 84;
+
+            --labirent: #7c5cff;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--zemin);
+            color: var(--metin);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Arka plan: labirent ızgarası + iki renkli ışık ──────────────── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                /* sol: sinema mavisi */
+                radial-gradient(ellipse 60% 50% at 12% 8%, rgba(var(--sinema-rgb), 0.16), transparent 70%),
+                /* sağ: oyun amberi */
+                radial-gradient(ellipse 60% 50% at 88% 92%, rgba(var(--oyun-rgb), 0.14), transparent 70%),
+                /* merkez: labirent moru */
+                radial-gradient(ellipse 50% 40% at 50% 50%, rgba(124, 92, 255, 0.10), transparent 75%),
+                /* ince ızgara */
+                linear-gradient(rgba(140, 170, 210, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(140, 170, 210, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+        }
+
+        /* CRT tarama çizgileri — alt sitelerle aynı kimlik dili */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.22;
+            background: repeating-linear-gradient(
+                180deg,
+                rgba(0, 0, 0, 0.5) 0 1px,
+                transparent 1px 3px
+            );
+        }
+
+        /* ── Yerleşim ────────────────────────────────────────────────────── */
+        .kabuk {
+            position: relative;
+            z-index: 2;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px calc(40px + env(safe-area-inset-bottom, 0px));
+            gap: 34px;
+        }
+
+        /* ── Başlık ──────────────────────────────────────────────────────── */
+        .marka {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .marka svg {
+            width: 68px;
+            height: 68px;
+            color: var(--labirent);
+            filter: drop-shadow(0 0 22px rgba(124, 92, 255, 0.55));
+            animation: logoNefes 5s ease-in-out infinite;
+        }
+
+        @keyframes logoNefes {
+            0%, 100% { filter: drop-shadow(0 0 18px rgba(124, 92, 255, 0.40)); }
+            50%      { filter: drop-shadow(0 0 30px rgba(124, 92, 255, 0.75)); }
+        }
+
+        .marka h1 {
+            margin: 0;
+            font-size: clamp(2.6rem, 9vw, 4rem);
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-indent: 0.22em;   /* harf aralığı sağa kaydırır; dengele */
+            background: linear-gradient(100deg, var(--sinema) 0%, var(--labirent) 48%, var(--oyun) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .marka p {
+            margin: 0;
+            color: var(--metin-soluk);
+            font-size: 0.95rem;
+            letter-spacing: 0.08em;
+            max-width: 30ch;
+            line-height: 1.65;
+        }
+
+        /* ── Alt site kartları ───────────────────────────────────────────── */
+        .siteler {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 780px;
+        }
+
+        /* ── YAKINDA GELENLER ─────────────────────────────────────────────
+           Ağ büyüyecek: kitap, spor, müzik... Bu şerit o vaadi görünür
+           kılar (metinle söylemek yetmiyor, insan karta bakıyor).
+           Kart DEĞİL — tıklanmaz, link değil. Bilerek soluk: gerçek bir
+           alt site gibi görünüp hayal kırıklığı yaratmasın. */
+        .yakinda {
+            width: 100%;
+            max-width: 780px;
+            margin-top: -8px;   /* .kabuk gap=34px veriyor; şerit karta yapışmalı */
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .yakinda-bas {
+            flex: 0 0 100%;
+            text-align: center;
+            font-size: 0.7rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #5c6878;
+            margin-bottom: 2px;
+        }
+
+        .yakinda-etiket {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #7d8899;
+            border: 1px dashed rgba(140, 170, 210, 0.20);
+            border-radius: 999px;
+            letter-spacing: 0.02em;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .yakinda-etiket:hover {
+            color: #9aa6b6;
+            border-color: rgba(140, 170, 210, 0.34);
+        }
+
+        .yakinda-etiket svg {
+            width: 13px;
+            height: 13px;
+            opacity: 0.6;
+        }
+
+        .site-kart {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 28px 24px 24px;
+            border-radius: 16px;
+            text-decoration: none;
+            color: inherit;
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+            border: 1px solid var(--cizgi);
+            overflow: hidden;
+            transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+        }
+
+        /* Üst kenarda site renginde ince çizgi */
+        .site-kart::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            opacity: 0.85;
+        }
+
+        /* Kartın içinden geçen ışık */
+        .site-kart::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .site-kart:hover,
+        .site-kart:focus-visible {
+            transform: translateY(-4px);
+            outline: none;
+        }
+
+        .site-kart:hover::after,
+        .site-kart:focus-visible::after { opacity: 1; }
+
+        .site-kart.laby-sinema::before { background: linear-gradient(90deg, transparent, var(--sinema), transparent); }
+        .site-kart.laby-sinema::after  {
+            background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(var(--sinema-rgb), 0.16), transparent 70%);
+        }
+        .site-kart.laby-sinema:hover,
+        .site-kart.laby-sinema:focus-visible {
+            border-color: rgba(var(--sinema-rgb), 0.45);
+            box-shadow: 0 14px 40px -14px rgba(var(--sinema-rgb), 0.45);
+        }
+
+        .site-kart.laby-oyun::before { background: linear-gradient(90deg, transparent, var(--oyun), transparent); }
+        .site-kart.laby-oyun::after  {
+            background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(var(--oyun-rgb), 0.16), transparent 70%);
+        }
+        .site-kart.laby-oyun:hover,
+        .site-kart.laby-oyun:focus-visible {
+            border-color: rgba(var(--oyun-rgb), 0.45);
+            box-shadow: 0 14px 40px -14px rgba(var(--oyun-rgb), 0.45);
+        }
+
+        .site-ust {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .site-ikon {
+            flex: 0 0 auto;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            border: 1px solid var(--cizgi);
+        }
+
+        .laby-sinema .site-ikon { background: rgba(var(--sinema-rgb), 0.10); color: var(--sinema); }
+        .laby-oyun   .site-ikon { background: rgba(var(--oyun-rgb), 0.10);   color: var(--oyun); }
+
+        .site-ikon svg { width: 22px; height: 22px; }
+
+        .site-ad {
+            margin: 0;
+            font-size: 1.28rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .site-tur {
+            display: block;
+            margin-top: 3px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--metin-soluk);
+        }
+
+        .site-aciklama {
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.65;
+            color: #b6c2d1;
+            flex: 1;
+        }
+
+        .site-alt {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 4px;
+        }
+
+        .site-sayi {
+            font-size: 0.78rem;
+            color: var(--metin-soluk);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .site-gir {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            transition: gap 0.25s ease;
+        }
+
+        .laby-sinema .site-gir { color: var(--sinema); }
+        .laby-oyun   .site-gir { color: var(--oyun); }
+
+        .site-kart:hover .site-gir,
+        .site-kart:focus-visible .site-gir { gap: 12px; }
+
+        .site-gir svg { width: 15px; height: 15px; }
+
+        /* ── Alt yazı ────────────────────────────────────────────────────── */
+        .alt-yazi {
+            text-align: center;
+            font-size: 0.74rem;
+            color: #616d7d;
+            letter-spacing: 0.06em;
+            line-height: 1.7;
+        }
+
+        /* ── Mobil ───────────────────────────────────────────────────────── */
+        @media (max-width: 720px) {
+            .kabuk { gap: 28px; padding-top: 32px; }
+            .siteler { grid-template-columns: 1fr; gap: 16px; }
+            .site-kart { padding: 22px 20px 20px; }
+            .marka svg { width: 54px; height: 54px; }
+        }
+
+        /* Hareket azaltma tercihi */
+        @media (prefers-reduced-motion: reduce) {
+            .marka svg { animation: none; }
+            .site-kart { transition: border-color 0.2s ease; }
+            .site-kart:hover { transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="kabuk">
+
+    <!-- ── Marka ──────────────────────────────────────────────────────── -->
+    <header class="marka">
+        <!-- LABY logosu: labirent + merkez göz. İki alt sitenin ortak noktası. -->
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"
+             stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="LABY">
+            <rect x="4" y="4" width="56" height="56" rx="6" opacity="0.45"/>
+            <path d="M13 13v20h13V20h13v13h13V13"/>
+            <path d="M13 51v-8h8v-8h8v8h8V27h8"/>
+            <circle cx="32" cy="44" r="3.2" fill="currentColor" stroke="none"/>
+        </svg>
+
+        <h1>LABY</h1>
+        <p>Her konu kendi dehlizinde.<br>Tek ağ, sayısız arşiv.</p>
+    </header>
+
+    <!-- ── Alt siteler ────────────────────────────────────────────────── -->
+    <nav class="siteler" aria-label="LABY alt siteleri">
+
+        <!-- CineLaby -->
+        <a class="site-kart laby-sinema" href="https://cinemaze.onrender.com"
+           target="_blank" rel="noopener">
+            <div class="site-ust">
+                <span class="site-ikon" aria-hidden="true">
+                    <!-- Film makarası -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <circle cx="12" cy="12" r="2.2"/>
+                        <circle cx="12" cy="6.4" r="1.7"/>
+                        <circle cx="12" cy="17.6" r="1.7"/>
+                        <circle cx="6.4" cy="12" r="1.7"/>
+                        <circle cx="17.6" cy="12" r="1.7"/>
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="site-ad">CineLaby</h2>
+                    <span class="site-tur">Sinema</span>
+                </div>
+            </div>
+
+            <p class="site-aciklama">
+                Filmleri temaları, yönetmenleri ve sinematografileri üzerinden okuyan
+                derin analiz arşivi. Her film için ayrı bir dehliz.
+            </p>
+
+            <div class="site-alt">
+                <span class="site-sayi">10.000+ film</span>
+                <span class="site-gir">
+                    Arşive gir
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </span>
+            </div>
+        </a>
+
+        <!-- GameLaby -->
+        <!-- Canlida https://gamelaby.onrender.com adresine gider; portal
+             yerelden (file://) acilmissa alttaki kucuk script yerel sunucuya
+             (http://localhost:3000/index.html) yonlendirir. -->
+        <a class="site-kart laby-oyun" id="kart-gamelaby"
+           href="https://gamelaby.onrender.com" target="_blank" rel="noopener">
+            <div class="site-ust">
+                <span class="site-ikon" aria-hidden="true">
+                    <!-- Oyun kolu -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 3.6l1 5a2.8 2.8 0 0 1-5.1 2L16 16.5H8L6.2 18.6a2.8 2.8 0 0 1-5.1-2l1-5A4.5 4.5 0 0 1 6.5 8z"/>
+                        <path d="M7.6 12.2v2.8M6.2 13.6h2.8"/>
+                        <circle cx="16.2" cy="12.6" r="1.05" fill="currentColor" stroke="none"/>
+                        <circle cx="18.3" cy="14.7" r="1.05" fill="currentColor" stroke="none"/>
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="site-ad">GameLaby</h2>
+                    <span class="site-tur">Oyun</span>
+                </div>
+            </div>
+
+            <p class="site-aciklama">
+                Oyunları mekanikleri, dünyaları ve yapımcıları üzerinden inceleyen
+                analiz arşivi. Oynanışın arkasındaki tasarımı görün.
+            </p>
+
+            <div class="site-alt">
+                <span class="site-sayi">140+ oyun</span>
+                <span class="site-gir">
+                    Arşive gir
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </span>
+            </div>
+        </a>
+
+    </nav>
+
+    <!-- ── Yakında gelenler ─────────────────────────────────────────────
+         Bu kartların hiçbiri link değil; ağın büyüyeceğini gösteren bir
+         söz. Gerçek bir alt site açıldığında ilgili etiket buradan
+         çıkarılıp yukarıdaki <nav> içine gerçek kart olarak taşınır. -->
+    <div class="yakinda" aria-label="Yakında eklenecek dehlizler">
+        <span class="yakinda-bas">Yakında</span>
+
+        <span class="yakinda-etiket">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                 stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Kitap
+        </span>
+        <span class="yakinda-etiket">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                 stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Müzik
+        </span>
+        <span class="yakinda-etiket">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                 stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Spor
+        </span>
+        <span class="yakinda-etiket">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                 stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Dizi
+        </span>
+    </div>
+
+    <footer class="alt-yazi">
+        LABY — bir dijital dehlizler ağı
+    </footer>
+
+</div>
+
+<script>
+// Portal bilgisayardan (file://) acilmissa GameLaby yerel sunucuya gitsin;
+// canli web adresinden (https://...) acilmissa canli GameLaby'ye gider.
+if (location.protocol === 'file:') {
+    var gl = document.getElementById('kart-gamelaby');
+    if (gl) {
+        gl.href = 'http://localhost:3000/index.html';
+        gl.removeAttribute('target');
+    }
+}
+</script>
+
+</body>
+</html>

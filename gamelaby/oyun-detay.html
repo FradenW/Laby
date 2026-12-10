@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GameLaby - Oyun Detayı ve Derin Analiz</title>
+    <style>
+
+        /* ═══════════════════════════════════════════════════════
+           GENEL — index.html ile tam uyumlu hale getirildi
+           Renk paleti: #0c1116 bg / #f0f3f6 text / #58a6ff accent
+        ════════════════════════════════════════════════════════ */
+        body {
+            background-color: #0c1116;
+            color: #f0f3f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           İKİ SÜTUN DÜZEN — sol: içerik, sağ: puan + notlar
+           ═══════════════════════════════════════════════════════
+           NEDEN: puanlama ve yorumlar sayfanın en altında tam genişlikte
+           dururken sayfa çok uzuyordu. Artık sağda dar bir sütundalar.
+
+           GENİŞLİK HESABI: container 1000px. Sol 1fr, sağ sabit 320px,
+           arada 32px boşluk → sol ~648px kalır. Kapak (240px) + bilgi
+           alanı için fazlasıyla yeterli.
+
+           NEDEN minmax(0, 1fr): grid çocukları varsayılan olarak
+           içeriklerinden küçülemez (min-width: auto). Uzun bir kod bloğu
+           ya da geniş bir tablo sol sütunu şişirip düzeni taşırırdı.
+           minmax(0, ...) bunu engeller — sık kullanılan bir grid tuzağı. */
+        .sayfa-duzen {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .icerik-sutun { min-width: 0; }
+
+        /* Sağ sütun: sayfa kaydırılırken YERİNDE DURMAZ, normal akışla
+           yukarı kayar.
+
+           Kullanıcı isteği: "yorum ve puanlama kutularının ekranı
+           kaydırdığında durma özelliğini kapayalım. Sadece üst kısımda
+           kalsınlar, aşağılara sonra başka şeyler ekleriz."
+
+           ONCE `position: sticky` idi — kullanıcı analizi okurken puan
+           yanında kalıyordu. Ama sütun boş kalınca altta büyük bir
+           boşluk oluşuyordu ve kullanıcı bunu istemedi.
+
+           NOT: `align-items: start` (.sayfa-duzen içinde) burada da
+           gerekli — olmasa sütun uzayıp kutular gerilirdi. */
+        .yan-sutun {
+            min-width: 0;
+        }
+
+        /* ── Geri Linki ─────────────────────────────────────── */
+        .back-link {
+            display: inline-block;
+            color: #8b949e;
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--aksan); }
+
+        /* ── Film Başlık Alanı ──────────────────────────────── */
+        .film-header {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .film-afis-alani img {
+            /* 280px yerine 240px: Wikipedia afisleri 220-330px arasi oldugu icin
+               daha buyuk gosterim tarayicida bulaniklasmaya yol acar. */
+            width: 240px;
+            /* ⚠️ YÜKSEKLİK REZERVE EDİLİR (5 Ekim 2026, layout shift).
+               NEDEN: kapak yüklenene kadar yükseklik 0'dı; resim gelince
+               künye/meta AŞAĞI zıplıyordu. `aspect-ratio` + `height:auto`
+               ile kutu baştan rezerve edilir; yerleşim oynamaz.
+               Oran 2/3 = kapaklerin standart oranı (500x750). */
+            aspect-ratio: 2 / 3;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.7);
+            display: block;
+            background-color: #21262d;   /* yüklenene kadar nötr kutu */
+            /* Dusuk cozunurluklu gorsellerde keskinlestirme */
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+        }
+
+        .film-bilgileri { flex: 1; min-width: 250px; }
+
+        h1 {
+            margin-top: 0;
+            color: #ffffff;
+            font-size: 2.2rem;
+            line-height: 1.2;
+        }
+
+        .meta {
+            color: #8b949e;
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+
+        /* Meta satırındaki geliştirici adı tıklanabilir */
+        .meta a {
+            color: var(--aksan);
+            text-decoration: none;
+        }
+        .meta a:hover { text-decoration: underline; }
+
+        /* Yıl linki — kategoriler sayfasındaki altın yıl kartlarıyla aynı dil.
+           Altın tonu, mavi geliştirici linkinden ayırt edilsin diye. */
+        .meta a.meta-yil {
+            color: #e8c660;
+            font-weight: bold;
+        }
+        .meta a.meta-yil:hover { color: #f5d97a; }
+
+        /* İki aksiyon butonu yan yana: "Listeye Ekle" + "Oyuncu Notları".
+           Buton ölçüleri kullanici.css'te eşitlendi (min-height 44px,
+           aynı dolgu, aynı margin-top). Burada yalnızca diziliş var.
+           flex-wrap: dar ekranda alt alta düşsünler, taşmasınlar. */
+        .film-aksiyon {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* ── Metacritic + Arşiv rozetleri: YAN YANA, SİMETRİK ──────────────
+           Kullanıcı istegi: "puanlama imdb'nin yanında olsun... simetrik
+           olması lazım."
+
+           SİMETRİ NASIL SAĞLANIYOR:
+             1. İkisi de aynı kapta (flex, gap ile ayrık)
+             2. İkisi de AYNI dikey dolgu (3px) ve AYNI yazı boyutu (0.9rem)
+                → yükseklikleri piksel piksel eşit
+             3. İkisi de `align-items: center` ile aynı hizada
+             4. İkisinin de kenar yuvarlaklığı 4px, dolgu yatayı 10px
+
+           Böylece metin uzunluğu değişse bile (7.9 vs 8.2/10 · 47 kişi)
+           kutular aynı hizada ve aynı yükseklikte durur. */
+        .rozet-satiri {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .imdb {
+            background: #f5c518;
+            color: #000000;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+
+        /* Arşiv puanı: Metacritic'nin simetriği ama mor tonda — siteyle uyumlu.
+           İçeriği dehliz-puan.js doldurur (puan geldikçe günceller). */
+        .arşiv-rozet {
+            background: #2d2438;
+            color: #c9a4f0;
+            border: 1px solid #4a3a63;
+            padding: 2px 10px;              /* 3px - 1px kenarlık = 3px toplam */
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+        /* Puan yokken: soluk, davetkâr */
+        .arşiv-rozet.bos {
+            background: #161b22;
+            color: #6e7681;
+            border-color: #21262d;
+            font-weight: normal;
+        }
+        /* Sayı vurgusu: rozet içindeki puan rakamı daha iri */
+        .arşiv-rozet b { font-size: 1rem; }
+
+        /* ══════════════════════════════════════════════════════
+           ETİKET (TAG) — index.html ile BİREBİR AYNI STİL
+           Önceki: mavi renk, hap şekli (border-radius:20px)
+           Şimdi:  gri renk, köşeli (border-radius:4px) ✓
+        ════════════════════════════════════════════════════════ */
+        .tag {
+            background-color: #21262d;
+            color: #c9d1d9;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: inline-block;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .tag:hover {
+            background-color: var(--aksan);
+            color: #ffffff;
+        }
+
+        /* ── Analiz Alanı ───────────────────────────────────── */
+        .analiz-konsepti {
+            margin-top: 40px;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            color: #c9d1d9;
+        }
+
+        .analiz-konsepti h2 {
+            color: var(--aksan);
+            border-bottom: 2px solid #21262d;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .analiz-konsepti p {
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           DEHLİZ DERİNLİĞİ — puanlama
+           Yıldız YOK. Ölçek, labirentin katmanları gibi dikey
+           çubuklarla gösterilir: dolu çubuk sayısı puanı verir,
+           hepsi aynı hizada olmadığı için "derinlik" hissi doğar.
+        ════════════════════════════════════════════════════════ */
+        /* Sağ sütunda: üst boşluk yok (sütunun ilk öğesi), iç boşluk dar.
+           NEDEN 26px yerine 16px: sütun zaten 320px, eski dolgu içeriği
+           sıkıştırıyordu. */
+        .arşiv-konteyner {
+            margin-top: 0;
+            padding: 16px;
+            background: linear-gradient(165deg, #12181f 0%, #0c1116 100%);
+            border: 1px solid #21262d;
+            border-radius: 10px;
+        }
+
+        .arşiv-ust h3 {
+            color: var(--aksan);
+            /* Açıklama satırı kaldırıldığı için alt boşluk artırıldı:
+               başlık doğrudan özete yapışmasın. */
+            margin: 0 0 12px 0;
+            font-size: 1.05rem;
+        }
+
+        .arşiv-alt-yazi {
+            color: #8b949e;
+            font-size: 0.88rem;
+            margin: 0 0 20px 0;
+            line-height: 1.6;
+        }
+
+        /* ── Oran + dağılım ── */
+        .arşiv-ozet {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .arşiv-ortalama {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .arşiv-buyuk {
+            font-size: 2.6rem;
+            font-weight: bold;
+            line-height: 1;
+            color: var(--aksan);
+            text-shadow: 0 0 24px rgba(var(--aksan-rgb), 0.3);
+        }
+
+        .arşiv-buyuk-on {
+            font-size: 0.95rem;
+            color: #8b949e;
+        }
+
+        /* Dağılım grafiği — 10 çubuk, alttan yukarı */
+        .arşiv-dagilim {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 48px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .dagilim-cubuk {
+            flex: 1;
+            min-height: 3px;
+            background: #21262d;
+            border-radius: 2px 2px 0 0;
+            transition: background 0.2s ease;
+            position: relative;
+        }
+
+        .dagilim-cubuk.dolu { background: #2d4a6b; }
+        .dagilim-cubuk.vurgu { background: var(--aksan); }
+
+        /* ── Oy verme ölçeği ── */
+        .arşiv-olcek {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 6px;
+        }
+
+        .arşiv-adim {
+            flex: 1;
+            height: 54px;
+            border: 1px solid #30363d;
+            border-radius: 5px;
+            background: #161b22;
+            cursor: pointer;
+            padding: 0;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transition: all 0.18s ease;
+            overflow: hidden;
+        }
+
+        /* İç dolgu yüksekliği adım numarasıyla artar — görsel "derinlik" */
+        .arşiv-adim::before {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            background: linear-gradient(180deg, rgba(88,166,255,0.9), rgba(88,166,255,0.45));
+            height: var(--dolgu, 12%);
+            transition: height 0.18s ease, background 0.18s ease;
+        }
+
+        .arşiv-adim:hover {
+            border-color: var(--aksan);
+            transform: translateY(-2px);
+        }
+
+        .arşiv-adim:hover::before { background: linear-gradient(180deg, #6fb6ff, rgba(88,166,255,0.6)); }
+
+        .arşiv-adim.secili {
+            border-color: var(--aksan);
+            box-shadow: 0 0 0 1px var(--aksan), 0 0 18px rgba(88,166,255,0.25);
+        }
+
+        .arşiv-adim.secili::before {
+            background: linear-gradient(180deg, #7cc0ff, rgba(88,166,255,0.7));
+        }
+
+        /* Rakam, dolgunun üstünde okunur kalsın */
+        .arşiv-adim span {
+            position: relative;
+            z-index: 1;
+            font-size: 0.8rem;
+            color: #8b949e;
+            padding-bottom: 4px;
+            transition: color 0.18s ease;
+        }
+
+        .arşiv-adim.secili span,
+        .arşiv-adim:hover span { color: #ffffff; font-weight: bold; }
+
+        .arşiv-olcek-alt {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: #6e7681;
+            margin-bottom: 16px;
+        }
+
+        .arşiv-aksiyon {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .arşiv-geri-al {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: #8b949e;
+            font: inherit;
+            font-size: 0.82rem;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .arşiv-geri-al:hover { color: #f0f3f6; border-color: #8b949e; }
+
+        .arşiv-durum {
+            font-size: 0.85rem;
+            color: #3fb950;
+        }
+
+        .arşiv-giris-notu {
+            color: #8b949e;
+            font-size: 0.88rem;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .arşiv-giris-notu a { color: var(--aksan); text-decoration: none; }
+        .arşiv-giris-notu a:hover { text-decoration: underline; }
+
+        /* ═══════════════════════════════════════════════════════
+           ÖDÜLLER
+           Yorumların altında, sağ sütunun son kutusu.
+           Dar sütun (320px) için tasarlandı: uzun ödül adları sarar,
+           kişi adı ayrı satırda altın rengiyle görünür.
+        ════════════════════════════════════════════════════════ */
+        .odul-konteyner {
+            margin-top: 16px;
+            padding: 16px;
+            background: #14110d;           /* hafif sıcak ton — kupa/altın */
+            border: 1px solid #21262d;
+            border-radius: 10px;
+        }
+
+        .odul-konteyner h3 {
+            color: #d9a441;
+            margin: 0 0 12px 0;
+            font-size: 1.05rem;
+        }
+
+        .odul-sayi {
+            color: #6e7681;
+            font-size: 0.85rem;
+            font-weight: normal;
+        }
+
+        /* ── Grup başlığı: "Kazanılan" / "Adaylık" ── */
+        .odul-grup {
+            margin-bottom: 14px;
+        }
+        .odul-grup:last-child { margin-bottom: 0; }
+
+        .odul-grup-bas {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 7px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #6e7681;
+        }
+        /* Kazanılan grubu altın, adaylık grubu gri — görsel ayrım */
+        .odul-grup.kazandi .odul-grup-bas { color: #d9a441; }
+        .odul-grup-bas::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #21262d;
+        }
+
+        /* ── Tek ödül satırı ── */
+        .odul-satir {
+            padding: 7px 0;
+            border-bottom: 1px solid #1b2026;
+        }
+        .odul-satir:last-child { border-bottom: none; }
+
+        .odul-ad {
+            display: block;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            color: #c9d1d9;
+        }
+        .odul-grup.kazandi .odul-ad { color: #f0f3f6; }
+
+        /* Yıl — ödül adının yanında, soluk */
+        .odul-yil {
+            color: #6e7681;
+            font-size: 0.76rem;
+            font-weight: normal;
+        }
+
+        /* ── "Bu ödülü kim aldı" ──
+           KULLANICI İSTEĞİ: "bu ödülü kimin aldığı bilgisini de verelim."
+           Kişi adı ayrı satırda, altın tonuyla ve ok işaretiyle: ödülün
+           oyuna değil BİR KİŞİYE verildiğini gösterir. */
+        .odul-kisi {
+            display: block;
+            margin-top: 2px;
+            font-size: 0.78rem;
+            color: #d9a441;
+        }
+        .odul-kisi::before {
+            content: '↳ ';
+            opacity: 0.6;
+        }
+
+        /* Hiç ödülü olmayan film için */
+        .odul-bos {
+            margin: 0;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: #6e7681;
+        }
+
+        /* ── MOBİLDE DARALT (11 Ekim 2026, kullanici istegi) ──
+           3 satirdan fazla odul varsa mobilde ilk 3 gosterilir, alta
+           "Tumunu goster" dugmesi konur. Masaustu (900px ustu) etkilenmez.
+           Gizlenen satirlar `display:none` ile Cikarilir; sayfa kisalir.
+           Not: grup basliklari, gizli bir grupta tek basina kalmasin diye
+           `odul-gizli` verilirse onlar da gizlenir (JS atar). */
+        .odul-devam { display: none; }
+        @media (max-width: 900px) {
+            #odul-liste.odul-daralt.odul-kapali .odul-satir.odul-gizli,
+            #odul-liste.odul-daralt.odul-kapali .odul-grup.odul-gizli {
+                display: none;
+            }
+            .odul-devam {
+                display: none;
+                width: 100%;
+                margin-top: 10px;
+                padding: 9px 12px;
+                background: #21262d;
+                color: #f0f3f6;
+                border: 1px solid #30363d;
+                border-radius: 8px;
+                font-size: 0.85rem;
+                font-weight: 600;
+                cursor: pointer;
+            }
+            .odul-devam:hover { border-color: var(--aksan); }
+            .odul-devam:active { transform: translateY(-1px); }
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           YORUMLAR — "Oyun Notları"
+        ════════════════════════════════════════════════════════ */
+        /* Sağ sütunda, puanlama kutusunun hemen ALTINDA. Dar dolgu
+           (bkz. .arşiv-konteyner notu). */
+        .yorum-konteyner {
+            margin-top: 16px;
+            padding: 16px;
+            background: #0f141a;
+            border: 1px solid #21262d;
+            border-radius: 10px;
+        }
+
+        .yorum-konteyner h3 {
+            color: var(--aksan);
+            margin: 0 0 6px 0;
+            font-size: 1.15rem;
+        }
+
+        .yorum-sayi {
+            color: #6e7681;
+            font-size: 0.85rem;
+            font-weight: normal;
+        }
+
+        .yorum-alt-yazi {
+            color: #8b949e;
+            font-size: 0.88rem;
+            margin: 0 0 20px 0;
+        }
+
+        .yorum-yaz-kutu {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 22px;
+        }
+
+        .yorum-yaz-kutu textarea {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 84px;
+            resize: vertical;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #f0f3f6;
+            font: inherit;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            padding: 10px 12px;
+        }
+
+        .yorum-yaz-kutu textarea:focus {
+            outline: none;
+            border-color: var(--aksan);
+        }
+
+        .yorum-yaz-alt {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .yorum-sayac { font-size: 0.75rem; color: #6e7681; }
+        .yorum-sayac.asim { color: #f85149; }
+
+        .yorum-dugme {
+            background: #238636;
+            border: 1px solid #2ea043;
+            color: #fff;
+            font: inherit;
+            font-size: 0.86rem;
+            font-weight: bold;
+            padding: 8px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .yorum-dugme:hover { background: #2ea043; }
+        .yorum-dugme:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .yorum-iptal {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: #8b949e;
+            font: inherit;
+            font-size: 0.82rem;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        .yorum-iptal:hover { color: #f0f3f6; }
+
+        /* ── Yorum kartları ── */
+        .yorum-kart {
+            border-top: 1px solid #21262d;
+            padding: 16px 0;
+        }
+
+        .yorum-kart:first-child { border-top: none; }
+
+        .yorum-bas {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .yorum-ad {
+            color: var(--aksan);
+            font-weight: bold;
+            font-size: 0.92rem;
+            text-decoration: none;
+        }
+
+        .yorum-ad:hover { text-decoration: underline; }
+
+        .yorum-tarih { color: #6e7681; font-size: 0.76rem; }
+
+        .yorum-benim-etiket {
+            background: rgba(var(--aksan-rgb), 0.15);
+            color: var(--aksan);
+            font-size: 0.68rem;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .yorum-metin {
+            color: #c9d1d9;
+            font-size: 0.93rem;
+            line-height: 1.7;
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .yorum-islem {
+            margin-top: 8px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .yorum-islem button {
+            background: none;
+            border: none;
+            color: #6e7681;
+            font: inherit;
+            font-size: 0.78rem;
+            cursor: pointer;
+            padding: 0;
+            transition: color 0.2s ease;
+        }
+
+        .yorum-islem button:hover { color: #f0f3f6; }
+        .yorum-islem button.sil:hover { color: #f85149; }
+
+        .yorum-bos {
+            color: #6e7681;
+            font-style: italic;
+            font-size: 0.9rem;
+            padding: 8px 0;
+        }
+
+        .yorum-hata {
+            color: #f85149;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        /* ── Nereden İzlenir ────────────────────────────────────
+           Veri destekli: film.izle dizisi varsa platform rozetleri basilir,
+           yoksa canli arama baglantilari gosterilir (oyun-detay.js kurar).
+           Platform dagilimi surekli degistigi icin sabit platform adi
+           yazilmaz; JustWatch aramasina yonlendirilir. */
+        .izle-konteyner {
+            margin-top: 40px;
+            background: #161b22;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+        }
+
+        .izle-konteyner h3 {
+            margin-top: 0;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .izle-alt-yazi {
+            color: #8b949e;
+            font-size: 0.85rem;
+            margin: 0 0 14px 0;
+            font-style: italic;
+        }
+
+        .izle-rozetler {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .izle-rozet {
+            background-color: #0d1117;
+            border: 1px solid var(--aksan);
+            color: var(--aksan-2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .izle-rozet:hover {
+            background-color: var(--aksan);
+            color: #0d1117;
+        }
+
+        .izle-linkler {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .izle-link {
+            background: #21262d;
+            color: #c9d1d9;
+            text-decoration: none;
+            padding: 9px 16px;
+            border-radius: 4px;
+            font-size: 0.88rem;
+            border: 1px solid #30363d;
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        .izle-link:hover {
+            background: #30363d;
+            border-color: var(--aksan);
+            color: #ffffff;
+        }
+
+        /* ── Oyuncular: kapakin altında tam boy simetrik şerit ──
+           film-header ile aynı genişlikte (kapak 240px + 30px boşluk +
+           bilgi alanı). 5 oyuncu eşit sütuna dağılır; kartlar aynı
+           boyda, foto kare, altında isim + karakter.
+           Mobilde (dar ekran) 5 sütun korunur, kartlar küçülür. */
+        #film-ekip { margin: 0 0 40px 0; }
+
+        .ekip-bolum-baslik {
+            color: #f0f3f6;
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin: 0 0 10px 0;
+        }
+
+        .ekip-serit {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .ekip-kart {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            min-width: 0;
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .ekip-kart:hover {
+            border-color: var(--aksan);
+            transform: translateY(-2px);
+        }
+
+        .ekip-foto {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block;
+            background: #21262d;
+            filter: grayscale(1);
+            transition: filter 0.3s ease;
+        }
+
+        .ekip-kart:hover .ekip-foto { filter: grayscale(0.2); }
+
+        .ekip-foto-yok {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.8rem;
+            color: var(--aksan);
+            background: #21262d;
+        }
+
+        .ekip-alt { padding: 8px 8px 10px; }
+        .ekip-isim { color: #f0f3f6; font-size: 0.8rem; font-weight: bold; line-height: 1.3; }
+        .ekip-karakter { color: #8b949e; font-size: 0.72rem; font-style: italic; margin-top: 2px; line-height: 1.3; }
+
+        /* ── Ekip daraltması (12 Ekim 2026, kullanıcı: "actors are too
+           tight") ────────────────────────────────────────────────────────
+           ONCEKI DURUM: 5 sütun her ekranda korunuyordu; telefonda kart
+           ~70px'e düşüyor, isim/karakter okunmuyordu.
+           YENİ: HER EKRANDA önce 3 oyuncu gösterilir (3 sütun, ferah).
+           "Tümünü göster"e basılınca KALANLAR ayrı bir 2 sütunlu ızgarada
+           açılır (kullanıcı isteği: "rest in 2 rows"). Tekrar basınca
+           kapanır ("Daha az göster"). */
+        .ekip-serit {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        /* Devam ızgarası: kalan oyuncular.
+           ⚠️ SÜTUN SAYISI İLK ŞERİTLE AYNI OLMAK ZORUNDA (16 Ekim 2026 —
+           kullanıcı: "ilk 3 normal boyda ama 'tümünü göster' ile gelen
+           son 2 tanesi daha büyük; hepsini aynı boy yap").
+           ÖNCEKİ HATA: burası 2 sütundu, ilk şerit 3 sütun. İkisi de
+           `1fr` olduğu için 2 sütunlu kartlar KABACA 1,5 KAT geniş
+           (dolayısıyla fotoğraf/yazı da büyük) çiziliyordu. Sütun sayısı
+           eşitlenince bütün oyuncu kartları aynı boyutta olur. */
+        .ekip-devam-serit {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+        #film-ekip.ekip-kapali .ekip-devam-serit {
+            display: none;
+        }
+        #film-ekip .ekip-devam {
+            display: none;
+            margin: 14px auto 0;
+            padding: 9px 26px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--aksan);
+            background: transparent;
+            border: 1px solid var(--aksan);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+        #film-ekip .ekip-devam:hover {
+            background: rgba(var(--aksan-rgb), 0.12);
+        }
+        #film-ekip.ekip-daralt .ekip-devam {
+            display: block;
+        }
+
+        /* Dar ekranda kartlar ezilmesin: yazılar küçülür */
+        @media screen and (max-width: 600px) {
+            .ekip-serit { gap: 8px; }
+            .ekip-alt { padding: 6px 6px 8px; }
+            .ekip-isim { font-size: 0.68rem; }
+            .ekip-karakter { font-size: 0.62rem; }
+        }
+
+        /* ── Fragman Alanı ──────────────────────────────────── */
+        .fragman-konteyner {
+            margin-top: 40px;
+            background: #161b22;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+        }
+
+        .fragman-konteyner h3 {
+            margin-top: 0;
+            color: #ffffff;
+            margin-bottom: 15px;
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 6px;
+            background: #000;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* ── YouTube Yedek Butonu ───────────────────────────── */
+        .youtube-buton-alani {
+            margin-top: 20px;
+            text-align: center;
+            background: #21262d;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #ff0000;
+        }
+
+        .youtube-buton-alani p {
+            font-size: 0.9rem;
+            color: #c9d1d9;
+            margin: 0 0 12px 0;
+        }
+
+        .btn-youtube {
+            background: #ff0000;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: bold;
+            display: inline-block;
+            transition: background 0.3s;
+        }
+
+        .btn-youtube:hover { background: #cc0000; }
+
+        /* ══════════════════════════════════════════════════════════════
+           FİLMDEN KARELER — Steam oyun sayfalarindaki ekran goruntuleri gibi
+           ══════════════════════════════════════════════════════════════ */
+        .kareler-konteyner {
+            margin-top: 40px;
+            background: #161b22;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+        }
+
+        .kareler-konteyner h3 {
+            margin-top: 0;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .kareler-alt-yazi {
+            color: #8b949e;
+            font-size: 0.85rem;
+            margin: 0 0 18px 0;
+            font-style: italic;
+        }
+
+        /* Yatay kaydirma: kareler ALT SATIRA GECMEZ, yana kayar.
+           Steam oyun sayfalarindaki ekran goruntusu seridi gibi. */
+        .kareler-serit {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-behavior: smooth;
+            padding-bottom: 10px;
+            /* Yatay kaydirma cubugu ince olsun */
+            scrollbar-width: thin;
+            scrollbar-color: #30363d #0d1117;
+        }
+
+        .kareler-serit::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .kareler-serit::-webkit-scrollbar-track {
+            background: #0d1117;
+            border-radius: 4px;
+        }
+
+        .kareler-serit::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 4px;
+        }
+
+        .kareler-serit::-webkit-scrollbar-thumb:hover {
+            background: var(--aksan);
+        }
+
+        /* Serit icindeki her kare sabit genislikte; boylece hepsi tek satirda kalir */
+        .kareler-serit .kare-kutu {
+            flex: 0 0 auto;
+            width: 300px;
+        }
+
+        /* ── Kaydirma dugmeleri ───────────────────────────────────── */
+        .kareler-ust {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .kareler-oklar {
+            display: flex;
+            gap: 8px;
+        }
+
+        .kare-ok {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 50%;
+            color: #c9d1d9;
+            font-size: 1rem;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.25s ease, border-color 0.25s ease,
+                        color 0.25s ease, transform 0.2s ease;
+        }
+
+        .kare-ok:hover {
+            background: #30363d;
+            border-color: var(--aksan);
+            color: var(--aksan-2);
+        }
+
+        .kare-ok:active { transform: scale(0.92); }
+
+        /* Kaydirilacak yer kalmadiysa dugme soluklasir */
+        .kare-ok.soluk {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Kucuk ekranda kare genisligi azalir */
+        @media screen and (max-width: 600px) {
+            .kareler-serit .kare-kutu { width: 220px; }
+        }
+
+        /* ══════════════════════════════════════════════════════════════
+           BENZER FILMLER — kareler seridiyle ayni dil, DIKEY afis kartlari
+           ══════════════════════════════════════════════════════════════
+           NEDEN kareler siniflari yeniden KULLANILMADI: kart icerigi
+           farkli (kare = 16:9 gorsel, benzer = 2:3 afis + ad + yil).
+           Ayni sinifi paylasmak, .kare-kutu'nun `aspect-ratio: 16/9` ve
+           `::after` buyutme ikonu kurallarini kartlara da bulastirirdi.
+           Bu yuzden duzen kurallari KOPYALANDI, sinif paylasilmadi. */
+        .benzer-konteyner {
+            margin-top: 40px;
+            background: #161b22;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+        }
+
+        .benzer-konteyner h3 {
+            margin-top: 0;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .benzer-ust {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .benzer-alt-yazi {
+            color: #8b949e;
+            font-size: 0.85rem;
+            margin: 0 0 18px 0;
+            font-style: italic;
+        }
+
+        /* Yatay serit — kareler deseniyle birebir */
+        .benzer-serit {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-behavior: smooth;
+            padding-bottom: 10px;
+            scrollbar-width: thin;
+            scrollbar-color: #30363d #0d1117;
+        }
+
+        .benzer-serit::-webkit-scrollbar { height: 8px; }
+        .benzer-serit::-webkit-scrollbar-track { background: #0d1117; border-radius: 4px; }
+        .benzer-serit::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+        .benzer-serit::-webkit-scrollbar-thumb:hover { background: var(--aksan); }
+
+        /* Kart: 2:3 afis + ad + yil. Sabit genislik -> hepsi tek satirda. */
+        .benzer-serit .benzer-kart {
+            flex: 0 0 auto;
+            width: 132px;
+        }
+
+        .benzer-kart {
+            display: flex;
+            flex-direction: column;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                        border-color 0.35s ease,
+                        box-shadow 0.35s ease;
+        }
+
+        .benzer-kart:hover {
+            transform: translateY(-4px);
+            border-color: var(--aksan);
+            box-shadow: 0 10px 28px rgba(64, 169, 255, 0.30);
+        }
+
+        /* Film bağlantısı (kapak + ad + yıl). Kart bir <div>; tıklanabilir
+           kısım burası. Altta AYRI bir sebep bağlantısı olduğu için kartın
+           tamamı <a> olamazdı (iç içe <a> geçersiz HTML). */
+        .benzer-baglanti {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ── Benzerlik sebebi ───────────────────────────────────────────
+           "Aynı geliştirici" + tıklanabilir değer. Kartın en altında, oyunun
+           adının/yılının ALTINDA ve kartın kendi zemininden AYRI bir
+           şeritte durur ki film bağlantısıyla karışmasın. */
+        .benzer-neden {
+            padding: 7px 9px 9px 9px;
+            border-top: 1px solid #21262d;
+            font-size: 0.68rem;
+            line-height: 1.3;
+        }
+
+        .benzer-neden-etiket {
+            display: block;
+            color: #6e7681;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            font-size: 0.6rem;
+            margin-bottom: 2px;
+        }
+
+        .benzer-neden-deger {
+            display: inline-block;
+            color: var(--aksan-2);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.7rem;
+            /* Uzun adlar (ör. "The Killing of a Sacred Deer" türü) taşmasın */
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            vertical-align: bottom;
+        }
+
+        .benzer-neden-deger:hover { text-decoration: underline; color: #7fe3ff; }
+
+        /* Afis orani 2:3. `contain` DEGIL `cover`: afislerin ortalamasi
+           0,686 (2/3 = 0,667) ama aralarinda YATAY afisler de var
+           (or. childrenofmen.jpg 330x247). `contain` yatay afiste kartin
+           yarisini bos birakirdi; `cover` tek tip gorunum verir. */
+        .benzer-afis {
+            width: 100%;
+            aspect-ratio: 2 / 3;
+            background: #21262d;
+            overflow: hidden;
+        }
+
+        .benzer-afis img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            opacity: 0;
+            transition: opacity 0.45s ease, transform 0.5s ease;
+        }
+
+        .benzer-kart img.yuklendi { opacity: 1; }
+        .benzer-kart:hover .benzer-afis img { transform: scale(1.05); }
+
+        .benzer-bilgi { padding: 8px 9px 10px 9px; }
+
+        .benzer-ad {
+            margin: 0;
+            font-size: 0.82rem;
+            line-height: 1.25;
+            color: #f0f3f6;
+            font-weight: 600;
+            /* Uzun adlar karti buyutmesin: en fazla 2 satir */
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .benzer-yil {
+            margin: 4px 0 0 0;
+            font-size: 0.75rem;
+            color: #8b949e;
+        }
+
+        /* Ok dugmeleri — .kare-ok ile ayni olcu ve davranis */
+        .benzer-oklar { display: flex; gap: 8px; }
+
+        .benzer-ok {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 50%;
+            color: #c9d1d9;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.25s ease, border-color 0.25s ease,
+                        color 0.25s ease, transform 0.2s ease;
+        }
+
+        .benzer-ok:hover {
+            background: #30363d;
+            border-color: var(--aksan);
+            color: var(--aksan-2);
+        }
+
+        .benzer-ok:active { transform: scale(0.92); }
+
+        .benzer-ok.soluk {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Kucuk ekranda kart genisligi azalir */
+        @media screen and (max-width: 600px) {
+            .benzer-serit .benzer-kart { width: 108px; }
+        }
+
+        .kare-kutu {
+            position: relative;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #0d1117;
+            cursor: pointer;
+            /* Kapak orani 16:9 */
+            aspect-ratio: 16 / 9;
+            border: 1px solid #30363d;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                        box-shadow 0.35s ease,
+                        border-color 0.35s ease;
+        }
+
+        .kare-kutu:hover {
+            transform: translateY(-4px) scale(1.015);
+            border-color: var(--aksan);
+            box-shadow: 0 10px 28px rgba(64, 169, 255, 0.30);
+        }
+
+        .kare-kutu img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            /* Yuklenene kadar gizli; kirik ikon gorunmesin */
+            opacity: 0;
+            transition: opacity 0.45s ease, transform 0.5s ease;
+        }
+
+        .kare-kutu img.yuklendi { opacity: 1; }
+
+        .kare-kutu:hover img { transform: scale(1.06); }
+
+        /* Buyutme ikonu — hover'da belirir */
+        .kare-kutu::after {
+            content: '⤢';
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(13, 17, 23, 0.82);
+            color: var(--aksan-2);
+            font-size: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .kare-kutu:hover::after { opacity: 1; }
+
+        /* ── Buyutme (lightbox) ───────────────────────────────────── */
+        .kare-buyutme {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(5, 8, 12, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            cursor: zoom-out;
+        }
+
+        .kare-buyutme.acik { opacity: 1; }
+
+        .kare-buyutme img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 8px;
+            box-shadow: 0 20px 70px rgba(0, 0, 0, 0.8),
+                        0 0 0 1px rgba(var(--aksan2-rgb), 0.22);
+            transform: scale(0.94);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .kare-buyutme.acik img { transform: scale(1); }
+
+        .kare-buyutme-kapat {
+            position: absolute;
+            top: 22px;
+            right: 26px;
+            color: #8b949e;
+            font-size: 2rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: color 0.25s ease;
+            user-select: none;
+        }
+
+        .kare-buyutme-kapat:hover { color: var(--aksan-2); }
+
+        /* ── Spoiler uyarısı ────────────────────────────────────
+           Analiz konu anlatabilir; metin varsayılan gizlidir, okuyucu
+           butonla açar. Hem PC hem mobilde çalışır. */
+        .spoiler-uyari {
+            margin: 16px 0 0 0;
+            background: #161b22;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            border-left: 4px solid #f5c518;
+            text-align: center;
+        }
+
+        .spoiler-uyari p {
+            margin: 0 0 12px 0;
+            color: #c9d1d9;
+            font-size: 0.92rem;
+        }
+
+        .spoiler-buton {
+            background: #21262d;
+            color: #f0f3f6;
+            border: 1px solid var(--aksan);
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.25s ease;
+        }
+
+        .spoiler-buton:hover { background: #30363d; }
+
+        #film-analiz-metni.gizli { display: none; }
+
+        /* ── Analiz alt bilgi satiri ──────────────────────────────── */
+        .analiz-alt-bilgi {
+            margin-top: 26px;
+            padding-top: 16px;
+            border-top: 1px solid #21262d;
+            color: #8b949e;
+            font-size: 0.82rem;
+            font-style: italic;
+        }
+
+    </style>
+
+    <!-- hesap katmani -->
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <link rel="stylesheet" href="oyun-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <!-- Mobil uyum katmani - en son yuklenmeli -->
+    <!-- Font onceden indirilir. NEDEN: olcum, tarayicinin fontu ancak
+         CSS parse edilip @font-face goruldukten SONRA istedigini gosterdi
+         (index.html: istek 179 ms de basliyor, 239 ms suruyor). preload ile
+         istek sayfa taramasiyla PARALEL baslar; font hazir olunca metin
+         takilmadan cizilir. crossorigin SART: font istekleri CORS modunda
+         yapilir, bu ozellik olmadan onbellekte IKINCI kez indirilir. -->
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <!-- Dolu (filled) SVG ikon seti: emoji yerine. Bkz. ikonlar.js basligi. -->
+    <link rel="stylesheet" href="ikonlar.css">
+    <!-- Yapay zeka rehberi (sag altta yuzen dugme + sohbet paneli) -->
+    <link rel="stylesheet" href="dehliz-robot.css">
+    <!-- ══ AFİŞİ ERKEN BAŞLAT (5 Ekim 2026, LCP) ═══════════════════════════
+         NEDEN: detay sayfasının LCP öğesi AFİŞ. Ama kapak, 4.9 MB'lık
+         `veriler.js` inip ayrıştırıldıktan SONRA (oyun-detay.js) atanıyordu;
+         yavaş 4G'de bu 8-9 saniye demek. Kapak yolu ise KESTİRİLEBİLİR:
+         kayıtların %95'inde `resimler/<id>.jpg` (ölçüldü: 2987/3132).
+         Küçük bir satır içi script URL'deki `?id=` ile preload başlatır —
+         kapak, JS ile PARALEL iner. `onerror` ile yoksa sessizce vazgeçer
+         (o %5'lik kayıtta JS zaten doğru yolu atar). -->
+    <script>
+    (function () {
+        try {
+            var id = new URLSearchParams(location.search).get('id');
+            if (!id || !/^[a-z0-9-]+$/.test(id)) return;
+            var l = document.createElement('link');
+            l.rel = 'preload';
+            l.as = 'image';
+            l.href = 'resimler/w200/' + id + '.jpg';
+            // Var olmayan yolda gereksiz istek olmasın: küçük varyant
+            // yoksa `imagesrcset` ile büyük yolu da dener.
+            l.imagesrcset = 'resimler/w200/' + id + '.jpg 200w, resimler/' + id + '.jpg 500w';
+            l.imagesizes = '(max-width:900px) 160px, 240px';
+            document.head.appendChild(l);
+        } catch (e) {}
+    })();
+    </script>
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <a href="index.html" class="back-link">← GameLaby Ana Sayfa</a>
+
+        <!-- ══ İKİ SÜTUN DÜZENİ ═══════════════════════════════════════════
+             Kullanıcı istegi: "yorum ve puanlama kısmını biraz küçültüp
+             yukarı alabilir miyiz... simetrik olması lazım."
+
+             ONCE: puanlama ve yorumlar sayfanın EN ALTINDA, tam genişlikte
+             iki dev kutu olarak duruyordu; sayfa çok uzuyor ve kullanıcı
+             oyunu okurken bunları göremiyordu.
+
+             SIMDI: sol sütun = içerik (kapak, özet, fragman, analiz).
+             Sağ sütun = puanlama + notlar. İkisi birlikte kayar; sağ
+             sütun sayfada sabit DURMAZ (bkz. .yan-sutun notu).
+
+             MOBIL: 900px altinda tek sutuna iner, sag sutun ALTA gecer
+             (bkz. mobil.css sonu). -->
+        <div class="sayfa-duzen">
+        <div class="icerik-sutun">
+
+        <!-- ── Film Başlık Alanı ─────────────────────────────── -->
+        <div class="film-header">
+            <div class="film-afis-alani">
+                <!-- ⚠️ `src=""` KALDIRILDI (5 Ekim 2026). Boş src, tarayıcıda
+                     SAYFA URL'ine çözülür ve gereksiz bir istek/hata üretir.
+                     Yükseklik CSS `aspect-ratio` ile rezerve (layout shift yok).
+                     Kapak yolu `?id=`den kestirilebildiği için (kayıtların %95'i
+                     `resimler/<id>.jpg`) src'yi hemen AŞAĞIDAKİ satır içi script
+                     atar — 4.9 MB'lık veriler.js'i BEKLEMEZ (LCP için kritik).
+                     oyun-detay.js gelince gerçek yolu (varsa farklısını) yazar. -->
+                <img id="film-afis" alt="">
+                <!-- ⚠️ ÖN YÜKLEME KALDIRILDI (10 Kasım 2026 — afiş hiç görünmüyordu).
+                     ÖNCEKİ HAL: burada `resimler/<id>.jpg` yoluna bir `srcset`
+                     atanıyordu (CineLaby'de afişler yerel diskte olduğu için
+                     doğruydu). GameLaby'de afişler STEAM CDN'inde; yerel dosya
+                     YOK. Tarayıcı `srcset`'i `src`'ye TERCİH ETTİĞİ için
+                     her zaman 404 olan yerel yolu denedi, `onerror` iki kez
+                     tetiklendi (yerel + capsule yedeği) ve resim
+                     `display:none` ile gizlendi. Yani afiş VERİDE vardı,
+                     sadece hiç yüklenmedi.
+                     ŞİMDİ: yalnızca `src` atanır; asıl adresi oyun-detay.js
+                     `film.afis` alanından yazar (Steam CDN veya yerel). -->
+                <script>
+                (function () {
+                    try {
+                        var img = document.getElementById('film-afis');
+                        img.loading = 'eager';
+                        try { img.fetchPriority = 'high'; } catch (e) {}
+                    } catch (e) {}
+                })();
+                </script>
+            </div>
+            <div class="film-bilgileri">
+                <h1 id="film-adi">Oyun Bilgisi Yükleniyor...</h1>
+                <div id="film-meta" class="meta"></div>
+                <!-- Puan rozetleri YAN YANA (simetrik).
+                     Metacritic'yi oyun-detay.js doldurur; arşiv rozetini
+                     dehliz-puan.js gunceller. -->
+                <div class="rozet-satiri">
+                    <div id="film-imdb" class="imdb"></div>
+                    <div id="film-arşiv-rozet" class="arşiv-rozet bos">Henüz puanlanmadı</div>
+                </div>
+                <p id="film-ozet" style="color: #c9d1d9; line-height: 1.7;"></p>
+
+                <!-- Tema etiketleri JS tarafından buraya eklenir -->
+                <div id="film-temalar" style="margin-top: 15px;"></div>
+
+                <!-- Listeye ekleme aksiyonu. Icerigi kullanici.js doldurur;
+                     film id'sini URL'den kendisi okur, oyun-detay.js'e
+                     bagimli degildir (yukleme sirasi onemsiz olsun diye).
+
+                     İKİ BUTON YAN YANA: "Listeye Ekle" + "Oyun Notları".
+                     Kullanıcı isteği: "simetrik olması lazım" — hizalama
+                     CSS'te (aşağıdaki #cm-film-aksiyon kuralı); butonların
+                     kendi ölçüleri kullanici.css'te eşitlendi. -->
+                <div id="cm-film-aksiyon" class="film-aksiyon"></div>
+
+            </div>
+        </div>
+
+        <!-- ── Oyuncular: kapakin tam altında, 5 sütun simetrik şerit ──
+             5 oyuncu × 108px + boşluklar = ~600px; kapak 240px + bilgi
+             alanıyla aynı hizada başlar. İçi oyun-detay.js → ekibiKur(). -->
+        <div id="film-ekip"></div>
+
+        <!-- ── Fragman ──────────────────────────────────────────
+             ⚠️ 29 Ekim 2026: YouTube iframe'i yerine NATIVE <video>.
+             CineLaby fragmani YouTube'dan gomer (filmler icin dogru, cunku
+             her filmde bir YouTube fragmani var). Steam'de ise fragmanlar
+             `movies[].id` ile kendi CDN'inde duruyor ve YouTube kimligi
+             YOK — iframe'e konacak bir deger bulunmuyordu. Steam medya
+             CDN'inde `movie_max.mp4` dogrudan oynuyor, ek kutuphane
+             gerekmiyor. Alan adlari (`fragman-alani`, `film-fragman`)
+             KORUNDU: mevcut CSS ve testler bunlara bagli. -->
+        <div id="fragman-alani" class="fragman-konteyner" style="display: none;">
+            <h3><span class="cm-ikonli"><span data-ikon="klaket"></span>Oynanış Fragman</span></h3>
+            <div class="video-wrapper">
+                <!-- ⚠️ preload="none" DEĞİL "metadata" (10 Kasım 2026).
+                     "none" iken tarayıcı süre/çözünürlük için HİÇ istek
+                     atmaz; oynatıcı süre çubuğu boş ve kara kutu olarak
+                     açılıyor, kullanıcı "video gelmemiş" sanıyordu.
+                     "metadata" yalnızca dosyanın başını (birkaç KB) çeker —
+                     poster ve süre görünür, tam video yine oynatılınca iner. -->
+                <video id="film-fragman" controls preload="metadata" playsinline
+                       style="width:100%; height:100%; display:block; background:#000;">
+                    Tarayıcınız video etiketini desteklemiyor.
+                </video>
+            </div>
+            <div class="youtube-buton-alani">
+                <p><span class="cm-ikon-metin cm-ikon-uyari" data-ikon="uyari"></span> Video oynatılamıyorsa Steam sayfasından izleyebilirsiniz.</p>
+                <a id="youtube-link" href="#" target="_blank" class="btn-youtube">Fragmanı Steam'de İzle</a>
+            </div>
+        </div>
+
+        <!-- ── Nereden Oynanır ──────────────────────────────────
+             İçi oyun-detay.js → izlemeyiKur() ile doldurulur:
+             film.izle varsa mağaza rozetleri, yoksa arama bağlantıları. -->
+        <div class="izle-konteyner" id="izle-alani" style="display: none;">
+            <h3><span class="cm-ikonli"><span data-ikon="tv"></span>Nereden Oynanır?</span></h3>
+            <p class="izle-alt-yazi" id="izle-alt-yazi">
+                Mağaza fiyatları ve platform desteği bölgeye göre değişir; güncel durumu bağlantılardan kontrol edin.
+            </p>
+            <div class="izle-rozetler" id="izle-rozetler"></div>
+            <div class="izle-linkler" id="izle-linkler"></div>
+        </div>
+
+        <!-- ── Oyundan Kareler ────────────────────────────────── -->
+        <div class="kareler-konteyner" id="kareler-alani" style="display: none;">
+            <div class="kareler-ust">
+                <h3><span class="cm-ikonli"><span data-ikon="film"></span>Oyundan Kareler</span></h3>
+                <div class="kareler-oklar">
+                    <span class="kare-ok" id="kare-geri" title="Geri kaydır" data-ikon="geri" data-ikon-boyut="18"></span>
+                    <span class="kare-ok" id="kare-ileri" title="İleri kaydır" data-ikon="ileri" data-ikon-boyut="18"></span>
+                </div>
+            </div>
+            <p class="kareler-alt-yazi">
+                Spoiler içermeyen, oyunun atmosferini yansıtan kareler. Büyütmek için tıklayın.
+            </p>
+            <div class="kareler-serit" id="film-kareleri"></div>
+        </div>
+
+        <!-- ── Derin Oynanış Analiz ───────────────────────────
+             Spoiler korumalı: metin gizli başlar, butonla açılır
+             (oyun-detay.js kurar). -->
+        <div class="analiz-konsepti">
+            <h2>Derin Oynanış Analiz</h2>
+            <div class="spoiler-uyari" id="spoiler-uyari">
+                <p><span class="cm-ikon-metin cm-ikon-uyari" data-ikon="uyari"></span> Bu analiz oyunun sürprizlerini açık edebilir. Devam etmek istiyor musunuz?</p>
+                <button class="spoiler-buton" id="spoiler-buton">Analizi Göster</button>
+            </div>
+            <div id="film-analiz-metni" class="gizli"></div>
+            <p class="analiz-alt-bilgi">
+                Bu analiz, oyunun olay örgüsünü değil yapısını, görsel dilini ve tematik
+                katmanlarını inceler. Sürprizleri korumak için konu anlatılmaz.
+            </p>
+        </div>
+
+        <!-- ══ REKLAM KAPAĞI (25 Ekim 2026) ══════════════════════════════
+             İçerik içi TEK kutu: analizin bittiği, benzer oyunların
+             başladığı doğal boşluk. reklam.js buraya kutu ekler — yalnızca
+             yayıncı kimliği VAR + çerez 'kabul' + kullanıcı Pro DEĞİL ise.
+             Aksi halde boş çerçeve görünmez.
+
+             ⚠️ YER KURALI: reklam, analiz metninin ORTASINA ya da kare
+             şeridinin içine konmaz — okuma akışını böler. Film ızgarasında
+             ve oyuncu/geliştirici kartlarında reklam YOKTUR. -->
+        <div id="reklam-film"></div>
+
+        <!-- ── Benzer Oyunlar ───────────────────────────────────
+             Sayfanın EN ALTINDA (derin analizin altında).
+             Tür + tema + geliştirici + oyuncu ağırlıklı benzerlik
+             (ağırlıklar ve eşik oyun-detay.js -> benzeriKur()).
+             Her kartın altında o oyuna ÖZGÜ benzerlik sebebi yazar
+             (ör. "Aynı geliştirici" + tıklanabilir geliştirici adı).
+             Kareler şeridiyle aynı düzeni kullanır: başlık + oklar,
+             alt yazı, yatay kayan şerit. Benzer film bulunamazsa
+             bölüm tamamen gizlenir. -->
+        <div class="benzer-konteyner" id="benzer-alani" style="display: none;">
+            <div class="benzer-ust">
+                <h3><span class="cm-ikonli"><span data-ikon="katman"></span>Benzer Oyunlar</span></h3>
+                <div class="benzer-oklar">
+                    <span class="benzer-ok" id="benzer-geri" title="Geri kaydır" data-ikon="geri" data-ikon-boyut="18"></span>
+                    <span class="benzer-ok" id="benzer-ileri" title="İleri kaydır" data-ikon="ileri" data-ikon-boyut="18"></span>
+                </div>
+            </div>
+            <p class="benzer-alt-yazi">
+                Aynı türü, teması, geliştiricii veya oyuncuları paylaşan oyunlar.
+            </p>
+            <div class="benzer-serit" id="film-benzerleri"></div>
+        </div>
+
+        </div><!-- /.icerik-sutun — sol sutun burada biter -->
+
+        <!-- ══ SAĞ SÜTUN: puanlama + notlar ══════════════════════════════
+             Bu ikisi eskiden sayfanin en altinda tam genislikte duruyordu.
+             Artik dar bir yan sutunda, sayfanin UST kisminda. Sayfa
+             kaydirilinca onlar da yukari kayar (sabit durmazlar).
+
+             <aside> secildi cunku bu icerik ANA METNE YARDIMCI: ekran
+             okuyucular ve arama motorlari bunu ana icerikten ayirt eder. -->
+        <aside class="yan-sutun">
+
+        <!-- ── Oyun Derinliği (puanlama) ──────────────────────
+             İçeriği oyun-detay.js → puanlamaKur() doldurur.
+             Yıldız yerine "arşiv derinliği" ölçeği: 1-10 arası, dikey
+             çubuklar. Film seni ne kadar derine indirdi? -->
+        <div class="arşiv-konteyner" id="arşiv-alani">
+            <!-- Açıklama satırı KALDIRILDI (kullanıcı isteği: "yorum ve
+                 puanlama sisteminin açıklamalarını silebilirsin küçültmek
+                 için"). Ölçeğin kendisi zaten anlaşılır: 1'den 10'a çubuklar
+                 ve altında "yüzey / dip" etiketleri var. -->
+            <div class="arşiv-ust">
+                <h3><span class="cm-ikonli"><span data-ikon="girdap"></span>Oyun Derinliği</span></h3>
+            </div>
+
+            <!-- Ortalama + dağılım özeti (oyun-detay.js doldurur) -->
+            <div class="arşiv-ozet" id="arşiv-ozet"></div>
+
+            <!-- Oy verme / kendi puanın -->
+            <div class="arşiv-oy" id="arşiv-oy"></div>
+
+            <!-- Girişsiz ziyaretçiye gösterilen davet -->
+            <p class="arşiv-giris-notu" id="arşiv-giris-notu" style="display: none;"></p>
+        </div>
+
+        <!-- ── Yorumlar ───────────────────────────────────────── -->
+        <div class="yorum-konteyner" id="yorum-alani">
+            <!-- Açıklama satırı KALDIRILDI (kullanıcı isteği: "açıklamalarını
+                 silebilirsin küçültmek için"). -->
+            <h3><span class="cm-ikonli"><span data-ikon="konusma"></span>Oyun Notları <span class="yorum-sayi" id="yorum-sayi"></span></span></h3>
+
+            <div id="yorum-formu"></div>
+            <div id="yorum-liste"></div>
+        </div>
+
+        <!-- ── Ödüller ──────────────────────────────────────────
+             Kullanıcı isteği: "yorum kısmının altına oyunların ödül
+             bilgisini yazalım... bu ödülü KİMİN aldığı bilgisini de
+             verelim."
+
+             İçeriği dehliz-odul.js doldurur. Veri AYRI dosyadan gelir
+             (veriler-odul.js — bkz. o dosyanın başlığı: veriler.js'e
+             konsaydı her sayfada inerdi). -->
+        <div class="odul-konteyner" id="odul-alani" style="display: none;">
+            <h3><span class="cm-ikonli"><span data-ikon="kupa"></span>Ödüller <span class="odul-sayi" id="odul-sayi"></span></span></h3>
+            <div id="odul-liste"></div>
+        </div>
+
+        </aside><!-- /.yan-sutun -->
+        </div><!-- /.sayfa-duzen -->
+
+    </div>
+
+    <!-- ══ VERİ KATMANI (16 Ekim 2026 — mobil hız) ═══════════════════════
+         ÖNCE: burada TAM `veriler.js` (3.5 MB transfer) yükleniyordu — tek
+         bir film sayfası için. Yavaş bağlantıda 7-8 saniye demekti
+         (kullanıcı: "oyuna tıklayıp 7-8 saniye bekliyorum").
+         Ölçüm: sayfa toplamı 3741 KB idi; bunun 3545 KB'ı veriler.js.
+
+         ŞİMDİ İKİ İŞ BÖLÜNMÜŞTÜR:
+           1) `veriler-liste.js` (1.17 MB, ~230 KB brotli, ONBELLEKLENİR):
+              TÜM oyunların hafif küsuratı. Yalnızca "Benzer Oyunlar"
+              hesabı için gerekir (tür/tema/geliştirici/oyuncu alanları onda).
+              Diğer sayfalarla AYNI dosya -> tarayıcı önbelleğinde kalır.
+           2) `/api/film/<id>` (~1 KB): BU oyunun tam kaydı (roller, fragman,
+              platformlar, özet, analiz). Yalnewca bir film.
+
+         GÜVENLİ GERİ ÇEKİLME: sunucu yoksa (API 404/hata) sayfa sessizce
+         eski davranışa döner. Geri uyumluluk için `veriler.js` HÂLÂ
+         yüklenebilir; aşağıdaki bayrak yalnızca API başarılıysa küçük
+         veriyle çalışır. -->
+    <!-- ⚠️ `veriler-liste.js` BURADA ARTIK YÜKLENMİYOR (16 Ekim 2026).
+         NEDEN: 1.17 MB ve yalnızca SAYFANIN ALTINDAKİ "Benzer Oyunlar"
+         bölümü için gerekli. Doğrudan yüklenince yavaş mobil bağlantıda
+         (1.5 Mbit/s ölçüldü) içeriğin görünmesini 9 saniyeye çıkarıyordu —
+         kullanıcının "7-8 saniye bekliyorum" şikâyeti tam buydu.
+         Artık benzer oyunlar bölümü ekrana YAKLAŞINCA `oyun-veri.js`
+         tarafından yüklenir (IntersectionObserver). Film bilgisi bu dosya
+         olmadan da `/api/film/<id>`'den gelir; sayfa ANINDA açılır. -->
+
+    <!-- YONETMEN + OYUNCU dizileri BURADA YUKLENMEZ: oyuncu fotoğrafları
+         `/api/film/<id>` yanıtındaki kadro eşlemesinden gelir (~1 KB). -->
+
+    <!-- ANALIZ ve ODUL BURADAN KALDIRILDI (1 Ekim 2026) — tembel yuklenir.
+         Ikisi de ilk ekranda GEREKLI DEGIL: analiz spoiler butonunun arkasinda
+         (#film-analiz-metni.gizli), odul display:none konteynerde (#odul-alani).
+         Yukleyici: tembel-veri.js + oyun-detay.js. Mobil olcum: FCP 4656ms -> hedef <1500ms -->
+    <script src="oyun-veri.js" defer></script>
+    <script src="tembel-veri.js" defer></script>
+    <!-- oy-bicim.js oyun-detay.js'ten ÖNCE: o, Metacritic rozetine "· N oy"
+         eklerken window.OyBicim'i okur (defer sırayı korur). -->
+    <script src="oy-bicim.js" defer></script>
+
+
+
+    <!-- serit.js: yatay şerit kaydırma düğmeleri (ORTAK modül).
+         oyun-detay.js'ten ÖNCE yüklenmeli — o dosya
+         `window.Serit.kaydirmaKur`'u okur ("Oyundan Kareler" ve
+         "Benzer Oyunlar" bölümleri kullanır). Ana sayfadaki "Yeni
+         Oyunlar" şeridi de aynı modülü kullanıyor; üçüncü bir kopya
+         ayrışma riskiydi (bkz. serit.js başlığı). -->
+    <script src="serit.js" defer></script>
+    <script src="oyun-detay.js" defer></script>
+    <script src="dehliz-odul.js" defer></script>
+
+    <!-- Arka plan suslemeleri. ONCEDEN bu etiket kosullu bir yukleyiciydi:
+         yalnizca min-width:901px ekranlarda yukleniyordu, cunku dosya mobilde
+         hicbir is yapmiyordu. Artik mobilde de efektler ACIK (kullanici istegi),
+         bu yuzden kosullu yukleme kaldirildi. -->
+    <script src="oyun-efekt.js" defer></script>
+<script src="kullanici.js" defer></script>
+<!-- Arşiv derinligi (puanlama) + yorumlar. kullanici.js'ten SONRA
+     gelir cunku window.CM'e bagimli. Kendi konteynerlerini kendisi
+     doldurur, oyun-detay.js ile catismaz. -->
+<script src="dehliz-puan.js" defer></script>
+<!-- Ikon seti en SON yuklenir: diger scriptler kendi HTML'lerini uretirken
+     data-ikon birakir, bu dosya hepsini SVG'ye cevirir. -->
+<script src="ikonlar.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script src="cerez-bildirimi.js" defer></script>
+<script src="reklam.js" defer></script>
+<!-- NOT: oy-bicim.js burada DEĞİL — <head>'de (defer'siz) yükleniyor ve
+     oyun-detay.js'ten önce hazır olması gerekiyor. -->
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

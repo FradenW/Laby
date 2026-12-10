@@ -1,0 +1,377 @@
+/* gunluk-bilgi.css — "Günlük Bilgi" bölümü stilleri
+ *
+ * TASARIM DİLİ: sitenin koyu mavi-gri paleti (#161b22 zemin, var(--aksan) vurgu)
+ * korunur, ama bu bölüm bir "vitrin" olduğu için altın/amber tonlarla
+ * ayrıştırılır. NEDEN: sayfanın geri kalanı bilgi yoğun ve sakin; günlük
+ * bilgi ise kullanıcının gözünü çekmesi gereken TEK sürpriz öğesi. Aynı
+ * ayrım "Yıllar" bölümünde (kategoriler.html) altın tonla yapılmıştı.
+ *
+ * BAĞIMSIZLIK: bu dosya yalnızca #gunluk-bilgi-kutu içindeki sınıfları
+ * tanımlar. `gb-` öneki, sitenin başka yerindeki hiçbir sınıfla çakışmaz.
+ */
+
+#gunluk-bilgi-bolumu {
+    margin: 40px 0;
+}
+
+/* ── Bölüm başlığı ──────────────────────────────────────────────── */
+.gb-bas {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.gb-bas h2 {
+    color: #ffffff;
+    font-size: 1.3rem;
+    margin: 0;
+}
+
+.gb-bas .gb-bas-yazi {
+    color: #8b949e;
+    font-size: 0.9rem;
+    margin: 4px 0 0 0;
+}
+
+/* ── Kutu ───────────────────────────────────────────────────────── */
+#gunluk-bilgi-kutu {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background:
+        linear-gradient(135deg, rgba(212,175,55,0.07) 0%, rgba(212,175,55,0.02) 40%, rgba(0,0,0,0) 100%),
+        linear-gradient(180deg, #171a20 0%, #0d0f13 100%);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 226, 150, 0.09);
+}
+
+/* Üstteki ince ışık çizgisi — karta "açılır" hissi verir.
+   NEDEN ::before: kutu içeriği JS ile tamamen değişiyor; bu süsleme
+   içerikten bağımsız kalmalı. */
+#gunluk-bilgi-kutu::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg,
+        rgba(212,175,55,0) 0%,
+        rgba(232,198,96,0.55) 50%,
+        rgba(212,175,55,0) 100%);
+    pointer-events: none;
+}
+
+/* ── KAPALI HÂL ─────────────────────────────────────────────────── */
+.gb-kapali {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 22px 24px;
+    flex-wrap: wrap;
+}
+
+.gb-kapali-metin { min-width: 0; }
+
+.gb-kapali-baslik {
+    color: #e8c660;
+    font-size: 1.05rem;
+    font-weight: bold;
+    margin: 0 0 4px 0;
+}
+
+.gb-kapali-alt {
+    color: #8b949e;
+    font-size: 0.88rem;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* ── Buton — "cafcaflı" kısım ───────────────────────────────────── */
+.gb-buton {
+    position: relative;
+    overflow: hidden;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: bold;
+    color: #0d0f13;
+    background: linear-gradient(135deg, #e8c660 0%, #d4af37 100%);
+    border: 1px solid #e8c660;
+    border-radius: 8px;
+    padding: 12px 22px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.22);
+}
+
+.gb-buton:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.07);
+    box-shadow: 0 7px 24px rgba(212, 175, 55, 0.36);
+}
+
+.gb-buton:active { transform: translateY(0); }
+
+.gb-buton:focus-visible {
+    outline: 2px solid #e8c660;
+    outline-offset: 3px;
+}
+
+/* Buton üzerinde soldan sağa geçen ışık huzmesi.
+   NEDEN: istenen "cafcaflı" etkinin en ucuz ve en zarif hâli — bir GIF ya
+   da kütüphane gerektirmez, yalnızca CSS. */
+.gb-buton-parilti {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 55%;
+    left: -70%;
+    background: linear-gradient(100deg,
+        rgba(255,255,255,0) 0%,
+        rgba(255,255,255,0.55) 50%,
+        rgba(255,255,255,0) 100%);
+    transform: skewX(-18deg);
+    animation: gb-parilti 4.2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes gb-parilti {
+    0%   { left: -70%; }
+    55%  { left: 130%; }
+    100% { left: 130%; }
+}
+
+/* Hareket azaltma tercihi olan kullanıcıda animasyon kapanır */
+@media (prefers-reduced-motion: reduce) {
+    .gb-buton-parilti { animation: none; opacity: 0; }
+    .gb-buton:hover { transform: none; }
+}
+
+/* ── AÇIK HÂL: kart ─────────────────────────────────────────────── */
+.gb-kart { padding: 20px 24px 22px; }
+
+.gb-ust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.gb-rozet {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: bold;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #0d0f13;
+    background: linear-gradient(135deg, #e8c660 0%, #d4af37 100%);
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.gb-tarih {
+    color: rgba(232, 198, 96, 0.6);
+    font-size: 0.76rem;
+    letter-spacing: 0.03em;
+}
+
+.gb-bilgi {
+    color: #e6edf3;
+    font-size: 1rem;
+    line-height: 1.72;
+    margin: 0 0 16px 0;
+}
+
+.gb-bos {
+    color: #8b949e;
+    font-style: italic;
+    margin: 0;
+    padding: 22px 24px;
+}
+
+/* ── Film etiketi ───────────────────────────────────────────────── */
+/* NEDEN kapak + ad birlikte: bilginin hangi oyuna ait olduğu metinle
+   anlatılırsa gözden kaçar; kapak küçük bir "kapak" olarak bağlamı
+   anında kurar. */
+.gb-etiket {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    background: rgba(var(--aksan-rgb), 0.09);
+    border: 1px solid rgba(var(--aksan-rgb), 0.3);
+    border-radius: 8px;
+    padding: 7px 14px 7px 7px;
+    max-width: 100%;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.gb-etiket:hover {
+    background: rgba(var(--aksan-rgb), 0.17);
+    border-color: var(--aksan);
+    transform: translateY(-1px);
+}
+
+.gb-etiket-afis {
+    width: 30px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+    background: #21262d;
+}
+
+.gb-etiket-metin {
+    color: var(--aksan);
+    font-size: 0.88rem;
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ── Spoiler kapısı ─────────────────────────────────────────────── */
+/* Aynı felsefe kategoriler.html'deki "Ters Köşe" kapısıyla: bilgi GİZLENMEZ,
+   kullanıcının bilinçli tercihine bırakılır. Amber kenar şeridi uyarı
+   tonunu taşır (--kategoriler.html .spoil-kapi ile aynı dil). */
+.gb-spoiler {
+    border-left: 3px solid #d29922;
+    background: rgba(210, 153, 34, 0.07);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 18px;
+}
+
+.gb-spoiler-ikon {
+    width: 26px;
+    height: 26px;
+    line-height: 26px;
+    text-align: center;
+    border-radius: 50%;
+    background: #d29922;
+    color: #0d0f13;
+    font-weight: bold;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+}
+
+.gb-spoiler-baslik {
+    color: #d29922;
+    font-weight: bold;
+    font-size: 0.95rem;
+    margin: 0 0 5px 0;
+}
+
+.gb-spoiler-yazi {
+    color: #8b949e;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin: 0 0 14px 0;
+}
+
+.gb-spoiler-dugme {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.gb-spoiler-dugme button {
+    font: inherit;
+    font-size: 0.86rem;
+    padding: 9px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    border: 1px solid #30363d;
+    transition: all 0.2s ease;
+}
+
+.gb-vazgec {
+    background: transparent;
+    color: #8b949e;
+}
+
+.gb-vazgec:hover { color: #e6edf3; border-color: #8b949e; }
+
+.gb-goster {
+    background: #d29922;
+    color: #0d0f13;
+    font-weight: bold;
+    border-color: #d29922;
+}
+
+.gb-goster:hover { background: #e3ac3d; }
+
+.gb-spoiler-notu {
+    color: #d29922;
+    font-size: 0.8rem;
+    font-style: italic;
+    margin: 12px 0 0 0;
+}
+
+/* ── Mobil ──────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+    #gunluk-bilgi-bolumu { margin: 28px 0; }
+
+    .gb-kapali {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        padding: 20px 18px;
+    }
+
+    .gb-buton { width: 100%; text-align: center; }
+
+    .gb-kart { padding: 18px 18px 20px; }
+
+    .gb-bilgi { font-size: 0.95rem; line-height: 1.68; }
+
+    .gb-bas h2 { font-size: 1.15rem; }
+
+    /* width:100% + box-sizing yoksa etiket, kartin ic dolgusundan dolayi
+       5px tasiyordu (olculdu: kart scroll 369 / client 364). border-box
+       ile dolgu genislige dahil edilir. */
+    .gb-etiket { width: 100%; box-sizing: border-box; }
+
+    .gb-etiket-metin { white-space: normal; }
+}
+
+/* Çok dar ekran: spoiler düğmeleri tam genişlik */
+@media (max-width: 430px) {
+    .gb-spoiler-dugme { flex-direction: column; }
+    .gb-spoiler-dugme button { width: 100%; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PRO YENİLEME DÜĞMESİ (12 Ekim 2026)
+   --------------------------------------------------------------------------
+   Yalnızca Pro üyede görünür (gunluk-bilgi.js ekler). Altın renk, Pro
+   kimliğiyle uyumlu. Günde 3 hak; dolunca .gb-yenile-bitti ile solar.
+   ══════════════════════════════════════════════════════════════════════════ */
+.gb-yenile {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 12px auto 0;
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #16130a;
+    background: linear-gradient(135deg, #e8c660, #d9a441);
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(217, 164, 65, 0.3);
+    transition: transform .15s ease, box-shadow .2s ease;
+}
+.gb-yenile:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(217, 164, 65, 0.42); }
+.gb-yenile:active { transform: translateY(0); }
+.gb-yenile span { font-size: 1.05em; line-height: 1; }
+
+.gb-yenile.gb-yenile-bitti {
+    background: #21262d;
+    color: #6e7681;
+    box-shadow: none;
+    cursor: default;
+}

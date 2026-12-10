@@ -1,0 +1,334 @@
+/* yeni-oyunlar.css — Ana sayfadaki "Yeni Oyunlar" şeridi.
+ *
+ * ÖNEK: `yf-`. Sitenin başka hiçbir yerinde geçmez (gunluk-bilgi.css'in `gb-`
+ * gerekçesiyle aynı) — çakışma riski yok.
+ *
+ * YÜKLEME SIRASI: mobil.css'ten SONRA gelir; mobil kurallar bu dosyanın
+ * SONUNDA olduğu için ezilme riski yoktur (gunluk-bilgi.css ile aynı desen).
+ *
+ * ŞERİT DİLİ: oyun-detay.html'deki `.benzer-serit` / `.kareler-serit`
+ * deseninin aynısı — flex + overflow-x:auto + ince kaydırma çubuğu.
+ * Yeni bir görsel dil uydurulmadı.
+ */
+
+/* ── Bölüm: sol/sağ blokların ALTINDA, simetrik ───────────────────────
+   KONUM: `.main-content-layout` flex konteynerinin DIŞINDA, `.container`
+   içinde. NEDEN DIŞINDA: içine konunca flex satırın üçüncü öğesi oldu ve
+   sağa sıkıştı (left flex:3 + right flex:1 + bölüm kalan yer). Kullanıcı
+   "simetrik" istedi — sol/sağ blokların altında, tam genişlikte durmalı.
+   `.container` max-width:1200px verdiği için sol/sağ içerikle AYNI hizada
+   başlar ve biter.
+
+   ⚠️ min-width:0 ŞART: flex/grid öğesi içindeki `overflow-x:auto` şerit,
+   varsayılan `min-width:auto` yüzünden küçülemez ve SAYFAYI yatay
+   KAYDIRIR (kullanıcının bildirdiği "ekran kayması" bu). */
+#yeni-oyunlar-bolumu {
+    width: 100%;
+    min-width: 0;
+    margin: 26px 0 10px;
+}
+
+/* ── Başlık satırı: `.listeler-bas` ile aynı dil ────────────────────── */
+.yf-bas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #21262d;
+}
+
+.yf-bas-sag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* ── Sıralama seçici (Tarihe göre / Popülerliğe göre) ──────────────── */
+.yf-sirala {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(13, 19, 27, 0.85);
+    border: 1px solid rgba(140, 170, 210, 0.22);
+    border-radius: 4px;
+    padding: 2px;
+    gap: 2px;
+}
+
+.yf-sirala-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #8b949e;
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 5px 11px;
+    border-radius: 3px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.yf-sirala-btn:hover {
+    color: #e6edf3;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.yf-sirala-btn.aktif {
+    background: rgba(var(--aksan-rgb), 0.18);
+    border-color: rgba(var(--aksan-rgb), 0.55);
+    color: var(--aksan-2);
+    box-shadow: 0 0 12px rgba(var(--aksan-rgb), 0.22);
+}
+
+.yf-bas h2 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 1.02rem;
+    color: #f0f3f6;
+    white-space: nowrap;
+}
+
+/* ── Ok düğmeleri: `.benzer-ok` dilinin aynısı ─────────────────────── */
+.yf-oklar { display: flex; gap: 8px; }
+
+.yf-ok {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #21262d;
+    border: 1px solid #30363d;
+    border-radius: 50%;
+    color: #c9d1d9;
+    cursor: pointer;
+    user-select: none;
+    transition: background .25s ease, border-color .25s ease,
+                color .25s ease, transform .2s ease;
+}
+
+.yf-ok:hover { background: #30363d; border-color: var(--aksan); color: var(--aksan-2); }
+.yf-ok:active { transform: scale(.92); }
+.yf-ok.soluk { opacity: .3; pointer-events: none; }
+
+/* ── Yardımcı satırlar ──────────────────────────────────────────────── */
+.yf-alt-yazi {
+    color: #8b949e;
+    font-size: 0.85rem;
+    margin: 0 0 14px 0;
+    font-style: italic;
+}
+
+/* Bölüm altı bildiri: "vizyondakiler Türkiye gösterim tarihine göre..."
+   Sol kenarda "not" çizgisi — sessiz ama okunur. */
+.yf-bildiri {
+    color: #6e7681;
+    font-size: 0.76rem;
+    line-height: 1.6;
+    margin: 14px 0 0 0;
+    padding-left: 10px;
+    border-left: 2px solid #30363d;
+}
+
+/* ── ŞERİT — `.benzer-serit` ile birebir ───────────────────────────── */
+.yf-serit {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    padding-bottom: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: #30363d #0d1117;
+}
+
+.yf-serit::-webkit-scrollbar { height: 8px; }
+.yf-serit::-webkit-scrollbar-track { background: #0d1117; border-radius: 4px; }
+.yf-serit::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+.yf-serit::-webkit-scrollbar-thumb:hover { background: var(--aksan); }
+
+/* ── HÜCRE: kart + alt yazı ikilisi ────────────────────────────────── */
+/* ⚠️ GENİŞLİK HÜCREYE VERİLİR, KARTA DEĞİL.
+   `.movie-card` `width:220px` (index.css) ve mobil.css bunu
+   `width:auto !important` ile eziyor. Şeritte dar kart gerektiği için
+   genişlik sarmalayıcıya verilir, kart `width:100%` ile içine oturur. */
+.yf-hucre {
+    flex: 0 0 auto;
+    width: 168px;
+    min-width: 0;
+}
+
+.yf-hucre .movie-card { width: 100% !important; }
+
+/* ⚠️ ŞERİTTEKİ KARTLAR İÇİN `contain-intrinsic-size` EZİLMELİ (4 Ekim 2026).
+   Kullanıcı: "Mobilde yeni oyunlar kısmında kapakler ile kaydırma çubuğu
+   arasında büyük bir boşluk var, çirkin görünüyor."
+
+   SEBEP: mobil.css kartlara `content-visibility: auto` veriyor (ekran
+   dışı kartların çizimini atlamak için). Ekran dışı bir kartın yerini
+   ayırmak üzere `contain-intrinsic-size` kullanılır ve o dosyada değer
+   MASAÜSTÜNE göre 340px'tir (220px genişlik x 1.5 + başlık payı).
+   Ama şeritte kart 118px genişlikte: kapak 2:3 oranıyla ~177px olmalı.
+   340px varsayılınca şerit 369px yüksekliğe şişiyor ve kapaklerin altında
+   ~190px ÖLÜ BOŞLUK kalıyordu (ölçüldü: kapak altı 393px, şerit altı 1223px).
+
+   ÇÖZÜM: şerit kartına GERÇEK yüksekliğini bildir. Değer genişlikle
+   birlikte değişmeli, bu yüzden mobil/media bloklarında ayrıca ezilir.
+     168px genişlik -> 168*1.5 + ~30 (alt yazı + başlık) ≈ 282px
+     118px genişlik -> 118*1.5 + ~26 ≈ 203px
+     104px genişlik -> 104*1.5 + ~24 ≈ 180px */
+.yf-hucre .movie-card {
+    contain-intrinsic-size: auto 282px;
+}
+
+/* Kapak oranı: index.css 300px sabit yükseklik veriyor; 168px genişlikte
+   letterbox olurdu. Letterboxd oranına çekilir (mobil.css ile aynı dil). */
+.yf-hucre .movie-poster {
+    height: auto !important;
+    aspect-ratio: 2 / 3 !important;
+    background-color: #1b222b !important;
+    border-radius: 0 !important;
+    border: 1px solid #3d4753 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+}
+
+.yf-hucre .movie-poster img { object-fit: cover !important; }
+
+/* Kart altı açıklama: "5 gün önce vizyonda" / "Netflix aboneliğinde"
+   RENK NOTU: #8b949e kullanıldı (#6e7681 değil) — ekran görüntüsünde alt
+   satır koyu zeminde zor okunuyordu. .yf-bildiri daha soluk kalabilir
+   çünkü o ikincil bir not; bu satır ise kartın bilgi taşıyıcısı. */
+.yf-hucre-alt {
+    margin: 6px 0 0 0;
+    font-size: 0.7rem;
+    line-height: 1.35;
+    color: #8b949e;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ── GELECEK FİLMLER: rozetsiz, farklı alt yazı ────────────────────── */
+/* Kullanıcı (1 Ekim 2026): "yakın tarihte vizyona girecek olanların
+   üzerindeki vizyonda yazısını silelim, vizyona girdiğinde vizyonda
+   yazsın sadece." Rozet kaldırıldı; film yine şeritte duruyor ama
+   durumu yalnızca alt satırda yazıyor. Alt satır vurgulanır ki
+   "bu film henüz çıkmadı" bilgisi gözden kaçmasın. */
+/* NOT: alt yazı, kartın KARDEŞİ (`.yf-hucre` içinde kart + <p>).
+   Bu yüzden seçici `:has()` ile kurulur — kart gelecek sınıfı taşıyorsa
+   kardeş paragrafı hedefler. `:has()` desteklemeyen tarayıcıda yalnızca
+   renk vurgusu düşer, işlev bozulmaz. */
+.yf-hucre:has(.yf-kart-gelecek) .yf-hucre-alt {
+    color: #d4af37;          /* altın — vizyondaki rozetle aynı aile */
+    font-weight: 600;
+}
+
+/* ── ROZET ──────────────────────────────────────────────────────────── */
+/* Konum dili `.liste-sayi` (index.html), tipografi dili `.gb-rozet`
+   (gunluk-bilgi.css) örnek alındı.
+   ⚠️ SOL ÜST: sağ üst `.cm-ekle` (listeye ekle) düğmesinin yeridir —
+   44x44, kullanici.css. Çakışmasınlar.
+   ⚠️ `pointer-events:none` ŞART: aksi halde rozet kartın tıklamasını
+   yer ve film detayına gidilemez (listeler-goster.js'te bu hata
+   bir kez yaşanmıştı). */
+.yf-rozet {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 3;                    /* oyun-efekt ::after (2) üstünde */
+    padding: 3px 9px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #0d1117;
+    background: var(--aksan);           /* mavi: platform / genel "yeni" */
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    max-width: calc(100% - 60px);  /* sağ üstteki `+` ile çakışmasın */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Vizyondakiler ALTIN ton — site "vitrin" dili (gunluk-bilgi rozeti de altın).
+   Böylece iki grup bir bakışta ayrılır: altın = oyunda, mavi = platformda. */
+.yf-rozet-vizyon {
+    background: linear-gradient(135deg, #e8c660 0%, #d4af37 100%);
+    box-shadow: 0 2px 10px rgba(212, 175, 55, 0.45);
+}
+
+/* ── ARA AYRAÇ: iki grubun sınırı ──────────────────────────────────── */
+/* Dikey gradyan çubuk — `.listeler-duzen::before` dili. */
+.yf-ara {
+    flex: 0 0 auto;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 132px;
+    padding: 0 14px;
+    margin: 0 6px;
+    border-left: 2px solid transparent;
+    border-image: linear-gradient(180deg,
+        transparent 0%, rgba(var(--aksan-rgb), .25) 15%, var(--aksan) 50%,
+        rgba(var(--aksan-rgb), .25) 85%, transparent 100%) 1;
+}
+
+.yf-ara-bas {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--aksan);
+    text-align: center;
+    line-height: 1.4;
+}
+
+/* ── MOBİL ─────────────────────────────────────────────────────────── */
+@media screen and (max-width: 900px) {
+    #yeni-oyunlar-bolumu { margin: 18px 0 6px; }
+    .yf-bas h2 { font-size: 0.95rem; }
+
+    /* Oklar mobilde GİZLENİR: parmakla kaydırma doğal yol; 34px'lik iki
+       düğme dar ekranda başlığı sıkıştırır. Aynı karar .cm-serit için
+       de verilmişti (mobil.css). */
+    .yf-oklar { display: none !important; }
+
+    .yf-hucre { width: 118px; }
+    .yf-hucre-alt { font-size: 0.62rem; }
+    /* Şerit kartı 118px -> kapak ~177px + alt yazı. Değer ezilmezse
+       masaüstü değeri (282px) kalır ve şerit yine şişer. */
+    .yf-hucre .movie-card { contain-intrinsic-size: auto 203px; }
+
+    .yf-ara { width: 96px; padding: 0 8px; }
+    .yf-ara-bas { font-size: 0.62rem; }
+
+    .yf-rozet {
+        font-size: 0.58rem;
+        padding: 2px 7px;
+        top: 5px;
+        left: 5px;
+        max-width: calc(100% - 8px);
+    }
+    .yf-bildiri { font-size: 0.7rem; }
+}
+
+@media screen and (max-width: 430px) {
+    .yf-hucre { width: 104px; }
+    .yf-ara { width: 78px; }
+    .yf-hucre .movie-card { contain-intrinsic-size: auto 180px; }
+}

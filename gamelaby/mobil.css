@@ -1,0 +1,2230 @@
+/* ==========================================================================
+   mobil.css — GameLaby mobil uyum katmani
+   ==========================================================================
+
+   NEDEN AYRI DOSYA:
+   Sayfa stilleri uc yere dagilmis durumda (index.css, oyun-efekt.css ve
+   her sayfanin kendi <style> blogu). Mobil kurallari oralara serpistirmek
+   yerine tek dosyada topladik. Bu dosya HER SAYFADA EN SON yuklenir, boylece
+   yukaridaki kurallari ezebilir.
+
+   KAPSAM: Yalnizca 900px ve alti ekranlar. Masaustu gorunumu DEGISMEZ.
+
+   NOT: !important kullanimi bilincli. Sayfa ici <style> bloklari ve
+   oyun-efekt.css'teki kurallar da !important tasiyor; onlari ezebilmek
+   icin ayni silahla gidiyoruz. Aksi halde mobil kurallar sessizce yok
+   sayilirdi.
+   ========================================================================== */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   0) MOBIL PERFORMANS — asil darboğaz burasi
+   ══════════════════════════════════════════════════════════════════════════
+
+   SORUN: Telefonda sayfa ~3 FPS ile kayiyordu.
+
+   KOK NEDENLER (olculerek bulundu):
+   1) .aurora katmani: TAM EKRAN bir element uzerinde `filter: blur(58px)`.
+      Ustelik icindeki 6 dalga sonsuz `auroraSurukle` animasyonuyla surekli
+      transform degistiriyor. GPU her karede tam ekrani yeniden bulaniklastirmak
+      zorunda kaliyor — mobil GPU'lar icin bu en pahali islem.
+   2) .arka-plan-isik span: her biri `filter: blur(80px)`, 3 adet, ustelik
+      `isikYuzer` animasyonuyla hareket ediyor.
+   3) .parcacik-kap: 45 element, hepsi `parcacikYuksel` ile sonsuz animasyon;
+      her birinde ayri box-shadow.
+   4) `.parcacik-kap i` uzerindeki box-shadow her karede yeniden ciziliyor.
+
+   COZUM: Mobilde blur'lu ve surekli animasyonlu katmanlar KALDIRILIR.
+   Arka plan dokusu (gradyanlar, izgara) KALIR — sayfa yine koyu ve
+   oynanış gorunur, ama statiktir; GPU'yu mesgul etmez.
+
+   NOT: Bu katmanlar `z-index: -1` ve `pointer-events: none` ile arkada
+   duran SUSLEMALARDIR. Kaldirilmalari icerigi ve islevi ETKILEMEZ.
+   ══════════════════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 900px) {
+
+    /* ══════════════════════════════════════════════════════════════════════
+       MOBIL PERFORMANS — KOK COZUM
+       ══════════════════════════════════════════════════════════════════════
+
+       Olcum: sitede 10 adet TAM EKRAN `position: fixed` susleme katmani var
+       (aurora, arka-plan-doku, arka-plan-isik, isik-huzmesi, film-seridi x2,
+       tarama-cizgisi, renk-perdesi, parcacik-kap, imlec-kap). Her karede
+       tarayici bunlarin hepsini ayri ayri birlestirmek (composite) zorunda.
+       Mobil GPU icin asil yuk bu — animasyonlari durdurmak yetmiyor, cunku
+       kaydirma sirasinda katmanlar YINE her karede yeniden birlestiriliyor.
+
+       COZUM: Mobilde tum susleme katmanlari KAPATILIR; atmosfer bunun
+       yerine body uzerinde TEK bir statik gradyanla saglanir. Gradyan
+       resimdir: bir kez cizilir, kaydirirken yeniden hesaplanmaz, GPU'yu
+       mesgul etmez. Sonuc: masaustundeki atmosferin mobil karsiligi,
+       sifira yakin maliyetle.
+
+       Masaustu etkilenmez — bu kurallar yalnizca 900px altinda gecerli.
+       ══════════════════════════════════════════════════════════════════════ */
+
+    /* 1) SUSLEME KATMANLARI — MOBIL AYARI (17 Eylul, revize)
+
+       DURUM: Kullanici "masaustunde oldugu gibi olsun" dedi, kisitlamalar
+       kaldirildi. SONUC: efektler yari geliyor, sayfa kasip buglaniyor.
+       Sebep: bu bloktaki ONCEKI `animation: none` + `will-change: auto`
+       kurallari DA kaldirilmisti. Yani 45 parcacik x cift box-shadow +
+       tam ekran blur(58px) + blur(80px) x3 + 200px tarama cizgisi (z-index
+       9996, her seyin ustunde) mobil GPU'da tam gaz calisiyor.
+
+       YENI DENGE (gorunum korunur, maliyet duser):
+       - Tum katmanlar KURULUR ve GORUNUR (arka plan simsiyah kalmaz).
+       - Ama pahali animasyonlar YAVASLATILIR / SADELESTIRILIR:
+         aurora + isik lekeleri yari hizda (sakin arka plan ayni his),
+         gren + tarama + huzme + serit DURUR (bunlar atmosfer degil,
+         hareket susudur; durunca goruntu ayni kalir).
+       - Parcacik sayisi JS'te duser (45 -> 14, bkz. oyun-efekt.js).
+       - Blur yariya iner (58 -> 29, 80 -> 40). Renkler ayni, yalnizca
+         yumusama alani daralir — kucuk ekranda fark edilmez.
+       - Fare katmanlari (.imlec-kap / .tiklama-dalgasi) kapali kalir:
+         dokunmatikte anlamsiz (oyun-efekt.js'te kart egimi /
+         MutationObserver / parallax dongusu ZATEN kapali). */
+    .imlec-kap,
+    .tiklama-dalgasi {
+        display: none !important;
+    }
+
+    /* Pahali blur'lar yariya: renk ayni, yumusama alani dar. */
+    .aurora {
+        filter: blur(29px) saturate(1.5) !important;
+        /* ⚠️ SOLUKLAT (29 Ekim 2026 — OLCULDU, animasyonlar DONDURULARAK).
+           Blur 58 -> 29 inince ayni renk DAHA YOGUN gorunuyor: dalgalar
+           ekranin daha buyuk bir oranini kapliyor (PC'de 546x1182 px'lik
+           dalga 1400px ekranda ~%39'u; telefonda ayni dalga 390px ekranda
+           %140'i). Mavi paletle fark edilmiyordu, yesilde telefonun yarisi
+           boyaniyordu. Katki dokumu (piksel, zemin 6,19,16):
+             hepsi acik 23,77,52 | aurora kapali 22,74,51 | +perde 17,63,44
+             | +doku 12,54,36 | +isik 13,32,27
+           Yani UCU (aurora, perde, doku) birlikte yikiyor; teki degil. */
+        opacity: 0.40;
+    }
+    .arka-plan-isik span {
+        filter: blur(40px) saturate(1.4) !important;
+    }
+
+    /* Sakin dalgalar YAVASLAR (goruntu ayni, kare basi is yariya iner):
+       aurora 22-43s -> 44-86s, isik lekeleri 18-26s -> 36-52s,
+       renk perdesi ve doku nefesi de yari hizda. */
+    .aurora span:nth-child(1) { animation-duration: 44s !important; }
+    .aurora span:nth-child(2) { animation-duration: 54s !important; }
+    .aurora span:nth-child(3) { animation-duration: 62s !important; }
+    .aurora span:nth-child(4) { animation-duration: 70s !important; }
+    .aurora span:nth-child(5) { animation-duration: 78s !important; }
+    .aurora span:nth-child(6) { animation-duration: 86s !important; }
+    .arka-plan-isik span:nth-child(1) { animation-duration: 36s !important; }
+    .arka-plan-isik span:nth-child(2) { animation-duration: 44s !important; }
+    .arka-plan-isik span:nth-child(3) { animation-duration: 52s !important; }
+    .renk-perdesi {
+        animation-duration: 18s !important;
+        /* Soluklat (gerekce: .aurora ustundeki notta, olculdu). */
+        opacity: 0.45 !important;
+    }
+    .arka-plan-doku {
+        animation-duration: 14s !important;
+        /* Ustten inen ışık geçişi; mobilde daha uzun gövdeye yayıldığı
+           için aynı alfa daha fazla alan boyuyor. */
+        opacity: 0.35 !important;
+    }
+
+    /* Hareket susu DURUR (statik goruntu korunur):
+       - gren (body::before): 0.6s'te bir tum ekrani steps(3) ile
+         titretir + uzerinde SVG gurultu dokusu var. Telefonda hem
+         batarya hem kaydirma dusmani; statik gren ayni dokuyu verir.
+       - tarama cizgisi: 200px yukseklikte, z-index 9996 ile tum
+         icerigin USTUNDE gezer. Mobilde icerikle ust uste binip
+         "buglanma / yari gelme" hissinin bas suphelisi.
+       - isik huzmeleri + film seridi: surekli donen ince cizgiler;
+         durunca cizgiler yerinde kalir, atmosfer bozulmaz. */
+    body::before {
+        animation: none !important;
+    }
+    .tarama-cizgisi,
+    .isik-huzmesi span,
+    .film-seridi {
+        animation: none !important;
+    }
+
+    /* ══ KALAN EN PAHALI 4 EFEKT KAPATILIR (1 Ekim 2026, mobil hız) ══════
+       KULLANICI: "mobili hızlandıracak her adımı yap, efektleri kıs
+       vesaire ama çok hızlı olsun" + "sadece en pahalıları kapat".
+
+       Ölçüm (yavaş 4G + CPU x4): film-detay FCP 4656 ms. Kapananlar:
+
+       1) .parcacik-kap — 14 eleman × `parcacikYuksel` (translateY+scale)
+          SONSUZ + her elemanda çift box-shadow. Her karede repaint.
+          Mobile özel sayıyı 45→14 düşürmek yetmiyordu: hâlâ sonsuz
+          animasyon. `oyun-efekt.js` ayrıca DOM'a HİÇ eklemez.
+       2) .renk-perdesi — `position:fixed; inset:0` TAM EKRAN, `opacity`
+          animasyonu (perdeNefesi). 18s'e yavaşlatılmıştı ama her karede
+          tam ekran composite. Durdurulunca statik renk kalır (atmosfer
+          korunur, hareket biter).
+       3) .arka-plan-doku — aynı gerekçe (tam ekran fixed, opacity).
+       4) body `sayfaGirisi` — 0.55s fade-in. Açılışta bir kez olsa da
+          FCP'yi geciktirir: tarayıcı ilk kareyi opaklık 0'dan başlatır.
+       5) .cm-robot-nokta — 1.2s sonsuz yanıp sönme (dehliz-robot).
+          Küçük ama gereksiz.
+
+       AURORA ve IŞIK LEKELERİ KALIR (kullanıcı "sadece en pahalıları"
+       dedi) — onlar blur'lu ama transform ile sürükleniyor ve mobilde
+       zaten 2× yavaşlatılmış durumda. */
+    .parcacik-kap {
+        display: none !important;
+    }
+    .renk-perdesi,
+    .arka-plan-doku,
+    .cm-robot-nokta {
+        animation: none !important;
+    }
+    body {
+        animation: none !important;
+    }
+
+    /* Logo neon'u MOBILDE PC ILE AYNI (12 Ekim 2026, kullanici: "PC'de iyi
+       ama mobilde silik gorunuyor, ayni parlaklik olsun").
+       ONCEKI DURUM: neonNefesMobil `filter` KULLANMIYORDU (gerekce: her
+       karede logoyu yeniden cizdirir). Ama olcum gosterdi: tek bir basliga
+       uygulanan brightness, eski agirligin (arka plan katmanlari +
+       parcaciklar) yaninda ihmal edilir — ve o katmanlar artik Pro'ya
+       ozel, ucretsiz mobil gorunum SADE. Yani filtre maliyeti artik
+       karsilanabilir. PC'deki neonNefes ile AYNI davranis: text-shadow
+       gecisi + brightness(1 -> 1.22). Yariçaplar mobil boyuta gore
+       olceklendi (baslik 2rem; PC'deki 44px golgeyi ayni oranda korumak
+       icin degerler yukseltildi).
+       ⚠️ Renk SABIT DEGIL: tema degiskenini okur. */
+    .site-logo {
+        animation: neonNefesMobil 4s ease-in-out infinite !important;
+        /* Logo sekmeden AYRI kimlik: paletin PARLAK ucu. */
+        color: var(--aksan-2) !important;
+        text-shadow:
+            0 0 12px rgba(var(--aksan2-rgb), 0.8),
+            0 0 30px rgba(var(--aksan2-rgb), 0.5),
+            0 0 60px rgba(var(--aksan2-rgb), 0.28) !important;
+        filter: brightness(1);
+    }
+    @keyframes neonNefesMobil {
+        0%, 100% {
+            text-shadow:
+                0 0 12px rgba(var(--aksan2-rgb), 0.8),
+                0 0 30px rgba(var(--aksan2-rgb), 0.5),
+                0 0 60px rgba(var(--aksan2-rgb), 0.28);
+            filter: brightness(1);
+        }
+        50% {
+            text-shadow:
+                0 0 18px rgba(var(--aksan2-rgb), 1),
+                0 0 42px rgba(var(--aksan2-rgb), 0.65),
+                0 0 80px rgba(var(--aksan2-rgb), 0.38);
+            filter: brightness(1.22);
+        }
+    }
+
+    /* 2) Atmosfer: tek statik gradyan. Renkler aurora ve isik lekelerinin
+       mobil karsiligi (neon mavi / turkuaz / amber), cok dusuk opaklikta.
+
+       ══ KRITIK DUZELTME (16 Eylul) ══
+       Onceki surumde buraya `background-attachment: fixed` yazmistim.
+       Bu, mobil tarayicilarda kaydirma sirasinda arka planin HER KAREDE
+       yeniden cizilmesine yol acar — yani performansi duzeltmeye
+       calisirken en pahali ozelligi ekledim. Kaydirmayi felç eden
+       asil sebep buydu.
+
+       `background-attachment: scroll` (varsayilan) ile gradyan sayfayla
+       birlikte kayar. Gorsel fark yok denecek kadar az, maliyet sifir. */
+    /* (font kurali dosyanin EN SONUNA tasindi — bkz. son bolum.
+       Sebep: sayfa ici <style> bloklari ve sonraki kurallar font-family
+       bildirimini eziyordu.) */
+
+    /* ── SAYFA BASLIKLARI KUCULTULUR ─────────────────────────────────────
+       Kullanici: "oyunlar yonetmenler oyuncular ve turler kisimlarina
+       girdigimizde en yukaridaki baslik cok buyuk; Tüm Oynanış Oyunlar
+       yazisi mesela, onu kucultucez."
+
+       Masaustunde 2-2.2rem; telefonda ekranin yarisini kapliyor ve
+       kullaniciyi icerige inmek icin kaydirmaya zorluyordu. */
+    .page-header h1 {
+        font-size: 1.35rem !important;
+        line-height: 1.25 !important;
+        margin-bottom: 6px !important;
+    }
+
+    .page-header p {
+        font-size: 0.82rem !important;
+        line-height: 1.4 !important;
+    }
+
+    /* Sayfa ici ust basliklar (turler, oyuncular, oyunlar) */
+    .page-header {
+        margin-bottom: 6px !important;
+    }
+
+    /* Uzun basliklar tasmasin */
+    .page-header h1,
+    .page-header p {
+        overflow-wrap: anywhere !important;
+    }
+
+    /* KRITIK (17 Eylul): body SEFFAF olmali. oyun-efekt.css body'yi
+       seffaf yapip zemin rengini html'e tasir ki z-index:-1/-2/-3
+       katmanlar body'nin ARKASINDAN gorunsun. Buradaki eski
+       `background-color: #0c1116` o kurali ezip tum katmanlari body'nin
+       altinda boguyordu — ust kisim simsiyah, altta yalnizca body'nin
+       bitisinden tasan kisim gorunuyordu. Zemin rengi html'de durur. */
+    /* ⚠️ SABİT RENK KALDIRILDI (29 Ekim 2026 — ÖLÇÜLDÜ). Burada
+       `#0c1116 !important` yazıyordu ve pro-uygula.css'teki tema zeminini
+       (`html[data-tema]`) EZİYORDU: mobilde tema rengi HİÇ uygulanmıyordu.
+       Ölçülen zemin 13,16,21 (= #0c1116, CineLaby'nin mavi-siyahı);
+       olması gereken 6,19,16 (#061310). Masaüstünde görünmüyordu çünkü
+       bu blok yalnızca 900px altında geçerli.
+       Ders: aynı özgüllükte + !important + SONRA gelen kural kazanır —
+       değişkeni yazmak yetmez, zeminin de temadan okunması gerekir. */
+    html {
+        background-color: var(--zemin, #061310) !important;
+    }
+    body {
+        background-color: transparent !important;
+        /* ⚠️ MOBIL ICIN AYRI ALFALAR (29 Ekim 2026 — OLCULDU).
+           Once burada dogrudan --isik-1/2/3 okunuyordu. O degerler
+           MASAUSTU icin ayarlanmis ve oradaki lekeler 1400x900'lik bir
+           alana yayiliyor; mobilde `background-attachment: scroll` ile
+           ayni yuzdeler 390x1508'lik (cok daha uzun) govdeye uygulaniyor,
+           ustelik DORT leke ust uste biniyor. Sonuc: yesil temada ekranin
+           tamami yesile boyandi — olculen piksel 25,87,57, zemin 6,19,16.
+           (Katman katman eledim: bu gradyan kapatilinca piksel TAM olarak
+           zemin rengine dondu.)
+           ÇÖZÜM: mobilde bu gradyan KALDIRILIR. Atmosferi zaten .aurora,
+           .arka-plan-isik, .renk-perdesi ve .oy-ufuk kuruyor; dördüncü bir
+           tam-ekran renk kaynağı hem gereksiz hem de ölçülen taşmanın
+           kaynağıydı. Ölçüm: gradyan açıkken piksel 25,87,57; kapalıyken
+           6,19,16 (= zemin). */
+        background-image: none !important;
+        background-attachment: scroll !important;
+        background-repeat: no-repeat !important;
+        background-position: top center !important;
+    }
+
+    /* 3) Kart uzerindeki donen isik halkasi yalnizca hover'da calisir;
+       dokunmatikte hover takili kaldigi icin kapatilir. */
+    .movie-card:hover::before,
+    .actor-card:hover::before,
+    .director-card:hover::before {
+        animation: none !important;
+    }
+
+    /* 4) Kart gecisleri ve golgeleri: her karede yeniden cizim demek.
+       Kartlar zaten sade bir gorunumde oldugu icin kayip yok. */
+    .movie-card,
+    .actor-card,
+    .director-card {
+        transition: none !important;
+        box-shadow: none !important;
+    }
+
+    /* 5) backdrop-filter: mobilde HER KARE yeniden bulaniklastirma demek.
+       Panel, modal ve seritlerde kapatilir; yerine yari saydam koyu zemin. */
+    .cm-serit-menu,
+    .cm-modal,
+    .cm-toast,
+    .cm-serit,
+    .sidebar-box,
+    .fixed-search-bar,
+    .cm-modal-kutu {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    /* 6) will-change: yalnizca susleme katmanlarinda sifirlanir.
+       DIKKAT: Burada bir ara `* { will-change: auto !important }` vardi;
+       her elemente uygulanan evrensel secici, tarayicinin stil hesaplamasini
+       tum sayfa icin pahalilastirir ve mobilde kaydirmayi yavaslatir.
+       Bu yuzden kapsam dar tutuldu. */
+    .aurora,
+    .arka-plan-isik,
+    .isik-huzmesi,
+    .arka-plan-doku,
+    .parcacik-kap {
+        will-change: auto !important;
+    }
+
+    /* 7) LED KAYMASI — .section-title::after uzerindeki `ledKaymasi`.
+
+       NEDEN: keyframes `left: -60% -> 110%` canlandirir (oyun-efekt.css:467).
+       `left` bir KONUM ozelligidir; her karede layout tetikler, yani baslik
+       satiri surekli yeniden duzenlenir. Transform/opacity disindaki her
+       animasyon ozelligi mobilde pahalidir.
+
+       Yukaridaki 1. maddede gren/tarama/huzme/serit durdurulmustu ama bu
+       atlanmisti — olcumle bulundu. Cubuk yerinde KALIR (statik gorunum
+       ayni), yalnizca kaymasi durur; tema bozulmaz. */
+    .section-title::after {
+        animation: none !important;
+    }
+
+    /* 8) GUNLUK BILGI PARILTISI — .gb-buton-parilti uzerindeki `gb-parilti`.
+
+       Ayni sebep: keyframes `left: -70% -> 130%` (gunluk-bilgi.css:136).
+       Ustelik animasyon KOSULSUZ sonsuz oldugu icin buton ekranda olmasa
+       bile calisir. gunluk-bilgi.css:143-146 bunu zaten `prefers-reduced-
+       motion` icin kapatmis; ayni cozumu mobilde kosulsuz uyguluyoruz.
+       Parilti katmani gizlenince buton ayni gorunur (parlaklik statik). */
+    .gb-buton-parilti {
+        animation: none !important;
+        opacity: 0 !important;
+    }
+
+    /* 9) SAYFA BASLIGI backdrop-filter — EN PAHALI SIZINTI.
+
+       `.cm-header` `position: fixed` (index.html:210) ve arkasindaki
+       `backdrop-filter: blur(10px)` yalnizca index.html'in satir ici
+       <style> blogunda tanimli (index.html:222). Yukaridaki 5. maddenin
+       kapatma listesinde .cm-header YOKTU — yani mobilde acik kalmisti.
+
+       Neden en pahali: fixed bir elementte backdrop-filter, KAYDIRMANIN
+       HER KARESINDE tum ekran genisligini yeniden okuyup bulaniklastirir.
+       Zemini zaten `rgba(13,17,23,0.92)` — bulaniklik gidince yari saydam
+       koyu zemin kalir; alt bar icin yazilan cozumun aynisi (bkz. bolum 9). */
+    .cm-header {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   1) TEMEL: yatay kayma ve tasma onleme
+   Telefondaki en rahatsiz edici sorun, sayfanin yana kaymasi.
+   ══════════════════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 900px) {
+
+    html, body {
+        overflow-x: hidden !important;
+        max-width: 100% !important;
+    }
+
+    /* Sabit piksel genisligi olan her sey ekrana sigmali */
+    input, select, textarea, button, table {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    img, video, iframe {
+        max-width: 100% !important;
+    }
+
+    /* ── Konteynerler ──────────────────────────────────────────────────── */
+    .container {
+        padding: 12px !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Arama kutusu: masaustunde sabit 400px, telefonda tasiyordu */
+    .search-container {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 8px !important;
+        box-sizing: border-box !important;
+    }
+
+    .fixed-search-bar {
+        padding: 8px 0 !important;
+    }
+
+    /* Sayfa ici arama kutulari: telefonda tam genislik */
+    .page-search-container input,
+    .page-search-container {
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    /* ── ANA SAYFA YERLESIMI ─────────────────────────────────────────────
+       Kullanici istegi (16 Eylul):
+         "gunun yonetmen ve turlerini ayni satir alalim asagiya dogru
+          uzansinlar; diger uc kategoriyi de ayni satira alalim asagiya
+          dogru uzansinlar."
+
+       Yani: kutular YAN YANA dursun, ama icerikleri kendi icinde asagi
+       dogru uzasin (sutun gibi). Onceden hepsi alt alta diziliyordu ve
+       sayfa gereksiz yere uzuyordu.
+       ──────────────────────────────────────────────────────────────────── */
+    .main-content-layout {
+        flex-direction: column !important;
+        gap: 16px !important;
+    }
+
+    .left-content,
+    .main-content {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    /* ── GUNUN YONETMENLERI + GUNUN METAFORLARI ──────────────────────────
+       Kullanici istegi (16 Eylul, son ayar):
+         "Gunun yonetmenleri barini uzatma, eski hali iyiydi; hatta biraz
+          yazisini kucult."
+         "Gunun dünyalarini tek satirda iki tane olacak sekilde yaz ve
+          onlari da kucult. Ikisi de gunun yonetmenlerinin bir onceki hali
+          kadar uzun olsun."
+
+       Yani: iki kutu YAN YANA, ikisi de AYNI ve SABIT yukseklikte;
+       dünyalar 2 sutunlu; yazi puntolari bir tik daha kucuk.
+
+       NEDEN min-height: Kutularin yuksekligini icerige birakmak, iki kutu
+       arasinda yukseklik farki yaratiyordu (yonetmen listesi 3 satir,
+       dünya bulutu degisken). Sabit bir taban yukseklik verilince iki
+       kutunun alt kenari her zaman hizali kalir.
+       ──────────────────────────────────────────────────────────────────── */
+    .right-content {
+        margin-top: 0 !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        align-items: stretch !important;
+    }
+
+    .right-content .sidebar-box {
+        padding: 9px 8px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        /* Sabit taban yukseklik: yonetmen listesi 3 satir + baslik.
+           Icerik daha uzun olursa kutu yine uzar (min-height). */
+        min-height: 118px !important;
+    }
+
+    .right-content .sidebar-box h3 {
+        font-size: 0.72rem !important;
+        margin-bottom: 7px !important;
+        padding-bottom: 4px !important;
+        line-height: 1.25 !important;
+
+        /* ── BASLIK TAŞMASI (duzeltildi, Ekim 2026) ─────────────────────
+           ONCE: `white-space: nowrap + ellipsis` idi ve "Gunun Turleri ve
+           Dünyalari" basligi iki sutunlu duzende SIGMIYORDU — olculdu:
+           kaydirma genisligi 191px, gorunur genislik 161px. Kullanici
+           ekranda "Gunun Turleri ve Dünya" goruyordu, yani baslik
+           YOK OLUYORDU.
+
+           SIMDI: baslik alt satira INER (normal sarma). Kirpma yok.
+           YUKSEKLIK FARKI SORUN DEGIL: `.right-content` bir GRID ve
+           `align-items: stretch` (satir 396) oldugu icin ayni satirdaki
+           iki kutu zaten esit yukseklige uzar — yani yandaki "Gunun
+           Yonetmenleri" kutusu da ayni boya gelir, hiza bozulmaz.
+           Metin tasarsa kelime ortasindan kirilmasin diye
+           overflow-wrap guvencesi eklenir. */
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        overflow-wrap: break-word !important;
+    }
+
+    /* Yonetmen linkleri — "biraz yazisini kucult" istegi */
+    .right-content .sidebar-links a,
+    .right-content .sidebar-box a {
+        font-size: 0.72rem !important;
+        font-weight: 500 !important;
+        line-height: 1.3 !important;
+    }
+
+    .right-content .sidebar-links li {
+        margin-bottom: 6px !important;
+    }
+
+    /* ── METAFOR ETIKETLERI: TEK SATIRDA 2 TANE ─────────────────────────
+       Kullanici: "gunun dünyalarini tek satirda iki tane olacak sekilde
+       yaz ve onlari da kucult."
+
+       div #dailyTags icinde satir ici (inline) etiketler var; eski haliyle
+       her etiket kendi genisligi kadar yer kaplayip alt alta kayiyordu.
+       Grid ile 2 esit sutun verilir -> her satirda TAM 2 etiket.
+       Etiket metni uzunsa kutunun icinde kirpilir (ellipsis), boylece
+       satir yuksekligi sabit kalir ve iki kutu hizali gorunur. */
+    #dailyTags {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 4px !important;
+        align-content: start !important;
+    }
+
+    .right-content .tag,
+    .right-content .sidebar-box .tag,
+    #dailyTags .tag {
+        font-size: 0.56rem !important;
+        padding: 3px 6px !important;
+        margin: 0 !important;
+        font-weight: 500 !important;
+        line-height: 1.2 !important;
+        /* Tek satirda kal; uzun metin kirpilsin */
+        display: block !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        text-align: center !important;
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+    }
+
+    /* ── ALT NAVIGASYON MOBILDE GIZLENIR ─────────────────────────────────
+       Kullanici: "arsiv yaraticilar ve kesif kismini silelim (sadece mobil
+       icin) ve bunu asagidaki bara tasiyalim."
+
+       Icerik kaybi YOK: bu kutudaki dort baglanti (Tum Oyunlar,
+       Yonetmenler, Oyuncular, Turler) artik alt barda sekme olarak duruyor.
+       Masaustunde kutu aynen kalir — bu kural yalnizca mobil icin.
+
+       Kazanc: sayfa kisalir ve gereksiz tekrarli gezinme kalkar.
+       ──────────────────────────────────────────────────────────────────── */
+    .bottom-navigation-layout {
+        display: none !important;
+    }
+
+    /* Uzun link adlari sutundan tasmasin */
+    .sidebar-links a {
+        overflow-wrap: anywhere !important;
+    }
+
+    /* (16 oyunda bir ayrac kurali dosyanin EN SONUNA tasindi — bkz. son
+       bolum. Sebep: .movie-card icin `margin: 0 !important` tanimlari
+       asagida oldugu icin buradaki kural EZILIYORDU.) */
+
+    /* ── ANA SAYFA YAZILARI KUCULTULUR ───────────────────────────────────
+       Kullanici: "gunun yonetmenleri turleri falan yazilari epey buyuk."
+       index.css'teki sidebar linkleri 1.1rem + font-weight 600 ve
+       !important tasiyor; onlari ezmek icin ayni silah gerekiyor.
+       ──────────────────────────────────────────────────────────────────── */
+    .right-content .sidebar-links a,
+    .right-content .sidebar-box a {
+        font-size: 0.8rem !important;
+        font-weight: 500 !important;
+        line-height: 1.4 !important;
+    }
+
+    .right-content .sidebar-links li {
+        margin-bottom: 8px !important;
+    }
+
+    /* Sag sutundaki etiketler (Gunun Dünyalari) */
+    .right-content .tag,
+    .right-content .sidebar-box .tag {
+        font-size: 0.66rem !important;
+        padding: 4px 9px !important;
+        margin-right: 4px !important;
+        margin-bottom: 4px !important;
+        font-weight: 500 !important;
+    }
+
+    .right-content .sidebar-box h3 {
+        font-size: 0.76rem !important;
+    }
+
+    /* Bolum basligi (Gunun Oyunları) — masaustunde buyuk kaliyor */
+    .section-title {
+        font-size: 1.05rem !important;
+    }
+
+    /* ── Baslik ve logo ────────────────────────────────────────────────── */
+    /* Sabit 3.5rem logo telefonda tasiyor ve satir kiriyor */
+    .site-logo,
+    .header-wrapper h1 {
+        font-size: 2rem !important;
+        letter-spacing: 2px !important;
+    }
+
+    .header-wrapper {
+        padding: 70px 12px 12px 12px !important;
+    }
+
+    .section-title {
+        font-size: 1.15rem !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       2) FILM KARTLARI — Letterboxd tarzi: kucuk, yan yana, duzenli
+       Kok sorun: index.css 364-368 kartlari width:100% + max-width:320px
+       yapiyordu. Sonuc: her film ekrani kaplayan dev bir afis, tek sutun.
+       ══════════════════════════════════════════════════════════════════════ */
+
+    /* ── LETTERBOXD TARZI IZGARA ──────────────────────────────────────────
+       Letterboxd'in mobil film listesi: afisler baskin, yazi minimum,
+       sutunlar arasi bosluk ince. Kart bir "afis + ince baslik"tir;
+       etiketler ve suslemeler geri plana cekilir.
+       ──────────────────────────────────────────────────────────────────── */
+    /* ── FILM IZGARASI — kosesiz, belirgin, ferah ─────────────────────────
+       Kullanici geri bildirimi (16 Eylul): "oyunları biraz daha belirgin ve
+       koseli yapalim, cok karmasik duruyor; aralarindaki boslugu da biraz
+       acalim."
+
+       Yapilan uc degisiklik:
+         1) Bosluk 4px -> 10px: afisler birbirine yapismis gorunmuyor,
+            her biri ayri bir birim olarak okunuyor.
+         2) Kose yuvarlakligi 3px -> 0: "koseli" istegi. Yuvarlaklik
+            izgarayi yumusak/tuzlu gosteriyordu.
+         3) Her afise ince CERCEVE: koyu zemin uzerinde afisin sinirlari
+            belli olsun, kart "havada duran gorsel" gibi görünmesin.
+       ──────────────────────────────────────────────────────────────────── */
+    .movie-grid,
+    .movies-container,
+    .grid-yapisi {
+        display: grid !important;
+        /* 3 SUTUN (Ekim 2026). ONCE 4 idi ve kart ~86px kaliyordu; kullanici
+           "cepheler/yazilar cok yakin, surekli kaydiriyorsun, letterboxd gibi
+           olsun" dedi. 390px ekranda 3 sutun ~114px verir (+%33).
+
+           repeat(N, ...) SABIT KULLANILIR, auto-fill DEGIL: auto-fill ekran
+           genisligine gore sutun sayisini degistirip son satirda tek kalan
+           kart uretiyordu (eski kullanici sikayeti). */
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+        margin-top: 10px !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    /* Kart: keskin kose, cercevesiz dis kap. */
+    .movie-card,
+    .movie-grid .movie-card {
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+        position: relative !important;
+    }
+
+    /* Afis: keskin kose + ince cerceve ile belirginlestirilir.
+       Cerceve rengi zemin (#0c1116) ile afis arasinda orta tonda secildi;
+       hem koyu hem acik afislerde sinir net gorunuyor. */
+    .movie-poster {
+        height: auto !important;
+        aspect-ratio: 2 / 3 !important;
+        background-color: #1b222b !important;
+        border-radius: 0 !important;
+        border: 1px solid #3d4753 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    .movie-poster img {
+        object-fit: cover !important;
+        width: 100% !important;
+        height: 100% !important;
+        display: block !important;
+    }
+
+    /* ── BASLIK: Letterboxd'da afisin uzerine bindirilir ─────────────────
+       Izgarayi bozmasin diye baslik afisin ALT KISMINA yari saydam bir
+       bant olarak oturur. Yalnizca 2 satira kadar, cok kucuk punto.
+       Alternatif (tamamen gizlemek) yanlis olurdu: kullanici hangi oyunun
+       ne oldugunu gormeli. */
+    .movie-info {
+        position: absolute !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        padding: 10px 4px 4px 4px !important;
+        background: linear-gradient(
+            to top,
+            rgba(12, 17, 22, 0.92) 0%,
+            rgba(12, 17, 22, 0.75) 55%,
+            rgba(12, 17, 22, 0) 100%
+        ) !important;
+        pointer-events: none !important;
+    }
+
+    /* 3 sutunda kart ~114px genislik -> afis ~169px + baslik ~30px.
+       Genel deger (340px) masaustu icin; burada mobilize edilir. */
+    .movie-card {
+        contain-intrinsic-size: auto 200px;
+    }
+
+    .movie-title {
+        /* 3 sutunda kart ~114px; 0.60rem bu genislikte kucuk kaliyordu. */
+        font-size: 0.68rem !important;
+        font-weight: 500 !important;
+        color: #ffffff !important;
+        margin: 0 !important;
+        line-height: 1.2 !important;
+        letter-spacing: 0.1px !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8) !important;
+        /* ⚠️ KIRPMA KALDIRILDI (23 Ekim 2026 — kullanıcı: "film isimleri
+           her yerde TAM olmalı"). ÖNCEKİ: 2 satırda clamp. 390px'te 3
+           sütunlu ızgarada "The Shawshank Redemption" bile kesiliyordu
+           (ekran görüntüsünde "The Shawa nk..."). ŞİMDİ: ad kaç satır
+           sürerse görünür.
+           ⚠️ IZGARA RİTMİ: `.movie-grid` bir FLEX satırı ve varsayılan
+           `align-items: stretch` ile aynı satırdaki kartlar en uzun karta
+           eşitlenir (ölçüldü: 390px'te 4 sütun, kartlar eşit yükseklik).
+           Yani tek uzun ad satırı komşularını bozmaz. */
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
+        word-break: normal !important;
+    }
+
+    /* Etiketler Letterboxd izgarasinda gorunmez; afisin uzerinde yer
+       kaplar ve dokuyu bozar. Tamamen gizlenir (detay sayfasinda durur). */
+    .movie-card .tag {
+        display: none !important;
+    }
+
+    /* Hover efektleri dokunmatikte takili kaliyor — kapatilir */
+    .movie-card:hover,
+    .actor-card:hover,
+    .director-card:hover {
+        transform: none !important;
+    }
+
+    /* ── Kart kosesindeki "＋" dugmesi KALDIRILDI ─────────────────────────
+       Kullanici: "oyunların uzerindeki ekleme ikonunu kaldiralim, kaba
+       duruyor. Isteyen afise uzun tiklayarak secenekler menusu acsin."
+
+       Dugme artik uretilmiyor (kartlar.js). Eski CSS kurali burada
+       duruyordu; hem gereksiz hem de yaniltici oldugu icin silindi.
+       Yerine uzun basma menusu geldi — stili .cm-menu blogunda. */
+
+    /* ══════════════════════════════════════════════════════════════════════
+       3) OYUNCU ve YONETMEN kartlari
+       minmax(420px) / minmax(300px) telefonda tasiyordu.
+       ══════════════════════════════════════════════════════════════════════ */
+    /* Masaustunde yatay karttir (avatar solda, yazi sagda). Telefonda 3
+       sutuna sigmaz — 120px genislikte avatar + metin yan yana gelemez.
+       Bu yuzden DİKEY karta cevrilir: avatar ustte, isim altta.
+       Bu ayni zamanda Letterboxd'in kadro izgarasina benzer. */
+    .actors-grid,
+    .directors-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        margin-top: 12px !important;
+    }
+
+    .actor-card,
+    .director-card {
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+        padding: 8px 4px 10px 4px !important;
+        gap: 7px !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 4px !important;
+        overflow: hidden !important;
+    }
+
+    .actor-avatar-wrapper,
+    .director-img-wrapper {
+        width: 100% !important;
+        height: auto !important;
+        aspect-ratio: 1 / 1 !important;
+        border-radius: 50% !important;
+        border-width: 1px !important;
+        flex-shrink: 1 !important;
+    }
+
+    .actor-img,
+    .director-img {
+        object-fit: cover !important;
+    }
+
+    .actor-details,
+    .director-info {
+        align-items: center !important;
+        gap: 1px !important;
+        width: 100% !important;
+        text-align: center !important;
+    }
+
+    .actor-name,
+    .director-name {
+        font-size: 0.7rem !important;
+        font-weight: 400 !important;
+        line-height: 1.25 !important;
+        margin: 0 !important;
+        /* Uzun adlar 2 satirda kirpilir; kartlar esit yukseklikte kalir */
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        overflow: hidden !important;
+    }
+
+    /* Alt satirlar (film sayisi, etiketler, unvan) telefonda izgarayi
+       dagitiyor ve kartlari dengesiz yukseklikte birakiyor. Gizlenirler. */
+    .actor-meta,
+    .actor-tags,
+    .a-tag,
+    .director-film-count,
+    .director-style,
+    .director-tags,
+    .d-tag {
+        display: none !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       4) TURLER sayfasi
+       Film ve oyuncu izgaralariyla ayni ritim: 3 sutun, dar bosluk.
+       NOT: Hedef artik `.kart-izgara`. Eskiden bu kapsayici `.main-grid`
+       sinifini tasiyordu; sayfa "Turler + Dünyalar" olarak iki bolume
+       ayrilinca kapsayici yeniden adlandirildi ve izgaralar icine tasindi.
+       ══════════════════════════════════════════════════════════════════════ */
+    /* 3 -> 2 SÜTUN (13 Ekim 2026, kullanıcı: "posterler görünmüyor").
+       ÖLÇÜM: 3 sütunda telefon (390px) her karta yalnızca 118px bırakıyordu
+       — kapak okunmuyordu. 2 sütunda ~180px olur. Boşluk da 6 -> 10px
+       (6px kartları birbirine yapıştırıyordu, posterler tek kütle
+       gibi görünüyordu). */
+    .kart-izgara {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        margin-top: 12px !important;
+    }
+
+    /* Bolum basliklari mobilde kucultulur — kartlarla yaris masin */
+    .bolum-baslik { margin: 20px 0 4px 0 !important; }
+    .bolum-baslik h2 { font-size: 1rem !important; }
+    .bolum-baslik p { display: none !important; }
+
+    /* Yil kartlari — 71 yil var, mobilde 3 sutun dar kalir; 4 sutun
+       tipografik kart icin yeterli (icerik sadece rakam + sayi). */
+    .yil-izgara {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+    .yil-kart {
+        aspect-ratio: 4 / 3 !important;
+        border-radius: 5px !important;
+    }
+    .yil-rakam { font-size: 0.95rem !important; }
+    .yil-adet  { font-size: 0.52rem !important; }
+
+    /* Turkartlari masaustunde sabit 180px yukseklikte ve arka plan
+       gorselli. 3 sutunda bu yukseklik kule gibi durur; afis oranina
+       yakin bir orana cekilir. */
+    .genre-card {
+        height: auto !important;
+        aspect-ratio: 3 / 4 !important;
+        border-radius: 4px !important;
+    }
+
+    .genre-title,
+    .genre-card h3 {
+        font-size: 0.7rem !important;
+        font-weight: 400 !important;
+        margin: 0 !important;
+        line-height: 1.25 !important;
+        padding: 0 4px !important;
+    }
+
+    /* Turkart icindeki film sayisi gibi ikincil satirlar gizlenir */
+    .genre-count,
+    .genre-card p {
+        display: none !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       5) FILM DETAY sayfasi
+       ══════════════════════════════════════════════════════════════════════ */
+    .movie-detail-container {
+        flex-direction: column !important;
+        gap: 20px !important;
+        padding: 16px !important;
+        margin-top: 16px !important;
+    }
+
+    /* Afis: masaustunde 240px sabit kolon; telefonda ortalanmis,
+       tam genislik yerine makul bir boyut. */
+    .detail-poster {
+        flex: 0 0 auto !important;
+        width: 170px !important;
+        margin: 0 auto !important;
+    }
+
+    .detail-content h1 {
+        font-size: 1.4rem !important;
+        text-align: center !important;
+    }
+
+    .director-text {
+        text-align: center !important;
+        margin-bottom: 15px !important;
+    }
+
+    .movie-meta-bar {
+        justify-content: center !important;
+        gap: 10px !important;
+    }
+
+    /* Fragman oynatici: 16:9 oranini korur, tam genislik */
+    .video-wrapper {
+        width: 100% !important;
+    }
+
+    .video-wrapper iframe {
+        width: 100% !important;
+        aspect-ratio: 16 / 9 !important;
+        height: auto !important;
+    }
+
+    .fragman-konteyner {
+        padding: 12px !important;
+    }
+
+    /* Oyundan kareler seridi: elle kaydirilabilir kalir, kareler kuculur */
+    .kareler-serit .kare-kutu {
+        width: 200px !important;
+    }
+
+    /* Benzer oyunlar seridi: kareler gibi elle kaydirilabilir kalir,
+       afis kartlari kuculur. 108px -> dar ekranda 3-4 kart sigar. */
+    .benzer-serit .benzer-kart {
+        width: 108px !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       6) HESAP / LISTE / KESFET sayfalari
+       ══════════════════════════════════════════════════════════════════════ */
+    /* ── HESAP SERIDI MOBILDE GIZLENIR ───────────────────────────────────
+       Kullanici: "sag yukaridaki hesap kismini da sil, ekrani cok kapliyor;
+       bardan erisebilelim hesaba."
+
+       Serit sag ustte sabit duruyordu ve dar ekranda hem arama cubuguyla
+       hem baslikla cakisiyordu. Hesaba erisim artik alt bardaki "Hesap"
+       sekmesinden saglanir; serit yalnizca masaustunde gorunur.
+       ──────────────────────────────────────────────────────────────────── */
+    /* Serit MOBILDE YALNIZCA header icinde gorunur (12 Ekim 2026).
+       Onceki kural seridi her yerde gizliyordu; kullanici sag ustte
+       kullanici adi istedi (PC'deki gibi). Header disindaki (fixed
+       yuzer) serit hala gizli — o eski davranis korunur. */
+    .cm-serit:not(.cm-serit-header) {
+        display: none !important;
+    }
+
+    /* Liste ve kesfet kartlari */
+    .liste-kart,
+    .kesfet-kart {
+        padding: 12px !important;
+    }
+
+    /* Uzun kullanici/liste adlari kutuyu genisletmesin */
+    .liste-kart h3,
+    .kesfet-kart h3 {
+        font-size: 1rem !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       7) GENEL: uzun metinler kutudan tasmasin
+       ══════════════════════════════════════════════════════════════════════ */
+    h1, h2, h3, p, li, a, span, div {
+        overflow-wrap: anywhere;
+    }
+
+    /* Tablolar (varsa) yatay kaydirilabilir olsun, sayfayi bozmasin */
+    table {
+        display: block !important;
+        overflow-x: auto !important;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   COK KUCUK EKRANLAR (430px ve alti — kucuk telefonlar)
+   ══════════════════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 430px) {
+
+    /* Kucuk telefonlarda da 3 SUTUN korunur (Ekim 2026: eskiden 4 idi).
+       360px'te hesap: 360 - 2*16 dolgu - 2*7 bosluk = 314 / 3 = ~105px
+       kart. 4 sutunda ~78px kaliyordu ve afisler okunmuyordu. */
+    .movie-grid,
+    .movies-container,
+    .grid-yapisi {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+    }
+
+    .actors-grid,
+    .directors-grid,
+    .main-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    /* 3 sutunda kart ~105px genislik -> afis ~157px + baslik ~28px. */
+    .movie-card {
+        contain-intrinsic-size: auto 190px;
+    }
+
+    /* 3 sutunda kart ~105px; 0.55rem bu genislikte okunmuyordu. */
+    .movie-title {
+        font-size: 0.62rem !important;
+    }
+
+    .actor-name,
+    .director-name,
+    .genre-card h3,
+    .genre-card .genre-name {
+        font-size: 0.62rem !important;
+    }
+
+    .site-logo,
+    .header-wrapper h1 {
+        font-size: 1.6rem !important;
+        letter-spacing: 1px !important;
+    }
+
+    /* Etiketler bu genislikte okunmuyor, gizlenir */
+    .movie-card .tag {
+        display: none !important;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   "TUM DEHLIZLER" PERFORMANSI — uzun listelerde kaydirma
+   ══════════════════════════════════════════════════════════════════════════
+
+   SORUN: /tumoyunlar.html 206 kartin TAMAMINI tek seferde basiyor.
+   Kaydirma sirasinda tarayici ekran disindaki yuzlerce karti da stil
+   hesaplamasi ve boyama (paint) asamasina dahil ediyor. Sayfa uzadikca
+   kaydirma agirlasiyor — kullanicinin bildirdigi "sadece bu sayfada FPS
+   dusuk" sorunu buydu.
+
+   COZUM: content-visibility: auto. Tarayiciya "ekranda olmayan kartlari
+   tamamen atla, yalnizca gorunur alana yaklasinca isle" der. Bu ozellik
+   tam olarak bu is icin tasarlandi ve GPU/CPU yukunu buyuk olcude dusurur.
+   contain-intrinsic-size ile de kaydirma cubugunun ziplamasi engellenir:
+   tarayici karti islemeden once yaklasik yuksekligini bilir.
+
+   NOT: Kartlar KALDIRILMAZ, yalnizca islem sirasi degisir. Icerik ve
+   islevsellik aynen kalir; eski tarayicilar bu ozelligi yok sayar. */
+.movie-card,
+.actor-card,
+.director-card,
+.genre-card {
+    content-visibility: auto;
+    /* Kart yuksekligi icin GERCEKCI bir tahmin sart: cok kucuk verilirse
+       kaydirma cubugu ziplar, cok buyuk verilirse liste oldugundan uzun
+       gorunur.
+
+       DUZELTME (Ekim 2026): Bu blok hicbir @media icinde DEGIL, yani
+       deger MASAUSTUNDE de gecerliydi ve 200px yanlisti — orada kart
+       220px genislikte, afis 2:3 oraniyla ~330px. Yani kaydirma cubugu
+       masaustunde de zipliyordu.
+
+       Artik: masaustu 340px (220 * 1.5 + baslik payi), mobil 200px,
+       <=430px 190px. Mobil degerleri kendi media bloklarinda ezilir. */
+    contain-intrinsic-size: auto 340px;
+
+    /* Kartin ALT ELEMANLARINI da yalitim altina al. content-visibility
+       yalnizca kendi kutusunu atlar; afis ve baslik ayri katmanlar olarak
+       islenmeye devam ederse kazanc yarim kalir. contain: layout paint
+       ile kart ici degisikliklerin disariya tasmadigi garanti edilir ve
+       tarayici daha agresif optimize edebilir. */
+    contain: layout paint style;
+}
+
+/* Gorseller: tarayiciya "bu resim ekranda degilse cozumleme" der.
+   loading="lazy" ile birlikte kullanildiginda kaydirma sirasinda
+   cozme (decode) maliyeti ekrana giren gorsele duser. */
+.movie-poster img,
+.actor-img,
+.director-img {
+    content-visibility: auto;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   TELEFONU YATAY CEVIRENLER (kisa yukseklik, genis ekran)
+   ══════════════════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 900px) and (orientation: landscape) {
+    .movie-grid,
+    .movies-container,
+    .grid-yapisi {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   DOKUNMATIK CİHAZLAR: hover efektleri takili kalmasin
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (hover: none) {
+    .tag:hover,
+    .sidebar-links a:hover {
+        transform: none !important;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ALT BAR (mobil gezinme cubugu) — Letterboxd tarzi
+   ══════════════════════════════════════════════════════════════════════════
+
+   Cubuk kullanici.js tarafindan olusturulur (her sayfaya zaten yukleniyor).
+   Burada yalnizca gorunumu tanimlanir.
+
+   KONUM: position: fixed; bottom: 0. Kaydirma ile KAYMAZ — kullanicinin
+   acik istegi buydu.
+
+   Z-INDEX 10001: hesap seridi 10002 (onun altinda kalir), efekt
+   katmanlari 9996-9999 ve film-detay lightbox 10000 (onlarin ustunde
+   kalir; modal acikken de bar erisilebilir olmali).
+
+   GUVENLI ALAN: env(safe-area-inset-bottom) — cercevesiz telefonlarda
+   (iPhone X ve sonrasi) ekranin altindaki ana ekran cubugu icerigin
+   uzerine binmesin diye. Desteklemeyen tarayicida 0 sayilir.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Masaustunde gizli — orada ust menu var, bar gereksiz yer kaplar. */
+.cm-altbar {
+    display: none;
+}
+
+@media screen and (max-width: 900px) {
+
+    .cm-altbar {
+        display: flex !important;
+
+        /* ══ KRITIK: YATAY DUZEN ZORUNLU ══
+           Bar bir <nav> elementidir. index.css'te su kural var:
+             @media (max-width: 768px) { nav, .navbar { flex-direction: column } }
+           Bu kural barimizi da yakalayip IZGARAYI DIKEY yapiyordu; bar
+           ekranin tamamini kaplayan dikey bir liste gibi gorunuyordu.
+           Cakismayi ezmek icin flex-direction ACIKCA row verilir.
+           Ayni sekilde gap ve text-align de o kuraldan geliyordu. */
+        flex-direction: row !important;
+        gap: 0 !important;
+        text-align: center;
+
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        z-index: 10001 !important;
+
+        /* BAR YUKSEKLIGI KUCULTULDU (kullanici: "epey kucuk yap").
+           Letterboxd'in alt bari ince ve sadedir. */
+        height: 46px !important;
+        max-height: 46px !important;
+        padding: 0 !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+
+        background: rgba(13, 17, 23, 0.97);
+        border-top: 1px solid #262d36;
+
+        /* 5 oge esit genislikte yatay yayilsin */
+        justify-content: space-around;
+        align-items: center;
+        flex-wrap: nowrap !important;
+
+        box-sizing: border-box;
+        overflow: hidden;
+
+        /* backdrop-filter KULLANILMADI: mobilde her karede arka plani
+           bulaniklastirmak pahali; duz yari saydam zemin ayni isi gorur. */
+    }
+
+    /* Her sekme: ikon ustte, etiket altinda — ama IKISI DE KUCUK.
+       Yatay duzen bozulmasin diye flex-direction: column burada KALIR
+       (sekme icindeki ikon+etiket dizilimi), barin kendisi row. */
+    .cm-altbar-oge {
+        position: relative;
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+
+        padding: 4px 2px;
+        height: 100%;
+        text-decoration: none;
+        color: #7d8590;
+
+        transition: color 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Ikon 22px -> 19px -> 17px (7 oge sigsin, 12 Ekim 2026) */
+    .cm-altbar-oge svg {
+        flex-shrink: 0;
+        display: block;
+        width: 17px;
+        height: 17px;
+    }
+
+    .cm-altbar-oge span {
+        /* 6 -> 7 oge (Pro eklendi, 12 Ekim 2026): her sekme ~55px'e dustu,
+           "Geliştiriciler" sigmayip kesiliyordu ("Geliştirici..."). Punto ve ikon
+           biraz kucultuldu; tam etiket title ile okunur. */
+        font-size: 0.5rem;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: 0;
+        /* Uzun etiketler bar genisligini zorlamasin */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    /* Aktif sekme: renk + ikonun altinda ince cizgi */
+    .cm-altbar-aktif {
+        color: var(--aksan) !important;
+    }
+
+    .cm-altbar-aktif::after {
+        content: '';
+        position: absolute;
+        /* Sekmenin EN USTUNDE ince vurgu cizgisi (Letterboxd'da boyle) */
+        top: 0;
+        width: 26px;
+        height: 2px;
+        border-radius: 0 0 2px 2px;
+        background: var(--aksan);
+    }
+
+    /* ── Pro sekmesi: bardaki diger ogelerden HER ZAMAN ayrilir ──────
+       Altin renk + hafif parlama. Aktif degilken de altin kalir ki
+       ucretsiz kullanici Pro'yu fark etsin; aktifken cizgi de altin olur. */
+    .cm-altbar-oge.cm-altbar-pro {
+        color: #d9a441 !important;
+        text-shadow: 0 0 10px rgba(217, 164, 65, 0.45);
+    }
+    .cm-altbar-oge.cm-altbar-pro.cm-altbar-aktif::after {
+        background: #d9a441;
+    }
+
+    /* Barin kapladigi alani sayfa sonuna bosluk olarak ekle; aksi halde
+       en alttaki icerik (footer, son kartlar) barin altinda kalir.
+       Deger bar yuksekligiyle uyumlu olmali: 46px bar + 8px pay. */
+    body {
+        padding-bottom: calc(54px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* ⚠️ UST GUVENLI ALAN (11 Ekim 2026, Play Store/TWA icin).
+       TWA tam ekran calisir; cercevesiz telefonlarda (iPhone/Android
+       notch veya durum cubugu) USTTEKI sabit header icerigin uzerine
+       binebilir. `viewport-fit=cover` verildiginde tarayici icerigi
+       guvenli alanin ALTINA koymaz — bu boslugu CSS vermeli.
+       Notch olmayan cihazda env() 0 doner, davranis degismez. */
+    .cm-header,
+    header.cm-header,
+    .container > header {
+        padding-top: env(safe-area-inset-top, 0px) !important;
+    }
+
+    /* Alt navigasyon kutusu (Arsiv/Yaricilar/Kesif) ile bar cakismasin */
+    .bottom-navigation-layout {
+        margin-bottom: 20px !important;
+    }
+
+    /* Modal acikken bar gizlenir: modal tam ekran bir katman ve altindaki
+       bar gorsel karmasa yaratirdi. */
+    body.cm-modal-acik .cm-altbar {
+        display: none !important;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   EN SON GELEN KURALLAR — HICBIR SEY EZMESIN
+   ══════════════════════════════════════════════════════════════════════════
+
+   NEDEN BURADA: Bu iki kural bir kez daha yukarida tanimlanmisti ve
+   CALISMADI. Sebep CSS sirasi: ayni ozgullukte SONRA gelen kural kazanir.
+   `.movie-card { margin: 0 !important }` (satir ~509) ve sayfa ici
+   <style> bloklarindaki font-family bildirimleri, bizim kurallarimizdan
+   SONRA geldigi icin onlari eziyordu.
+
+   Cozum: iki kurali dosyanin en sonuna tasimak. Artik hicbir kural
+   onlarin ardindan gelmiyor, dolayisiyla hicbiri ezemez. !important zaten
+   var; artik sira da lehimize.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* (Font kurali buradan cikarildi — artik medya sorgusu DISINDA ve dosyanin
+   en sonunda. Sebep: kullanici "space grotesk cok hosuma gitti masaustune de
+   tasi" dedi. Once yalnizca 900px altinda uygulaniyordu; simdi her ekranda
+   gecerli. Bkz. dosya sonu "SPACE GROTESK — TUM EKRANLAR".) */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   16 FILMDE BIR AYRAC (Letterboxd tarzi)
+   ══════════════════════════════════════════════════════════════════════════
+
+   Kullanici: "oyunlar kismindaki oyunlarda letterboxd'da oldugu gibi bir
+   kac oyunda bir ara verelim; biz 16 oyunda bir verelim."
+
+   ELEMAN kartlar.js tarafindan eklenir (ayraclariYerlestir). Burada
+   yalnizca gorunumu tanimlanir.
+
+   NEDEN AYRI ELEMAN, NEDEN margin DEGIL — iki basarisiz deneme:
+     1) ::before ile kartin disina tasan cizgi: .movie-card uzerindeki
+        `overflow: hidden` ve `contain: layout paint` kirpar, gorunmez.
+     2) Karta margin-top: grid'de satiri asagi ITMEZ, yalnizca o karti
+        kendi hucresinde kaydirir. Sonuc bosluk degil, "kaymis kart" olur.
+        Kullanici bunu fark etti: "bosluk sadece 16. oyunda en bastakine
+        uygulanmis, o kisalmis."
+
+   Dogrusu: izgaranin TAMAMINI kaplayan bir eleman. `grid-column: 1 / -1`
+   ile eleman bulundugu satiri tamamen kaplar, sonraki kartlar ALT SATIRA
+   gecer. Gercek satir atlamasi boyle olur. */
+
+.cm-ayrac {
+    /* display:none — masaustunde gorunmez. Mobilde asagida acilir. */
+    display: none;
+}
+
+@media screen and (max-width: 900px) {
+
+    .cm-ayrac {
+        display: block !important;
+        /* Izgaranin TUM sutunlarini kapla -> sonraki kartlar alt satira
+           gecer. Bosluk bu elemanin yuksekliginden gelir. */
+        grid-column: 1 / -1 !important;
+        /* Bosluk 26px -> 46px (kullanici "biraz arttirabiliriz" dedi).
+           Deger ayrac cizgisinin konumunu da belirler: cizgi yuksekligin
+           ORTASINDA durur, boylece ustte ve altta es bosluk kalir. */
+        height: 46px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        /* Ince ayrac cizgisi — yuksekligin tam ortasinda (23px) */
+        background: linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 22.5px,
+            #262d36 22.5px,
+            #262d36 23.5px,
+            transparent 23.5px,
+            transparent 46px
+        ) !important;
+        pointer-events: none !important;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   UZUN BASMA MENUSU (karta basili tutunca acilir)
+   ══════════════════════════════════════════════════════════════════════════
+
+   Kullanici: "oyunların uzerindeki ekleme ikonunu kaldiralim, kaba duruyor.
+   Isteyen afise uzun tiklayarak secenekler menusu acsin ve ordan listeye
+   ekleyebilsin."
+
+   Eleman kullanici.js tarafindan olusturulur (uzunBasmaBagla / menuAc).
+   Burada yalnizca gorunumu tanimlanir.
+
+   Masaustunde de calisir (sag tik) — bu yuzden medya sorgusu DISINDA.
+
+   z-index 10003: hesap seridi 10002, alt bar 10001, lightbox 10000.
+   Menu bunlarin hepsinin ustunde olmali cunku kullanici yeni dokundu ve
+   hemen bir sey secmek istiyor.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.cm-menu {
+    position: fixed;
+    z-index: 10003;
+    min-width: 168px;
+    max-width: 240px;
+
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    /* Kucuk bir giris animasyonu: nereden ciktigi belli olsun */
+    animation: cmMenuAc 0.13s ease-out;
+}
+
+@keyframes cmMenuAc {
+    from { opacity: 0; transform: scale(0.94); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+/* Hareket azaltma tercihi olan kullanicilarda animasyon kapali */
+@media (prefers-reduced-motion: reduce) {
+    .cm-menu { animation: none; }
+}
+
+.cm-menu-baslik {
+    padding: 9px 13px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #8b949e;
+    border-bottom: 1px solid #21262d;
+    line-height: 1.3;
+    /* Uzun film adlari menuyu genisletmesin */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.cm-menu-oge {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 11px 13px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    font-weight: 500;
+
+    color: #c9d1d9;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    text-decoration: none;
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+/* Dokunmatikte hover takili kalir; yalnizca gercek fare icin */
+@media (hover: hover) {
+    .cm-menu-oge:hover {
+        background: #21262d;
+        color: var(--aksan);
+    }
+}
+
+.cm-menu-oge:active {
+    background: #21262d;
+    color: var(--aksan);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MOBIL YAZI TIPI — Space Grotesk
+   ══════════════════════════════════════════════════════════════════════════
+
+   Kullanici font seceneklerini gordu ve Space Grotesk'i secti
+   ("karakterli, hafif teknik durus; basliklarda dikkat ceker").
+
+   NEDEN HARICI FONT GEREKTI:
+   Onceki yigin ('Segoe UI', Tahoma, Geneva, Verdana) tamamen Windows/macOS
+   fontlarindan olusuyordu. Android'de hicbiri YOK, o yuzden telefon zaten
+   `sans-serif` -> ROBOTO'ya dusuyordu. system-ui da Android'de Roboto.
+   Yani "font degistir" dendiginde ikisi AYNI fonttu, fark gorunmedi.
+   Gercek degisiklik icin fontu indirmek sart.
+
+   YEREL SERVIS: Dosyalar Google'in CDN'inden indirilip `yazilar/` klasorune
+   konuldu. Neden CDN'e dogrudan baglanmadi:
+     - Ek DNS + TLS el sikismasi yok (ayni sunucudan geliyor)
+     - Site kendi icerigini kendi servis ediyor, dis bagimlilik yok
+     - Google Fonts bazi ulkelerde/baglantilarda yavas veya engelli olabiliyor
+   Maliyet: 41 KB toplam (iki dosya), `font-display: swap` ile metin
+   fontu beklemeden gorunur.
+
+   IKI DOSYA YETERLI: Google'in CSS'i 4 ayri agirlik (400/500/600/700)
+   listeliyor ama hepsi AYNI degisken font dosyasini isaret ediyor.
+   Bu yuzden yalnizca iki unicode araligi indirildi:
+     - latin-ext : Turkce karakterler (ğ ş ı İ ö ü ç)
+     - latin     : temel latin harfleri ve rakamlar
+
+   KAPSAM: Yalnizca mobil (900px alti). Masaustu kullanici onaylayinca
+   ayni blok oraya da tasinir.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+    font-family: 'Space Grotesk';
+    font-style: normal;
+    font-weight: 300 700;          /* degisken font: tek dosya tum agirliklar */
+    font-display: swap;            /* metin fontu beklemez, once sistem fontu */
+    src: url('yazilar/sg-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+                   U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+                   U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+                   U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Space Grotesk';
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+    src: url('yazilar/sg-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+                   U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+                   U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+                   U+FEFF, U+FFFD;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SPACE GROTESK — TUM EKRANLAR (masaustu dahil)
+   ══════════════════════════════════════════════════════════════════════════
+
+   Kullanici (16 Eylul): "space grotesk cok hosuma gitti masaustune de tasi."
+
+   Once yalnizca `max-width: 900px` blogunun icindeydi; masaustu eski yiginda
+   kaliyordu. Kural artik medya sorgusunun DISINDA.
+
+   NEDEN !important: sayfa ici <style> bloklarinda `body { font-family:
+   'Segoe UI', Tahoma... }` tanimlari var (13 sayfada). Bu bloklar mobil.css'ten
+   ONCE yuklendigi icin normal ozgullukle ezilebilirler; ama ayni ozgullukte
+   olduklarindan sira garantisi vermek icin !important korunuyor.
+
+   NEDEN DOSYANIN EN SONUNDA: ayni ozgullukte sonra gelen kural kazanir.
+   Bu dosyadaki diger font bildirimleri (ornegin .cm-menu-oge `font-family:
+   inherit`) bu blogun USTUNDE kalmali ki Space Grotesk kazansin.
+
+   NEDEN BURADA, index.css'te DEGIL: index.css'i 15 sayfa yukluyor ama
+   oyun-detay.html ve profil.html YUKLEMIYOR. mobil.css ise 10 sayfanin
+   tamaminda en son yukleniyor — tek bir yerde durup hepsini kapsiyor.
+
+   KAPSAM DISI: 7 eski sayfa (black-swan, davidlynch, mulholland-drive,
+   the-lighthouse, ingmarberman, darrenaronovsky, roberteggers) mobil.css
+   yuklemiyor. Hicbir sayfadan da link almiyorlar; dokunulmadi. */
+body,
+button,
+input,
+select,
+textarea,
+.tag,
+.movie-title,
+.actor-name,
+.director-name,
+.genre-title,
+.cm-menu,
+.cm-menu-oge,
+.cm-menu-baslik,
+h1, h2, h3, h4, p, a, span, div {
+    font-family: 'Space Grotesk', system-ui, -apple-system,
+                 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+                 sans-serif !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   FİLM DETAY — İKİ SÜTUNDAN TEK SÜTUNA
+   ══════════════════════════════════════════════════════════════════════════
+
+   Kullanıcı isteği: "yorum ve puanlama kısmını biraz küçültüp yukarı
+   alabilir miyiz... simetrik olması lazım."
+
+   Masaüstünde sol sütun = içerik, sağ sütun = puanlama + notlar
+   (bkz. oyun-detay.html → .sayfa-duzen). Dar ekranda iki sütun
+   sığmaz; sağ sütun ALTA iner ve tek sütun olur.
+
+   NEDEN 900px: mobil.css'in tamamı bu eşiği kullanıyor — tutarlılık.
+
+   STICKY İPTAL EDİLİR: tek sütunda yapışkanlık anlamsız (sütun zaten
+   akışın parçası). Kapatılmazsa içerik, ekranın ortasında takılı kalır.
+   max-height/overflow da sıfırlanır — aksi halde sütun kendi içinde
+   kaydırılan küçük bir kutuya dönüşür, sayfa kaydırması bozulur.
+   ══════════════════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 900px) {
+
+    /* ── MOBIL: TEK SUTUN (masaustu iki sutun KALIR) ─────────────────────
+       Kullanici "pc dekiyle tipatip ayni" istedi; iki sutunu denedim ve
+       OLCUMLE curuttum:
+
+         Deneme 1 — birebir oran (sol 236 / bosluk 12 / sag 118):
+           .kareler-serit gorunur 154px / icerik 844px  -> KAYDIRILAMIYOR
+           .benzer-serit  gorunur 154px / icerik 1818px -> KAYDIRILAMIYOR
+           "Oyundan Kareler" basligi harf harf kiriliyordu
+           ("Fil/md/en/Kar/ele/r"). Kullanici bunu bildirdi: "ekrana
+           sigmadigi icin kaydirilabilir yerler kaydirilamiyor".
+
+         Deneme 2 — hibrit (yan sutun sagda, genis icerik tam genislik):
+           Kaydirma DUZELDI (284px, 800px aralik) ama sol sutun 196px'te
+           kaldi: ozet 7 satira yayildi (masaustunde 4), sag sutun 279px
+           yuksekliginde kalip ALTINDA 474px OLU BOSLUK olustu.
+
+       Sonuc: 390px'te iki sutun matematiksel olarak sigiyor ama KULLANILAMAZ
+       oluyor. 366px'lik kullanilabilir genisligi ikiye bolmek her iki
+       tarafi da okunmaz kiliyor. Kullanici karari: mobilde tek sutun.
+
+       MASAUSTU DEGISMEZ: orada grid 648px + 320px olarak kalir; bu blok
+       yalnizca 900px altinda gecerli. */
+    .sayfa-duzen {
+        display: flex !important;
+        flex-direction: column !important;
+        grid-template-columns: none !important;
+        gap: 0 !important;
+        /* Tasma onlemi: `display: contents` sonrasi cocuklar dogrudan
+           flex ogesi oluyor ve genislikleri ebeveyne gore hesaplaniyor.
+           OLCULDU: #benzer-alani 368px oluyordu (.sayfa-duzen 326px) —
+           icerikten sisen kutular yatay kaydirma seritlerini bozuyordu. */
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: clip !important;
+    }
+
+    /* ── SIRA: puanlama/notlar/odul BASLIGIN ALTINA ──────────────────────
+       `.yan-sutun` DOM'da EN SONDA (oyun-detay.html:1540). Masaustunde
+       grid onu sag sutuna koydugu icin sorun yok; tek sutunda ise
+       SAYFANIN DIBINE iner — OLCULDU: puanlama y=3630 (sayfa 3892px),
+       yani kullanicinin "en asagiya gitmis" sikayeti aynen geri gelirdi.
+
+       COZUM: `display: contents` ile sutun kabini kaldirilir ve uc kutu
+       dogrudan `.sayfa-duzen`'in flex cocugu olur; `order` ile basligin
+       hemen ardina alinir. HTML sirasi degismez, ID'ler yerinde kalir.
+
+       Sira: baslik -> puanlama -> notlar -> odul -> oyuncular -> gerisi. */
+    .icerik-sutun,
+    .yan-sutun {
+        display: contents !important;
+    }
+
+    /* ── KRITIK: flex ogeleri varsayilan olarak ICERIKLERINDEN kuculemez
+       (`min-width: auto`). `display: contents` ile sutun kabi kalkinca
+       `min-width: 0` kurali da kayboldu ve YATAY KAYDIRILAN seritler
+       icerik genisligine SISTI — olculdu: .benzer-serit 1968px (viewport
+       390px), kaydirma araligi 0'a dustu, yani kaydirilamaz hale geldi.
+       Grid'deki `minmax(0, 1fr)` tuzaginin flex karsiligi budur. */
+    .film-header,
+    #film-ekip,
+    #fragman-alani,
+    #izle-alani,
+    #kareler-alani,
+    .analiz-konsepti,
+    #benzer-alani,
+    #arşiv-alani,
+    #yorum-alani,
+    #odul-alani {
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .film-header     { order: 1 !important; }
+    #arşiv-alani    { order: 2 !important; }
+    #yorum-alani     { order: 3 !important; }
+    #odul-alani      { order: 4 !important; }
+    #film-ekip       { order: 5 !important; }
+    #fragman-alani   { order: 6 !important; }
+    #izle-alani      { order: 7 !important; }
+    #kareler-alani   { order: 8 !important; }
+    .analiz-konsepti { order: 9 !important; }
+    #benzer-alani    { order: 10 !important; }
+
+    /* Bolum araliklari: tek yonlu margin-top (order ile sira degistigi
+       icin margin-bottom "son bolum" kavramini kaydirirdi). */
+    .film-header,
+    #arşiv-alani,
+    #yorum-alani,
+    #odul-alani,
+    #film-ekip,
+    #fragman-alani,
+    #izle-alani,
+    #kareler-alani,
+    .analiz-konsepti,
+    #benzer-alani {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
+    #arşiv-alani { margin-top: 20px !important; }
+    #yorum-alani,
+    #odul-alani { margin-top: 14px !important; }
+    #film-ekip,
+    #fragman-alani,
+    #izle-alani,
+    #kareler-alani,
+    .analiz-konsepti,
+    #benzer-alani { margin-top: 24px !important; }
+
+    /* ══ FILM BASLIK ALANI (mobil) ═══════════════════════════════════════
+       Kullanici: "afis yerinde duruyor, hemen saginda tam ortalayacak
+       sekilde yil sure yonetmen imdb bilgisi olsun ve afisi tam ortalasin.
+       Afisin hemen altina da konu ozetiyle baslayan o metni koyalim
+       paralel bir sekilde."
+
+       YERLESIM (tek sutun, 326px):
+           ┌────────┬─────────────────────────┐
+           │        │ The Lighthouse          │  <- baslik afisin YANINDA
+           │  afis  │ 2019 · 109 dk · Geliştirici│  <- kunye afise gore
+           │  96px  │ Metacritic 7.4  [rozet]       │     DIKEY ORTALANIR
+           ├────────┴─────────────────────────┤
+           │ ozet (tam genislik, paralel)      │
+           ├──────────────────────────────────┤
+           │ #etiketler · butonlar             │
+           └──────────────────────────────────┘
+
+       NASIL: `.film-header` bir GRID'dir. Grid'e gecmeden once flex-wrap
+       denendi (ozeti `flex-basis: 100%` ile alt satira alma) — birakti,
+       cunku kunyeyi afise gore ortalayamiyordu. Grid'de:
+           sutun 1 = 96px afis, sutun 2 = kunye blogu (1fr)
+           satir 1 = baslik  (sutun 2)
+           satir 2 = kunye  (sutun 2)  <- afisin DIKEY ORTASINA denk gelir
+           satir 3 = rozetler (sutun 2)
+           satir 4 = ozet, 5 = etiketler, 6 = butonlar -> 1 / -1 (TAM GENISLIK)
+       `display: contents` ile `.film-bilgileri` kutusu kaldirilir; boylece
+       icindeki ogeler dogrudan grid cocugu olur ve istedikleri satira
+       yerlesebilir. HTML sirasi degismez, ID'ler yerinde kalir.
+
+       OLCULDU (390px, the-lighthouse): afis ortasi ile kunye ortasi
+       arasindaki fark 7px; yatay tasma 0. Masaustu etkilenmez (bu blok
+       `max-width:900px` icinde; orada `.film-header` hala flex). */
+    .film-header {
+        display: grid !important;
+        grid-template-columns: 96px minmax(0, 1fr) !important;
+        gap: 0 14px !important;
+        align-items: center !important;      /* kunye afise gore ORTALI */
+        margin-bottom: 24px !important;
+    }
+
+    /* AFIS: 1-3. satirlara yayilir (baslik + kunye + rozetler sagda durur).
+       NOT: `span 3` burada GORELI bir sey ifade etmiyor — afis kendi
+       yuksekligini (142px) korur, kunye blogunu (111px) germez. Orta
+       hizalama afisin KENDI `align-self: center`'iyla olur; yanindaki
+       ogelerin de ortalanmasi icin onlara ayrica `align-self` verilir
+       (bkz. #film-meta). */
+    .film-afis-alani {
+        grid-column: 1 !important;
+        grid-row: 1 / span 3 !important;
+        align-self: center !important;
+    }
+
+    .film-afis-alani img {
+        width: 96px !important;
+        border-radius: 6px !important;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7) !important;
+    }
+
+    /* Bilgi blogunun kutusu kaldirilir: cocuklari grid ogesi olur. */
+    .film-bilgileri { display: contents !important; }
+
+    /* ── KUNYE: afisin SAGINDA, dikey ortali ─────────────────────────────
+       DIKKAT: her ogeye AYRI grid satiri verilir. Hepsini ayni hucreye
+       koymak ust uste bindirirdi (grid'de ayni hucreye birden fazla oge
+       konunca icerik cakismaz, UST USTE BINER). */
+    #film-adi {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        align-self: end !important;          /* baslik; altinda kunye var */
+        font-size: 1.1rem !important;
+        line-height: 1.25 !important;
+        margin: 0 0 6px 0 !important;
+    }
+    #film-meta {
+        grid-column: 2 !important;
+        grid-row: 2 !important;
+        align-self: center !important;       /* afisin tam ortasi */
+        font-size: 0.72rem !important;
+        line-height: 1.45 !important;
+        margin: 0 !important;
+    }
+    .rozet-satiri {
+        grid-column: 2 !important;
+        grid-row: 3 !important;
+        align-self: start !important;        /* kunye blogunun tabani */
+        flex-wrap: wrap !important;
+        gap: 5px !important;
+    }
+
+    /* OZET: afisin hemen altinda, TAM GENISLIK ve PARALEL.
+       Kullanici: "afisin hemen altina da konu ozetiyle baslayan o metni
+       koyalim paralel bir sekilde". */
+    #film-ozet {
+        grid-column: 1 / -1 !important;
+        grid-row: 4 !important;
+        font-size: 0.82rem !important;
+        line-height: 1.6 !important;
+        margin-top: 18px !important;
+    }
+
+    #film-temalar {
+        grid-column: 1 / -1 !important;
+        grid-row: 5 !important;
+        margin-top: 12px !important;
+    }
+    #film-temalar .tag { font-size: 0.66rem !important; padding: 3px 8px !important; }
+
+    /* Etiketler ve rozetler: tam genislik satirlarda rahat sarar */
+    #film-imdb,
+    #film-arşiv-rozet { font-size: 0.66rem !important; padding: 3px 8px !important; }
+
+    /* ── TASMA ONLEMI: benzer oyunlar + oyundan kareler ──────────────────
+       Kullanici: "benzer oyunlar kismi da ekrana sigmadigi icin tasmis
+       gibi gorunuyor" + "oyundan kareler de ayni sekilde".
+
+       OLCULDU (390px viewport):
+         .benzer-konteyner   gen 368px  sagKenar 400px  <<< TASIYOR
+         .kareler-konteyner  gen 368px  sagKenar 400px  <<< TASIYOR
+         .fragman-konteyner  gen 326px  sagKenar 358px  (dogru)
+         .izle-konteyner     gen 326px  sagKenar 358px  (dogru)
+
+       SEBEP: bu iki konteyner `padding: 20px` tasiyor (oyun-detay.html:911
+       ve :1028) ve `box-sizing` belirtilmemis — varsayilan `content-box`
+       oldugu icin dolgu genisLIGE EKLENIR: 326 + 2*20 dolgu + 2*1 kenarlik
+       = 368px. Kardesleri ayni genislikte kalirken bunlar 42px tasiyor.
+
+       COZUM: `border-box` + `max-width: 100%`. Dolgu artik genislikten
+       DUSULUR, kutu kapsayicisina sigar. */
+    .benzer-konteyner,
+    .kareler-konteyner,
+    .fragman-konteyner,
+    .izle-konteyner,
+    .analiz-konsepti {
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 14px !important;
+    }
+
+    /* Aksiyon butonlari: ozetin altinda, TAM GENISLIK satirda */
+    .film-aksiyon {
+        grid-column: 1 / -1 !important;
+        grid-row: 6 !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        margin-top: 16px !important;
+    }
+
+    /* ── SAG SUTUN (118px) — masaustu duzeninin kucuk kopyasi ────────────
+       Masaustunde 320px; burada 118px. Icindeki puanlama/notlar/odul
+       kutulari bu genislige gore daraltilir. */
+    .yan-sutun {
+        position: static !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    /* ── TAM GENISLIK ALANLARIN IC OLCULERI ──────────────────────────────
+       Oyuncular, kareler, benzer oyunlar ve analiz artik 366px genislikte
+       (yan sutunun altinda degil). Icindeki seritler ve izgaralar bu
+       genislige gore yeniden ayarlanir; aksi halde dar sutun icin
+       verilen mobil kurallar (orn. 200px'lik kare karti) yanlis kalirdi. */
+    #film-ekip { margin-bottom: 24px !important; }
+
+    /* Kare ve benzer seritleri: tam genislikte masaustu olculerine don.
+       Dar sutun icin verilen 200px/108px degerleri burada gecersiz. */
+    .kareler-serit .kare-kutu { width: 260px !important; }
+    .benzer-serit .benzer-kart { width: 118px !important; }
+
+    /* Sag sutun 118px: dolgular daraltilir yoksa icerik icin yer kalmaz.
+       Dinamik kismi (duzen, kapsayici) guncellenmeye devam eder. */
+    .arşiv-konteyner,
+    .yorum-konteyner,
+    .odul-konteyner {
+        padding: 10px 9px !important;
+        border-radius: 8px !important;
+    }
+
+    /* 10 cubuk 118px'e sigar: (118 - 2*9 dolgu - 9*2 bosluk) / 10 ≈ 8px.
+       Cubuklar dikey kalmali, bu yuzden genislik yerine YUKSEKLIK korunur. */
+    .arşiv-olcek {
+        max-width: none !important;
+        gap: 2px !important;
+        margin-bottom: 4px !important;
+    }
+    .arşiv-adim {
+        height: 38px !important;
+        border-radius: 3px !important;
+    }
+    .arşiv-adim span { font-size: 0.5rem !important; }
+    .arşiv-olcek-alt { font-size: 0.54rem !important; margin-bottom: 8px !important; }
+
+    /* Sag sutun basliklari ve metinleri kucultulur */
+    .arşiv-ust h3,
+    .yorum-konteyner h3,
+    .odul-konteyner h3 {
+        font-size: 0.62rem !important;
+        line-height: 1.25 !important;
+        margin-bottom: 6px !important;
+    }
+    .arşiv-ozet,
+    .arşiv-giris-notu,
+    .yorum-bos,
+    .odul-bos {
+        font-size: 0.62rem !important;
+        line-height: 1.4 !important;
+    }
+
+    /* Uzun metinler (ozet, giris notu) sutunda tasmasin */
+    .arşiv-konteyner,
+    .yorum-konteyner,
+    .odul-konteyner {
+        overflow-wrap: anywhere !important;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   HEADER — MOBİL
+   ══════════════════════════════════════════════════════════════════════════
+
+   Masaüstünde header üç bölge: logo | arama | hesap (yan yana).
+   Dar ekranda üçü sığmaz. Çözüm: İKİ SATIRA geç.
+
+     satır 1:  [logo GameLaby]        (hesap şeridi mobilde zaten gizli —
+                                       bkz. aşağıda, alt bardan erişiliyor)
+     satır 2:  [arama çubuğu tam genişlik]
+
+   NEDEN HESAP ŞERİDİ GİZLİ: proje zaten şeridi mobilde gizliyor
+   (bkz. yukarıdaki "HESAP SERIDI MOBILDE GIZLENIR" bölümü) ve hesaba
+   ALT BAR üzerinden erişiliyor. Header'da tekrar göstermek gereksiz.
+
+   NEDEN height: auto + padding: sabit 64px yükseklik iki satıra yetmez,
+   arama alttan kesilirdi. */
+@media screen and (max-width: 700px) {
+
+    /* ── MOBIL HEADER: logo sol, kullanici sag ───────────────────────────
+       (12 Ekim 2026, kullanici: "sag ustte kullanici adi goster, PC'deki
+       gibi"). ONCEKI DURUM: tek sutun — logo ortada, arama altta; hesap
+       seridi `display:none` idi ("ekrani kapliyor" diye gizlenmisti).
+       YENI: ilk satir iki sutun (logo SOL + hesap SAG), arama ikinci
+       satirda tam genislik. Pro dugmesi mobilde zaten gizli, yer var. */
+    .cm-header {
+        grid-template-columns: auto 1fr !important;
+        grid-template-rows: auto auto;
+        height: auto !important;
+        padding: 10px 14px 12px !important;
+        gap: 8px 10px !important;
+        align-items: center !important;
+    }
+
+    .cm-header-logo {
+        justify-self: start !important;
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+
+    /* Hesap seridi mobilde SADECE header icinde gorunur (eski yuzer
+       davranis `fixed` degil). Sagra yasli, kompakt. */
+    .cm-header-son,
+    .cm-header-hesap {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        justify-self: end !important;
+    }
+    .cm-header .cm-serit {
+        display: flex !important;
+    }
+    .cm-header .cm-serit-dugme {
+        padding: 6px 12px !important;
+        font-size: 0.8rem !important;
+        min-height: 32px !important;
+        max-width: 42vw !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+        text-overflow: ellipsis !important;
+    }
+
+    /* Header logo mobilde de sekmeden AYRI kimlik: paletin parlak ucu +
+       isik golgesi. Masaustu .cm-header-logo ile tutarli. */
+    .cm-header-logo {
+        color: var(--aksan-2) !important;
+        text-shadow: 0 0 14px rgba(var(--aksan2-rgb), 0.55) !important;
+    }
+
+    .cm-header-ad {
+        font-size: 1.1rem !important;
+        letter-spacing: 2px !important;
+    }
+
+    .cm-header-arama {
+        width: 100% !important;
+        justify-self: stretch !important;
+        /* Arama ikinci satirda TAM GENISLIK (iki sutunu kaplar) */
+        grid-column: 1 / -1 !important;
+        grid-row: 2 !important;
+    }
+
+    /* Header iki satıra çıktığı için içerik daha aşağıdan başlamalı.
+       Sabit 64px yetmez — ~110px ölçüldü (logo 34 + boşluk + arama 38). */
+    body { padding-top: 110px !important; }
+
+    .header-wrapper { padding-top: 18px !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   LİSTELER — MOBİLDE ALT ALTA
+   ══════════════════════════════════════════════════════════════════════════
+
+   Masaüstünde iki grup YAN YANA (sol küratörlü, sağ kullanıcı listeleri;
+   aralarında dikey ayraç — bkz. index.html .listeler-duzen).
+
+   Dar ekranda iki sütun sığmaz: her biri ~150px'e düşer ve kartlar
+   okunmaz olur. Tek sütuna iner, ayraç YATAY olur ve iki grubun arasına
+   gelir. Yön değişir ama ayrım korunur — kullanıcının istediği "karışmasın"
+   amacı mobilde de sağlanır.
+
+   NEDEN 900px: mobil.css'in tamamı bu eşiği kullanıyor (tutarlılık). */
+@media screen and (max-width: 900px) {
+
+    .listeler-duzen {
+        grid-template-columns: 1fr !important;
+        gap: 28px !important;
+    }
+
+    /* Dikey ayraç mobilde GİZLENİR. Yerine ikinci bölümün üst kenarına
+       yatay çizgi gelir.
+
+       NEDEN ::before'u yataya ÇEVİRMİYORUZ: ayraç `position: absolute` ve
+       grid öğelerinin üstünde konumlanıyor. Tek sütunda "tam ortayı"
+       hesaplamak için bölüm yüksekliklerine bağlı bir değer gerekirdi —
+       kırılgan. Kenarlık (border) ise akışın parçası: her zaman doğru
+       yerde, hesap gerektirmez. */
+    .listeler-duzen::before { display: none !important; }
+
+    /* İkinci bölüm: üstünde yatay ayraç çizgisi */
+    .listeler-duzen > .listeler-bolumu + .listeler-bolumu {
+        border-top: 1px solid #30363d;
+        padding-top: 28px;
+    }
+
+    /* ── LISTELER: 3 + 3 DUZENI (Ekim 2026) ──────────────────────────────
+       ONCE: iki bolum ALT ALTA (Kuratorlu ustte, Dehlizcilerin altta) ve
+       her bolum kendi icinde 2 sutun. Kullanici: "listeleri kucultup yan
+       yana koy; yani uc yerel liste yan yana dursun, altinda da uc
+       kullanici listesi yan yana dursun."
+
+       SIMDI: her bolum 3 SUTUN (kendi icinde yan yana), bolumler yine alt
+       alta. Kartlar kucultulur cunku 390px'te 3 sutun ~110px birakir.
+
+       3 SUTUN NEDEN SIGIYOR: liste karti afis KOLAJI + metin. Kolaj kucuk
+       olcekte de okunur; asil bilgi baslik ve film sayisidir. Metin
+       puntolari da asagida bir tik kucultulur. */
+    .liste-izgara {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    /* Kart kosesi biraz yumusar — kucuk olcekte keskin kose sert durur. */
+    .liste-kart { border-radius: 6px !important; }
+
+    /* KAPAK YUKSEKLIGI EZILMEZ: temel kural `aspect-ratio: 3 / 2.7`
+       kullaniyor (index.html:576), yani yukseklik genislikle birlikte
+       KENDILIGINDEN olceklenir. Sabit `height` yazmak orani bozardi.
+       Sutun daralinca (3 sutun) kapak da kuculur — istenen tam bu. */
+
+    /* Bilgi alani: kucuk kartta baslik (+ varsa aciklama).
+       ⚠️ SABIT YUKSEKLIK KALDIRILDI (23 Ekim 2026 — kullanici: "film
+       isimleri her yerde TAM olmali"). ONCEKI: 56px sabit + baslikta
+       line-clamp: 2. 390px'te "Fraden'in En Sevdiği 83 Film" iki satira
+       sigmadigi icin "Fraden'in En Sevdiği 83..." diye kesiliyordu.
+       Artik yukseklik icerikten gelir; grid satirdaki kartlari esitler. */
+    .liste-bilgi {
+        padding: 7px 8px !important;
+    }
+    .liste-bilgi h3 {
+        font-size: 0.72rem !important;
+        line-height: 1.25 !important;
+        /* Baslik tam gorunur: kirpma yok, kelimeler ortadan bolunmez. */
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
+        word-break: normal !important;
+    }
+    /* ACIKLAMA 3 SUTUNDA GIZLENIR. 390px'te sutun ~110px kaliyor; iki
+       satira sikisan aciklama "Kütüphanedeki en yüksek..." gibi ANLAMSIZ
+       bir yerde kesiliyordu (ekran goruntusuyle dogrulandi). Kartin kimligi
+       zaten BASLIKTAN ve film SAYISINDAN okunuyor; aciklama tam metniyle
+       listeler.html'de duruyor. */
+    .liste-bilgi p { display: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   İMLEC — BURADA TEKRARLANIR (bilinçli)
+   ══════════════════════════════════════════════════════════════════════════
+
+   NEDEN İKİNCİ KEZ: kural kullanici.css'te zaten var ama mobil.css ONUN
+   ARDINDAN yükleniyor ve içindeki bazı !important kuralları imleci geri
+   ezebiliyor. Ayrıca bu dosya TÜM sayfalarda (film-detay dahil) en son
+   yüklenen katman.
+
+   Dosyanın en sonunda duruyor ki hiçbir kural onun ardından gelmesin —
+   projede bu ders bir kez alınmıştı (bkz. yukarıdaki "EN SON GELEN
+   KURALLAR" bölümü: aynı özgüllükte sonra gelen kural kazanır).
+
+   Kullanıcı ekran görüntüsü: metin üzerinde hâlâ yazma imleci vardı.
+   ══════════════════════════════════════════════════════════════════════════ */
+* {
+    cursor: default;
+}
+
+/* Yazı yazılan yerler: yazma imleci korunur */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+textarea,
+[contenteditable="true"] {
+    cursor: text;
+}
+
+/* Tıklanabilirler */
+a,
+button,
+select,
+summary,
+label[for],
+[role="button"],
+[onclick],
+input[type="checkbox"],
+input[type="radio"],
+input[type="submit"],
+input[type="button"],
+input[type="reset"] {
+    cursor: pointer;
+}
+
+/* Devre dışı */
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[role="button"][aria-disabled="true"] {
+    cursor: default;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   BAŞA DÖN DÜĞMESİ (16 Ekim 2026) — basa-don.js tarafından eklenir.
+   Liste sayfaları çok uzun ve konum korunuyor; isteyen tek dokunuşla
+   başa dönsün diye sağ altta yüzen bir düğme. Kaydırılınca görünür.
+   ══════════════════════════════════════════════════════════════════════ */
+#basa-don-dugme {
+    position: fixed;
+    right: 16px;
+    bottom: 18px;
+    z-index: 9000;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--aksan, #f5c518);
+    background: rgba(22, 27, 34, 0.92);
+    color: var(--aksan, #f5c518);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    /* Gizliyken yer kaplamaz ve dokunuşu yakalamaz */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+}
+#basa-don-dugme.gorunur {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+#basa-don-dugme:hover,
+#basa-don-dugme:focus-visible {
+    background: var(--aksan, #f5c518);
+    color: #0c1116;
+}
+/* Sağ altta zaten yüzen öğeler varsa (sohbet robotu) çakışmasın:
+   düğmeyi onların BİRAZ üstüne al. */
+/* ⚠️ MOBİL KONUM ÇAKIŞMAYI ÖNLER (16 Ekim 2026 — ekran görüntüsüyle
+   doğrulandı). Sağ altta İKİ yüzen öğe var:
+     • robot düğmesi  : right 8px,  bottom 70px  (dehliz-robot.css)
+     • alt menü çubuğu: bottom 0, yüksek ~64px   (kullanici.js)
+   Düğme önce right 12 / bottom 84 idi → robot düğmesiyle ÜST ÜSTE biniyordu
+   (ekran görüntüsü: düğme robotun ve alt menünün üstüne binmişti).
+   Şimdi SOL tarafa alındı: alt menünün (~64px) üstünde ve robotla yatayda
+   kesişmez. */
+@media screen and (max-width: 900px) {
+    #basa-don-dugme {
+        right: auto;
+        left: 12px;
+        bottom: 78px;
+        width: 44px;
+        height: 44px;
+    }
+}

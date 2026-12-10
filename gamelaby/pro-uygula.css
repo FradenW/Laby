@@ -1,0 +1,276 @@
+/* ==========================================================================
+   pro-uygula.css — Pro tema zemini + ızgara yoğunluğu
+   --------------------------------------------------------------------------
+   YÜKLEME SIRASI: mobil.css'ten SONRA, EN SON gelir.
+
+   İki iş yapar:
+     1) TEMA ZEMİNİ — tema yalnızca yazıyı değil SAYFANIN ARKA PLANINI da
+        boyar (kullanıcı isteği, 12 Ekim 2026: "sadece yazıların rengi
+        değişiyor, arka plan da değişsin"). pro-tema.js `--zemin` /
+        `--zemin-2` değişkenlerini yazar; burada `html` kuralına bağlanır.
+     2) IZGARA — `[data-pro-izgara]` varken film ızgaralarının sütun sayısı.
+   ========================================================================== */
+
+/* ── 1) TEMA ZEMİNİ ──────────────────────────────────────────────────────
+   `html` kuralı başka dosyalarda düz renk yazıyor (#0c1116). Bir CSS
+   değişkeni o kuralı TEK BAŞINA ezemez; bu yüzden değişkeni burada
+   `html[data-tema]` seçicisine bağlarız (özgüllük + son yüklenme).
+   Fallback #061310 = zümrüt fosfor zemini (29 Ekim 2026; önceki #0c1116
+   CineLaby'nin mavi-siyahıydı). pro-tema.js her zaman `data-tema` yazdığı
+   için bu kural pratikte hep devreye girer. */
+html[data-tema] {
+    background-color: var(--zemin, #061310) !important;
+}
+
+/* ⚠️ GÖVDEYE ZEMİN VERİLMEZ (12 Ekim 2026 — bu bir HATAYDI).
+   İlk sürümde `body { background-color: var(--zemin-2) }` yazılmıştı ve
+   TEMA RENGİNİ (opak) gövdeye basıyordu. Ama oyun-efekt.css gövdeyi
+   bilinçli olarak ŞEFFAF yapar; aurora/parçacık/ışık katmanları
+   `z-index: -1..-3` ile body'nin ARKASINDA durur. Opak bir gövde rengi
+   o katmanların HEPSİNİ örter → "sadece renk var, efekt yok" şikayeti
+   tam olarak buydu. Zemin yalnızca `html`e verilir (üstteki kural);
+   gövde şeffaf kalır, efektler görünür. */
+
+/* Efekt katmanlarının bulanıklığı KORUNUR. (Önceki sürümde burada
+   `filter: none` vardı ve aurora'nın `blur(58px)` yumuşamasını öldürüyordu
+   — dalgalar keskin lekelere dönüşüyordu.) Renk değişimi pro-tema.js'in
+   yazdığı --aurora-* değişkenleriyle yapılır, filtreyle değil. */
+
+/* ── 2) IZGARA YOĞUNLUĞU ────────────────────────────────────────────────
+   Tek sütun sayısı (--pro-sutun), hem masaüstünde hem mobilde geçerli.
+   Pro değilse `--pro-sutun` tanımsız → fallback geçerli olur; ücretsiz
+   görünüm HİÇ değişmez.
+
+   KAPSAM (12 Ekim 2026, kullanıcı kararı):
+     DEĞİŞİR — geliştirici/oyuncu/tür/liste sayfalarındaki GERÇEK listeler:
+       .directors-grid (gelistiriciler.html)
+       .actors-grid (yayincilar.html)
+       .kart-izgara (kategoriler.html tür içi film listesi)
+       .oyunlar-izgara (liste.html — listenin İÇİNDEKİ oyunlar)
+       .izgara (listeler.html, kesfet.html liste kartları)
+       .movie-grid — YALNIZCA 4+ kart taşıyorsa (film listesi sayfaları)
+     DEĞİŞMEZ — ana sayfa vitrinleri (tasarım korunur):
+       #dailyMovies ("Günün Oyunları" — 3 film vitrini)
+       .listeler-duzen içindeki .liste-izgara (ana sayfa liste vitrinleri)
+   ⚠️ Geçmiş: ilk sürüm `.movie-grid`in TAMAMINI eziyordu; 3 oyunluk
+   vitrin 6 ince şeride sıkıştı. Sonra liste kartlarında sayaç rozeti
+   metni ezdi (tavan kondu). Şimdi kapsam açıkça yazıldı. */
+/* ⚠️ `.izgara` ÇIKARILDI (24 Ekim 2026 — kullanıcı ekran görüntüsü):
+   "Listeleri Keşfet" sayfasında kartlar 82px'e sıkışıp yazı DİKEY harf
+   harf akıyordu ("W a t c h l i s t"). Sebep: `.izgara` kartları YATAY
+   düzendir (64px kapak + yanında metin). 4 sütun 82px bırakıyor; 64px
+   kapak çıkınca metne 0-10px kalıyor. Bu ızgara Pro yoğunluğuna UYGUN
+   DEĞİL — kartın okunabilir bir ALT SINIRI var (260px, sayfanın kendi
+   kuralı). Pro sayıları yalnızca ÖLÇEKLENEBİLEN (kapak/avatar) ızgaralara
+   uygulanır. */
+html[data-pro-izgara] .directors-grid,
+html[data-pro-izgara] .actors-grid,
+html[data-pro-izgara] .kart-izgara {
+    grid-template-columns: repeat(var(--pro-sutun, 4), minmax(0, 1fr)) !important;
+}
+
+/* ── KÜRATÖRLÜ LİSTE İÇİNDEKİ FİLMLER: PRO YOĞUNLUĞUNA UYAR (16 Ekim 2026)
+   Kullanıcı: "Oscar kazananlar, Metacritic zirvesi, Marvel evreni gibi listelere
+   tıkladığım zaman oyunlar İKİŞER İKİŞER görünüyor; benim pro yoğunluğum 4,
+   oranın da 4 olması lazım."
+   Liste içi oyunlar `listeler.html`'de `.oyunlar` ızgarasıdır (taban: 2
+   sütun, numaralı "zirve" okuma sırası için sabitlenmişti). Kullanıcı bunu
+   pro yoğunluğu belirlesin istiyor. */
+html[data-pro-izgara] .oyunlar {
+    grid-template-columns: repeat(var(--pro-sutun, 4), minmax(0, 1fr)) !important;
+}
+
+/* ── LİSTE İÇİ FİLMLER (liste.html?id=... — dehlizci listesi) ─────────────
+   Kullanıcı (17 Ekim 2026): "küratörlü listeler 2'li duruyor güzel, ama
+   BİR LİSTEYE TIKLADIĞIMDA listedeki oyunlar pro seçeneğinden etkilenmeli;
+   pro 4 ise oranın da 4 olması lazım, dehlizcilerin listelerindeki
+   oyunlar öyle gösteriyor."
+   ÖNCEKİ DURUM: liste.html'in film ızgarası `.oyunlar-izgara` Pro
+   listesinde YOKTU; masaüstünde listenin kendi kuralı 2'ye sabitliyordu,
+   mobilde ise medya sorgusu yanlışlıkla 4'e çıkarıyordu (ters mantık!). */
+html[data-pro-izgara] .oyunlar-izgara {
+    grid-template-columns: repeat(var(--pro-sutun, 4), minmax(0, 1fr)) !important;
+}
+/* ⚠️ MOBİL SINIRI KALDIRILDI (17 Ekim 2026 — kullanıcı):
+   "Küratörlü listelerden birine tıkladığımda pro ekran yoğunluğunda ne
+   seçtiysem oyunlar öyle sıralansın. Ben 4 seçtim, 4 olmalı."
+   ÖNCEKİ DAVRANIŞ: mobilde `min(--pro-sutun, 2)` ile 2'ye kilitliydi;
+   kullanıcı telefonda 2 sütun görüyordu (ölçüldü: masaüstü 4, mobil 2).
+   Pro yoğunluğu artık HER ekranda geçerli. */
+
+
+/* ⚠️ ANA SAYFA KÜRATÖRLÜ LİSTE VİTRİNİ (`.liste-izgara`) BİLEREK LİSTEDE
+   DEĞİL. Kullanıcı (16 Ekim 2026): "ana sayfaya ellemeyecektin, orası tek
+   satırda 3 liste ile güzeldi." Bu vitrin 3 sütunda SABİT kalır; pro
+   yoğunluğu onu ETKİLEMEZ (index.html'deki taban kuralı geçerli). */
+
+/* ── KÜRATÖRLÜ LİSTELER SAYFASI (listeler.html): HER ZAMAN 2 SÜTUN ───────
+   Kullanıcı (16 Ekim 2026): "küratörlü listeler (Metacritic Zirvesi, Oscar
+   Kazananlar) yine sıkışık; başlıklar sığmıyor. Orayı pro moddan
+   etkilenmeksizin 2 sütun yap."
+   Bu sayfadaki liste kartları `.izgara` kabını kullanır ve o kapsayıcı
+   YUKARIDAKİ pro yoğunluk listesindeydi; pro=4 seçilince 4 sütuna
+   zorlanıp kartlar daralıyordu (başlıklar taşıyordu).
+
+   PRO'DAN BAĞIMSIZ: kuralda `[data-pro-izgara]` YOK — pro kapalıyken de
+   2 sütun (taban auto-fill ~5 sütun verirdi).
+
+   ⚠️ GENİŞLİK SINIRLANDI: kapsayıcı 1100px; 2 sütun `1fr` olsa kartlar
+   543px'e çıkıyor ve kapak (4:5 oran) 679px yüksekliğe ulaşıyordu —
+   kart neredeyse tam ekran (ölçüldü: 743px). Ana sayfa kartı 185px.
+   460px sınır + `justify-content:center` ile 2 sütun ferah ama makul
+   kalır. Aynı `.izgara` sınıfını kullanan kesfet.html/kategoriler.html
+   ETKİLENMEZ (kapsam `body.sayfa-listeler`). */
+/* ⚠️ SEÇİCİ `#izgara` (id) KULLANIR — `.izgara` (sınıf) YETMEZ.
+   Bu dosyadaki mobil medya sorguları da (max-width:900px ve 640px)
+   `html[data-pro-izgara] .izgara` sınıf kuralını ezmekte; aynı özgüllükte
+   olan sınıf seçicim ONLAR tarafından geçilir ve mobilde pro sütun sayısı
+   (4) geri gelir (ölçüldü: 4 sütun / 77px). id seçici her sınıf/öznitelik
+   kuralından üstündür, bu yüzden her ekranda 2 sütun kalır. */
+body.sayfa-listeler #izgara {
+    grid-template-columns: repeat(2, minmax(0, 460px)) !important;
+    justify-content: center !important;
+    gap: 18px !important;
+}
+
+/* `movie-grid` yalnızca 4+ kart taşıyorsa ızgaraya çevrilir (film listesi
+   sayfaları). `:has()` desteklemeyen tarayıcıda kural düşer, düzen bozulmaz. */
+html[data-pro-izgara] .movie-grid:has(> :nth-child(4)) {
+    display: grid !important;
+    grid-template-columns: repeat(var(--pro-sutun, 4), minmax(0, 1fr)) !important;
+}
+html[data-pro-izgara] .movie-grid:has(> :nth-child(4)) > .movie-card {
+    width: auto !important;
+}
+
+@media screen and (max-width: 900px) {
+    /* ⚠️ `.izgara` YOK (24 Ekim 2026): liste kartları yatay düzendir,
+       Pro sütun sayısıyla daraltılınca metin harf harf dikey akıyordu. */
+    html[data-pro-izgara] .directors-grid,
+    html[data-pro-izgara] .actors-grid,
+    html[data-pro-izgara] .kart-izgara,
+    html[data-pro-izgara] .movie-grid:has(> :nth-child(4)) {
+        grid-template-columns: repeat(var(--pro-sutun, 3), minmax(0, 1fr)) !important;
+    }
+    /* ⚠️ MOBİL TAVANI KALDIRILDI (20 Ekim 2026 — kullanıcı):
+       17 Ekim'de burada 2 sütun tavanı vardı; kullanıcı Pro=4 seçtiğinde
+       telefonda tek film gördüğünü bildirdi: "pro modundaki seçeneğe göre
+       şekillenmesini sağlayabilir miyiz, şuan 4'lü seçtim 4'lü göstermeli".
+       Pro yoğunluğu artık HER ekranda geçerli — 900px altında da
+       --pro-sutun neyse o. (Dar ekranda sıkışmayı önlemek için 700px
+       altındaki dikey kart düzeni korunur; bkz. liste.html.) */
+    html[data-pro-izgara] .oyunlar-izgara {
+        grid-template-columns: repeat(var(--pro-sutun, 4), minmax(0, 1fr)) !important;
+    }
+}
+
+/* Çok dar ekranda 6+ sütun kartları okunamaz yapar; mobilde üst sınır 6. */
+@media screen and (max-width: 640px) {
+    /* ⚠️ `.izgara` YOK (24 Ekim 2026) — aynı gerekçe, bkz. 900px bloğu. */
+    html[data-pro-izgara] .directors-grid,
+    html[data-pro-izgara] .actors-grid,
+    html[data-pro-izgara] .kart-izgara,
+    html[data-pro-izgara] .movie-grid:has(> :nth-child(4)) {
+        grid-template-columns:
+            repeat(min(var(--pro-sutun, 3), 6), minmax(0, 1fr)) !important;
+    }
+    /* ⚠️ TEK SÜTUN KİLİDİ KALDIRILDI (20 Ekim 2026 — kullanıcı):
+       Burada `1fr` vardı ve telefonda Pro=4 olsa bile tek sütun
+       gösteriyordu. Pro yoğunluğu artık her ekranda geçerli. */
+    html[data-pro-izgara] .oyunlar-izgara {
+        grid-template-columns: repeat(var(--pro-sutun, 4), minmax(0, 1fr)) !important;
+    }
+}
+
+/* ── YOĞUN PRO (4+ sütun): liste.html film satırları ─────────────────────
+   Kullanıcı (20 Ekim 2026): "küratörlü listelerdeki isim sığmama sorunu
+   çözülmemiş." ÖLÇÜLDÜ: Pro=4 + 1366px'te sütun 244px; numara (30px) +
+   kapak (52px) + boşluklar (36px) metne yalnızca ~120px bırakıyordu ve
+   "The Lord of the Rings: The…" 2 satırda kesiliyordu.
+   ÇÖZÜM: numarayı satır içinden çıkarıp kapakin köşesine rozet olarak al;
+   metne tüm genişlik kalsın ve ad 3 satıra kadar sarabilsin. */
+html[data-pro-yogun] .film-satir {
+    gap: 9px;
+    padding: 8px 9px;
+}
+html[data-pro-yogun] .film-satir .sira-no {
+    position: absolute; top: 3px; left: 3px;
+    min-width: 0; padding: 1px 5px; border-radius: 20px;
+    font-size: 0.68rem; text-align: center;
+    background: rgba(12, 17, 22, .82); color: #c9d1d9; z-index: 1;
+}
+html[data-pro-yogun] .film-satir { position: relative; }
+/* ⚠️ DAR EKRANDA YATAY DOLGU SIFIRLANIR (20 Ekim 2026 — ölçüm):
+   `liste.html` 700px altında kartı DİKEY yapar ve `padding: 0` verir
+   (kapak tam genişlik). Yukarıdaki `padding: 8px 9px` bu kuralı EZİYORDU
+   (pro-uygula.css en son yüklendiği için): 390px'te sütun 87px iken
+   karta yalnız 56px kalıyordu ve adlar kırpılıyordu.
+   hesap.html satırları yatay kaldığı için dolgu ORADA korunur. */
+@media (max-width: 700px) {
+    html[data-pro-yogun] .film-satir { padding: 0; gap: 0; }
+}
+/* Mini kapak yalnız GENİŞ ekranda küçültülür. 700px altında kart DİKEY
+   düzendedir (kapak üstte tam genişlik — liste.html); buradaki 38px kuralı
+   o düzeni eziyordu ve 390px'te başlığa yalnız 74px kalıyordu (ölçüldü).
+   `pro-uygula.css` en son yüklendiği için özgüllük kazanıyordu. */
+@media (min-width: 701px) {
+    html[data-pro-yogun] .film-satir .film-afis { width: 38px; height: 56px; }
+}
+/* ⚠️ SATIR SINIRI YOK (23 Ekim 2026 — kullanıcı: "film isimleri her yerde
+   tam olmalı"). line-clamp: 3 kaldırıldı. Yoğun düzende sütun daralıyor
+   ama ad artık kaç satır sürüyorsa tam görünür; kırpma yerine punto
+   küçültülür, kart yüksekliği içerikle büyür. */
+html[data-pro-yogun] .film-satir .film-ad { font-size: 0.84rem; }
+/* ⚠️ KÜNYE GİZLENİR (20 Ekim 2026 — kullanıcı): "tarih imdb oy ve geliştirici
+   bilgisi verme, yazı sığmıyor yine sadece oyunun ismi olsun."
+   .film-yan = yıl · Metacritic · geliştirici. Yoğun sütunda 3-4 satıra bölünüyordu;
+   artık yalnız ad kalır. Pro kapalıyken/az sütunda künye görünmeye devam
+   eder. */
+html[data-pro-yogun] .film-satir .film-yan { display: none; }
+
+/* Aynı yoğunluk hesap.html'deki puanlanan/yorumlanan satırlarında da
+   (`.grid-ikili`) geçerli: dar sütunda ad 2 satırdan fazla yer kaplar. */
+html[data-pro-yogun] .grid-ikili > .film-satir { gap: 9px; padding: 8px 9px; }
+html[data-pro-yogun] .grid-ikili .film-ad { font-size: 0.84rem; }
+/* ⚠️ hesap.html künyesi (`.film-yan`) de gizlenir — aynı kullanıcı isteği:
+   "benim listelerim kısmında tarih imdb oy ve geliştirici bilgisi verme." */
+html[data-pro-yogun] .grid-ikili .film-yan { display: none; }
+
+/* ── ROZET (kullanıcı adının yanında) ──────────────────────────────────── */
+.cm-rozet {
+    margin-left: 5px;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    color: var(--aksan);
+}
+.cm-rozet svg { display: block; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   TELEFONDA FİLM KARTI EN FAZLA 3 SÜTUN — DOSYANIN EN SONUNDA
+   ══════════════════════════════════════════════════════════════════════════
+   Kullanıcı (24 Ekim 2026, ekran görüntüsü): "the-godfat-her is not okey".
+
+   ÖLÇÜM (390px, Pro=4): sütun 84px → metin kutusu 63px. "Redemption"
+   12.5px puntoda 73px, "Shawshank" 68px istiyor. Kutuya sığmayınca
+   `overflow-wrap: break-word` kelimeyi ORTADAN kırıyor.
+
+   ⚠️ NEDEN DOSYANIN SONUNDA: aynı özgüllükteki `html[data-pro-izgara]
+   .oyunlar` kuralı yukarıda (satır ~96) ve `--pro-sutun` ile 4 veriyor.
+   Eşit özgüllükte SONRAKİ kural kazanır — bu blok ondan sonra gelmeli.
+   Daha önce dosyanın ortasına yazılmıştı ve hiç uygulanmıyordu (ölçüldü:
+   hâlâ 4 sütun / 84px). Taşınmazsa düzeltme sessizce kaybolur.
+
+   NİYE TAVAN: 3 sütunda kutu 97px olur ve "Redemption" rahat sığar.
+   Pro=2 seçilirse 2 kalır (bu kural yalnızca üst sınır koyar). */
+@media (max-width: 560px) {
+    html[data-pro-izgara] .oyunlar,
+    html[data-pro-izgara] .oyunlar-izgara {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+    /* 3 sütunda punto bir tık küçülür — en uzun kelime rahat sığsın. */
+    html[data-pro-izgara] .oyunlar .satir-ad,
+    html[data-pro-izgara] .oyunlar-izgara .film-ad {
+        font-size: 0.78rem !important;
+    }
+}

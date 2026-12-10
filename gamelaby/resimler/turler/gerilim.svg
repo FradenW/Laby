@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.25" y2="1">
+<stop offset="0" stop-color="#1a2329"/><stop offset="1" stop-color="#05090c"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.5" r="0.62">
+<stop offset="0" stop-color="#e2eef8" stop-opacity="0.30"/>
+<stop offset="1" stop-color="#e2eef8" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.76">
+<stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+</radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#z)"/>
+<rect width="600" height="800" fill="url(#h)"/>
+<g fill="#04060a" opacity="0.5">
+<rect x="0" y="214" width="600" height="20"/>
+<rect x="0" y="278" width="600" height="26"/>
+<rect x="0" y="498" width="600" height="26"/>
+<rect x="0" y="566" width="600" height="20"/>
+</g>
+<path d="M104 398 Q300 252 496 398 Q300 544 104 398 Z" fill="#e2eef8" opacity="0.94"/>
+<circle cx="300" cy="398" r="80" fill="#04060a"/>
+<circle cx="300" cy="398" r="46" fill="#e2eef8" opacity="0.92"/>
+<circle cx="300" cy="398" r="19" fill="#04060a"/>
+<circle cx="276" cy="372" r="14" fill="#e2eef8" opacity="0.9"/>
+<path d="M104 398 Q300 252 496 398 L496 330 Q300 184 104 330 Z" fill="#04060a" opacity="0.4"/>
+<rect width="600" height="800" fill="url(#v)"/>
+</svg>

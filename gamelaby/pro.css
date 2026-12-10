@@ -1,0 +1,409 @@
+/* ==========================================================================
+   pro.css — GameLaby Pro sayfasi (pro.html)
+   --------------------------------------------------------------------------
+   ONEEK: `pro-`. Sitenin baska yerinde gecmez, cakisma riski yok.
+
+   AKSAN: sayfa pro-tema.js degiskenlerini kullanir (var(--aksan)).
+   Pro'ya ozgu ALTIN renk sabittir (#d9a441) — tema degisse de Pro
+   kimligi altin kalir (rozet, taç, fiyat).
+
+   ⚠️ ARKA PLAN BURADA TANIMLANMAZ: tema motoru verir (pro-uygula.css).
+   ========================================================================== */
+
+.pro-kap { max-width: 860px; margin: 0 auto; padding: 96px 20px 70px; }
+
+.pro-kap .geri {
+    display: inline-block; margin-bottom: 26px; color: var(--aksan);
+    text-decoration: none; font-weight: 600; font-size: 0.9rem;
+}
+.pro-kap .geri:hover { color: var(--aksan-2); }
+
+/* ── Altin (Pro kimligi) ──────────────────────────────────────────────── */
+.pro-altin { color: #d9a441; }
+
+/* ══ KAHRAMAN ══════════════════════════════════════════════════════════ */
+.pro-kahraman { text-align: center; padding: 10px 0 46px; }
+
+.pro-tac {
+    display: flex; justify-content: center; margin-bottom: 14px;
+    filter: drop-shadow(0 0 18px rgba(217, 164, 65, 0.5));
+    animation: proTacNefes 4s ease-in-out infinite;
+}
+@keyframes proTacNefes {
+    0%, 100% { filter: drop-shadow(0 0 12px rgba(217, 164, 65, 0.35)); }
+    50%      { filter: drop-shadow(0 0 26px rgba(217, 164, 65, 0.7)); }
+}
+
+.pro-baslik {
+    font-size: 3rem; font-weight: 900; letter-spacing: 3px;
+    margin: 0 0 12px; line-height: 1.1;
+    /* Başlık da tema aksanıyla parlar (index'teki .site-logo ile aynı dil) */
+    animation: proBaslikNefes 4s ease-in-out infinite;
+}
+@keyframes proBaslikNefes {
+    0%, 100% {
+        text-shadow: 0 0 8px rgba(var(--aksan-rgb), 0.5),
+                     0 0 22px rgba(var(--aksan-rgb), 0.3);
+        filter: brightness(1);
+    }
+    50% {
+        text-shadow: 0 0 16px rgba(var(--aksan2-rgb), 0.9),
+                     0 0 40px rgba(var(--aksan2-rgb), 0.5),
+                     0 0 72px rgba(var(--aksan2-rgb), 0.28);
+        filter: brightness(1.18);
+    }
+}
+
+.pro-slogan {
+    color: #8b949e; font-size: 1.02rem; font-style: italic;
+    max-width: 520px; margin: 0 auto 26px;
+}
+
+.pro-fiyat { margin: 0 0 22px; }
+.pro-fiyat-sayi {
+    font-size: 2.6rem; font-weight: 900; color: #f0f3f6;
+    text-shadow: 0 0 26px rgba(217, 164, 65, 0.45);
+}
+.pro-fiyat-birim { font-size: 1.1rem; font-weight: 700; color: #8b949e; margin-left: 3px; }
+.pro-fiyat-not { color: #8b949e; font-size: 0.9rem; margin-left: 8px; }
+
+.pro-cta {
+    position: relative; overflow: hidden;
+    font-family: inherit; font-size: 1.02rem; font-weight: 800;
+    color: #16130a; background: linear-gradient(135deg, #e8c660, #d9a441);
+    border: none; border-radius: 10px; padding: 15px 44px; cursor: pointer;
+    letter-spacing: 0.4px;
+    box-shadow: 0 8px 26px rgba(217, 164, 65, 0.32);
+    transition: transform .15s ease, box-shadow .2s ease;
+}
+/* Işık süpürmesi: düğmenin üzerinden geçen parlaklık (sitenin "shine" dili) */
+.pro-cta::after {
+    content: '';
+    position: absolute; top: 0; left: -60%;
+    width: 50%; height: 100%;
+    background: linear-gradient(100deg, transparent,
+                rgba(255, 255, 255, 0.55), transparent);
+    transform: skewX(-18deg);
+    animation: proCtaParla 3.4s ease-in-out infinite;
+}
+@keyframes proCtaParla {
+    0%, 62% { left: -60%; }
+    100%    { left: 130%; }
+}
+.pro-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(217, 164, 65, 0.5); }
+.pro-cta:active { transform: translateY(0); }
+.pro-cta:disabled { animation: none; }
+.pro-cta:disabled::after { display: none; }
+.pro-cta-not { color: #8b949e; font-size: 0.85rem; margin: 12px 0 0; min-height: 1.1em; }
+
+/* ══ BÖLÜMLER ══════════════════════════════════════════════════════════ */
+.pro-bolum { padding: 38px 0; border-top: 1px solid rgba(139, 148, 158, 0.16); }
+.pro-bolum-bas {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1.35rem; font-weight: 800; margin: 0 0 8px;
+}
+.pro-ikon { display: inline-flex; color: var(--aksan); }
+.pro-bolum-alt { color: #8b949e; font-size: 0.94rem; margin: 0 0 24px; max-width: 640px; }
+
+/* ── 1) TEMA KARTLARI ─────────────────────────────────────────────────── */
+.pro-tema-izgara {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.pro-tema {
+    display: flex; flex-direction: column; align-items: stretch; gap: 11px;
+    font-family: inherit; text-align: left; cursor: pointer;
+    background: rgba(22, 27, 34, 0.72);
+    border: 1px solid #30363d; border-radius: 12px;
+    padding: 11px; transition: border-color .2s, transform .15s, box-shadow .2s;
+    position: relative; overflow: hidden;
+}
+.pro-tema:hover { border-color: var(--aksan); transform: translateY(-2px); }
+.pro-tema.secili {
+    border-color: #d9a441;
+    box-shadow: 0 0 0 1px #d9a441, 0 8px 24px rgba(217, 164, 65, 0.22);
+}
+
+/* ── RENK ÖRNEĞİ: artık GERÇEK sayfa görünümünü taklit eder ────────────
+   Eskiden yalnızca iki renkli bir gradyan çubuğuydu ("sadece yazı rengi
+   değişiyor" hissinin sebebi). Yeni örnek, o temayla sayfanın NASIL
+   görüneceğini gösterir: tema zemini + parlayan başlık + parçacık
+   noktaları + aksan çizgisi. Kullanıcı isteği: "show an example of
+   themes (just show the mixed color)".
+
+   Renkler pro.js'te data-ornek ile satır içi verilir (temanın zemin,
+   aksan, aksan-2 üçlüsü) çünkü her kart FARKLI bir temayı gösterir —
+   :root değişkenleri o an seçili temayı taşır, işe yaramaz. */
+.pro-tema-ornek {
+    position: relative;
+    display: block; width: 100%; height: 92px; border-radius: 9px;
+    overflow: hidden;
+    /* Zemin + ince ızgara dokusu: sitenin "veri ekranı" dili. Renk kartın
+       kendi paletinden gelir (satır içi), doku her kartta aynıdır —
+       böylece kartlar hem ayrışır hem aynı aileden okunur. */
+    background-color: #061310;       /* pro.js satır içi zeminle ezer */
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 12px 12px, 12px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+/* Örnek içindeki ışık lekeleri + temanın rengini belirgin gösteren wash.
+   Kullanıcı "show an example of themes (just show the mixed color)" dedi;
+   yalnızca koyu zemin farkı zor okunuyordu. Bu katman temanın AKSAN rengini
+   köşeden yayar, böylece dört kart bir bakışta ayrışır. */
+.pro-tema-ornek::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+        linear-gradient(140deg, var(--o-isik1) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 60% at 18% 15%, var(--o-isik1), transparent 62%),
+        radial-gradient(ellipse 60% 55% at 85% 88%, var(--o-isik2), transparent 62%);
+}
+/* Örnek içindeki parlayan başlık taklidi */
+.pro-tema-ornek::after {
+    content: '';
+    position: absolute; left: 14px; top: 50%;
+    width: 54%; height: 11px; border-radius: 3px;
+    transform: translateY(-50%);
+    background: linear-gradient(90deg, var(--o-aksan), var(--o-aksan2));
+    box-shadow: 0 0 14px var(--o-aksan2), 0 0 30px var(--o-aksan);
+    animation: proOrnekNefes 3.2s ease-in-out infinite;
+}
+@keyframes proOrnekNefes {
+    0%, 100% { opacity: 0.75; }
+    50%      { opacity: 1; }
+}
+/* Örnek alt köşedeki ince aksan çizgisi */
+.pro-tema-cizgi {
+    position: absolute; left: 14px; bottom: 16px; right: 14px;
+    height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--o-aksan), transparent);
+    opacity: 0.8;
+}
+
+.pro-tema-ad { font-size: 0.95rem; font-weight: 700; color: #f0f3f6; }
+.pro-tema-etiket {
+    position: absolute; top: 10px; right: 10px;
+    font-size: 0.66rem; font-weight: 800; letter-spacing: 0.6px;
+    padding: 3px 8px; border-radius: 20px;
+    background: rgba(13, 17, 23, 0.78); color: #d9a441;
+    border: 1px solid rgba(217, 164, 65, 0.5);
+    z-index: 2;
+}
+
+/* ── 2) IZGARA YOĞUNLUĞU — TEK SATIR ──────────────────────────────────── */
+.pro-yogunluk {
+    display: flex;
+    flex-wrap: wrap;              /* çok dar ekranda taşarsa alt satıra */
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.pro-yogunluk-notu { color: #6e7681; font-size: 0.82rem; margin: 0; }
+
+.pro-yogunluk-dugme {
+    font-family: inherit; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 9px 6px 7px; min-width: 52px;
+    background: rgba(22, 27, 34, 0.72);
+    border: 1px solid #30363d; border-radius: 10px;
+    transition: border-color .18s, background .18s, transform .15s;
+}
+.pro-yogunluk-dugme:hover { border-color: var(--aksan); transform: translateY(-2px); }
+.pro-yogunluk-dugme.secili {
+    border-color: #d9a441;
+    background: rgba(217, 164, 65, 0.12);
+    box-shadow: 0 0 0 1px #d9a441;
+}
+
+/* Sütun çizgileri: N dikey çubuk */
+.pro-yogunluk-cizgi {
+    display: flex; gap: 2px; align-items: flex-end;
+    height: 22px;
+}
+.pro-yogunluk-cizgi i {
+    display: block; width: 3px; border-radius: 1.5px;
+    /* Çubuk yüksekliği sütun sayısıyla azalır — kalabalık = kısa kartlar */
+    background: #6e7681;
+    align-self: stretch;
+}
+.pro-yogunluk-dugme.secili .pro-yogunluk-cizgi i { background: #d9a441; }
+.pro-yogunluk-sayi {
+    font-size: 0.72rem; font-weight: 700;
+    color: #8b949e; font-variant-numeric: tabular-nums;
+}
+.pro-yogunluk-dugme.secili .pro-yogunluk-sayi { color: #d9a441; }
+
+/* ── EFEKT SEÇİMİ (Efektli / Sade) ───────────────────────────────────────
+   Yoğunluk düğmeleriyle aynı dil: seçili olan altın. İkon + iki satır
+   metin. Geniş ekranda yan yana, darda alt alta. */
+.pro-efekt-secim {
+    display: grid; gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    margin-top: 18px;
+}
+.pro-efekt-dugme {
+    font-family: inherit; cursor: pointer; text-align: left;
+    display: flex; gap: 12px; align-items: center;
+    padding: 13px 15px;
+    background: rgba(22, 27, 34, 0.72);
+    border: 1px solid #30363d; border-radius: 11px;
+    transition: border-color .18s, background .18s, transform .15s;
+}
+.pro-efekt-dugme:hover { border-color: var(--aksan); transform: translateY(-2px); }
+.pro-efekt-dugme.secili {
+    border-color: #d9a441;
+    background: rgba(217, 164, 65, 0.12);
+    box-shadow: 0 0 0 1px #d9a441;
+}
+.pro-efekt-ikon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 10px; flex: 0 0 auto;
+    background: rgba(139, 148, 158, 0.12); color: #8b949e;
+}
+.pro-efekt-dugme.secili .pro-efekt-ikon {
+    background: rgba(217, 164, 65, 0.18); color: #d9a441;
+}
+.pro-efekt-metin { display: flex; flex-direction: column; gap: 2px; }
+.pro-efekt-metin strong { font-size: 0.94rem; color: #f0f3f6; }
+.pro-efekt-metin span { font-size: 0.8rem; color: #8b949e; }
+
+/* ── 3) YAPAY ZEKA KARŞILAŞTIRMA ─────────────────────────────────────── */
+.pro-karsilastir {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.pro-sutun {
+    background: rgba(22, 27, 34, 0.72);
+    border: 1px solid #30363d; border-radius: 12px;
+    padding: 18px 20px;
+}
+.pro-sutun-vurgu {
+    border-color: rgba(217, 164, 65, 0.45);
+    background: linear-gradient(180deg, rgba(217, 164, 65, 0.07), rgba(0, 0, 0, 0)),
+                rgba(22, 27, 34, 0.72);
+}
+.pro-sutun-bas { margin: 0 0 12px; font-size: 1rem; font-weight: 800; color: #8b949e; }
+.pro-sutun-vurgu .pro-sutun-bas { color: #d9a441; }
+.pro-liste { list-style: none; margin: 0; padding: 0; }
+.pro-liste li {
+    padding: 7px 0; font-size: 0.9rem; color: #c9d1d9;
+    border-bottom: 1px solid rgba(139, 148, 158, 0.12);
+}
+.pro-liste li:last-child { border-bottom: none; }
+.pro-sayi {
+    display: inline-block; min-width: 58px;
+    font-weight: 800; color: #8b949e; font-variant-numeric: tabular-nums;
+}
+.pro-sayi-iyi { color: #d9a441; }
+
+/* ── 4) MİNİ KART ────────────────────────────────────────────────────── */
+.pro-mini-kart {
+    display: flex; gap: 16px; align-items: center;
+    background: rgba(22, 27, 34, 0.72);
+    border: 1px solid #30363d; border-radius: 12px;
+    padding: 18px 20px;
+}
+.pro-mini-ikon {
+    flex: 0 0 auto; width: 54px; height: 54px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.15rem; color: #16130a;
+    background: linear-gradient(135deg, #e8c660, #d9a441);
+    box-shadow: 0 0 22px rgba(217, 164, 65, 0.4);
+}
+.pro-mini-metin { display: flex; flex-direction: column; gap: 4px; }
+.pro-mini-metin strong { font-size: 0.98rem; }
+.pro-mini-metin span { color: #8b949e; font-size: 0.86rem; }
+
+/* ── 5) ROZETLER ─────────────────────────────────────────────────────── */
+.pro-rozet-izgara {
+    display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+}
+.pro-rozet {
+    font-family: inherit; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    background: rgba(22, 27, 34, 0.72);
+    border: 1px solid #30363d; border-radius: 12px;
+    padding: 18px 10px 14px;
+    transition: border-color .18s, transform .15s, box-shadow .2s;
+}
+.pro-rozet:hover { border-color: var(--aksan); transform: translateY(-2px); }
+.pro-rozet.secili {
+    border-color: #d9a441;
+    box-shadow: 0 0 0 1px #d9a441, 0 8px 22px rgba(217, 164, 65, 0.2);
+}
+
+/* Rozet önizlemesi: kullanıcı adı + çizgi ikon + ad parlaması.
+   HER ROZETİN KENDİ RENGİ VARDIR (site başlığındaki neon diliyle aynı):
+   ikon ve kullanıcı adı AYNI tonda parlar (pro.js `--rr-*` değişkenlerini
+   yazar). Eskiden ikisi de tema aksanındaydı, rozetler birbirinden
+   ayırt edilmezdi. */
+.pro-rozet-ornek {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 0.9rem; font-weight: 800;
+    color: var(--rr-renk, #c9d1d9);
+    animation: proRozetNefes 3.6s ease-in-out infinite;
+}
+@keyframes proRozetNefes {
+    0%, 100% {
+        text-shadow: 0 0 5px var(--rr-isik, rgba(139, 148, 158, 0.35));
+    }
+    50% {
+        text-shadow: 0 0 15px var(--rr-isik, rgba(139, 148, 158, 0.7)),
+                     0 0 28px var(--rr-isik, rgba(139, 148, 158, 0.3));
+    }
+}
+.pro-rozet-kullanici { color: inherit; }
+.pro-rozet[data-rozet="yok"] .pro-rozet-ornek { animation: none; }
+.pro-rozet-isaret {
+    display: inline-flex; align-items: center;
+    color: var(--rr-renk, #6e7681);
+    filter: drop-shadow(0 0 6px var(--rr-isik, rgba(139, 148, 158, 0.4)));
+}
+.pro-rozet-isaret svg { display: block; }
+.pro-rozet-ad { font-size: 0.78rem; color: #8b949e; }
+
+/* ── SON ÇAĞRI ───────────────────────────────────────────────────────── */
+.pro-son { text-align: center; padding: 48px 0 10px; border-top: 1px solid rgba(139, 148, 158, 0.16); }
+.pro-son-yazi { font-size: 1.15rem; font-weight: 800; margin: 0 0 18px; }
+.pro-odeme-notu { color: #8b949e; font-size: 0.85rem; margin: 16px 0 0; }
+
+/* ── MOBİL ───────────────────────────────────────────────────────────── */
+@media screen and (max-width: 640px) {
+    .pro-kap { padding: 84px 16px 60px; }
+    .pro-baslik { font-size: 2.1rem; letter-spacing: 2px; }
+    .pro-fiyat-sayi { font-size: 2.1rem; }
+    .pro-cta { width: 100%; padding: 15px 20px; }
+    .pro-tema-izgara { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .pro-yogunluk-dugme { min-width: 44px; padding: 8px 4px 6px; }
+    .pro-rozet-izgara { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+}
+
+/* ── YEREL ÖNİZLEME DÜĞMESİ (29 Ekim 2026) ─────────────────────────────
+   Yalnızca yerel adreslerde çizilir (pro-onizleme.js karar verir). Amaç:
+   Pro bitmeden görsel olarak test edilebilsin. Kehribar kehribar çizgi —
+   Pro'nun altınına yakın ama ayrı; "ayar düğmesi" değil "test düğmesi"
+   olduğunu rengiyle söyler. */
+.pro-onizleme-dugme {
+    display: inline-block;
+    margin: 14px auto 0;
+    padding: 9px 16px;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #ffdda1;
+    background: rgba(255, 180, 84, 0.10);
+    border: 1px dashed rgba(255, 180, 84, 0.55);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.pro-onizleme-dugme:hover,
+.pro-onizleme-dugme:focus-visible {
+    background: rgba(255, 180, 84, 0.20);
+    border-color: #ffb454;
+    color: #fff3d6;
+}

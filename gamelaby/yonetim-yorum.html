@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>GameLaby | Yorum Kutusu (Yönetim)</title>
+<meta name="robots" content="noindex, nofollow">
+<!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <link rel="stylesheet" href="index.css">
+<style>
+    /* Yonetim sayfasi: sade, kart tabanli liste. Site temasiyla uyumlu. */
+    body { background: #0d1117; color: #c9d1d9; }
+    .yy-kap { max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
+    .yy-bas { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+              border-bottom: 1px solid #21262d; padding-bottom: 14px; margin-bottom: 18px; }
+    .yy-bas h1 { margin: 0; font-size: 1.35rem; color: #f0f3f6; }
+    .yy-sayac { font-size: .85rem; color: #6e7681; }
+    .yy-durum { padding: 40px 0; text-align: center; color: #8b949e; }
+    .yy-mesaj {
+        background: #161b22; border: 1px solid #21262d; border-left: 4px solid #30363d;
+        border-radius: 8px; padding: 14px 16px; margin-bottom: 12px;
+    }
+    .yy-mesaj.yy-okunmamis { border-left-color: #d9a441; }
+    .yy-ust { display: flex; justify-content: space-between; gap: 10px;
+              font-size: .78rem; color: #6e7681; margin-bottom: 8px; flex-wrap: wrap; }
+    .yy-kim { color: #c9d1d9; font-weight: 700; }
+    .yy-metin { white-space: pre-wrap; line-height: 1.5; font-size: .92rem; color: #e6edf3; }
+    .yy-alt { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .yy-alt button, .yy-alt a {
+        background: #21262d; color: #c9d1d9; border: 1px solid #30363d;
+        border-radius: 6px; padding: 6px 12px; font-size: .8rem; cursor: pointer;
+        text-decoration: none;
+    }
+    .yy-alt button:hover, .yy-alt a:hover { border-color: var(--aksan); color: #f0f3f6; }
+    .yy-sil { color: #f85149 !important; }
+</style>
+    <link rel="stylesheet" href="pro-uygula.css">
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+<div class="yy-kap">
+    <div class="yy-bas">
+        <h1>Yorum Kutusu</h1>
+        <span class="yy-sayac" id="yy-sayac"></span>
+    </div>
+    <div id="yy-icerik"><p class="yy-durum">Yükleniyor…</p></div>
+</div>
+
+<script>
+// yonetim-yorum.html — Yorum Kutusu mesajlarini YALNIZCA yoneticiye gosterir.
+// Sunucu tarafi kadi kontrolu yapar (bkz. sunucu/uclar/geri-bildirim.js);
+// bu sayfa yalnizca yetkiliyse veriyi gorur. Yetkisizde API 403 doner.
+(function () {
+    'use strict';
+    function apiAdresi() {
+        if (window.GameLaby_API) return String(window.GameLaby_API).replace(/\/$/, '');
+        var meta = document.querySelector('meta[name="cinemaze-api"]');
+        if (meta && meta.content) return meta.content.replace(/\/$/, '');
+        try { var ls = localStorage.getItem('gamelaby_api'); if (ls) return String(ls).replace(/\/$/, ''); } catch (_) {}
+        if (location.protocol === 'file:') return 'https://gamelaby.onrender.com';
+        return '';
+    }
+    function jetonAl() { try { return localStorage.getItem('gamelaby_jeton') || null; } catch (_) { return null; } }
+
+    var API = apiAdresi();
+    function cagir(yol, yontem, govde) {
+        var b = { 'Content-Type': 'application/json' };
+        var t = jetonAl();
+        if (t) b['Authorization'] = 'Bearer ' + t;
+        return fetch(API + yol, {
+            method: yontem || 'GET', headers: b,
+            body: govde ? JSON.stringify(govde) : undefined,
+        }).then(function (y) {
+            return y.json().catch(function () { return {}; }).then(function (g) {
+                if (!y.ok) { var e = new Error(g.hata || ('HTTP ' + y.status)); e.kod = y.status; e.hataKodu = g.hata; throw e; }
+                return g;
+            });
+        });
+    }
+    function el(t, s, m) { var e = document.createElement(t); if (s) e.className = s; if (m != null) e.textContent = String(m); return e; }
+    function tarih(s) { try { return new Date(s).toLocaleString('tr-TR'); } catch (_) { return s; } }
+
+    var icerik = document.getElementById('yy-icerik');
+    var sayac = document.getElementById('yy-sayac');
+
+    function ciz(liste, okunmamis) {
+        sayac.textContent = liste.length + ' mesaj · ' + okunmamis + ' okunmamış';
+        icerik.innerHTML = '';
+        if (!liste.length) { icerik.appendChild(el('p', 'yy-durum', 'Henüz mesaj yok.')); return; }
+
+        liste.forEach(function (m) {
+            var kart = el('div', 'yy-mesaj' + (m.okundu ? '' : ' yy-okunmamis'));
+
+            var ust = el('div', 'yy-ust');
+            ust.appendChild(el('span', 'yy-kim', m.kullanici_adi || 'Bilinmeyen kullanıcı'));
+            var sag = el('span', null, tarih(m.olusturma));
+            ust.appendChild(sag);
+            kart.appendChild(ust);
+
+            kart.appendChild(el('div', 'yy-metin', m.mesaj));
+
+            var alt = el('div', 'yy-alt');
+            var okBtn = el('button', null, m.okundu ? 'Okunmadı işaretle' : 'Okundu işaretle');
+            okBtn.addEventListener('click', function () {
+                cagir('/api/geri-bildirim/' + m.id, 'PATCH', { okundu: !m.okundu }).then(yukle);
+            });
+            alt.appendChild(okBtn);
+
+            var silBtn = el('button', 'yy-sil', 'Sil');
+            silBtn.addEventListener('click', function () {
+                if (!confirm('Bu mesaj silinsin mi?')) return;
+                cagir('/api/geri-bildirim/' + m.id, 'DELETE').then(yukle);
+            });
+            alt.appendChild(silBtn);
+            kart.appendChild(alt);
+
+            icerik.appendChild(kart);
+        });
+    }
+
+    function yukle() {
+        return cagir('/api/geri-bildirim').then(function (g) {
+            ciz(g.mesajlar || [], g.okunmamis || 0);
+        }).catch(function (e) {
+            icerik.innerHTML = '';
+            if (e.kod === 401) { icerik.appendChild(el('p', 'yy-durum', 'Giriş yapmalısın. (Önce siteye giriş yap, sonra bu sayfayı yenile.)')); }
+            else if (e.kod === 403) { icerik.appendChild(el('p', 'yy-durum', 'Bu sayfa yalnızca yöneticiye açıktır.')); }
+            else { icerik.appendChild(el('p', 'yy-durum', 'Yüklenemedi: ' + (e.message || e))); }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', yukle);
+})();
+</script>
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

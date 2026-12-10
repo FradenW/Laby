@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GameLaby | Liste</title>
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        body { background-color: var(--zemin, #061310); color: #f0f3f6; margin: 0; padding: 0; }
+        .liste-kap { max-width: 1000px; margin: 0 auto; padding: 80px 20px 60px; }
+
+        .geri { display: inline-block; margin-bottom: 22px; color: var(--aksan);
+                text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+        .geri:hover { color: var(--aksan-2); }
+
+        /* ── Başlık ───────────────────────────────────────────────── */
+        .baslik-alani { border-bottom: 1px solid #21262d; padding-bottom: 22px;
+                        margin-bottom: 28px; }
+        h1 { font-size: 1.9rem; margin: 0 0 8px; letter-spacing: -0.5px; }
+
+        .liste-meta { display: flex; align-items: center; gap: 10px;
+                      flex-wrap: wrap; font-size: 0.85rem; color: #8b949e; }
+        .rozet { padding: 3px 9px; font-size: 0.7rem; border-radius: 10px; }
+        .rozet-gizli { color: #d29922; background: rgba(210,153,34,.12);
+                       border: 1px solid rgba(210,153,34,.35); }
+        .rozet-acik { color: #3fb950; background: rgba(63,185,80,.12);
+                      border: 1px solid rgba(63,185,80,.35); }
+
+        .aciklama { margin-top: 14px; font-size: 0.95rem; color: #c9d1d9;
+                    line-height: 1.7; white-space: pre-wrap; }
+
+        /* ── Sahip işlemleri ──────────────────────────────────────── */
+        .sahip-islem { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+        /* ── Film satırları — İKİ SÜTUN ───────────────────────────────
+           Kullanıcı: "profildeki liste kısımlarına girince oyunlar teker
+           teker aşağıya uzanıyor; onları İKİŞER İKİŞER yapalım — 1-2 yan
+           yana, 3-4 altta yan yana."
+
+           Grid otomatik akışı tam bunu yapar: satır satır doldurur,
+           her satıra iki öğe.
+
+           SARMALAYICI NEDEN GEREKLİ: satırların kendisi grid öğesi olacak.
+           `#icerik` içinde başlık/açıklama gibi BAŞKA öğeler de var
+           (liste adı, sahip, rozetler) — onlar da grid öğesi olup
+           iki sütuna bölünürdü. Bu yüzden oyunlar ayrı bir kaba alınıyor
+           (bkz. filmSatiri çağrısı ve filmlerKabi). */
+        /* ⚠️ `1fr` DEĞİL `minmax(0, 1fr)` — ÇÖZÜMÜN ÖZÜ BURADA (4 Ekim 2026).
+           Kullanıcı: "dehlizcilerin listeleri kısmına tıkladığımda PC'de
+           ikili, mobilde tekli tekli gösteriyor."
+
+           `1fr` aslında `minmax(auto, 1fr)` demektir; alt sınır `auto` ise
+           sütunun MİN-CONTENT genişliğidir. Satır içindeki film adı ve
+           "1979 · Metacritic 8.5 · Ridley Scott" satırı `white-space: nowrap`
+           (bkz. .film-ad / .film-yan) — yani metin kırılamaz. Sonuç: sütun
+           metnin genişliğine göre şişer (ölçüldü: 422px) ve 362px'lik
+           kapsayıcıdan TAŞAR. Tek sütunda bile sağdan kırpılıyordu.
+           `minmax(0, 1fr)` alt sınırı 0 yapar → sütun kapsayıcıya sığar,
+           uzun metin ellipsis ile kırpılır. İki sütun da böylece sığar. */
+        .oyunlar-izgara {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 8px;
+        }
+
+        .film-satir { display: flex; align-items: center; gap: 12px;
+                      padding: 10px;
+                      background: #161b22; border: 1px solid #21262d;
+                      border-radius: 10px; transition: border-color .2s; }
+        .film-satir:hover { border-color: #30363d; }
+
+        /* MOBİLDE DE İKİ SÜTUN (4 Ekim 2026).
+           Önceki kural 700px altında TEK sütuna indiriyordu; kullanıcı
+           bunun PC ile tutarsız olduğunu bildirdi: "mobil de pc de olduğu
+           gibi ikişer ikişer göstersin." Tek sütun kaldırıldı; sütunlar
+           `minmax(0, 1fr)` olduğu için dar ekranda taşmadan sığar.
+           Mobilde satır biraz sıkışsın diye ölçüler küçültülür (aşağıda). */
+
+        .sira-no { min-width: 26px; text-align: center; font-size: 0.82rem;
+                   font-weight: 700; color: #6e7681; }
+
+        .film-afis { width: 52px; height: 76px; object-fit: cover;
+                     border-radius: 5px; background: #21262d; flex-shrink: 0; }
+
+        .film-bilgi { flex: 1; min-width: 0; }
+        /* ⚠️ BAŞLIK ARTIK SARAR (20 Ekim 2026 — kullanıcı):
+           "listeler dörtlü olmuş ama isimleri tam değil, 'Lord of the...'
+           olmuş; tüm oyunlardeki kapakler gibi olsun, sığsın."
+           ÖNCEKİ: `nowrap` + ellipsis → Pro=4'te sütun ~120px'e inince
+           uzun adlar tek satırda kesiliyordu (ölçüldü: 74px, 390px ekran).
+           ŞİMDİ: en fazla 2 satır sarar (listeler.html .satir-ad ile aynı);
+           kelimeler ortadan bölünmez.
+           ⚠️ SATIR SINIRI KALDIRILDI (23 Ekim 2026 — kullanıcı: "film
+           isimleri her yerde tam olmalı"). line-clamp: 2 kaldırıldı; ad
+           kaç satır sürüyorsa görünür. */
+        .film-ad { font-size: 0.98rem; font-weight: 700; color: #f0f3f6;
+                   text-decoration: none; display: block; margin-bottom: 4px;
+                   line-height: 1.25;
+                   white-space: normal; overflow-wrap: break-word; word-break: normal; }
+        .film-ad:hover { color: var(--aksan); }
+        .film-yan { font-size: 0.8rem; color: #8b949e; }
+
+        /* ── Sıralama ve çıkarma butonları ────────────────────────── */
+        .film-islem { display: flex; gap: 6px; flex-shrink: 0; }
+
+        .ok { width: 40px; height: 40px; display: flex; align-items: center;
+              justify-content: center; font-size: 1rem; color: #c9d1d9;
+              background: #0d1117; border: 1px solid #30363d;
+              border-radius: 8px; cursor: pointer;
+              transition: border-color .18s, color .18s; }
+        .ok:hover:not(:disabled) { border-color: var(--aksan); color: var(--aksan); }
+        .ok:disabled { opacity: .3; cursor: default; }
+
+        .cikar { width: 40px; height: 40px; display: flex; align-items: center;
+                 justify-content: center; font-size: 0.95rem; color: #8b949e;
+                 background: none; border: 1px solid #30363d;
+                 border-radius: 8px; cursor: pointer; transition: all .18s; }
+        .cikar:hover { border-color: #ff7b72; color: #ff7b72; }
+
+        .bos { padding: 50px 20px; text-align: center; color: #8b949e;
+               border: 1px dashed #30363d; border-radius: 10px; }
+        .hata { padding: 40px 20px; text-align: center; color: #ff7b72; }
+
+        /* Film ekleme kutusu (sahip için) */
+        .film-ekle-kutu { margin-top: 22px; padding: 16px; background: #161b22;
+                          border: 1px dashed #30363d; border-radius: 10px; }
+        .film-ekle-kutu p { margin: 0 0 10px; font-size: 0.84rem; color: #8b949e; }
+        .arama { width: 100%; box-sizing: border-box; min-height: 44px;
+                 padding: 11px 14px; font-family: inherit; font-size: 0.9rem;
+                 color: #f0f3f6; background: #0d1117;
+                 border: 1px solid #30363d; border-radius: 8px; outline: none; }
+        .arama:focus { border-color: var(--aksan); }
+
+        .oneriler { max-height: 260px; overflow-y: auto; margin-top: 10px; }
+        .oneri { display: flex; align-items: center; gap: 10px; width: 100%;
+                 padding: 9px 11px; margin-bottom: 5px; font-family: inherit;
+                 font-size: 0.88rem; text-align: left; color: #f0f3f6;
+                 background: #0d1117; border: 1px solid #21262d;
+                 border-radius: 7px; cursor: pointer; }
+        .oneri:hover { border-color: var(--aksan); }
+        .oneri img { width: 30px; height: 44px; object-fit: cover;
+                     border-radius: 3px; flex-shrink: 0; }
+        .oneri-zaten { font-size: 0.75rem; color: #6e7681; margin-left: auto; }
+
+        /* ══ MOBİL: DİKEY KART (4 Ekim 2026) ═══════════════════════════════
+           Liste mobilde 2 sütun (kullanıcı isteği). 177px'lik sütunda YATAY
+           düzen (numara + kapak + bilgi) metne ~90px bırakıyor; ad "Antichr…"
+           diye kesiliyor, künye üç satıra bölünüyordu (ölçüldü).
+
+           Ayrıca sahibi görünümünde ↑ ↓ ✕ düğmeleri yatayda hiç sığmazdı
+           (3 x 40px + boşluk > 177px). Bu yüzden mobilde kart DİKEY olur:
+           kapak üstte, ad/künye altta, işlem düğmeleri en altta tam genişlik
+           bir şeritte. Numara kapakin köşesinde rozete döner. */
+        @media (max-width: 700px) {
+            .liste-kap { padding: 64px 12px 40px; }
+            h1 { font-size: 1.45rem; }
+            /* ⚠️ BOŞLUK KÜÇÜLDÜ (20 Ekim 2026): Pro=4 seçiliyken 390px'te
+               sütun başına ~84px kalıyor; 8px boşluk bunu 4px daha kısıyordu.
+               Ayrıca bir film adı 74px'e sığmadığında metin değil SÜTUN
+               büyür (minmax(0,1fr) genişliği kırpar, içeriği değil) ve
+               ızgara taşar. 76px taban + küçük yazı: 390px'te adlar
+               okunur, Pro=4 korunur. */
+            .oyunlar-izgara { gap: 5px; }
+
+            .film-satir { position: relative; flex-direction: column;
+                          align-items: stretch; gap: 0; padding: 0;
+                          overflow: hidden; }
+            .film-satir .film-afis { width: 100%; height: auto;
+                                     aspect-ratio: 2 / 3; border-radius: 0; }
+            .sira-no { position: absolute; top: 4px; left: 4px; min-width: 0;
+                       padding: 1px 5px; border-radius: 20px;
+                       font-size: 0.68rem; background: rgba(12,17,22,.82); }
+            /* 2px yatay dolgu (20 Ekim 2026): 390px'te Pro=4 sütunu 88px;
+               6px dolgu adı 74px'e sıkıştırıyordu. */
+            .film-bilgi { padding: 6px 2px 3px; }
+            .film-ad { font-size: 0.74rem; }
+            .film-yan { font-size: 0.62rem; }
+
+            /* İşlem düğmeleri: tam genişlik alt şerit, eşit paylaşımlı */
+            .film-islem { gap: 0; padding: 0 4px 6px; }
+            .ok, .cikar { flex: 1; width: auto; height: 32px; }
+        }
+    </style>
+    <link rel="stylesheet" href="oyun-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <!-- Mobil uyum katmani - en son yuklenmeli -->
+    <!-- Font onceden indirilir. NEDEN: olcum, tarayicinin fontu ancak
+         CSS parse edilip @font-face goruldukten SONRA istedigini gosterdi
+         (index.html: istek 179 ms de basliyor, 239 ms suruyor). preload ile
+         istek sayfa taramasiyla PARALEL baslar; font hazir olunca metin
+         takilmadan cizilir. crossorigin SART: font istekleri CORS modunda
+         yapilir, bu ozellik olmadan onbellekte IKINCI kez indirilir. -->
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <!-- Dolu (filled) SVG ikon seti: emoji yerine. Bkz. ikonlar.js basligi. -->
+    <link rel="stylesheet" href="ikonlar.css">
+    <!-- Yapay zeka rehberi (sag altta yuzen dugme + sohbet paneli) -->
+    <link rel="stylesheet" href="dehliz-robot.css">
+<script src="oy-bicim.js"></script>
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+
+<div class="liste-kap">
+    <a class="geri" href="hesap.html?sekme=listelerim">← Listelerim</a>
+    <div id="icerik"><p class="bos">Yükleniyor…</p></div>
+</div>
+
+<script src="veriler-liste.js" defer></script>
+<script src="kartlar.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script>
+// liste.html — Liste goruntuleme, siralama ve film ekleme/cikarma
+//
+// GUVENLIK: Liste adi, aciklama ve kullanici adi DOM'a YALNIZCA textContent
+// ile yazilir. Kullanicilar bunlari serbestce girebildigi icin innerHTML
+// kullanmak XSS acigi demektir.
+
+document.addEventListener('DOMContentLoaded', function () {
+    var CM = window.CM;
+    var icerik = document.getElementById('icerik');
+
+    var params = new URLSearchParams(location.search);
+    var listeId = params.get('id');
+
+    // Durum
+    var liste = null;
+    var oyunlar = [];       // {id, ad, yil, afis, sira, imdb}
+    var benim = false;
+
+    // Siralama kaydetme: her ok tiklamasinda istek atmamak icin 600ms bekle.
+    // Hizli ardışık tiklamalarda tek istek gider.
+    var siraZaman = null;
+    var siraKaydediliyor = false;
+
+    function sayi(e) { return e || 0; }
+
+    // ── Yukleme ─────────────────────────────────────────────────────
+    function yukle() {
+        if (!listeId) {
+            icerik.innerHTML = '';
+            icerik.appendChild(hataKutu('Liste belirtilmedi.'));
+            return;
+        }
+
+        CM.api('/api/listeler/' + encodeURIComponent(listeId))
+            .then(function (sonuc) {
+                liste = sonuc.liste;
+                oyunlar = sonuc.oyunlar || [];
+                benim = !!liste.benim;
+                ciz();
+            })
+            .catch(function (e) {
+                icerik.innerHTML = '';
+                var m = e.kod === 404
+                    ? 'Bu liste bulunamadı. Gizli olabilir veya silinmiş olabilir.'
+                    : ('Liste yüklenemedi: ' + (e.message || ''));
+                icerik.appendChild(hataKutu(m));
+            });
+    }
+
+    function hataKutu(metin) {
+        var d = document.createElement('div');
+        d.className = e_kodSinif(metin);
+        d.textContent = metin;
+        return d;
+    }
+    function e_kodSinif(metin) {
+        return /bulunamad|yüklenemedi/i.test(metin) ? 'hata' : 'bos';
+    }
+
+    // ── Cizim ───────────────────────────────────────────────────────
+    function ciz() {
+        icerik.innerHTML = '';
+
+        // Başlık
+        var bas = document.createElement('div');
+        bas.className = 'baslik-alani';
+
+        var h1 = document.createElement('h1');
+        h1.textContent = liste.ad;                 // GUVENLIK: textContent
+        bas.appendChild(h1);
+
+        var meta = document.createElement('div');
+        meta.className = 'liste-meta';
+
+        var sahipSpan = document.createElement('span');
+        sahipSpan.textContent = liste.sahip ? (liste.sahip + ' tarafından') : '';
+        meta.appendChild(sahipSpan);
+
+        var rozet = document.createElement('span');
+        rozet.className = 'rozet ' + (liste.gizli ? 'rozet-gizli' : 'rozet-acik');
+        rozet.textContent = liste.gizli ? 'gizli' : 'herkese açık';
+        meta.appendChild(rozet);
+
+        var sayiSpan = document.createElement('span');
+        sayiSpan.textContent = oyunlar.length + ' oyun';
+        meta.appendChild(sayiSpan);
+
+        bas.appendChild(meta);
+
+        if (liste.aciklama) {
+            var ac = document.createElement('div');
+            ac.className = 'aciklama';
+            ac.textContent = liste.aciklama;       // GUVENLIK: textContent
+            bas.appendChild(ac);
+        }
+
+        // Sahip işlemleri
+        if (benim) {
+            var islem = document.createElement('div');
+            islem.className = 'sahip-islem';
+
+            var duz = document.createElement('button');
+            duz.className = 'ok';
+            duz.style.width = 'auto';
+            duz.style.padding = '0 14px';
+            duz.type = 'button';
+            duz.textContent = liste.gizli ? 'Herkese aç' : 'Gizli yap';
+            duz.addEventListener('click', function () { gizlilikDegistir(!liste.gizli); });
+            islem.appendChild(duz);
+
+            var sil = document.createElement('button');
+            sil.className = 'cikar';
+            sil.style.width = 'auto';
+            sil.style.padding = '0 14px';
+            sil.type = 'button';
+            sil.textContent = 'Listeyi sil';
+            sil.addEventListener('click', listeyiSil);
+            islem.appendChild(sil);
+
+            bas.appendChild(islem);
+        }
+
+        icerik.appendChild(bas);
+
+        // Oyunlar
+        if (!oyunlar.length) {
+            var bos = document.createElement('div');
+            bos.className = 'bos';
+            bos.textContent = benim
+                ? 'Bu liste boş. Aşağıdan film ekleyebilirsin.'
+                : 'Bu listede henüz film yok.';
+            icerik.appendChild(bos);
+        } else {
+            // SARMALAYICI ŞART: oyunlar iki sütunlu ızgaraya girer.
+            // Doğrudan `icerik`e eklenirse başlık, sahip satırı ve
+            // rozetler de ızgara öğesi olur ve iki sütuna bölünürdü.
+            var izgara = document.createElement('div');
+            izgara.className = 'oyunlar-izgara';
+            oyunlar.forEach(function (f, i) { izgara.appendChild(filmSatiri(f, i)); });
+            icerik.appendChild(izgara);
+        }
+
+        // Film ekleme (yalnızca sahibi)
+        if (benim) icerik.appendChild(eklemeKutusu());
+    }
+
+    function filmSatiri(f, i) {
+        var satir = document.createElement('div');
+        satir.className = 'film-satir';
+
+        var no = document.createElement('span');
+        no.className = 'sira-no';
+        no.textContent = (i + 1);
+        satir.appendChild(no);
+
+        if (f.afis) {
+            var img = document.createElement('img');
+            img.className = 'film-afis';
+            img.loading = 'lazy';
+            img.alt = f.ad || '';
+            img.src = f.afis;
+            img.addEventListener('error', function () { img.style.visibility = 'hidden'; });
+            satir.appendChild(img);
+        }
+
+        var bilgi = document.createElement('div');
+        bilgi.className = 'film-bilgi';
+
+        var ad = document.createElement('a');
+        ad.className = 'film-ad';
+        ad.href = 'oyun-detay.html?id=' + encodeURIComponent(f.id);
+        ad.textContent = f.ad || f.id;             // GUVENLIK: textContent
+        bilgi.appendChild(ad);
+
+        // ⚠️ KÜNYE YALNIZ GENİŞ SÜTUNDA (20 Ekim 2026 — kullanıcı):
+        // "benim listelerim kısmında tarih imdb oy ve geliştirici bilgisi
+        // verme, yazı sığmıyor yine sadece oyunun ismi olsun."
+        // Pro=4 seçiliyken sütun ~120px; künye 3-4 satıra bölünüp adı
+        // sıkıştırıyordu. Yoğun düzende (data-pro-yogun) yalnız film adı
+        // gösterilir; Pro kapalıyken / 2-3 sütunda künye kalır.
+        var yan = document.createElement('div');
+        yan.className = 'film-yan';
+        var parcalar = [];
+        if (f.yil) parcalar.push(f.yil);
+        if (f.imdb) {
+            var oyStr = (window.OyBicim && window.OyBicim.oy(f.imdb_oy));
+            parcalar.push('Metacritic ' + f.imdb + (oyStr ? ' · ' + oyStr + ' oy' : ''));
+        }
+        if (f.yonetmen_adi) parcalar.push(f.yonetmen_adi);
+        yan.textContent = parcalar.join(' · ');
+        if (yan.textContent) bilgi.appendChild(yan);
+
+        satir.appendChild(bilgi);
+
+        // Sıralama + çıkarma (yalnızca sahibi)
+        if (benim) {
+            var islem = document.createElement('div');
+            islem.className = 'film-islem';
+
+            var yukari = document.createElement('button');
+            yukari.className = 'ok';
+            yukari.type = 'button';
+            yukari.textContent = '↑';
+            yukari.title = 'Yukarı taşı';
+            yukari.disabled = i === 0;
+            yukari.addEventListener('click', function () { tasi(i, -1); });
+            islem.appendChild(yukari);
+
+            var asagi = document.createElement('button');
+            asagi.className = 'ok';
+            asagi.type = 'button';
+            asagi.textContent = '↓';
+            asagi.title = 'Aşağı taşı';
+            asagi.disabled = i === oyunlar.length - 1;
+            asagi.addEventListener('click', function () { tasi(i, 1); });
+            islem.appendChild(asagi);
+
+            var cikar = document.createElement('button');
+            cikar.className = 'cikar';
+            cikar.type = 'button';
+            if (window.CMIkon) cikar.innerHTML = CMIkon.html('capraz', 15);
+            else cikar.textContent = '✕';
+            cikar.title = 'Listeden çıkar';
+            cikar.addEventListener('click', function () { filmCikar(f, satir); });
+            islem.appendChild(cikar);
+
+            satir.appendChild(islem);
+        }
+
+        return satir;
+    }
+
+    // ── Sıralama ────────────────────────────────────────────────────
+    function tasi(indeks, yon) {
+        var hedef = indeks + yon;
+        if (hedef < 0 || hedef >= oyunlar.length) return;
+
+        // Dizide yer degistir
+        var gecici = oyunlar[indeks];
+        oyunlar[indeks] = oyunlar[hedef];
+        oyunlar[hedef] = gecici;
+
+        ciz();          // ekrani hemen guncelle
+        siraKaydet();   // sunucuya debounce ile gonder
+    }
+
+    function siraKaydet() {
+        if (siraZaman) clearTimeout(siraZaman);
+        siraZaman = setTimeout(function () {
+            var idler = oyunlar.map(function (f) { return f.id; });
+            siraKaydediliyor = true;
+            CM.api('/api/listeler/' + liste.id + '/sira', {
+                yontem: 'PUT',
+                govde: { film_idler: idler },
+            }).then(function () {
+                siraKaydediliyor = false;
+            }).catch(function (e) {
+                siraKaydediliyor = false;
+                CM.bildir('Sıralama kaydedilemedi: ' + (e.message || ''), 'hata');
+                yukle();   // sunucudaki gercek siraya don
+            });
+        }, 600);
+    }
+
+    // ── Film çıkarma ────────────────────────────────────────────────
+    function filmCikar(f, satir) {
+        satir.style.opacity = '0.4';
+        CM.api('/api/listeler/' + liste.id + '/oyunlar/' + encodeURIComponent(f.id), {
+            yontem: 'DELETE',
+        }).then(function () {
+            CM.bildir('"' + f.ad + '" listeden çıkarıldı', 'basari');
+            CM.listeOnbellegiSil();
+            yukle();
+        }).catch(function (e) {
+            satir.style.opacity = '1';
+            CM.bildir('Çıkarılamadı: ' + (e.message || ''), 'hata');
+        });
+    }
+
+    // ── Gizlilik ve silme ───────────────────────────────────────────
+    function gizlilikDegistir(yeniGizli) {
+        CM.api('/api/listeler/' + liste.id, {
+            yontem: 'PATCH',
+            govde: { gizli: yeniGizli },
+        }).then(function (sonuc) {
+            liste.gizli = sonuc.liste.gizli;
+            CM.bildir(liste.gizli ? 'Liste gizli yapıldı' : 'Liste herkese açıldı', 'basari');
+            CM.listeOnbellegiSil();
+            ciz();
+        }).catch(function (e) { CM.bildir('Değiştirilemedi: ' + (e.message || ''), 'hata'); });
+    }
+
+    function listeyiSil() {
+        if (!confirm('"' + liste.ad + '" listesi silinsin mi? Bu işlem geri alınamaz.')) return;
+        CM.api('/api/listeler/' + liste.id, { yontem: 'DELETE' })
+            .then(function () {
+                CM.listeOnbellegiSil();
+                CM.bildir('Liste silindi', 'basari');
+                setTimeout(function () { window.location.href = 'hesap.html?sekme=listelerim'; }, 700);
+            })
+            .catch(function (e) { CM.bildir('Silinemedi: ' + (e.message || ''), 'hata'); });
+    }
+
+    // ── Film ekleme kutusu ──────────────────────────────────────────
+    var tumFilmler = null;
+
+    function eklemeKutusu() {
+        var kutu = document.createElement('div');
+        kutu.className = 'film-ekle-kutu';
+
+        var bilgi = document.createElement('p');
+        bilgi.textContent = 'Listeye oyun ekle:';
+        kutu.appendChild(bilgi);
+
+        var arama = document.createElement('input');
+        arama.className = 'arama';
+        arama.type = 'text';
+        arama.placeholder = 'Oyun adı yaz…';
+        kutu.appendChild(arama);
+
+        var oneriler = document.createElement('div');
+        oneriler.className = 'oneriler';
+        kutu.appendChild(oneriler);
+
+        // Film listesini bir kez yukle
+        if (!tumFilmler && typeof FILM_KUTUPHANESI !== 'undefined') {
+            tumFilmler = FILM_KUTUPHANESI;
+        }
+
+        function guncelle() {
+            oneriler.innerHTML = '';
+            var q = arama.value.trim().toLowerCase();
+            if (q.length < 2) return;
+
+            var listedeOlanlar = {};
+            oyunlar.forEach(function (f) { listedeOlanlar[f.id] = true; });
+
+            var bulunan = (tumFilmler || []).filter(function (f) {
+                return String(f.ad).toLowerCase().indexOf(q) !== -1;
+            }).slice(0, 20);
+
+            if (!bulunan.length) {
+                var yok = document.createElement('p');
+                yok.style.cssText = 'font-size:.82rem;color:#8b949e;margin:8px 0;';
+                yok.textContent = 'Eşleşen oyun bulunamadı.';
+                oneriler.appendChild(yok);
+                return;
+            }
+
+            bulunan.forEach(function (f) {
+                var dugme = document.createElement('button');
+                dugme.className = 'oneri';
+                dugme.type = 'button';
+
+                if (f.afis) {
+                    var im = document.createElement('img');
+                    im.src = f.afis;
+                    im.alt = '';
+                    im.loading = 'lazy';
+                    im.addEventListener('error', function () { im.style.visibility = 'hidden'; });
+                    dugme.appendChild(im);
+                }
+
+                var span = document.createElement('span');
+                span.textContent = f.ad + (f.yil ? ' (' + f.yil + ')' : '');
+                dugme.appendChild(span);
+
+                if (listedeOlanlar[f.id]) {
+                    var z = document.createElement('span');
+                    z.className = 'oneri-zaten';
+                    z.textContent = 'listede';
+                    dugme.appendChild(z);
+                    dugme.disabled = true;
+                } else {
+                    dugme.addEventListener('click', function () { ekle(f, dugme); });
+                }
+
+                oneriler.appendChild(dugme);
+            });
+        }
+
+        arama.addEventListener('input', guncelle);
+        return kutu;
+    }
+
+    function ekle(f, dugme) {
+        dugme.disabled = true;
+        CM.api('/api/listeler/' + liste.id + '/oyunlar', {
+            yontem: 'POST',
+            govde: { film_id: f.id },
+        }).then(function () {
+            CM.bildir('"' + f.ad + '" eklendi', 'basari');
+            CM.listeOnbellegiSil();
+            yukle();
+        }).catch(function (e) {
+            dugme.disabled = false;
+            if (e.hataKodu === 'film_zaten_listede') CM.bildir('Bu oyun zaten listede', 'uyari');
+            else CM.bildir('Eklenemedi: ' + (e.message || ''), 'hata');
+        });
+    }
+
+    // kullanici.js jetonu dogrulayana kadar bekle, sonra yukle
+    function basla() { yukle(); }
+    setTimeout(basla, 80);
+});
+</script>
+<script src="basa-don.js" defer></script>
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

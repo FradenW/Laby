@@ -1,0 +1,1173 @@
+/* ==========================================================================
+   OYUN EFEKTLERI — GameLaby
+   --------------------------------------------------------------------------
+   Siteyi bozmadan canlandiran gorsel katman. Icerik ve yerlesim DEGISMEZ;
+   sadece uzerine efekt eklenir.
+
+   OYUN TEMASI (CineLaby "sinema-efekt.css"inden turetildi):
+     - CRT tarama cizgileri (film greni yerine)
+     - HUD kose braketleri
+     - Kare piksel parcaciklari
+     - Kenarlarda piksel izgara / akan veri (film seridi yerine)
+     - Neon/led isik cizgileri
+     - Yanip sonen baslik (neon)
+     - Kapak cerceveleri, kose isiklari
+     - Kart isik izi ve hover parlamasi
+     - Arka plan isik lekeleri
+
+   NOT: prefers-reduced-motion acik olan kullanicilarda animasyonlar kapanir.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1) TEMEL DEGISKENLER
+   -------------------------------------------------------------------------- */
+:root {
+    /* ⚠️ 29 Ekim 2026: bu isimler artik TEMA DEGISKENLERINE bagli, sabit
+       hex'e degil. Eskiden --neon-mavi = #40a9ff idi; bu TAM OLARAK
+       CineLaby'nin rengiydi ve Pro temasi degisince suslemeler eski mavide
+       kaliyordu ("tema sectim, koseler hala mavi"). Simdi tema neyse o. */
+    --neon-mavi: var(--aksan, #35e08a);
+    --neon-turkuaz: var(--aksan-2, #8dffc3);
+    --neon-amber: #ffb454;
+    --neon-kirmizi: #ff4d6d;
+    --film-siyah: #05080c;
+    /* ── Pro tema motoru (pro-tema.js HER SAYFADA <head>'te CSS'ten ONCE
+       yuklenir ve bu degiskenleri seRilen temaya gore ezer. Efektlerin
+       TAMAMI asagida sabit renk DEGIL bu degiskenleri okur; tema degisince
+       tum efektler ayni davranisla yeniden renklenir. */
+    /* ZUMRUT FOSFOR — GameLaby'nin kimlik rengi (29 Ekim 2026).
+       Onceki deger #40a9ff idi = CineLaby'nin rengi; iki site ayni maviyle
+       aciliyordu. Bu blok yalnizca YEDEK: asil degeri pro-tema.js yazar. */
+    --aksan: #35e08a;
+    --aksan-2: #8dffc3;
+    --aksan-rgb: 53, 224, 138;
+    --aksan2-rgb: 141, 255, 195;
+    --isik-1: rgba(var(--aksan-rgb), 0.13);
+    --isik-2: rgba(var(--aksan2-rgb), 0.10);
+    --isik-3: rgba(255, 180, 84, 0.07);
+}
+
+/* --------------------------------------------------------------------------
+   1b) ARKA PLAN KATMANI ICIN ZEMIN
+   Isik lekeleri z-index:-1 ile body'nin arkasinda kalirdi; body'nin kendi
+   arka plan rengi onlari kapatirdi. Bu yuzden rengi html'e tasiyip body'yi
+   seffaf yapiyoruz. Gorunum ayni kalir, efekt katmani gorunur olur.
+   -------------------------------------------------------------------------- */
+html {
+    /* Yedek deger zumrut fosfor zeminidir; asil degeri pro-tema.js
+       `--zemin` olarak yazar (29 Ekim 2026: sabit #0c1116 idi). */
+    background-color: var(--zemin, #061310);
+}
+
+body {
+    background-color: transparent !important;
+}
+
+/* --------------------------------------------------------------------------
+   1c) ARKA PLAN DOKUSU — ince izgara + isik geçisi
+   Sabit (fixed) oldugu icin sayfayla birlikte kaymaz; derinlik hissi verir.
+   -------------------------------------------------------------------------- */
+.arka-plan-doku {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    /* ⚠️ IZGARA KALDIRILDI (12 Ekim 2026, kullanici: "remove the squares
+       on the background"). Onceki surumde 46px kare cizgiler + capraz
+       cizgiler vardi; kullanici arka planda KARE gormek istemiyor.
+       Yalnizca ustten inen ISIK GECISI kaldi — ayni derinlik hissi,
+       kareler olmadan. */
+    background-image:
+        linear-gradient(180deg, rgba(var(--aksan2-rgb), 0.12) 0%, transparent 52%);
+    background-size: 100% 100%;
+    animation: dokuNefesi 7s ease-in-out infinite;
+}
+
+@keyframes dokuNefesi {
+    0%, 100% { opacity: 0.8; }
+    50%      { opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   1d) PARCACIKLAR — yavasca yukselen isik noktalari
+   -------------------------------------------------------------------------- */
+.parcacik-kap {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+}
+
+/* ── OYUN TEMASI: PIKSELLER (sinema: yuvarlak isik noktalari) ─────────────
+   Daire yerine KARE. 2px köşe yarıçapı, 8-bit sprite hissi verir; kutu
+   gölgesi kaldırıldı (kareye yumuşak hale yakışmıyor, ayrıca GPU'da
+   ucuz). Renk yine tema aksanından gelir. */
+.parcacik-kap i {
+    position: absolute;
+    bottom: -12px;
+    border-radius: 1px;
+    background: var(--aksan-2);
+    opacity: 0;
+    animation-name: parcacikYuksel;
+    animation-timing-function: steps(24, end);   /* piksel piksel yükselme */
+    animation-iteration-count: infinite;
+    image-rendering: pixelated;
+}
+
+/* Her 3. parcacik farkli renk — tema aksaniyla ayni aileden.
+   Eskiden sabit mor/turuncu konfetiydi; simdi temanin ana rengiyle
+   ikincil rengi donusumlu kullanir (efekt davranisi AYNI, renk temali). */
+.parcacik-kap i:nth-child(3n) {
+    background: var(--aksan);
+}
+.parcacik-kap i:nth-child(3n+1) {
+    background: var(--aksan-2);
+}
+
+@keyframes parcacikYuksel {
+    0%   { transform: translateY(0) scale(0.6); opacity: 0; }
+    12%  { opacity: 0.95; }
+    85%  { opacity: 0.6; }
+    100% { transform: translateY(-105vh) scale(1.35); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   1e) AURORA — arka planda renkli isik dalgalari
+   Yesil/mor/mavi gecisler; yavasca sekil degistirir.
+   -------------------------------------------------------------------------- */
+.aurora {
+    position: fixed;
+    inset: -20%;
+    pointer-events: none;
+    z-index: -3;
+    opacity: 1;              /* tam yogunluk */
+    /* Daha az blur: renkler daha NET ve canli gorunur */
+    filter: blur(58px) saturate(1.5);
+    will-change: transform, opacity;
+}
+
+.aurora span {
+    position: absolute;
+    display: block;
+    border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
+    mix-blend-mode: screen;
+    /* Nefes alma: her dalga kendi ritminde buyuyup kuculur */
+    animation-name: auroraSurukle;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+/* Turkuaz dalga — sol alt */
+.aurora span:nth-child(1) {
+    width: 70vw; height: 58vh;
+    left: -10%; bottom: -16%;
+    background: radial-gradient(ellipse at 40% 60%,
+                var(--aurora-1, rgba(0, 205, 255, 0.78)), transparent 64%);
+    animation-duration: 22s;
+}
+
+/* Mor dalga — sag orta */
+.aurora span:nth-child(2) {
+    width: 64vw; height: 56vh;
+    right: -12%; top: 18%;
+    background: radial-gradient(ellipse at 60% 40%,
+                var(--aurora-2, rgba(165, 95, 255, 0.72)), transparent 64%);
+    animation-duration: 27s;
+    animation-direction: reverse;
+}
+
+/* Amber dalga — orta */
+.aurora span:nth-child(3) {
+    width: 56vw; height: 50vh;
+    left: 30%; top: 4%;
+    background: radial-gradient(ellipse at 50% 50%,
+                var(--aurora-3, rgba(255, 175, 65, 0.52)), transparent 66%);
+    animation-duration: 31s;
+}
+
+/* Pembe dalga — sag alt */
+.aurora span:nth-child(4) {
+    width: 54vw; height: 48vh;
+    right: 0%; bottom: -12%;
+    background: radial-gradient(ellipse at 50% 50%,
+                var(--aurora-4, rgba(255, 70, 130, 0.50)), transparent 66%);
+    animation-duration: 35s;
+    animation-direction: reverse;
+}
+
+/* Yesil dalga — sol orta */
+.aurora span:nth-child(5) {
+    width: 50vw; height: 46vh;
+    left: 2%; top: 26%;
+    background: radial-gradient(ellipse at 50% 50%,
+                var(--aurora-5, rgba(55, 235, 175, 0.46)), transparent 66%);
+    animation-duration: 39s;
+}
+
+/* Lacivert/indigo dalga — alt orta */
+.aurora span:nth-child(6) {
+    width: 60vw; height: 44vh;
+    left: 20%; bottom: -18%;
+    background: radial-gradient(ellipse at 50% 50%,
+                var(--aurora-6, rgba(80, 110, 255, 0.44)), transparent 66%);
+    animation-duration: 43s;
+    animation-direction: reverse;
+}
+
+@keyframes auroraSurukle {
+    0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    33%      { transform: translate(7%, -8%) rotate(12deg) scale(1.22); }
+    66%      { transform: translate(-8%, 7%) rotate(-10deg) scale(0.88); }
+}
+
+/* --------------------------------------------------------------------------
+   1f) KONSOL TUSLARI TAKIMYILDIZI (v6 — × ○ △ □ + D-Pad)
+   Oncekiler: _eski_huzme_yedek.json (v1 projektor, v2 piksel akis, v3 radar, v4 devre+gamepad)
+   OYUN TEMASI: PlayStation/konsol acilis atmosferi — 3 farkli derinlik
+   katmaninda agirliksiz suzulen, arada hafifce "tus basimi" gibi parlayan
+   ince cizgili neon kontrolcu sembolleri. Aktif temaya tam uyumlu.
+   -------------------------------------------------------------------------- */
+.isik-huzmesi {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    overflow: hidden;
+    opacity: 0.92;
+}
+
+.isik-huzmesi span {
+    position: absolute;
+    display: block;
+    background: var(--aksan, #35e08a);
+    will-change: transform, opacity;
+    animation: konsolTusuSuzul 18s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px rgba(var(--aksan-rgb), 0.70))
+            drop-shadow(0 0 22px rgba(var(--aksan-rgb), 0.28));
+}
+
+/* ── Sembol Sekilleri (keskin ince cizgi SVG maskeleri) ── */
+/* Carpi (×): 1, 5, 9 */
+.isik-huzmesi span:nth-child(1),
+.isik-huzmesi span:nth-child(5),
+.isik-huzmesi span:nth-child(9) {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 4.5l15 15M19.5 4.5l-15 15' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 4.5l15 15M19.5 4.5l-15 15' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* Daire (○): 2, 6, 10 */
+.isik-huzmesi span:nth-child(2),
+.isik-huzmesi span:nth-child(6),
+.isik-huzmesi span:nth-child(10) {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='%23000' stroke-width='2.1'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='%23000' stroke-width='2.1'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* Ucgen (△): 3, 7, 11 */
+.isik-huzmesi span:nth-child(3),
+.isik-huzmesi span:nth-child(7),
+.isik-huzmesi span:nth-child(11) {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,3.5 21,19.5 3,19.5' fill='none' stroke='%23000' stroke-width='2.1' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,3.5 21,19.5 3,19.5' fill='none' stroke='%23000' stroke-width='2.1' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* Kare (□): 4, 8 */
+.isik-huzmesi span:nth-child(4),
+.isik-huzmesi span:nth-child(8) {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4.2' y='4.2' width='15.6' height='15.6' rx='1.5' fill='none' stroke='%23000' stroke-width='2.1'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4.2' y='4.2' width='15.6' height='15.6' rx='1.5' fill='none' stroke='%23000' stroke-width='2.1'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* D-Pad (+): 12 */
+.isik-huzmesi span:nth-child(12) {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3h6v6h6v6h-6v6H9v-6H3V9h6z' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3h6v6h6v6h-6v6H9v-6H3V9h6z' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* ── 3 Derinlik Katmani: Konum, Boyut, Renk Tonu, Hiz ── */
+/* Yakin & belirgin tuslar (kenarlarda) */
+.isik-huzmesi span:nth-child(1)  { left: 7%;  top: 18%; width: 34px; height: 34px; background: var(--aksan-2, #8dffc3); animation-duration: 15s; animation-delay: -1.0s; }
+.isik-huzmesi span:nth-child(2)  { right: 8%; top: 22%; width: 38px; height: 38px; background: var(--aksan, #35e08a);   animation-duration: 19s; animation-delay: -5.4s; animation-name: konsolTusuTers; }
+.isik-huzmesi span:nth-child(3)  { left: 9%;  bottom: 24%; width: 36px; height: 36px; background: var(--aurora-3, #ffb454); animation-duration: 17s; animation-delay: -3.2s; }
+.isik-huzmesi span:nth-child(4)  { right: 9%; bottom: 26%; width: 32px; height: 32px; background: var(--aksan-2, #8dffc3); animation-duration: 16s; animation-delay: -7.6s; animation-name: konsolTusuTers; }
+
+/* Orta derinlik tuslari */
+.isik-huzmesi span:nth-child(5)  { left: 22%; top: 44%; width: 22px; height: 22px; opacity: 0.45; background: var(--aksan, #35e08a);   animation-duration: 21s; animation-delay: -9.0s; }
+.isik-huzmesi span:nth-child(6)  { right: 22%; top: 48%; width: 24px; height: 24px; opacity: 0.42; background: var(--aurora-4, #46bec8); animation-duration: 23s; animation-delay: -2.5s; animation-name: konsolTusuTers; }
+.isik-huzmesi span:nth-child(7)  { left: 34%; top: 14%; width: 20px; height: 20px; opacity: 0.38; background: var(--aksan-2, #8dffc3); animation-duration: 20s; animation-delay: -11.2s; }
+.isik-huzmesi span:nth-child(8)  { right: 32%; bottom: 16%; width: 22px; height: 22px; opacity: 0.40; background: var(--aurora-3, #ffb454); animation-duration: 22s; animation-delay: -6.1s; animation-name: konsolTusuTers; }
+
+/* Uzak derinlik (yumusak bokeh hissi) */
+.isik-huzmesi span:nth-child(9)  { left: 48%; top: 28%; width: 16px; height: 16px; opacity: 0.28; filter: blur(0.6px) drop-shadow(0 0 8px rgba(var(--aksan-rgb), 0.5)); animation-duration: 26s; animation-delay: -4.0s; }
+.isik-huzmesi span:nth-child(10) { left: 62%; top: 70%; width: 18px; height: 18px; opacity: 0.28; filter: blur(0.6px) drop-shadow(0 0 8px rgba(var(--aksan2-rgb), 0.5)); animation-duration: 25s; animation-delay: -13.0s; animation-name: konsolTusuTers; }
+.isik-huzmesi span:nth-child(11) { left: 16%; top: 78%; width: 17px; height: 17px; opacity: 0.30; filter: blur(0.5px) drop-shadow(0 0 8px rgba(var(--aksan-rgb), 0.5)); animation-duration: 24s; animation-delay: -8.2s; }
+.isik-huzmesi span:nth-child(12) { right: 17%; top: 12%; width: 26px; height: 26px; opacity: 0.46; background: var(--aksan, #35e08a); animation-duration: 18s; animation-delay: -10.4s; }
+
+/* Agirliksiz suzulme + ortada hafif "tus basimi" parlamasi */
+@keyframes konsolTusuSuzul {
+    0%, 100% { transform: translate(0, 0) rotate(-10deg) scale(0.92); opacity: 0.28; }
+    42%      { transform: translate(16px, -28px) rotate(14deg) scale(1.06); opacity: 0.78; }
+    50%      { transform: translate(18px, -32px) rotate(18deg) scale(1.18); opacity: 0.95; }
+    58%      { transform: translate(15px, -26px) rotate(13deg) scale(1.04); opacity: 0.74; }
+}
+
+@keyframes konsolTusuTers {
+    0%, 100% { transform: translate(0, 0) rotate(12deg) scale(0.92); opacity: 0.26; }
+    42%      { transform: translate(-18px, -24px) rotate(-14deg) scale(1.06); opacity: 0.76; }
+    50%      { transform: translate(-20px, -28px) rotate(-18deg) scale(1.18); opacity: 0.92; }
+    58%      { transform: translate(-16px, -22px) rotate(-12deg) scale(1.02); opacity: 0.70; }
+}
+
+/* ── 13-16: Gidip Gelen Neon Devre Nabiz Cizgileri (v4'ten) ── */
+.isik-huzmesi span:nth-child(13),
+.isik-huzmesi span:nth-child(14),
+.isik-huzmesi span:nth-child(15),
+.isik-huzmesi span:nth-child(16) {
+    -webkit-mask: none;
+    mask: none;
+    filter: none;
+    animation: none;
+    height: 1.5px;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(var(--aksan-rgb), 0.16) 15%,
+        rgba(var(--aksan-rgb), 0.24) 85%,
+        transparent 100%);
+    overflow: visible;
+}
+
+.isik-huzmesi span:nth-child(13)::before,
+.isik-huzmesi span:nth-child(14)::before,
+.isik-huzmesi span:nth-child(15)::before,
+.isik-huzmesi span:nth-child(16)::before {
+    content: '';
+    position: absolute;
+    right: 12%;
+    top: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid var(--aksan, #35e08a);
+    background: var(--zemin, #061310);
+    box-shadow: 0 0 10px rgba(var(--aksan-rgb), 0.75);
+}
+
+.isik-huzmesi span:nth-child(13)::after,
+.isik-huzmesi span:nth-child(14)::after,
+.isik-huzmesi span:nth-child(15)::after,
+.isik-huzmesi span:nth-child(16)::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 68px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--aksan-2, #8dffc3), #ffffff);
+    box-shadow: 0 0 12px rgba(var(--aksan2-rgb), 0.9),
+                0 0 24px rgba(var(--aksan-rgb), 0.55);
+    animation: devreNabiz 6.5s linear infinite;
+}
+
+.isik-huzmesi span:nth-child(13) { top: 21%; left: 0;   width: 44vw; }
+.isik-huzmesi span:nth-child(13)::after { animation-duration: 6.2s; animation-delay: 0s; }
+
+.isik-huzmesi span:nth-child(14) { top: 54%; right: 0;  width: 48vw; transform: scaleX(-1); }
+.isik-huzmesi span:nth-child(14)::after { animation-duration: 8.4s; animation-delay: -2.7s; }
+
+.isik-huzmesi span:nth-child(15) { top: 78%; left: 6%;  width: 38vw; }
+.isik-huzmesi span:nth-child(15)::after { animation-duration: 7.1s; animation-delay: -4.5s; }
+
+.isik-huzmesi span:nth-child(16) { top: 36%; right: 4%; width: 34vw; transform: scaleX(-1); }
+.isik-huzmesi span:nth-child(16)::after { animation-duration: 9.2s; animation-delay: -1.4s; }
+
+@keyframes devreNabiz {
+    0%   { transform: translateX(-80px); opacity: 0; }
+    12%  { opacity: 1; }
+    80%  { opacity: 0.9; }
+    100% { transform: translateX(46vw); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   1g) FILM SERIDI — kenarlarda delikli serit dokusu
+   OYUN TEMASI: 35mm film şeridi yerine HUD / arcade kenar çubuğu.
+   --------------------------------------------------------------------------
+   SINEMA: kare delikli film makarası, yukarı doğru akardı.
+   OYUN  : ekranın sol/sağ kenarında İNCE piksel ızgara + akan veri blokları.
+           Delik yerine 4px'lik kare hücreler; akış aşağı doğru (veri
+           indirme hissi). Gövde rengi tema aksanından türetilir.
+   -------------------------------------------------------------------------- */
+.film-seridi {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 34px;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.55;
+    background-image:
+        /* akan piksel blokları (film deliklerinin oyun karşılığı) */
+        repeating-linear-gradient(180deg,
+            transparent 0 12px,
+            rgba(var(--aksan-rgb), 0.30) 12px 22px,
+            transparent 22px 36px),
+        /* ince piksel ızgara dokusu */
+        repeating-linear-gradient(0deg,
+            rgba(var(--aksan2-rgb), 0.06) 0 1px,
+            transparent 1px 4px),
+        repeating-linear-gradient(90deg,
+            rgba(var(--aksan2-rgb), 0.06) 0 1px,
+            transparent 1px 4px);
+    background-size: 7px 36px, 100% 100%, 100% 100%;
+    background-position: 5px 0, 0 0, 0 0;
+    background-repeat: repeat-y, no-repeat, no-repeat;
+    animation: seritAkisi 6s steps(18, end) infinite;
+    image-rendering: pixelated;
+}
+
+.film-seridi.sol  { left: 0;  border-right: 1px solid rgba(var(--aksan-rgb), 0.14); }
+.film-seridi.sag  { right: 0; border-left: 1px solid rgba(var(--aksan-rgb), 0.14); }
+
+/* steps() kullanildi: piksel ızgarası yumuşak kaymaz, HÜCRE HÜCRE ilerler. */
+@keyframes seritAkisi {
+    from { background-position: 5px 0, 0 0, 0 0; }
+    to   { background-position: 5px 36px, 0 0, 0 0; }
+}
+
+/* --------------------------------------------------------------------------
+   1g3) RENK PERDESI — tum sayfaya ince renk dengesi
+   -------------------------------------------------------------------------- */
+.renk-perdesi {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    /* ⚠️ PERDE KENDI PALETINI KULLANIR (--perde-*), aurora'nınkini DEĞİL
+       (29 Ekim 2026 — olculdu). Aurora renkleri blur(58px) ve
+       mix-blend-mode:screen ile yumusuyor; bu katmanda IKISI DE YOK, o
+       yüzden ayni alfa degeri burada yaklasik 3 kat daha kapali duruyor.
+       Mavi temada fark edilmiyordu (koyu mavi ≈ zemin); yesile gecince
+       sayfanin yarisini yikadi — olculen piksel 57,90,55, zemin 6,19,16.
+       perde-* degerleri pro-tema.js'te, alfa ~1/3. */
+    background:
+        radial-gradient(ellipse at 18% 12%, var(--perde-1, rgba(0, 180, 255, 0.10)), transparent 52%),
+        radial-gradient(ellipse at 85% 80%, var(--perde-2, rgba(160, 90, 255, 0.08)), transparent 52%),
+        radial-gradient(ellipse at 50% 48%, var(--perde-3, rgba(255, 175, 65, 0.045)), transparent 58%),
+        radial-gradient(ellipse at 8% 85%, var(--perde-4, rgba(255, 70, 130, 0.05)), transparent 55%),
+        radial-gradient(ellipse at 92% 15%, var(--perde-5, rgba(55, 235, 175, 0.05)), transparent 55%);
+    animation: perdeNefesi 9s ease-in-out infinite;
+}
+
+@keyframes perdeNefesi {
+    0%, 100% { opacity: 0.85; }
+    50%      { opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   1h) TARAMA CIZGISI — CRT / projeksiyon tarama efekti
+   -------------------------------------------------------------------------- */
+.tarama-cizgisi {
+    position: fixed;
+    left: 0;
+    right: 0;
+    height: 200px;
+    pointer-events: none;
+    z-index: 9996;
+    background: linear-gradient(180deg,
+                transparent,
+                rgba(100, 220, 255, 0.10) 42%,
+                rgba(140, 235, 255, 0.20) 50%,
+                rgba(100, 220, 255, 0.10) 58%,
+                transparent);
+    animation: taramaIn 5.5s linear infinite;
+}
+
+@keyframes taramaIn {
+    from { transform: translateY(-220px); }
+    to   { transform: translateY(100vh); }
+}
+
+/* --------------------------------------------------------------------------
+   1h2) CRT TARAMA CIZGILERI — OYUN TEMASI
+   Sinema greninin yerini alan asil kimlik katmani.
+   Her 3 pikselde bir koyu satır: eski tüplü monitör / arcade kabini hissi.
+   prefers-reduced-motion'da sabit (animasyonsuz) kalır — doku kaybolmaz,
+   hareket durur.
+   -------------------------------------------------------------------------- */
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9997;
+    opacity: 0.32;
+    background: repeating-linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.42) 0 1px,
+        transparent 1px 3px
+    );
+    /* Hafif dikey kayma: tarama hattının yavaşça ilerlemesi */
+    animation: crtKayma 8s linear infinite;
+}
+
+@keyframes crtKayma {
+    from { background-position: 0 0; }
+    to   { background-position: 0 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::after { animation: none; }
+}
+
+/* --------------------------------------------------------------------------
+   1h3) HUD KOSE BRAKETLERI — OYUN TEMASI
+   Ekranın dört köşesinde kısa L biçimli çizgiler. Oyun arayüzü (HUD)
+   dilinin en tanınır işareti; tıklamayı engellemez.
+   -------------------------------------------------------------------------- */
+.hud-kose {
+    position: fixed;
+    width: 26px;
+    height: 26px;
+    pointer-events: none;
+    z-index: 9995;
+    border-color: rgba(var(--aksan-rgb), 0.55);
+    border-style: solid;
+    border-width: 0;
+    animation: hudNefes 4.5s ease-in-out infinite;
+}
+.hud-kose.sol-ust { top: 12px;    left: 12px;  border-top-width: 2px;    border-left-width: 2px; }
+.hud-kose.sag-ust { top: 12px;    right: 12px; border-top-width: 2px;    border-right-width: 2px; }
+.hud-kose.sol-alt { bottom: 12px; left: 12px;  border-bottom-width: 2px; border-left-width: 2px; }
+.hud-kose.sag-alt { bottom: 12px; right: 12px; border-bottom-width: 2px; border-right-width: 2px; }
+
+@keyframes hudNefes {
+    0%, 100% { opacity: 0.35; }
+    50%      { opacity: 0.85; }
+}
+
+@media (max-width: 900px) {
+    /* Mobilde köşeler daralır; alt bar ve güvenli alanla çakışmasın */
+    .hud-kose { width: 16px; height: 16px; }
+    .hud-kose.sol-ust, .hud-kose.sag-ust { top: 8px; }
+    .hud-kose.sol-alt, .hud-kose.sag-alt { bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* --------------------------------------------------------------------------
+   2) FILM GRENI + VIGNETTE
+   Sayfanin en uzerinde, tiklamayi engellemeyen ince bir katman.
+   -------------------------------------------------------------------------- */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;      /* tiklamayi engelleme */
+    /* gren yogunlugu asagida */
+    z-index: 9998;
+    opacity: 0.055;      /* 0.035 -> 0.055: daha belirgin film greni */
+    /* SVG gurultu dokusu: dosya gerektirmez, tarayici uretir */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grenKaymasi 0.6s steps(3) infinite;
+}
+
+/* Grenin surekli hafif titremesi — film makinesi hissi */
+@keyframes grenKaymasi {
+    0%   { transform: translate(0, 0); }
+    33%  { transform: translate(-2px, 1px); }
+    66%  { transform: translate(1px, -2px); }
+    100% { transform: translate(0, 0); }
+}
+
+/* Vignette: kenarlari karartir, icerige odaklar */
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9997;
+    background: radial-gradient(ellipse at center,
+                rgba(0, 0, 0, 0) 45%,
+                rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* --------------------------------------------------------------------------
+   3) ARKA PLAN ISIK LEKELERI (projektor / spot isigi)
+   -------------------------------------------------------------------------- */
+.arka-plan-isik {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.arka-plan-isik span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px) saturate(1.4);
+    opacity: 0.34;          /* 0.16 -> 0.34 */
+    will-change: transform;
+}
+
+/* Sol ust mavi isik */
+.arka-plan-isik span:nth-child(1) {
+    width: 520px; height: 520px;
+    background: radial-gradient(circle, var(--aksan, #40a9ff), transparent 70%);
+    top: -160px; left: -120px;
+    animation: isikYuzer 18s ease-in-out infinite;
+}
+
+/* Sag alt turkuaz isik */
+.arka-plan-isik span:nth-child(2) {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, var(--aksan-2, #58d6ff), transparent 70%);
+    bottom: -220px; right: -160px;
+    animation: isikYuzer 22s ease-in-out infinite reverse;
+}
+
+/* Orta amber isik (daha soluk) */
+.arka-plan-isik span:nth-child(3) {
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, var(--aurora-3, #ffb454), transparent 70%);
+    top: 40%; left: 55%;
+    opacity: 0.08;
+    animation: isikYuzer 26s ease-in-out infinite;
+}
+
+@keyframes isikYuzer {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%      { transform: translate(60px, -40px) scale(1.12); }
+    66%      { transform: translate(-45px, 50px) scale(0.94); }
+}
+
+/* --------------------------------------------------------------------------
+   4) NEON BASLIK (site logosu)
+   -------------------------------------------------------------------------- */
+.site-logo {
+    position: relative;
+    /* Yanip sonen neon — renkler tema degiskeninden (efekt AYNI) */
+    animation: neonNefes 4s ease-in-out infinite;
+    text-shadow:
+        0 0 8px rgba(var(--aksan-rgb), 0.55),
+        0 0 22px rgba(var(--aksan-rgb), 0.35),
+        0 0 44px rgba(var(--aksan-rgb), 0.18);
+}
+
+@keyframes neonNefes {
+    /* ⚠️ "TIKLAMA" EFEKTI KALDIRILDI (11 Ekim 2026, kullanici istegi):
+       onceki surumde 50%'de `filter: brightness(0.72)` vardi ve en parlak
+       ana (48%) ulastiktan hemen sonra isik ANIDEN karartip geri aciliyordu
+       — "gercek tabela tekler" hissi icin konmustu ama kullanici bunu bir
+       KUSUR olarak gordu ("en parlak haline geldikten sonra karariyor").
+       Artik nefes DURUST: yalnizca yumusakca parlayip sonuyor, ani dusus YOK. */
+    0%, 100% {
+        text-shadow:
+            0 0 8px rgba(var(--aksan-rgb), 0.55),
+            0 0 22px rgba(var(--aksan-rgb), 0.35),
+            0 0 44px rgba(var(--aksan-rgb), 0.18);
+        filter: brightness(1);
+    }
+    50% {
+        text-shadow:
+            0 0 14px rgba(var(--aksan2-rgb), 0.85),
+            0 0 34px rgba(var(--aksan2-rgb), 0.5),
+            0 0 70px rgba(var(--aksan2-rgb), 0.3);
+        filter: brightness(1.22);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   5) LED ISIK CIZGISI — basliklarin altinda kayan isik
+   -------------------------------------------------------------------------- */
+.section-title {
+    position: relative;
+    overflow: hidden;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    left: -100%;
+    bottom: -2px;
+    width: 60%;
+    height: 2px;
+    background: linear-gradient(90deg,
+                transparent,
+                var(--neon-turkuaz),
+                var(--neon-mavi),
+                transparent);
+    animation: ledKaymasi 3.2s linear infinite;
+}
+
+@keyframes ledKaymasi {
+    0%   { left: -60%; }
+    100% { left: 110%; }
+}
+
+/* Sayfa basliklari (h1) icin de hafif neon */
+h1 {
+    text-shadow: 0 0 18px rgba(var(--aksan-rgb), 0.22);
+}
+
+/* --------------------------------------------------------------------------
+   6) AFIS CERCEVELERI — isikli cerceve, kose isiklari, derinlik
+   -------------------------------------------------------------------------- */
+
+/* Afis alanina ic golge: afisi cerceveye oturtur */
+.movie-poster.isikli-cerceve {
+    position: relative;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+    transition: box-shadow 0.45s ease;
+}
+
+/* Alt kenarda ince isik cizgisi — raf/led hissi */
+.movie-poster.isikli-cerceve::after {
+    content: '';
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg,
+                transparent,
+                rgba(var(--aksan2-rgb), 0.65),
+                transparent);
+    opacity: 0.5;
+    transition: opacity 0.4s ease, left 0.4s ease, right 0.4s ease;
+}
+
+.movie-card:hover .movie-poster.isikli-cerceve::after {
+    opacity: 1;
+    left: 0;
+    right: 0;
+    box-shadow: 0 0 14px rgba(var(--aksan2-rgb), 0.7);
+}
+
+/* Kart hover'da afis alani hafifce aydinlansin */
+.movie-card:hover .movie-poster.isikli-cerceve {
+    box-shadow: inset 0 0 0 1px rgba(var(--aksan2-rgb), 0.32),
+                inset 0 0 46px rgba(var(--aksan-rgb), 0.14);
+}
+
+/* --------------------------------------------------------------------------
+   6b) KOSE ISIKLARI — afis cercevesinin dort kosesinde kisa cizgiler
+   -------------------------------------------------------------------------- */
+.movie-card .movie-poster.isikli-cerceve::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    /* Dort kose: her biri iki kenardan olusan L sekli */
+    background:
+        linear-gradient(var(--neon-turkuaz), var(--neon-turkuaz)) left top / 14px 1px no-repeat,
+        linear-gradient(var(--neon-turkuaz), var(--neon-turkuaz)) left top / 1px 14px no-repeat,
+        linear-gradient(var(--neon-turkuaz), var(--neon-turkuaz)) right top / 14px 1px no-repeat,
+        linear-gradient(var(--neon-turkuaz), var(--neon-turkuaz)) right top / 1px 14px no-repeat,
+        linear-gradient(var(--neon-turkuaz), var(--neon-turkuaz)) left bottom / 14px 1px no-repeat,
+        linear-gradient(var(--neon-turkuaz), var(--neon-turkuaz)) left bottom / 1px 14px no-repeat,
+        linear-gradient(var(--neon-turkuaz), var(--neon-turkuaz)) right bottom / 14px 1px no-repeat,
+        linear-gradient(var(--neon-turkuaz), var(--neon-turkuaz)) right bottom / 1px 14px no-repeat;
+}
+
+.movie-card:hover .movie-poster.isikli-cerceve::before {
+    opacity: 0.85;
+}
+
+/* --------------------------------------------------------------------------
+   6c) FILM KARTLARI — isik izi, parlama, yukselme
+   -------------------------------------------------------------------------- */
+.movie-card {
+    position: relative;
+    background-color: #161b22;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.35s ease,
+                border-color 0.35s ease;
+}
+
+/* Kartin etrafinda donen isik cizgisi */
+.movie-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 8px;
+    padding: 1px;
+    background: linear-gradient(135deg,
+                transparent 30%,
+                var(--neon-mavi),
+                transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box,
+                  linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+}
+
+.movie-card:hover::before {
+    opacity: 1;
+    animation: kartIsikDonusu 2.5s linear infinite;
+}
+
+@keyframes kartIsikDonusu {
+    0%   { background: linear-gradient(0deg,   transparent 30%, var(--neon-mavi),    transparent 70%); }
+    25%  { background: linear-gradient(90deg,  transparent 30%, var(--neon-turkuaz), transparent 70%); }
+    50%  { background: linear-gradient(180deg, transparent 30%, var(--neon-mavi),    transparent 70%); }
+    75%  { background: linear-gradient(270deg, transparent 30%, var(--neon-turkuaz), transparent 70%); }
+    100% { background: linear-gradient(360deg, transparent 30%, var(--neon-mavi),    transparent 70%); }
+}
+
+.movie-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 44px rgba(var(--aksan2-rgb), 0.42),
+                0 0 26px rgba(var(--aksan-rgb), 0.22),
+                0 0 0 1px rgba(var(--aksan-rgb), 0.25);
+    border-color: var(--neon-mavi);
+}
+
+/* Afis hafifce buyusun ve parlasin */
+.movie-card .movie-poster img {
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), filter 0.5s ease;
+}
+
+.movie-card:hover .movie-poster img {
+    transform: scale(1.05);
+    filter: brightness(1.1) contrast(1.05);
+}
+
+/* Baslik hover'da parlasin */
+.movie-card:hover .movie-title {
+    color: var(--neon-turkuaz);
+    text-shadow: 0 0 12px rgba(var(--aksan2-rgb), 0.5);
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+/* --------------------------------------------------------------------------
+   7) KAYDIRINCA BELIRME — DEVRE DISI
+   Kullanici istegi: afisler kaydirdikca belirmesin, sayfa acilir acilmaz
+   hepsi gorunsun. Bu blogun yerini asagidaki "7b" bolumu aldi.
+   -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+   8) ETIKETLER (#Klostrofobi vb.) — hafif neon
+   -------------------------------------------------------------------------- */
+.tag:hover {
+    box-shadow: 0 4px 16px rgba(var(--aksan-rgb), 0.3),
+                0 0 0 1px rgba(var(--aksan-rgb), 0.4) !important;
+    text-shadow: 0 0 8px rgba(var(--aksan-rgb), 0.6);
+}
+
+/* --------------------------------------------------------------------------
+   9) OYUNCU / YONETMEN AVATARLARI — isik halkasi
+   -------------------------------------------------------------------------- */
+.actor-card:hover .actor-avatar-wrapper,
+.director-card:hover .director-img-wrapper {
+    transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.actor-card:hover .actor-avatar-wrapper {
+    border-color: var(--neon-turkuaz);
+    box-shadow: 0 0 0 3px rgba(var(--aksan2-rgb), 0.16),
+                0 0 22px rgba(var(--aksan2-rgb), 0.35);
+}
+
+.director-card:hover .director-img-wrapper {
+    box-shadow: inset 0 0 40px rgba(var(--aksan-rgb), 0.18);
+}
+
+/* --------------------------------------------------------------------------
+   10) ARAMA KUTUSU — odaklaninca neon
+   -------------------------------------------------------------------------- */
+input[type="text"], input[type="search"], #ana-arama, #movieSearch,
+#actorSearch, #directorSearch {
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+input[type="text"]:focus, input[type="search"]:focus,
+#ana-arama:focus, #movieSearch:focus,
+#actorSearch:focus, #directorSearch:focus {
+    border-color: var(--neon-turkuaz) !important;
+    box-shadow: 0 0 0 3px rgba(var(--aksan2-rgb), 0.22),
+                0 0 34px rgba(var(--aksan2-rgb), 0.42) !important;
+    outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   11) SIDEBAR KUTULARI — ince isik kenari
+   -------------------------------------------------------------------------- */
+.sidebar-box {
+    position: relative;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.sidebar-box:hover {
+    border-color: rgba(var(--aksan2-rgb), 0.65);
+    box-shadow: 0 0 34px rgba(var(--aksan2-rgb), 0.26),
+                inset 0 0 22px rgba(var(--aksan2-rgb), 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   12) SAYFA GECISI — yumusak giris
+   -------------------------------------------------------------------------- */
+body {
+    animation: sayfaGirisi 0.55s ease-out;
+}
+
+@keyframes sayfaGirisi {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* ==========================================================================
+   INTERAKTIF EFEKTLER
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   15) IMLEC — HAREKET YONUNE UZANAN ISIK SERIDI
+   --------------------------------------------------------------------------
+   TASARIM GECMISI (kullanici geri bildirimiyle):
+     1) 560px'lik tek radyal daire -> "cok yapay duruyor, cember olmasini
+        sevmedim"
+     2) ic ice 3 renk halkasi      -> "cember fikri hosuma gitmiyor,
+        cizgisel bir sey olsa"
+     3) BU SURUM: daire/halka YOK. Fare uzerinde duran, HAREKET YONUNE
+        donen ve hizina gore UZAYAN ince isik seritleri.
+
+   Yapi: uc adet hap bicimli (border-radius: 999px) serit. Seritler
+   JS'te rotate + scaleX ile konumlanir:
+     - rotate(...)      -> hareket yonu
+     - translateX(-u)   -> serit farenin GERISINE dogru uzansin
+     - scaleX(u)        -> hiza bagli uzunluk
+   Dururken kisa bir cizgi gibi durur; hizli harekette yone dogru uzayan
+   bir huzmeye donusur.
+
+   z-index NOTU: 0 OLMALI, -1 DEGIL. Arka plan katmanlari -3/-2/-1
+   kullanir; -1 verseydik serit arka plan dokusunun altinda kalir ve
+   html arka plan rengi onu kapatirdi (bkz. 1b bolumundeki ayni tuzak).
+   -------------------------------------------------------------------------- */
+.imlec-kap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Seritlerin ORTAK govdesi.
+   DIKKAT — transform-origin: left center.
+   JS `rotate` + `scaleX` uygular. Donusumun sol kenardan yapilmasi
+   gerekir; merkezden yapilirsa serit uzarken iki yone birden buyur ve
+   farenin altindan kayar.
+
+   SPESIFIKLIK NOTU: burada height/tipografi verilmez. Once `height: 2px`
+   yazilmisti ve `.imlec-kap > i` (0-1-1) secicisi `.cizgi-1` (0-1-0)
+   secicisinden daha agir bastigi icin UC SERIDIN DE kalinligi ayni
+   cikiyordu; katman farki kayboluyordu. Artik olcu her katmanda ayri
+   verilir ve secici `.imlec-kap > i.cizgi-N` (0-2-1) yazilir. */
+.imlec-kap > i {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 1px;                 /* gercek uzunluk scaleX ile verilir */
+    border-radius: 999px;       /* uclari yuvarlak: hap bicimi */
+    transform-origin: left center;
+    pointer-events: none;
+    will-change: transform;
+}
+
+/* --- Serit 1: en uzun ve en soluk — dis hale ----------------------------- */
+/* 3px: hale katmani oldugu icin en kalin ama en soluk. Uc katman ust uste
+   binince yumusak bir gecis olusur, tek "cizilmis cizgi" gibi durmaz. */
+.imlec-kap > i.cizgi-1 {
+    height: 3px;
+    margin-top: -1.5px;
+    background: linear-gradient(90deg,
+                rgba(var(--aksan2-rgb), 0.00) 0%,
+                rgba(var(--aksan2-rgb), 0.30) 55%,
+                rgba(var(--aksan2-rgb), 0.55) 100%);
+    filter: blur(2.4px) saturate(1.3);
+}
+
+/* --- Serit 2: orta katman — mor ----------------------------------------- */
+.imlec-kap > i.cizgi-2 {
+    height: 2px;
+    margin-top: -1px;
+    background: linear-gradient(90deg,
+                rgba(var(--aksan-rgb), 0.00) 0%,
+                rgba(var(--aksan-rgb), 0.40) 55%,
+                rgba(190, 150, 255, 0.70) 100%);
+    filter: blur(1.4px) saturate(1.3);
+}
+
+/* --- Serit 3: en kisa ve en parlak — cekirdek --------------------------- */
+/* Uc katmanin en parlagi ve en kisasi; hiz cizgisinin "keskin ucu" budur.
+   Boylece serit ucuna dogru parlayip geriye dogru soner. */
+.imlec-kap > i.cizgi-3 {
+    height: 1.5px;
+    margin-top: -0.75px;
+    background: linear-gradient(90deg,
+                rgba(120, 235, 255, 0.00) 0%,
+                rgba(120, 235, 255, 0.55) 60%,
+                rgba(235, 250, 255, 0.95) 100%);
+    filter: blur(0.6px) saturate(1.2);
+}
+
+/* Hareket azaltma tercihi: seritler daha sakin dursun.
+   (JS zaten bu tercihte imlec katmanini hic kurmaz; bu kural, tercih
+   sayfa acildiktan SONRA degistirilirse devreye girer.) */
+@media (prefers-reduced-motion: reduce) {
+    .imlec-kap { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   15b) IMLEC EFEKTI — DEVRE DISI
+   --------------------------------------------------------------------------
+   15 Eylul 2026: kullanici "bu efekti tamamen kaldiralim, daha sonra tekrar
+   uzerinde dururuz" dedi. Kod silinmedi, KAPATILDI.
+
+   Acmak icin: oyun-efekt.js icindeki IMLEC_EFEKTI_ACIK = true yap ve
+   asagidaki kurali sil. (JS anahtari tek basina yeterlidir; bu kural
+   yalnizca guvenlik agi — JS bir sekilde atlanirsa serit yine gorunmez.)
+
+   NOT: yalnizca imlec katmani kapatilir. Arka plan efektleri (aurora,
+   isik lekeleri, parcaciklar, tarama cizgisi...) calismaya devam eder.
+   -------------------------------------------------------------------------- */
+.imlec-kap {
+    display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   16) TIKLAMA DALGASI — tiklayinca yayilan halka
+   -------------------------------------------------------------------------- */
+.tiklama-dalgasi {
+    position: fixed;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-radius: 50%;
+    border: 3px solid rgba(140, 240, 255, 0.95);
+    pointer-events: none;
+    z-index: 9999;
+    box-shadow: 0 0 22px rgba(var(--aksan2-rgb), 0.9),
+                0 0 44px rgba(var(--aksan-rgb), 0.5),
+                inset 0 0 14px rgba(var(--aksan2-rgb), 0.55);
+    animation: dalgaYayil 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dalgaYayil {
+    0% {
+        transform: scale(0.4);
+        opacity: 1;
+        border-width: 3px;
+    }
+    100% {
+        transform: scale(11);
+        opacity: 0;
+        border-width: 1px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   17) KART 3D EGIMI + IMLEC ISIK LEKESI
+   JS kartin --fare-x / --fare-y degiskenlerini gunceller.
+   -------------------------------------------------------------------------- */
+.movie-card,
+.actor-card,
+.director-card {
+    transform-style: preserve-3d;
+    will-change: transform;
+    /* Golge/kenarlik yumusak gecsin ama transform ANINDA olsun;
+       aksi halde fare takibi gecikmeli ve hantal hisseder. */
+    transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+/* Kartin yuzeyinde imleci takip eden isik lekesi */
+.movie-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(circle at var(--fare-x, 50%) var(--fare-y, 50%),
+                rgba(120, 235, 255, 0.34),
+                rgba(var(--aksan-rgb), 0.16) 38%,
+                transparent 62%);
+    z-index: 2;
+}
+
+.movie-card:hover::after {
+    opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   18) NAV / LİNK EFEKTLERI — alt cizgi kaymasi
+   -------------------------------------------------------------------------- */
+.back-nav a,
+.back-btn {
+    position: relative;
+    transition: color 0.3s ease, letter-spacing 0.3s ease;
+}
+
+.back-nav a:hover,
+.back-btn:hover {
+    letter-spacing: 0.6px;
+    text-shadow: 0 0 12px rgba(var(--aksan2-rgb), 0.6);
+}
+
+/* --------------------------------------------------------------------------
+   13) ERISILEBILIRLIK — hareket azaltma tercihi
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    body::before,
+    .arka-plan-isik span,
+    .parcacik-kap i,
+    .arka-plan-doku,
+    .aurora span,
+    .isik-huzmesi span,
+    .film-seridi,
+    .tarama-cizgisi,
+    .site-logo,
+    .section-title::after,
+    .movie-card:hover::before {
+        animation: none !important;
+    }
+    /* Hareketli ve dikkat dagitan katmanlari tamamen kaldir */
+    .parcacik-kap,
+    .tarama-cizgisi,
+    .film-seridi,
+    .isik-huzmesi,
+    .imlec-kap { display: none; }
+    .aurora { opacity: 0.3; }
+    body { animation: none; }
+    /* Fare takibi kapali: kart egimi ve logo hareketi devre disi */
+    .movie-card, .actor-card, .director-card { transform: none !important; }
+}
+
+/* --------------------------------------------------------------------------
+   14) MOBIL — KALDIRILDI (16 Eylul 2026)
+
+   BURADA NE VARDI: Mobilde susleme katmanlarini SOLUKLASTIRAN ve bazi
+   ekranlarda tamamen kapatan kurallar:
+     .aurora            : opacity 1    -> 0.5
+     .arka-plan-isik span: opacity 0.34 -> 0.12
+     .isik-huzmesi      : opacity 0.85 -> 0.55
+     .film-seridi       : display: none
+     .tarama-cizgisi    : opacity 1    -> 0.5
+     480px alti         : .parcacik-kap ve .isik-huzmesi TAMAMEN kapali
+
+   NEDEN KALDIRILDI: Kullanici "arka plan efektleri gelmemis, masaustunde
+   oldugu gibi olsun" dedi. Bu kurallar mobil.css'teki duzeltmelerin USTUNE
+   biniyordu; sonuc efektler kuruluyor ama neredeyse gorunmez oluyordu
+   (ozellikle .arka-plan-isik 0.12 ile pratikte yoktu). 412px genisligindeki
+   telefonlar 480px bloguna girdigi icin .isik-huzmesi HIC gorunmuyordu.
+
+   Artik mobil, masaustuyle AYNI gorunurluk degerlerini kullanir.
+   Animasyonlarin durdurulmasi ve blur'un yariya inmesi mobil.css'te
+   yapilir (bkz. o dosyadaki "SUSLEME KATMANLARI" blogu) — gorunurluk
+   degerlerine orada da DOKUNULMAZ.
+   -------------------------------------------------------------------------- */

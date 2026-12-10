@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GameLaby | Sanatçı Profil Arşivi</title>
+    <meta name="description" content="Oyun sanatçılarının profilleri, katalogleri ve oynanış analizleri.">
+    <link rel="canonical" href="https://gamelaby.onrender.com/profil.html">
+    <style>
+        body {
+            background-color: #0c1116;
+            color: #f0f3f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px 40px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: var(--aksan);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .back-btn:hover { color: var(--aksan); }
+
+        /* ── Profil Başlığı ───────────────────────────────────── */
+        .profile-header {
+            text-align: center;
+            border-bottom: 2px solid #21262d;
+            padding-bottom: 30px;
+            margin-bottom: 40px;
+        }
+
+        .profile-title {
+            font-size: 2.5rem;
+            color: var(--aksan);
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .profile-subtitle {
+            color: #8b949e;
+            font-style: italic;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* ── Film Sayacı ──────────────────────────────────────── */
+        .film-count-badge {
+            display: inline-block;
+            margin-top: 12px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: var(--aksan);
+            font-size: 0.82rem;
+            font-weight: bold;
+            padding: 4px 14px;
+            border-radius: 20px;
+        }
+
+        /* ── Film Kartları Izgarası ───────────────────────────── */
+        .movie-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .movie-card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            width: 210px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            flex-shrink: 0;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(64, 169, 255, 0.2);
+            border-color: var(--aksan);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 295px;
+            background-color: #21262d;
+            overflow: hidden;
+        }
+
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .movie-card:hover .movie-poster img {
+            transform: scale(1.04);
+        }
+
+        .movie-info { padding: 14px; }
+
+        .movie-title {
+            margin: 0 0 6px 0;
+            font-size: 1rem;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .movie-meta {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .movie-year {
+            color: #8b949e;
+            font-size: 0.8rem;
+        }
+
+        .movie-imdb {
+            background: #f5c518;
+            color: #000;
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 1px 6px;
+            border-radius: 3px;
+        }
+
+        /* ── Boş / Hata Durumu ────────────────────────────────── */
+        .empty-msg {
+            padding: 30px 20px;
+            color: #8b949e;
+            font-style: italic;
+            font-size: 1rem;
+        }
+    </style>
+
+    <!-- hesap katmani -->
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <link rel="stylesheet" href="oyun-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <!-- Mobil uyum katmani - en son yuklenmeli -->
+    <!-- Font onceden indirilir. NEDEN: olcum, tarayicinin fontu ancak
+         CSS parse edilip @font-face goruldukten SONRA istedigini gosterdi
+         (index.html: istek 179 ms de basliyor, 239 ms suruyor). preload ile
+         istek sayfa taramasiyla PARALEL baslar; font hazir olunca metin
+         takilmadan cizilir. crossorigin SART: font istekleri CORS modunda
+         yapilir, bu ozellik olmadan onbellekte IKINCI kez indirilir. -->
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <!-- Dolu (filled) SVG ikon seti: emoji yerine. Bkz. ikonlar.js basligi. -->
+    <link rel="stylesheet" href="ikonlar.css">
+    <!-- Yapay zeka rehberi (sag altta yuzen dugme + sohbet paneli) -->
+    <link rel="stylesheet" href="dehliz-robot.css">
+<script src="oy-bicim.js"></script>
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <a href="javascript:history.back()" class="back-btn">← Geri Dön</a>
+
+        <div class="profile-header">
+            <h1 class="profile-title" id="sanatciAdi">YÜKLENİYOR...</h1>
+            <p class="profile-subtitle">GameLaby arşivindeki oyunlar otomatik listeleniyor</p>
+            <span class="film-count-badge" id="filmSayaci"></span>
+        </div>
+
+        <div class="movie-grid" id="movieGrid">
+            <p class="empty-msg">Yükleniyor...</p>
+        </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         DÜZELTME: localStorage kaldırıldı, veriler.js eklendi.
+
+         ESKİ SORUN:
+         Kod localStorage.getItem('cinemaze_db') ile veri okumaya
+         çalışıyordu. Bu alan hiçbir zaman doldurulmadığı için
+         her zaman "Veritabanı hafızası boş" hatası veriyordu.
+         Oyuncu ve geliştirici profilleri boş görünüyordu.
+
+         YENİ ÇÖZÜM:
+         veriler.js doğrudan yüklenir → FILM_KUTUPHANESI kullanılır.
+    ═══════════════════════════════════════════════════════════ -->
+    <script src="veriler-liste.js" defer></script>
+    <script src="kartlar.js" defer></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+        const params      = new URLSearchParams(window.location.search);
+        const sanatciIsmi = params.get('isim');
+        const grid        = document.getElementById("movieGrid");
+        const baslik      = document.getElementById("sanatciAdi");
+        const sayac       = document.getElementById("filmSayaci");
+
+        if (!sanatciIsmi) {
+            baslik.innerText = "SANATÇI BULUNAMADI";
+            grid.innerHTML   = `<p class="empty-msg">URL'de sanatçı ismi belirtilmedi.</p>`;
+            return;
+        }
+
+        baslik.innerText  = sanatciIsmi.toUpperCase();
+        const aranan      = sanatciIsmi.toLowerCase().trim();
+
+        // ── FILM_KUTUPHANESI'nde sanatçıyı ara ─────────────────────
+        // Hem yonetmen_adi hem oyuncular alanında arar.
+        // Oyuncular string: "Willem Dafoe, Robert Pattinson"
+        const eslesenFilmler = FILM_KUTUPHANESI.filter(film => {
+            const yonetmenEsles = film.yonetmen_adi &&
+                film.yonetmen_adi.toLowerCase().includes(aranan);
+
+            const oyuncuEsles = film.oyuncular &&
+                film.oyuncular.toLowerCase().includes(aranan);
+
+            return yonetmenEsles || oyuncuEsles;
+        });
+
+        // ── Sayaç ───────────────────────────────────────────────────
+        if (eslesenFilmler.length > 0) {
+            sayac.innerText = `${eslesenFilmler.length} film bulundu`;
+        } else {
+            sayac.style.display = 'none';
+        }
+
+        // ── Kartlari ciz ────────────────────────────────────────────
+        // Kart uretimi artik kartlar.js'te: afis yedek zinciri ve
+        // "listeye ekle" butonu ortak yerden gelir.
+        if (eslesenFilmler.length > 0) {
+            grid.innerHTML = eslesenFilmler.map(function (film) {
+                return CMKart.html(
+                    { id: film.id, ad: film.ad, afis: film.afis || '', yil: film.yil },
+                    {
+                        gorselSinif: 'movie-poster',
+                        etiketler: false,   // bu sayfada tema etiketi yok
+                        // ⚠️ YIL + Metacritic ROZETİ KALDIRILDI (24 Ekim 2026 —
+                        // kullanıcı: "oyuncular and geliştiriciler film posters
+                        // have imdb and vote and year info still, delete all
+                        // of that just poster and the film name").
+                        // ÖNCEKİ: başlığın altında "1990  [Metacritic 8.2 · 27,5B oy]"
+                        // satırı. Bu sayfa bir KİŞİ oyun kataloğu; kart yalnız
+                        // kapak + ad taşır. Künye oyun-detay.html'de duruyor.
+                        icerikHtml:
+                            '<div class="movie-info">' +
+                                '<h3 class="movie-title">' + CMKart.kacis(film.ad) + '</h3>' +
+                            '</div>',
+                    }
+                );
+            }).join('');
+
+            CMKart.bagla(grid);
+        } else {
+            grid.innerHTML = `
+                <p class="empty-msg">
+                    "${sanatciIsmi}" için arşivde kayıtlı bir film bulunamadı.
+                </p>`;
+        }
+    });
+    </script>
+
+    <!-- Arka plan suslemeleri. ONCEDEN bu etiket kosullu bir yukleyiciydi:
+         yalnizca min-width:901px ekranlarda yukleniyordu, cunku dosya mobilde
+         hicbir is yapmiyordu. Artik mobilde de efektler ACIK (kullanici istegi),
+         bu yuzden kosullu yukleme kaldirildi. -->
+    <script src="oyun-efekt.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script src="basa-don.js" defer></script>
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

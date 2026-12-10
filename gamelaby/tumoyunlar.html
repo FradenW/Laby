@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tüm Oyunlar | GameLaby Kütüphanesi</title>
+    <meta name="description" content="GameLaby kütüphanesindeki tüm film analizleri. Oyunları temalarına, geliştiricilerine ve oyuntografik özelliklerine göre inceleyin.">
+    <link rel="canonical" href="https://gamelaby.onrender.com/tumoyunlar.html">
+    <!-- JSON-LD: bu sayfa bir FİLM KOLEKSİYONU (arama motoru bunu bilsin) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "Tüm Oyunlar — Oyun Kütüphanesi",
+      "url": "https://gamelaby.onrender.com/tumoyunlar.html",
+      "inLanguage": "tr-TR",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "GameLaby",
+        "url": "https://gamelaby.onrender.com/"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Oyun oyunları ve analizleri"
+      }
+    }
+    </script>
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <link rel="stylesheet" href="index.css">
+    
+    <style>
+        body {
+            background-color: #0c1116;
+            color: #f0f3f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .back-nav {
+            margin-bottom: 30px;
+        }
+
+        .back-nav a {
+            color: var(--aksan);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .back-nav a:hover {
+            color: var(--aksan);
+        }
+
+        .page-header h1 {
+            color: #ffffff;
+            font-size: 2.2rem;
+            margin: 0 0 10px 0;
+        }
+
+        .page-header p {
+            color: #8b949e;
+            margin: 0;
+            font-style: italic;
+        }
+
+        .page-search-container {
+            margin-top: 25px;
+        }
+
+        .page-search-container input {
+            width: 100%;
+            max-width: 400px;
+            padding: 11px 16px;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 20px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .page-search-container input:focus {
+            border-color: var(--aksan);
+        }
+
+        .movie-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .movie-card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            width: 220px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(64, 169, 255, 0.2);
+            border-color: var(--aksan);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 300px;
+            background-color: #21262d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            /* contain: afisin TAMAMI gorunur, kirpilmaz.
+               cover kullanilirsa afis kirpilir ve film adi gorunmez. */
+            object-fit: contain;
+        }
+
+        .movie-info {
+            padding: 15px;
+        }
+
+        .movie-title {
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+        }
+
+        .tag {
+            background-color: #21262d;
+            color: #c9d1d9;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .tag:hover {
+            background-color: var(--aksan);
+            color: #ffffff;
+        }
+    </style>
+
+    <!-- hesap katmani -->
+    <link rel="stylesheet" href="oyun-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <!-- Mobil uyum katmani - en son yuklenmeli -->
+    <!-- Font onceden indirilir. NEDEN: olcum, tarayicinin fontu ancak
+         CSS parse edilip @font-face goruldukten SONRA istedigini gosterdi
+         (index.html: istek 179 ms de basliyor, 239 ms suruyor). preload ile
+         istek sayfa taramasiyla PARALEL baslar; font hazir olunca metin
+         takilmadan cizilir. crossorigin SART: font istekleri CORS modunda
+         yapilir, bu ozellik olmadan onbellekte IKINCI kez indirilir. -->
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <!-- Dolu (filled) SVG ikon seti: emoji yerine. Bkz. ikonlar.js basligi. -->
+    <link rel="stylesheet" href="ikonlar.css">
+    <!-- Yapay zeka rehberi (sag altta yuzen dugme + sohbet paneli) -->
+    <link rel="stylesheet" href="dehliz-robot.css">
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="back-nav">
+            <a href="index.html">← GameLaby ANA SAYFA</a>
+        </div>
+
+        <div class="page-header">
+            <h1><span class="cm-ikonli"><span data-ikon="kitaplik"></span>Tüm Oynanış Oyunlar</span></h1>
+            <p>Zaman, mekan ve rüyaların birbirine karıştığı tüm yapıtların tam arşivi.</p>
+        </div>
+
+        <div class="page-search-container">
+            <input type="text" id="movieSearch" placeholder="Oyun adı ara...">
+        </div>
+
+        <div class="movie-grid" id="movieGrid"></div>
+
+        <!-- SONSUZ KAYDIRMA GOZCUSU — grid'in KARDESI olmali (grid ICINE
+             konursa grid-column: 1/-1 duzeniyle cakisir). Buraya gelince
+             sonraki parti DOM'a eklenir. -->
+        <div id="kaydirma-nobeti" aria-hidden="true" style="height:1px"></div>
+
+    </div>
+
+    <!-- VERİ KAYNAĞI (17 Ekim 2026 — sayfa hızı): bu sayfa oyundan YALNIZCA
+         id, ad, yil, afis, temalar okuyor (bkz. `moviesData` tanımı).
+         `veriler-vitrin.js` (294 KB br) tam bunları taşır; `veriler-liste.js`
+         ise 695 KB. Ayrıca `FILM_KUTUPHANESI` adı YOK — bu yüzden aşağıdaki
+         `moviesData` önce VITRIN_FILMLERI'ni okur, yoksa listeye düşer.
+         Üretici: node _liste_uret.js -->
+    <script src="veriler-vitrin.js"></script>
+    <script src="kartlar.js"></script>
+    <script src="afis-kuyruk.js"></script>
+
+    <script>
+    // Dinamik olarak veriler.js içindeki FILM_KUTUPHANESI'ni çekiyoruz
+    // Eğer FILM_KUTUPHANESI yoksa boş array ata
+    // ⚠️ `VITRIN_FILMLERI` öncelikli (veriler-vitrin.js — bu sayfanın
+    // ihtiyacı olan 5 alanı taşır). `FILM_KUTUPHANESI` yedek (eski sürüm).
+    const rawMovies = (typeof VITRIN_FILMLERI !== 'undefined') ? VITRIN_FILMLERI
+        : (typeof FILM_KUTUPHANESI !== 'undefined' ? FILM_KUTUPHANESI : []);
+
+    const moviesData = rawMovies.map(f => ({
+        id: f.id,
+        name: f.ad,
+        nameTr: f.ad_tr || '',   // Türkçe ad — ARAMA için (görünümde `name`)
+        yil: f.yil,
+        img: f.afis,
+        tags: f.temalar || [],
+        imdb: f.imdb || null       // kart künyesi için (yıl · puan)
+    }));
+
+    const grid = document.getElementById('movieGrid');
+    const searchBox = document.getElementById('movieSearch');
+
+    // Otomatik slugify (tüm etiketlerin linklerini otomatik oluşturur)
+    function gitTureID(tamTurAdi) {
+        return tamTurAdi.replace('#', '').trim().toLowerCase().replace(/\s+/g, '-');
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  SIRALAMA BIR KEZ YAPILIR
+    //  ONCE: her renderMovies() cagrisinda (yani her tus vurusunda) 206 film
+    //  yeniden siralaniyordu. localeCompare('tr') pahali bir islem; arama
+    //  kutusuna yazarken her harfte 206 kez cagriliyordu.
+    // ══════════════════════════════════════════════════════════════════════
+    var siraliVeri = [].concat(moviesData).sort(function(a, b) {
+        return a.name.localeCompare(b.name, 'tr');
+    });
+
+    // Arama icin onceden kucuk harfe cevrilmis adlar (her tus vurusunda
+    // 206 kez toLowerCase cagirmamak icin). ORİJİNAL + TÜRKÇE ad birleşik
+    // ("esaretin bedeli" da "the shawshank redemption"ı bulur).
+    var aramaAdlari = siraliVeri.map(function(m) {
+        return ((m.name || '') + ' ' + (m.nameTr || '')).toLowerCase();
+    });
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  SONSUZ KAYDIRMA (parcali cizim)
+    //
+    //  SORUN (olculdu): 427 kart tek innerHTML ile basilinca sayfa gecisi
+    //  1,5-2 saniye suruyor ve DOM 3556 dugume cikiyordu; mobilde kaydirma
+    //  kare basina 445 ms (~2 FPS) idi.
+    //
+    //  COZUM: once kucuk bir parti bas, kullanici sona yaklasinca sonrakini
+    //  EKLE. Boylece ilk boyama hizlanir, DOM kademeli buyur.
+    //
+    //  Parti boyu: mobilde 42 kart (14 satir x 3 sutun, ~3 ekran icerik;
+    //  kullanici asla bosluk gormez), masaustunde 84.
+    // ══════════════════════════════════════════════════════════════════════
+    // Parti boyu: mobilde 42 kart (14 satir x 3 sutun — kullanici bosluk
+    // gormez), masaustunde 84 (kart daha kucuk, satir basina daha cok).
+    //
+    // NOT: `(pointer: coarse)` de kontrol edilir. Yalnizca genislik yetmiyor
+    // cunku katlanabilir/tablet cihazlarda isaretci dokunmatik olabilir;
+    // ikisinden biri yeterli. (meta viewport KULLANILMAZ: o etiket her
+    // sayfada var, cihazi ayirt etmez — olculdu.)
+    function mobilMi() {
+        return window.matchMedia('(max-width: 900px)').matches ||
+            window.matchMedia('(pointer: coarse)').matches;
+    }
+
+    var SAYFA_BOYU = mobilMi() ? 42 : 84;
+
+    var suAnkiListe = [];   // suzulmus (arama uygulanmis) film listesi
+    var suAnkiIndeks = 0;   // DOM'a basilmis son konum
+    var nobet = null;       // IntersectionObserver
+    var nobetKap = document.getElementById('kaydirma-nobeti');
+
+    // Yalnizca [baslangic, bitis) araligini HTML'e cevirir.
+    // Ayraclari da bu partinin ICINDE, DOGRU konumlara koyar — boylece
+    // CMKart.bagla(ayracsiz) ile O(n^2) yeniden yerlesimden kacinilir.
+    //
+    // Ayrac araligi SABIT DEGIL: grid'in o anki sutun sayisindan hesaplanir
+    // (3 sutun -> 15, 4 sutun -> 16). 16 sabitken 3 sutunda her bolum
+    // "5 satir + 1 tasan kart" birakiyordu; kullanici bunu "cok cirkin"
+    // diye bildirdi. Hesap CMKart.ayracGerekliMi() icinde, tek yerde.
+    function partiHtml(baslangic, bitis, ayracEkle) {
+        var parcalar = [];
+        for (var i = baslangic; i < bitis; i++) {
+            var movie = suAnkiListe[i];
+            // ⚠️ REKLAM KALDIRILDI (25 Ekim 2026, kullanıcı kararı: "az ve
+            // seçici"). Eski kural her 12 kartta bir reklam basıyordu; kapak
+            // ızgarasının ritmini bozuyordu. Artık listelerde/ızgaralarda
+            // reklam YOK: yalnızca ana sayfada 1 şerit (#reklam-ana) ve film
+            // sayfasında içerik içi 1 kutu (#reklam-film). Ayrıntı: reklam.js.
+            if (ayracEkle && CMKart.ayracGerekliMi(grid, i)) {
+                parcalar.push('<div class="cm-ayrac" aria-hidden="true"></div>');
+            }
+            parcalar.push(CMKart.html({
+                id: movie.id,
+                ad: movie.name,
+                afis: movie.img,
+                temalar: movie.tags || [],
+                yil: movie.yil,
+                // OYUN KIMLIGI: kart kunyesindeki puan icin gerekli
+                // ("1998 · ■ 96"). Gecirilmezse kunye yalnizca yil gosterir.
+                imdb: movie.imdb,
+            }));
+        }
+        return parcalar.join('');
+    }
+
+    // Sonraki partiyi SONA ekler. Sona eklemek sart: one eklenirse
+    // tarayicinin kaydirma konumu kayar (scroll anchoring).
+    function partiEkle() {
+        if (suAnkiIndeks >= suAnkiListe.length) { nobetiKapat(); return; }
+        var bitis = Math.min(suAnkiIndeks + SAYFA_BOYU, suAnkiListe.length);
+
+        var gecici = document.createElement('div');
+        gecici.innerHTML = partiHtml(suAnkiIndeks, bitis, true);
+
+        // innerHTML ile yazip cocuklari tasi: tek reflow, grid duzeni korunur
+        while (gecici.firstChild) grid.appendChild(gecici.firstChild);
+
+        suAnkiIndeks = bitis;
+        CMKart.bagla(grid, { tembel: true, ayracsiz: true });
+        if (suAnkiIndeks >= suAnkiListe.length) nobetiKapat();
+    }
+
+    function nobetiKapat() {
+        if (nobet) { nobet.disconnect(); nobet = null; }
+    }
+
+    function nobetiKur() {
+        nobetiKapat();
+        if (!nobetKap || !('IntersectionObserver' in window)) return;
+        nobet = new IntersectionObserver(function (girdiler) {
+            for (var i = 0; i < girdiler.length; i++) {
+                if (girdiler[i].isIntersecting) { partiEkle(); break; }
+            }
+        }, { rootMargin: '600px' });   // ekrana yaklasinca yukle (kartlar.js ile ayni deger)
+        nobet.observe(nobetKap);
+    }
+
+    // Listeyi bastan cizer (ilk yukleme ve her arama degisikligi).
+    function renderMovies(filterQuery) {
+        var filtre = (filterQuery || '').toLowerCase();
+
+        suAnkiListe = [];
+        for (var i = 0; i < siraliVeri.length; i++) {
+            if (filtre && aramaAdlari[i].indexOf(filtre) === -1) continue;
+            suAnkiListe.push(siraliVeri[i]);
+        }
+        suAnkiIndeks = 0;
+
+        // TUM HTML'i once olustur, SONRA grid'e ata (innerHTML+= bug'ini onler)
+        var ilk = Math.min(SAYFA_BOYU, suAnkiListe.length);
+        grid.innerHTML = partiHtml(0, ilk, true);
+        suAnkiIndeks = ilk;
+
+        // Resimleri TEMBEL yukle (lazy load).
+        // Neden: 200+ resim ayni anda Wikipedia'ya istek atarsa 429 (rate limit)
+        // alinir ve alfabetik siranin belirli bir noktasindan sonrasi bos kalir.
+        // Cozum: sadece ekrana yaklasan resimleri yukle, istekleri kuyruga al.
+        CMKart.bagla(grid, { tembel: true, ayracsiz: true });
+
+        if (suAnkiIndeks < suAnkiListe.length) nobetiKur();
+        else nobetiKapat();
+    }
+
+    // KALDIRILDI: Buradaki ikinci IntersectionObserver ve tembelYukle()
+    // artik kullanilmiyordu (olu kod). Tembel yukleme isini kartlar.js
+    // icindeki gozlemci yapiyor; burada rootMargin: '2500px' ile ikinci
+    // bir gozlemci tutmak, kaydirma sirasinda gereksiz yuk bindiriyordu.
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  ARAMA: her tus vurusunda degil, yazma durunca calisir (debounce)
+    //  ONCE: her harfte 206 kart yeniden uretilip innerHTML'e yaziliyordu.
+    //  Telefonda klavye acikken bu, yazmayi geciktiren bir takilmaya yol
+    //  aciyordu. 180ms bekleme, yazma deneyimini akici tutar.
+    // ══════════════════════════════════════════════════════════════════════
+    var aramaZamani = null;
+    searchBox.addEventListener('input', function(e) {
+        var deger = e.target.value;
+        if (aramaZamani) clearTimeout(aramaZamani);
+        aramaZamani = setTimeout(function() {
+            renderMovies(deger);
+        }, 180);
+    });
+
+    renderMovies();
+
+    // Yeni Oyunlar seridinde kesfedilip arsivlenen oyunlari "Tum Oyunlar"a kat:
+    // boylece 1-2 ay dolup seritten kalkan onemli oyunlar burada kalmaya devam eder.
+    if (typeof fetch === 'function' && location.protocol !== 'file:') {
+        fetch('/api/arsiv-oyunlar', { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (veri) {
+                var ekler = veri && Array.isArray(veri.oyunlar) ? veri.oyunlar : [];
+                if (!ekler.length) return;
+                var mevcutId = {}, mevcutAd = {};
+                moviesData.forEach(function (m) {
+                    mevcutId[m.id] = 1;
+                    mevcutAd[(m.name || '').toLowerCase().trim()] = 1;
+                });
+                var eklendi = false;
+                ekler.forEach(function (f) {
+                    if (!f || !f.id || !f.ad || !f.afis) return;
+                    var adKey = String(f.ad).toLowerCase().trim();
+                    if (mevcutId[f.id] || mevcutAd[adKey]) return;
+                    mevcutId[f.id] = 1;
+                    mevcutAd[adKey] = 1;
+                    moviesData.push({
+                        id: f.id,
+                        name: f.ad,
+                        nameTr: f.ad_tr || '',
+                        yil: f.yil || null,
+                        img: f.afis,
+                        tags: f.temalar || [],
+                        imdb: f.imdb || null
+                    });
+                    eklendi = true;
+                });
+                if (!eklendi) return;
+                siraliVeri = [].concat(moviesData).sort(function (a, b) {
+                    return a.name.localeCompare(b.name, 'tr');
+                });
+                aramaAdlari = siraliVeri.map(function (m) {
+                    return ((m.name || '') + ' ' + (m.nameTr || '')).toLowerCase();
+                });
+                renderMovies(searchBox ? searchBox.value : '');
+            })
+            .catch(function () {});
+    }
+
+    // ════════════════════════════════════════════════════════════════════
+    //  GERİ DÖNÜŞTE AYNI YERDE KAL (16 Ekim 2026 — kullanıcı hatası)
+    //
+    //  SORUN: oyuna tıkla → film detayı → geri gel → sayfa BAŞTAN
+    //  render edilir (yalnız ilk parti basılır) ve kaydırma 0'a düşer.
+    //  Kullanıcı: "B harfine gelmiştim, geri dönünce A harfinde/başta
+    //  uyanıyorum." Sayfa sonsuz kaydırmalı olduğu için kaybolan şey
+    //  yalnız kaydırma DEĞİL, ayrıca basılmış partilerdir (suAnkiIndeks=0).
+    //
+    //  ÇÖZÜM: pagehide'da {parti, kaydırma, arama} sessionStorage'a yazılır;
+    //  dönüşte önce liste KAYITLI PARTİYE kadar senkron yeniden basılır,
+    //  sonra kaydırma geri konur. Kart yükseklikleri aspect-ratio ile
+    //  rezerve edildiği için lazy görseller konumu oynatmaz.
+    // ════════════════════════════════════════════════════════════════════
+    var KAYIT_ANAHTAR = 'gamelaby_tumdehlizler_kayit';
+
+    // ⚠️ TARAYICININ KENDİ KAYDIRMA GERİ YÜKLEMESİ KAPATILIR (16 Ekim 2026).
+    // Mobil Chrome/Safari geri dönüşte kaydırmayı KENDİSİ geri koymaya
+    // çalışır (`history.scrollRestoration = 'auto'`). Sayfa sonsuz
+    // kaydırmalı olduğundan içerik henüz yeniden basılmamışken bunu dener;
+    // sayfa KISA olduğu için 0'a (veya en alta) düşürür. Bizim `geriYukle`
+    // ile İKİSİ AYNI ANDA yarışınca sonuç öngörülemez oluyordu. Kontrol
+    // bizde olsun: kapat, konumu yalnızca `geriYukle` koysun.
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+
+    // ⚠️ ASIL ÇÖZÜM: KONUM KAYDIRMA SIRASINDA SÜREKLİ KAYDEDİLİR (16 Ekim 2026).
+    //
+    // NEDEN DEĞİŞTİ: ÖNCEKİ sürüm konumu yalnızca sayfadan AYRILIRKEN
+    // (`pagehide` / `visibilitychange`) yazıyordu. MOBİLDE bunlar güvenilir
+    // DEĞİLDİR: link yeni sekmede/uygulamada açılınca, tarayıcı sekmeyi
+    // dondurunca ya da sayfa anında değişince olay hiç tetiklenmeyebilir —
+    // o zaman kayıt BOŞ kalır ve geri dönüşte konum geri konmaz (kullanıcı
+    // "B harfindeydim, A'da uyandım" der).
+    //
+    // YENİ: kullanıcı kaydırdıkça (150 ms debounce ile) konum sürekli
+    // yazılır. Böylece kullanıcı nerede durursa dursun, ayrılma anındaki
+    // kayıt ZATEN oradadır — hiçbir olaya bağımlı değildir. Ayrılma
+    // olayları da YEDEK olarak durur (daha taze veri için).
+    // ⚠️⚠️ ASIL ÇÖZÜM — `sessionStorage` YETMİYOR (16 Ekim 2026, ölçüldü).
+    //
+    // KANIT: Mobil "kenardan kaydırma geri" hareketini taklit eden YENİDEN
+    // YÜKLEME testinde derin konumda (3654 kart) sayfa BOŞ dönüyordu:
+    // `kart=0, indeks=undefined, scroll=0`. Sığ konumda (168 kart) ise
+    // çalışıyordu. Sebep: kenardan-kaydırma, mobil tarayıcıda gerçek bir
+    // geri sayılmaz; bazı tarayıcılar YENİ gezinme gibi ele alıp
+    // `sessionStorage`'ı TEMİZLER. Kayıt silinince `geriYukle()` boş döner
+    // ve kullanıcı listenin başında uyanır. (Gizli sekmede ilk açılış
+    // "yeni" olduğu için belirti görünmüyordu.)
+    //
+    // ÇÖZÜM: kayıt `localStorage`'a da yazılır (oturum silinse bile kalır).
+    // localStorage KALICI olduğu için zaman damgası (`t`) eklenir; 6 saatten
+    // eski kayıt yok sayılır — günler sonra siteyi açan biri eski listenin
+    // ortasında uyanmasın.
+    var KALICI_ANAHTAR = KAYIT_ANAHTAR + '_kalici';
+    var KAYIT_GECERLIK_MS = 6 * 60 * 60 * 1000;   // 6 saat
+
+    var kayitZamani = null;
+    function konumuKaydet() {
+        var veri = {
+            i: suAnkiIndeks,
+            y: window.scrollY || document.documentElement.scrollTop || 0,
+            q: searchBox.value || '',
+            t: Date.now()
+        };
+        var metin = JSON.stringify(veri);
+        try { sessionStorage.setItem(KAYIT_ANAHTAR, metin); } catch (e) {}
+        try { localStorage.setItem(KALICI_ANAHTAR, metin); } catch (e) {}
+    }
+    function gecikmeliKaydet() {
+        if (kayitZamani) clearTimeout(kayitZamani);
+        kayitZamani = setTimeout(konumuKaydet, 150);
+    }
+    window.addEventListener('scroll', gecikmeliKaydet, { passive: true });
+    window.addEventListener('pagehide', konumuKaydet);
+    // ⚠️ `beforeunload` KALDIRILDI (16 Ekim 2026). Kaydı tetikleyen bir
+    // `beforeunload` dinleyicisi olmasının KENDİSİ Chrome'un bfcache'ini
+    // DEVRE DIŞI BIRAKIR ("back/forward cache" engelleyici). bfcache
+    // sayesinde geri dönüş ANINDA olur ve sayfa (kaydırma dahil) BİREBİR
+    // korunur — bu, tüm JS tabanlı geri yüklemeden daha güvenilirdir,
+    // özellikle mobilde. Kayıt zaten `scroll` (sürekli) + `pagehide` ile
+    // yapılıyor; beforeunload'a gerek yok.
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') gecikmeliKaydet();
+    });
+
+    // Kaydırmayı anlık zenginleştir: mobil dokunmatik kısayolunda tarayıcı
+    // adres çubuğunu gizleyip sayfayı kaydırabilir; dar ekranda arama
+    // kutusuna odaklanınca klavye açılıp görünür alan küçülür. İkisi de
+    // scrollY'yi kaydırabilir — bu yüzden `kon` hedefi tutturana kadar
+    // ısrar eder (aşağıda).
+    function geriYukle() {
+        // Önce oturum kaydı (varsa en taze). Yoksa KALICI kaydı kullan:
+        // kenardan-kaydırma bazı tarayıcılarda sessionStorage'ı temizler,
+        // bu yüzden localStorage yedeği şart (bkz. konumuKaydet notu).
+        var kayit = null;
+        try { kayit = JSON.parse(sessionStorage.getItem(KAYIT_ANAHTAR) || 'null'); } catch (e) {}
+        if (!kayit || !kayit.i) {
+            try { kayit = JSON.parse(localStorage.getItem(KALICI_ANAHTAR) || 'null'); } catch (e) {}
+        }
+        if (!kayit || !kayit.i) return;
+        // Eski kayıt (6 saatten fazla) yok sayılır: günler sonra siteyi açan
+        // biri geçen sefer bıraktığı listenin ortasında uyanmasın.
+        if (kayit.t && (Date.now() - kayit.t) > KAYIT_GECERLIK_MS) {
+            try { localStorage.removeItem(KALICI_ANAHTAR); } catch (e) {}
+            return;
+        }
+
+        // 1) Arama sorgusu geri uygulanır (filtre liste uzunluğunu ve
+        //    yüksekliği belirler — kayıpsız devam için şart).
+        if (kayit.q) {
+            searchBox.value = kayit.q;
+            renderMovies(kayit.q);
+        }
+
+        // 2) Kayıtlı partiye kadar TÜM partiler senkron basılır.
+        //    ⚠️ MOBİL HIZI (16 Ekim 2026): partiEkle() her çağrıda
+        //    CMKart.bagla() yapar; mobilde 87 parti (3654 kart) tek tek
+        //    bağlanınca bu döngü saniyeler sürüyor ve bu sırada ana iş
+        //    parçacığı kilitleniyor. Kart üretimi artık TEK innerHTML
+        //    dizesiyle yapılır, `bagla` SONUNDA BİR KEZ çağrılır.
+        var parcalar = [];
+        var guvenlik = 0;
+        while (suAnkiIndeks < kayit.i && suAnkiIndeks < suAnkiListe.length && guvenlik < 5000) {
+            var bitis = Math.min(suAnkiIndeks + SAYFA_BOYU, suAnkiListe.length);
+            parcalar.push(partiHtml(suAnkiIndeks, bitis, true));
+            suAnkiIndeks = bitis;
+            guvenlik++;
+        }
+        if (parcalar.length) {
+            var gecici = document.createElement('div');
+            gecici.innerHTML = parcalar.join('');
+            while (gecici.firstChild) grid.appendChild(gecici.firstChild);
+            CMKart.bagla(grid, { tembel: true, ayracsiz: true });
+            if (suAnkiIndeks < suAnkiListe.length) nobetiKur(); else nobetiKapat();
+        }
+
+        // 3) Kaydırma geri konur.
+        //
+        // ⚠️ TEK SEFERLİK DEGIL, HEDEFE OTURANA KADAR DENENIR (16 Ekim 2026).
+        // ESKI HATA: konum yalnizca rAF ile 1-2 kez ve 'load' aninda
+        // atiliyordu. YAVAS baglantida CSS (aspect-ratio) veya font
+        // gecikince o an sayfa KISA olur; scrollTo(hedef) sessizce sayfanin
+        // ALT SINIRINA KIRPILIR ve kullanici listenin basinda uyanir.
+        // Artik: hedefe 60px yaklasana kadar (ya da en fazla 8 sn boyunca)
+        // yeniden denenir; her denemede sayfa biraz daha uzuyorsa konum
+        // otomatik duzelir. Kaydirma ZATEN hedefteyse hic dokunulmaz (titreme
+        // olmaz).
+        // ⚠️ MOBİL: sayfa aşağı kaydırılabilir olana kadar bekle. Kayıtlı
+        // parti basılsa bile kart resimleri (aspect-ratio) henüz yerleşmemiş
+        // olabilir; o an `scrollTo(hedef)` çağrılırsa konum KIRPILIR.
+        // Bu yüzden: hedefe varılana kadar dene; sayaç yerine GERÇEK SÜRE
+        // sınırı (12 sn) ve her denemede biraz daha uzun aralık kullan.
+        // ⚠️ `scrollTo` ANLIK MODA zorlanır (16 Ekim 2026). Kullanıcı
+        // teşhisinde "KAYIT parti=1302, SIMDI parti=1302" ama konum 0
+        // çıktı: yani kayıt doğru, yeniden basma doğru, AMA `scrollTo`
+        // konumu oturtamıyor. En olası sebep yumuşak kaydırma (`smooth`):
+        // çok uzak bir hedefe (yüz binlerce px) yumuşak kaydırma tarayıcı
+        // tarafından iptal edilip 0'da bırakılabiliyor. `behavior:'instant'`
+        // ile animasyon devre dışı kalır ve anında konumlanır. Ayrıca
+        // `documentElement` VE `body` ayrı ayrı denenir: bazı mobil
+        // tarayıcılarda kaydırma `body` üzerindedir, `window.scrollTo` tek
+        // başına yetmez.
+        var kon = function () {
+            if (Math.abs(window.scrollY - kayit.y) <= 60) return true;   // oturdu
+            try {
+                window.scrollTo({ top: kayit.y, left: 0, behavior: 'instant' });
+            } catch (e) {
+                window.scrollTo(0, kayit.y);
+            }
+            // Yedek: bazı mobil tarayıcılarda kaydırma body üzerindedir.
+            if (Math.abs(window.scrollY - kayit.y) > 60) {
+                document.documentElement.scrollTop = kayit.y;
+                document.body.scrollTop = kayit.y;
+            }
+            return Math.abs(window.scrollY - kayit.y) <= 60;
+        };
+        requestAnimationFrame(function () { kon(); requestAnimationFrame(kon); });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(kon).catch(function () {});
+        window.addEventListener('load', kon, { once: true });
+        window.addEventListener('pageshow', function (e) { if (e.persisted) kon(); });
+        // Israrcı duzeltme: sayfa uzadikca tekrar dene. Hedefe varinca ya da
+        // 12 sn dolunca kendini kapatir (mobilde geciken yerlesim icin pay).
+        var baslangic = Date.now();
+        var zamanlayici = setInterval(function () {
+            if (kon() || Date.now() - baslangic > 12000) clearInterval(zamanlayici);
+        }, 150);
+    }
+    geriYukle();
+    </script>
+
+    <!-- Arka plan suslemeleri. ONCEDEN bu etiket kosullu bir yukleyiciydi:
+         yalnizca min-width:901px ekranlarda yukleniyordu, cunku dosya mobilde
+         hicbir is yapmiyordu. Artik mobilde de efektler ACIK (kullanici istegi),
+         bu yuzden kosullu yukleme kaldirildi. -->
+    <script src="oyun-efekt.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script src="cerez-bildirimi.js" defer></script>
+<script src="reklam.js" defer></script>
+<script src="basa-don.js" defer></script>
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

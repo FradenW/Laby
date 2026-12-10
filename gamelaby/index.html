@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GameLaby | Oynanabilir Dünyalar Arşivi</title>
+    <meta name="description" content="GameLaby — oyun analizleri, oynanış keşifleri ve kişisel oyun listeleri. Oyunları temalarına, geliştiricilerine ve dünyalarına göre keşfedin. Kendi arşivinizi oluşturun.">
+    <meta name="keywords" content="oyun analizi, oyun, oyun listesi, geliştirici, oynanış, oyun keşfi, arşiv, gamelaby">
+    <meta name="author" content="GameLaby">
+    <meta name="google-site-verification" content="g3XCvCjRjgvH_E4ahSofelIvpIlHqLP_i7XkYbgH9pE">
+    <link rel="canonical" href="https://gamelaby.onrender.com/">
+
+    <!-- Favicon: logo.svg'nin kendisi. Ayri bir .ico uretmeye gerek yok —
+         SVG favicon'u modern tarayicilar dogrudan kullanir ve her boyutta
+         net kalir. -->
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <!-- PWA / Play Store (TWA): manifest + PNG ikonlar. tarayicilar SVG
+         favicon'u kullanmaya devam eder; PNG'ler kurulum ve store icin. -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#0c1116">
+
+    <!-- Sosyal medya paylasimi (WhatsApp, Twitter, Discord...) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="GameLaby">
+    <meta property="og:title" content="GameLaby | Oynanabilir Dünyalar Arşivi">
+    <meta property="og:description" content="Oyun analizleri, oynanış keşifleri ve kişisel oyun listeleri.">
+    <meta property="og:url" content="https://gamelaby.onrender.com/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="GameLaby | Oynanabilir Dünyalar Arşivi">
+    <meta name="twitter:description" content="Film analizleri, oynanış keşifler ve kişisel film listeleri.">
+
+    <!-- ══ JSON-LD YAPISAL VERI (10 Ekim 2026) ══════════════════════════
+         Arama motoruna siteyi TANITIR: "bu bir film arşivi + site arama
+         kutusu" der. Google bunu okuyunca sonuçlarda site bağlantıları ve
+         arama kutusu gösterebilir (rich result). Sunucu/JS gerektirmez;
+         statik JSON-LD en güvenli ve en çok desteklenen yöntemdir. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "GameLaby",
+      "alternateName": "GameLaby — Oynanabilir Dünyalar Arşivi",
+      "url": "https://gamelaby.onrender.com/",
+      "description": "Film analizleri, oynanış keşifler ve kişisel film listeleri. 5000+ film arşivi.",
+      "inLanguage": "tr-TR"
+    }
+    </script>
+
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <link rel="stylesheet" href="index.css">
+    
+    <style>
+        body {
+            background-color: var(--zemin, #061310);
+            color: #f0f3f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .main-content-layout {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            margin-top: 20px;
+        }
+
+        .left-content {
+            flex: 3;
+        }
+
+        .right-content {
+            /* ══ İKİ BÜYÜK KUTU YAN YANA (2 Ekim 2026) ═══════════════════
+               Kullanıcı: "Günün kategorilerini silelim çok gerek yok gibi, onun
+               yerine günün oyuncu ve geliştiricilerini eskiden günün geliştirici
+               ve kategorilerinde olduğu hale getirelim, yanda iki büyük kutucuk."
+
+               ÖNCE: 3 kutu ALT ALTA, her biri ince bir şerit (158px).
+               Fotoğraflı satırlara geçilince dar sütunda sıkışık duruyordu.
+               ŞİMDİ: 2 kutu YAN YANA — eskiden "Günün Geliştiricileri +
+               Günün Kategorileri"nin durduğu düzen.
+               Sütun payı da büyütüldü (flex 1 → 1.6): iki kutu yan yana
+               sığsın ve isimler kırpılmasın diye. */
+            /* 1.6 → 1.75. ÖLÇÜLDÜ: `main-content-layout` 1130px; sağ sütun
+               en fazla 420px olabilir. 425px'te sol sütun 705px'e düşüyor
+               ve film kartları 3 sütundan 2'ye iniyor (kullanıcı "günün
+               oyunlarına elleme" demişti — referans onlar). 420px sınır,
+               kutuya +6px verir; asıl büyüme içerikten geliyor. */
+            flex: 1.9;
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            gap: 14px;
+            margin-top: 65px;
+        }
+
+        /* Yan yana iki kutu EŞİT genişlikte ve FERAH yükseklikte.
+
+           ⚠️ Yükseklik için `stretch` KULLANILMAZ (denendi, kötü sonuç).
+           Sol sütun 3 film kartıyla ~499px; `align-items: stretch` kutuları
+           o boya uzatıyordu ama içindeki 3 satır ~150px. Kutunun yarısı BOŞ
+           kalıyor, satırlar arasına ~90px boşluk dağıtılınca hangi ismin
+           hangi fotoğrafla eşleştiği belirsizleşiyordu. Kullanıcı "büyük
+           kutucuk" istedi; boş kutu büyük değil DAĞINIK görünür.
+
+           Bunun yerine: kutu içeriğine göre ama FERAH bir taban yükseklik
+           (280px) alır, ikisi eşit kalır ve dikeyde ortalanır. */
+        .right-content .sidebar-box {
+            flex: 1 1 0;
+            min-width: 0;
+            /* Satırlar `gap` ile ayrılıp kutu içeriğe göre boy alıyor.
+               Yüksekliği ayrıca ZORLAMIYORUZ: `stretch` denendi, kutuyu sol
+               sütunun boyuna (499px) uzatıp içeriği üstte bırakıyordu —
+               yarısı boş. `min-height` denendi, aynı sorun. Doğal boy +
+               dikey ortalama en dengeli sonucu verdi. */
+        }
+
+        /* ══ SAĞ SÜTUN SİMETRİSİ ══════════════════════════════════════════
+           Kullanıcı isteği (1 Ekim 2026): "Yerini beğenmedim, soldaki Günün
+           Oyunları ile simetrik olmalı sağdaki kısım. Ama sağdaki kısmı
+           hareket ettiremeyiz çünkü direkt sayfa açılınca gelen en iyi
+           kısım. Duruma göre bir tasarım yap, istersen günün
+           geliştirici/oyuncu/tür kısmını küçültüp simetri yakalayabilirsin."
+
+           ÖLÇÜM (1400px, önce):
+             sol sütun  : 487px  (Günün Oyunları + 3 film kartı)
+             sağ sütun  : 672px  (199 + 199 + 234 + 2×20 boşluk)
+             FARK       : 185px  → sağ sütun solun altına sarkıyordu
+
+           ÇÖZÜM: sağdaki üç kutu KÜÇÜLTÜLÜR (kullanıcı bunu açıkça onayladı).
+           Yapı, sıra ve içerik AYNI kalır — yalnızca iç boşluklar ve yazı
+           boyutları daraltılır. Böylece sütunun ALT KENARI solunkiyle
+           hizalanır.
+
+           NEDEN `min-width: 901px`: mobil.css kendi kurallarını
+           `max-width: 900px` içinde ve `!important` ile veriyor (kutuları
+           YAN YANA 2 sütuna çeviriyor). Bu blok masaüstüne özel; mobil
+           düzeni hiç etkilenmez. */
+        @media (min-width: 901px) {
+            /* ── SEÇİLEN YÖNTEM: YAPISAL SİMETRİ (sabit sayı avına son) ──
+               Önce sabit değerlerle denendi (padding/gap elle ayarlanarak
+               487px'e eşitlenmeye çalışıldı) — KIRILGAN çıktı: üçüncü
+               kutudaki etiketler padding değişince farklı satıra sarıyor,
+               yani yükseklik sıçrıyor (ölçüldü: 446 → 511 → 532px).
+               Etiket sayısı ya da film kartı yüksekliği değiştiğinde
+               simetri yine bozulurdu.
+
+               YAPISAL ÇÖZÜM: iki sütunu EŞİT YÜKSEKLİĞE zorla
+               (`align-items: stretch`) ve son kutuyu kalan boşluğu
+               DOLDURMAYA bırak (`flex: 1`). Böylece üst VE alt kenarlar
+               her koşulda hizalı kalır — içerik ne kadar değişirse değişsin.
+               Sihirli sayı yok, kendini onaran bir düzen. */
+            /* ── ORTALAMA: FİLM KARTLARINA GÖRE (3. istek, 2 Ekim 2026) ──
+               ⚠️ İKİ AYRI MERKEZ VAR — karıştırılınca "ortalamadın" çıkıyor:
+                 sol bloğun tamamı (başlık + kartlar) merkezi : 481px
+                 YALNIZCA film kartları merkezi                : 530px
+               `align-items: center` kutuyu 481'e hizalıyordu, yani başlık
+               DAHİL bloğa göre ortaliydı; ama kullanıcı KARTLARI referans
+               alıyor ve o merkeze göre 49px yukarıda kalıyordu.
+
+               ÖNCEKİ DENEMELER (ikisi de yanlış referanstı):
+                 `stretch`  → kutuları 499px'e uzatıp içeriği üstte
+                              bırakıyordu, yarısı boş.
+                 `center`   → başlık+kart bloğuna ortaliyordu, kartlara değil.
+
+               ÇÖZÜM — formül türetildi, deneme yanılma değil:
+                 solMerkez  = solTop + (baslik + kartH)/2
+                 kartMerkez = solTop + baslik + kartH/2
+                 FARK (kayma) = baslik/2
+               Yani kayma, başlık bloğunun yarısıdır (98/2 = 49px).
+               `align-items: center` zaten sol bloğa ortalar; aradaki farkı
+               kapatmak için margin'in YARISI kadar kaydırmak yeter —
+               bu yüzden `margin-top: baslik` (98px) verilir.
+               Böylece kayma = 98/2 = 49px, tam kart merkezi.
+               Başlık yüksekliği değişirse formül kendini korur. */
+            .main-content-layout { align-items: center; }
+
+            /* ── ÜST HİZA: METİN METİNE (2. istek, 1 Ekim 2026) ──────────
+               Kullanıcı: "Günün geliştiricilerini de çok azıcık aşağıya
+               alabilirsin, günün dehlizleriyle tam simetrik olsun."
+
+               ÖLÇÜM (önce): sol başlık metni 232px, sağ ilk kutunun BAŞLIĞI
+               247px → 15px aşağıda. Sebep: sağdaki metin kutunun 14px'lik
+               iç boşluğunun (padding) İÇİNDE başlıyor; sol başlığın ise
+               kutu dolgusu yok, doğrudan kendi konumunda.
+               Yani kutu KENARLARI hizalıydı ama gözün gördüğü METİN değildi.
+
+               ÇÖZÜM: sağ sütunu padding kadar (15px) aşağı it. Böylece
+               "Günün Oyunları" ile "Günün Geliştiricileri" AYNI hizada
+               başlar. Alt kenar hizası bozulmaz — `flex:1` son kutuyu
+               kısaltarak telafi eder. */
+            /* 98px = "Günün Oyunları" başlığının üstünden film
+               kartlarının üstüne kadar olan mesafe (ölçüldü). Kutuyu bu
+               kadar aşağı itince kutu tam KART merkezine oturur.
+               (Eski değer 0'dı: kutu kartların 49px yukarısında kalıyordu.) */
+            .right-content { margin-top: 98px; gap: 12px; }
+
+            /* ── ÜST HİZAYI KURMANIN DOĞRU YOLU ──────────────────────────
+               Denenen ve YETMEYEN yol: `.right-content { margin-top }` ile
+               sağ sütunu aşağı itmek. Ölçüldü — margin-top'u kutu
+               dolgusuna eşitlemek (12px) farkı 27 → 24px'e indirdi ama
+               SIFIRLAMADI, çünkü sol başlığın üstünde hiç boşluk yokken
+               sağdaki metin 12px dolgu + 1px kenarlığın İÇİNDE başlıyor.
+               Kalan farkı kapatmak için negatif marj gerekirdi; o da alt
+               kenar hizasını bozardı (stretch yüksekliği kayardı).
+
+               DOĞRU YOL: sol başlığa da sağdakiyle AYNI üst boşluğu ver.
+               Böylece iki başlık metni aynı hizada başlar, iki sütun da
+               aynı yerden büyür ve alt kenar hizası kendiliğinden korunur.
+               `padding-top` kullanılıyor, `margin-top` DEĞİL: marj olsaydı
+               `.main-content-layout` ile çakışır (margin collapse) ve
+               etkisiz kalırdı — bu sayfada o tuzağa bir kez düşüldü. */
+            .left-content .section-title { padding-top: 12px; }
+
+            /* Kutu iç boşluğu 14 → 11. Bu DÖRT yerde birden yer kazandırır
+               (üç kutunun üst+alt dolgusu = 6×3 = 18px) ve alt kenarı
+               doğrudan yukarı çeker. */
+            /* Kutu iç boşluğu — kullanıcı "iki BÜYÜK kutucuk" istedi
+               (2 Ekim 2026). 11px sıkışık duruyordu; 16px hem nefes verir
+               hem kutuyu büyütür. */
+            .right-content .sidebar-box { padding: 18px 15px; }
+
+            /* Son kutu (Günün Kategorileri) artan yüksekliği emer. */
+            /* (eski: yalnizca son kutu flex:1 — artik ucu de esit, yukarida) */
+
+            .right-content .sidebar-box h3 {
+                /* ⚠️ Punto ÖLÇÜLEREK seçildi. Kutu 200px, iç boşluk 18px×2
+                   → başlığa 164px kalıyor; ikon da ~22px yer yiyor.
+                   "Günün Geliştiricileri" 0.95rem'de ~155px + ikon = TAŞIYOR
+                   ve "Günün Geliştiricile…" diye kırpılıyordu (ekran
+                   görüntüsünde görüldü). 0.82rem'de ~132px + ikon = sığar. */
+                font-size: 0.82rem;
+                margin: 0 0 10px 0;
+                padding-bottom: 7px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            /* index.css `margin-bottom: 14px !important` ve
+               `font-size: 1.1rem !important` veriyor; geçersiz kılmak için
+               burada da !important şart (bu blok index.css'ten SONRA gelir). */
+            .right-content .sidebar-links li { margin-bottom: 7px !important; }
+            .right-content .sidebar-links a { font-size: 0.95rem !important; }
+
+            /* Günün Kategorileri etiketleri — kullanıcı "biraz küçült" dedi
+               (1 Ekim 2026). Daha küçük punto, üçü tek satıra sığar. */
+            .right-content #dailyTags { gap: 5px; }
+
+            .right-content #dailyTags .tag {
+                font-size: 0.72rem !important;
+                padding: 3px 9px !important;
+                margin: 0 !important;
+                line-height: 1.35 !important;
+            }
+
+            /* ══ ÜÇ KUTU EŞİT BOYUTTA ════════════════════════════════════
+               Kullanıcı (1 Ekim 2026): "Sağdaki üç kutu aynı boyutta olsun."
+
+               NEDEN EŞİT DEĞİLLERDİ: içerikleri farklı — geliştirici ve oyuncu
+               kutularında 3'er satır link var (141px), kategoriler kutusunda 5
+               etiket var (112px). Kutular içeriğe göre boy alıyordu.
+
+               ÇÖZÜM: kutuyu `display:flex; flex-direction:column` yap ve
+               İÇERİĞİ (`ul`/`#dailyTags`) `flex:1` ile kalan alanı
+               doldurmaya bırak. Böylece üç kutu da aynı yüksekliğe uzar —
+               ve `space-between` sayesinde içerik kutuya yayılır, altta
+               ölü boşluk kalmaz.
+
+               Yüksekliği ne belirler: `.main-content-layout`
+               `align-items: stretch` olduğu için üç kutu, SOL SÜTUNUN
+               (film kartları) yüksekliğine kadar uzar. Film kartlarına
+               DOKUNULMAZ — kullanıcı açıkça "elleme" dedi; boy referansı
+               onlar. */
+            /* Kutu: başlık üstte, liste altta; içerik ÜSTTEN dizilir.
+               ⚠️ `min-height` BURADA VERİLMEZ — yukarıdaki 280px'lik tabanı
+               ezerdi (aynı seçici, daha sonra geldiği için kazanırdı;
+               ölçüldü: yükseklik 280 yerine 183px kalıyordu). */
+            .right-content .sidebar-box {
+                display: flex;
+                flex-direction: column;
+            }
+
+            /* ⚠️ `justify-content: space-evenly` KULLANILMAZ (denendi, kötü).
+               Kutular sol sütunun yüksekliğine uzadığı için (499px) 3 satır
+               arasına ~90px boşluk dağılıyordu: satırlar sayfanın dört bir
+               yanına saçılıyor, hangi ismin hangi fotoğrafla eşleştiği
+               belirsizleşiyordu. Kullanıcı "iki büyük kutucuk" istedi ama
+               içerik dağınık durunca ferah değil BOŞ görünüyor.
+               Doğrusu: satırlar ÜSTTEN dizilir, kalan boşluk dipte kalır. */
+            .right-content .sidebar-box > ul {
+                display: flex;
+                flex-direction: column;
+                gap: 46px;          /* satirlar arasi nefes — "buyuk kutu" hissi */
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .right-content .sidebar-box > ul > li { margin: 0 !important; }
+
+            /* ── LİNK SATIRI: AVATAR + İSİM (yeni stil, 1 Ekim 2026) ─────
+               Kullanıcı: "Sağ taraf kaba duruyor, farklı bir stil yapsak."
+
+               NE DEĞİŞTİ: kutular düz gri metin listesiydi. Artık her satır
+               bir AVATAR + isim — veriler-cerceve.js'te zaten var olan
+               fotoğraflar kullanılıyor (geliştiricilerin ayrıca `tarz` alanı
+               var, o da ikinci satıra yazılıyor). Sağ taraf böylece soldaki
+               kapakli kartlarla aynı görsel dili konuşuyor.
+
+               ⚠️ `display: flex !important` ŞART: index.css `.sidebar-links a`
+               için `display: inline-block !important` diyor ve bu bloğa
+               yetişiyor. `!important` olmadan avatarla metin YAN YANA
+               gelmiyor, alt alta düşüyor (testte görüldü).
+               Aynı sebeple `font-size`, `color`, `text-decoration` da
+               `!important` taşıyor. */
+            .right-content .sidebar-links a {
+                display: flex !important;
+                align-items: center;
+                gap: 13px;
+                font-size: 0.8rem !important;
+                font-weight: 600 !important;
+                color: #dfe6ee !important;
+                text-decoration: none !important;
+                min-width: 0;
+            }
+
+        }
+
+        /* ══ AVATAR SATIRI — MEDIA DIŞINDA, ÇÜNKÜ MOBİLDE DE GEREKLİ ═════
+           İlk sürümde bu kurallar `@media (min-width: 901px)` bloğunun
+           İÇİNDEYDİ ve mobilde HİÇ uygulanmadı: avatarlar sayfanın genel
+           `img` kurallarına düşüp 220px genişliğe kaçtı, isimlerle üst üste
+           bindi (ekran görüntüsüyle doğrulandı). Avatar/metin kuralları
+           masaüstüne özel DEĞİL — dışarı alındı. */
+        .right-content .sidebar-links a {
+            display: flex !important;   /* index.css: inline-block !important diyor */
+            align-items: center;
+            gap: 8px;
+            text-decoration: none !important;
+            min-width: 0;
+        }
+
+        /* Avatar: yuvarlak, sabit boyut. `flex-shrink: 0` olmazsa dar
+           sütunda ezilip yamuk daire olur; `max-width` ise sayfanın genel
+           `img { max-width: 100% }` kuralına karşı güvence. */
+        .ry-avatar {
+            /* BOYUT GEÇMİŞİ (kullanıcı geri bildirimiyle büyüdü):
+                 24px → ilk sürüm
+                 34px → "fotoğraf olduğu için küçük kalmış"
+                 46px → "kutular hâlâ küçük, biraz daha büyüt"
+               Genişlikten büyütme imkânı YOK: sağ sütun 420px'te sınırlı
+               (üstünde film kartları 3 sütundan 2'ye düşüyor). Bu yüzden
+               büyüme içerikten geliyor — avatar, punto ve satır aralığı. */
+            width: 58px; height: 58px;
+            max-width: 58px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid #333c47;
+            background: #1b2129;
+        }
+
+        /* ⚠️ `flex: 1` ŞART — yalnızca `min-width: 0` YETMİYOR. Flex
+           öğesinin varsayılanı `flex: 0 1 auto`, yani genişliğini İÇERİĞİ
+           belirler ve kalan boşluğu DOLDURMAZ. Ölçüldü: satır 263px ama
+           metin bloğu 64px'te kalıyordu, isim kırpılıyordu. */
+        .ry-metin { flex: 1; min-width: 0; }
+        /* ⚠️ İSİM ARTIK KIRPILMAZ, ALT SATIRA SARAR (kullanıcı isteği,
+           5 Ekim 2026): "isimler tam görünmüyor, 'Stanley K...' gibi;
+           tam okunmalı, alt satıra inebilir."
+           ÖNCE: `white-space: nowrap` + `text-overflow: ellipsis` uzun
+           adları "Stanley K…" diye kesiyordu. Artık ad serbest sarılır
+           (en fazla 2 satır) — tam ad okunur.
+           `-webkit-line-clamp: 2` ile 2 satırda sınırlanır ki çok uzun
+           adlar kutuyu dikeyde sonsuz büyütmesin; kutu yüksekliği esnek
+           (`.ry-metin` flex). Metin taşarsa yine `…` ama bu artık ÇOK
+           nadir (3+ satır gerektiren ad). */
+        .ry-ad, .ry-alt {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            line-height: 1.25;
+            white-space: normal;      /* sarma açık */
+        }
+        /* Punto ÖLÇÜLEREK seçildi: kutu 202px, avatar 40px, aradaki boşluk
+           12px → metne 120px kalıyor. 0.95rem'de en uzun ad ("Quentin
+           Tarantino") 131px istiyordu ve kırpılıyordu. 0.88rem'de ~121px.
+           ARTIK SARDIĞI için punto noktası kritik değil; okunabilirlik
+           için biraz küçültüldü (2 satır sığsın). */
+        .ry-ad { font-size: 0.86rem; color: #dfe6ee; font-weight: 600; }
+        .ry-alt { font-size: 0.78rem; color: #8b949e; font-weight: 400; margin-top: 3px; }
+
+        .section-title {
+            border-bottom: 2px solid #21262d;
+            padding-bottom: 10px;
+            color: var(--aksan);
+            margin-top: 0;
+        }
+
+        .movie-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .movie-card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            width: 220px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(64, 169, 255, 0.2);
+            border-color: var(--aksan);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 300px;
+            background-color: #21262d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* ── GÜNÜN DEHLİZLERİ KARTLARI — ESKİ HALİNE DÖNDÜRÜLDÜ ──────────
+           Kullanıcı (1 Ekim 2026): "Günün oyunlarına elleme demiştim, o
+           sorunsuz." Bu yüzden poster yüksekliği ve grid boşluğu için
+           eklenen tüm masaüstü kuralları GERİ ALINDI; kartlar 300px
+           posterle, orijinal 40px boşlukla çalışır.
+           Boy referansı artık SOLDUR: sağdaki üç kutu (aşağıdaki stretch
+           kuralıyla) sol sütunun yüksekliğine uyar. */
+
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .movie-info {
+            padding: 15px;
+        }
+
+        .movie-title {
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+        }
+
+        /* ══════════════════════════════════════════════════════
+           ETİKET — oyun-detay.html ile aynı stil
+        ════════════════════════════════════════════════════════ */
+        .tag {
+            background-color: #21262d;
+            color: #c9d1d9;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+            text-decoration: none;
+        }
+
+        .tag:hover {
+            background-color: var(--aksan);
+            color: #ffffff;
+        }
+
+        .sidebar-box {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .sidebar-box h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #ffffff;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #21262d;
+            padding-bottom: 8px;
+        }
+
+        .sidebar-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-links li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar-links a {
+            color: #c9d1d9;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .sidebar-links a:hover {
+            color: var(--aksan);
+        }
+
+        .bottom-navigation-layout {
+            display: flex;
+            gap: 20px;
+            margin-top: 40px;
+            margin-bottom: 60px;
+        }
+
+        .bottom-navigation-layout .sidebar-box {
+            flex: 1;
+        }
+
+        .search-item {
+            display: block; 
+            padding: 10px 12px; 
+            color: #c9d1d9; 
+            text-decoration: none; 
+            border-bottom: 1px solid #21262d; 
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+        .search-item:hover {
+            background-color: #21262d;
+            color: var(--aksan);
+        }
+
+        /* ══════════════════════════════════════════════════════
+           HEADER — logo + arama + hesap
+        ════════════════════════════════════════════════════════ */
+        .cm-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+            display: grid;
+            /* 1fr auto 1fr: arama ORTADA sabit kalır (bkz. HTML notu) */
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 16px;
+            height: 64px;
+            padding: 0 20px;
+            background: rgba(13, 17, 23, 0.92);
+            border-bottom: 1px solid #21262d;
+            backdrop-filter: blur(10px);
+            box-sizing: border-box;
+        }
+
+        /* ── Logo ── */
+        /* Logo, sekme cubugundan AYRI bir kimlik tasir (12 Ekim 2026,
+           kullanici: "logo net degil, sekme cubuguyla ayni renk").
+           Sekmeler --aksan kullanir; logo --aksan-2 (paletin PARLAK ucu)
+           + beyaz agirlikli golgeyle her zaman bir ton yukarida durur. */
+        .cm-header-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-self: start;
+            color: var(--aksan-2);
+            text-decoration: none;
+            text-shadow: 0 0 14px rgba(var(--aksan2-rgb), 0.55);
+            transition: color 0.2s, text-shadow 0.2s;
+        }
+        .cm-header-logo:hover {
+            color: #ffffff;
+            text-shadow: 0 0 18px rgba(var(--aksan2-rgb), 0.9);
+        }
+
+        .cm-header-logo img {
+            display: block;
+            width: 34px;
+            height: 34px;
+            /* İkon rengi `currentColor` ile gelir; <img> ile yüklenince
+               SVG'nin kendi currentColor'u çalışmaz. Bu yüzden SVG'yi
+               maske olarak kullanıp rengi CSS'ten veriyoruz — böylece
+               header rengi değişince logo da değişir. */
+            background-color: currentColor;
+            -webkit-mask: url('logo.svg') center / contain no-repeat;
+            mask: url('logo.svg') center / contain no-repeat;
+        }
+
+        .cm-header-ad {
+            font-size: 1.25rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            white-space: nowrap;
+        }
+
+        /* ── Arama ── */
+        .cm-header-arama {
+            position: relative;
+            width: 380px;
+            justify-self: center;
+        }
+
+        .cm-header-arama input {
+            width: 100%;
+            padding: 9px 18px;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 20px;
+            color: #f0f3f6;
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .cm-header-arama input:focus {
+            border-color: var(--aksan);
+            box-shadow: 0 0 10px rgba(var(--aksan-rgb), 0.15);
+        }
+
+        #searchResults {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            z-index: 9999;
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            text-align: left;
+        }
+
+        /* ── Hesap bölgesi: sağa yaslı ──
+           Pro düğmesi (12 Ekim 2026) bunun SOLUNDA durur; ikisi birlikte
+           sağa yaslanır. `.cm-header-son` sarmalayıcısı ikisini gruplar. */
+        .cm-header-hesap {
+            justify-self: end;
+            display: flex;
+            align-items: center;
+        }
+        .cm-header-son {
+            justify-self: end;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ── PC Pro düğmesi (hesap ikonunun solunda) ── */
+        .cm-header-pro {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-decoration: none;
+            color: #16130a;
+            background: linear-gradient(135deg, #e8c660, #d9a441);
+            border-radius: 20px;
+            box-shadow: 0 2px 12px rgba(217, 164, 65, 0.28);
+            transition: transform .15s ease, box-shadow .2s ease;
+        }
+        .cm-header-pro:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 18px rgba(217, 164, 65, 0.45);
+        }
+        .cm-header-pro svg { display: block; }
+        /* Mobilde gizli — alt barda Pro sekmesi var, header'da gereksiz. */
+        @media screen and (max-width: 900px) {
+            .cm-header-pro { display: none; }
+        }
+
+        /* İçerik header'ın altından başlasın.
+           NEDEN margin-top DEĞİL de padding: body'nin kendi dolgusunu
+           koruyup üstüne ekliyoruz; sabit header içeriği kapatmasın. */
+        body { padding-top: 64px; }
+
+        /* ── Slogan ──
+           Eski blokta 100px üst dolgu vardı (arama çubuğunun altında
+           kalsın diye). Header artık sabit ve body'de padding var;
+           o dolgu gereksiz. */
+        .header-wrapper {
+            padding: 28px 20px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Büyük başlık — sitenin "kapak" yazısı.
+           Header'daki küçük yazıdan FARKLI iş yapar: o gezinme, bu kimlik. */
+        .site-logo {
+            margin: 0 0 8px 0;
+            /* 3.5rem -> 2.2rem -> 2.8rem (11 Ekim 2026: kullanici "biraz
+               daha büyük olsun" dedi; orta-iri boy). Header logosuyla
+               (1.25rem/3px) ayni dil, harf araligi 3px. */
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            /* Logo sekmeden AYRI kimlik (12 Ekim 2026): paletin PARLAK
+               ucu (--aksan-2) + oyun-efekt.css'teki neonNefes golgesi.
+               Sekmeler --aksan kullanir; logo her zaman bir ton yukarida. */
+            color: var(--aksan-2);
+            line-height: 1.1;
+        }
+
+        .site-slogan {
+            margin: 0;
+            max-width: 700px;
+            color: #8b949e;
+            font-size: 1.05rem;
+            font-style: italic;
+        }
+
+        /* ══════════════════════════════════════════════════════
+           LİSTELER BÖLÜMÜ
+           İki grup: küratörlü (hazır) ve kullanıcı listeleri.
+        ════════════════════════════════════════════════════════ */
+        /* ══ LİSTELER: İKİ SÜTUN YAN YANA ═════════════════════════════
+           Kullanıcı isteği: "yerel ve kullanıcı listelerini yan yana
+           koyucan, alt alta değil; arasına da bir çizgi koyucaz."
+
+           ÖNCEKİ HALİ: iki bölüm alt alta duruyordu ve sayfa gereksiz
+           uzuyordu. Artık sol sütun = küratörlü, sağ sütun = kullanıcı.
+
+           NEDEN SARMALAYICI (.listeler-duzen): ayraç çizgisini iki sütunun
+           TAM ORTASINA koyabilmek için ortak bir kapsayıcı gerekiyor.
+           Çizgi, sarmalayıcının ::before'u olarak mutlak konumlanır ve
+           iki sütun arasında dikey uzanır.
+
+           SEBEP: `.container` (index.css) `display: flex`. Bölümler orada
+           birer FLEX ÖĞESİ oluyor ve içeriklerine göre daralıyorlardı.
+           Sarmalayıcıya `flex: 0 0 100%` verilerek satırın tamamı
+           kaplanıyor; içeride grid rahatça ikiye bölünüyor. */
+        .listeler-duzen {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 44px;
+            flex: 0 0 100%;
+            width: 100%;
+            min-width: 0;
+        }
+
+        /* ── DİKEY AYRAÇ — BELİRGİN ÇUBUK ─────────────────────────────
+           Kullanıcı: "ortada bir çizgi veya çubuk olsun ki yerel ve
+           kullanıcı listesi ayrılsın." — sonra: "bu aradaki çizgiyi daha
+           belirgin yapabilir misin."
+
+           ÜÇÜNCÜ DENEME (öncekiler yetmedi):
+             1) 1px + #30363d  → koyu zeminde kayboldu
+             2) 2px + #4a525c  → hâlâ soluk; mavi efekt katmanları
+                                  (oyun-efekt) zemini hareket ettirdiği
+                                  için çizgi onların içinde eriyor
+
+           YENİSİ: 3px genişlik + accent tonu (#58a6ff ailesi) + iki katlı
+           gölge. Mavi accent sitenin ana rengi (linkler, başlıklar), bu
+           yüzden ayraç artık "süs" değil, bilinçli bir SINIR gibi okunuyor.
+
+           GLOW (box-shadow): çubuğun çevresine yumuşak bir hale koyar.
+           NEDEN: arka planda hareketli ışık lekeleri var; düz bir çizgi
+           onların üzerinden geçerken kayboluyor. Hale, çizginin zemin
+           ne olursa olsun okunmasını sağlar.
+
+           ÜSTTEN/ALTTAN SOLMA korundu — sert bir duvar değil, "buradan
+           sonrası başka bir bölüm" diyen yumuşak bir sınır. */
+        .listeler-duzen::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            transform: translateX(-50%);
+            border-radius: 3px;
+            box-shadow: 0 0 12px rgba(var(--aksan-rgb), 0.35);
+            background: linear-gradient(180deg,
+                transparent 0%,
+                rgba(var(--aksan-rgb), 0.25) 8%,
+                rgba(var(--aksan-rgb), 0.65) 30%,
+                var(--aksan) 50%,
+                rgba(var(--aksan-rgb), 0.65) 70%,
+                rgba(var(--aksan-rgb), 0.25) 92%,
+                transparent 100%);
+        }
+
+        .listeler-bolumu { min-width: 0; }
+
+        /* (KALDIRILDI) Yatay ayraç kuralı buradaydı — iki grup ALT ALTA
+           dururken aralarına yatay çizgi koyuyordu.
+
+           Artık gruplar YAN YANA; ayraç DİKEY ve `.listeler-duzen::before`
+           ile çiziliyor (yukarı bakın). Ölü kural bırakmamak için silindi:
+           kullanılmayan CSS, ileride "bu ne işe yarıyor" sorusu doğurur. */
+
+
+        /* ── BAŞLIK SATIRI ────────────────────────────────────────────
+           Kullanıcı: "liste açıklamasını ve tümü yazısını boşlukta
+           olmayacak şekilde simetrik yap."
+
+           SORUN: başlık ile "Tümü →" arasındaki boşluk `space-between`
+           yüzünden bölüm genişliğine göre değişiyordu. Bölümler artık
+           iki sütuna bölündüğü için bu boşluk daraldı ve öğeler
+           birbirine yapışık/dağınık görünmeye başladı.
+
+           ÇÖZÜM: başlık ve bağlantı, alt çizgiyle AYNI hizada tek bir
+           satırda; `baseline` yerine `center` hizalama (ikonlu başlıkla
+           metin bağlantısı aynı çizgide dursun). */
+        .listeler-bas {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+            padding-bottom: 9px;
+            border-bottom: 1px solid #21262d;
+        }
+
+        /* ── ALT BİLGİ (footer) — Gizlilik / Kullanım Koşulları ── */
+        .cm-alt-bilgi {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            padding: 18px 2px 4px;
+            border-top: 1px solid #21262d;
+            font-size: 0.8rem;
+            color: #6e7681;
+        }
+        .cm-alt-bilgi nav { display: flex; gap: 16px; }
+        .cm-alt-bilgi a {
+            color: #8b949e;
+            text-decoration: none;
+            transition: color .2s;
+        }
+        .cm-alt-bilgi a:hover { color: var(--aksan); }
+
+        .listeler-bas h2 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 1.02rem;
+            color: #f0f3f6;
+            white-space: nowrap;
+        }
+
+        /* Açıklama satırı: başlıkla kartlar ARASINDA, sola yaslı ve
+           başlıkla aynı hizada başlar. Alt boşluğu 8px — kartlara
+           yapışmasın ama boşlukta da durmasın. */
+        .listeler-alt-yazi {
+            margin: 0 0 12px;
+            font-size: 0.8rem;
+            color: #6e7681;
+            line-height: 1.45;
+        }
+
+        /* "Tümü →" bağlantısı — kullanıcı isteği: "devamı için de
+           tıklanabilir bir imleç yapalım" */
+        .listeler-tumu {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            color: var(--aksan);
+            text-decoration: none;
+            white-space: nowrap;
+            transition: color 0.2s;
+        }
+        .listeler-tumu:hover { color: var(--aksan-2); text-decoration: underline; }
+
+        /* auto-fill: ekran genişliğine göre sütun sayısı kendiliğinden
+           ayarlanır. 190px -> 150px: kullanıcı "bunları biraz küçültüp yan
+           yana ekleyelim" dedi. Daha dar taban = ekranda daha çok sütun
+           (masaüstünde ~6, tablette ~4, telefonda ~2). */
+        /* ── 3 SÜTUN — tek sırada üç kart ─────────────────────────────
+           Kullanıcı: "tek sıra halinde duracak kadar büyüt, tek sıra üç
+           tane olucak ikisi de."
+
+           NEDEN `auto-fill` + `minmax` KULLANILMIYOR: o düzende kart
+           genişliğini `minmax` DEĞERİ belirlemez — KAÇ SÜTUN SIĞDIĞI
+           belirler. Bölüm ~510px olduğu için `minmax(130px)` de
+           `minmax(150px)` de 3 sütun üretiyordu; kart hep 163px kalıyordu.
+           Değeri büyütmek hiçbir şey değiştirmiyordu.
+
+           Sütun sayısı AÇIKÇA yazılır. Bölüm 510px, 2 × 12px boşluk →
+           her kart ~162px.
+
+           GENİŞLİK HESABI (1100px sayfa, iki bölüm yan yana):
+             1100 - 40 (dolgu) - 40 (orta boşluk) = 1020
+             1020 / 2 bölüm = 510px bölüm başına
+             510 - 24 (iki boşluk) = 486 / 3 kart = 162px
+
+           NOT: 162px, kartın KÜÇÜK kaldığı boyut değil — eskiden kapak
+           oranı 4/5 (dikey) olduğu için kart hem dardı hem uzundu ve
+           kapakler minicik kalıyordu. Şimdi kapak 3/2.4 (yatay) ve bilgi
+           alanı sabit; aynı genişlikte kapakler çok daha büyük görünür. */
+        .liste-izgara {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .liste-kart {
+            display: block;
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 10px;
+            overflow: hidden;
+            text-decoration: none;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+        .liste-kart:hover {
+            border-color: var(--aksan);
+            transform: translateY(-3px);
+        }
+
+        /* Kapak: 2x2 kapak kolajı.
+           NEDEN 4/5 oran: hücreler 4:5 (dikey) olur, kapakler fazla
+           kırpılmaz. Tam kapak oranı (2/3) kullanılsa kart çok uzardı. */
+        /* Kapak kolajı — 4 kapak, FARKLI BOYUTLARDA.
+           Kullanıcı isteği: "biraz daha farklı bir boyutta olsun; her kutu
+           aynı boyutta olunca göze çarpıyor."
+
+           2x2 EŞİT ızgara yerine asimetrik düzen: solda bir BÜYÜK kapak
+           (tam yükseklik), sağda üst üste iki KÜÇÜK. Böylece kart bir
+           "kapak duvarı" gibi değil, seçilmiş bir kompozisyon gibi durur.
+
+           NEDEN 3 AFİŞ (4 değil): asimetri için büyük+küçük oranı şart.
+           4'ü asimetrik dizmek (1 büyük + 3 küçük) sıkışık görünüyordu;
+           3'lü düzen dengeli ve ferah. */
+        /* Oran 4/5 -> 3/2.5 (daha kısa/yatay).
+           Kullanıcı: "listelerin uzunluğunu düşür, aşağıya doğru çok
+           uzatmışsın kutucukları."
+
+           4/5 dikeydi: 130px genişlikte ~163px yükseklik + bilgi alanı
+           ~90px = kart ~253px. Kartlar yan yana 3 sığınca dikeyde sayfa
+           çok uzuyordu. Yatay oranla kart kısalır, aynı ekrana daha çok
+           satır sığar. */
+        /* ── KAPAK ORANI AFİŞ ORANINA YAKLAŞTIRILDI ───────────────────
+           Kullanıcı ekran görüntüsü gönderdi: tek oyunlu listede
+           ("Separation") kapak ortada KÜÇÜK duruyor, diğer kartlardaki
+           kapakler ise büyük.
+
+           SEBEP: kapak oranı 3/2.4 (yatay) ama film kapakleri DİKEY
+           (2:3). `object-fit: contain` kapaki hücreye sığdırırken yanlarda
+           boşluk bırakır — kapak hücrenin ortasında küçük kalır.
+
+           Diğer kartlarda bu boşluk GÖZE BATMIYORDU çünkü sağdaki iki
+           kapak kartı dolu gösteriyordu. Tek oyunlu listede kapak yapayalnız
+           kalınca küçüklük ortaya çıktı.
+
+           ÇÖZÜM: kapağı kapak oranına yaklaştırmak. 3/2.7 ile sol büyük
+           hücre neredeyse tam 2:3 oluyor:
+             kart 162px  →  kapak yüksekliği 162 × 0.9 = 146px
+             sol hücre genişliği ≈ 97px  (146 × 0.66 = 96 ≈ 2:3)
+           Yani sol kapak artık hücreyi BOŞLUKSUZ doldurur.
+
+           KART UZAMAZ: kapak 16px uzadı (130→146), bilgi alanı 12px
+           kısaldı (104→92). Toplam aynı kalıyor. */
+        .liste-kapak {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            aspect-ratio: 3 / 2.7;
+            gap: 2px;                    /* kapakler arası ince çizgi */
+            background: #0d1117;
+        }
+
+        /* ── KOLAJ YERLEŞİMİ ──────────────────────────────────────────
+           KONUM SINIFLA VERİLİR (kolaj-1/2/3) — `nth-child` ile DEĞİL.
+
+           YASANAN TUZAK (23 Eylül 2026): ilk sürüm `:nth-child(1..3)`
+           kullanıyordu ve YANLIŞ öğeleri yakaladı. Çünkü kapağın içinde
+           kapaklerin yanında başka öğeler de var:
+               1. kapak  2. kapak  3. kapak  4. sayı rozeti  5. beğeni butonu
+           "Dördüncüyü gizle" kuralı ROZETİ gizledi.
+
+           `nth-of-type` de kırılgan: eksik kapak `div.bos-kare`, mevcut
+           kapak `img`. İkisi ayrı "tip" sayıldığı için sıra karışır —
+           iki kapaki olan bir listede ikinci kapak yanlış hücreye düşer.
+
+           EN SAĞLAM YOL: hangi kapakin kaçıncı olduğunu JS BİLİYOR
+           (diziyi o dolaşıyor). Sınıfı o verir, CSS yalnızca yerleştirir.
+           Böylece rozet ve buton hangi sırada olursa olsun etkilenmez. */
+        .liste-kapak > .kolaj-1 { grid-row: 1 / 3; grid-column: 1; }
+        .liste-kapak > .kolaj-2 { grid-column: 2; grid-row: 1; }
+        .liste-kapak > .kolaj-3 { grid-column: 2; grid-row: 2; }
+        /* 4. ve sonrası: düzen 3'lü, fazlası gizlenir */
+        .liste-kapak > .kolaj-fazla { display: none; }
+
+        /* Boş liste kapağında kolaj sınıfları ETKİSİZ olmalı: `.tek`
+           ızgarayı tek hücreye indirir ama `.kolaj-1` hâlâ "iki satır kapla"
+           der ve öğe taşar. `.tek` içinde konum sınıfları sıfırlanır. */
+        .liste-kapak.tek > .kolaj-1,
+        .liste-kapak.tek > .kolaj-2,
+        .liste-kapak.tek > .kolaj-3 {
+            grid-row: auto;
+            grid-column: auto;
+        }
+
+        /* Boş liste kapağı: tek hücre.
+           Kapaki olmayan liste (yeni oluşturulmuş, içine henüz film
+           eklenmemiş) 3'lü kolaj çizerse üç boş kutu görünür — dağınık
+           durur. Bu sınıf ızgarayı tek hücreye indirir, ortada tek nötr
+           kare kalır. */
+        .liste-kapak.tek { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+
+        /* ── AFİŞ KIRPILMAZ ────────────────────────────────────────────
+           Kullanıcı şikâyeti: "büyük koyduğun oyunlar çok yakınlaşmış tam
+           görünmüyor; kapak normalde nasılsa öyle göstermeli, yakınlaşmış
+           göstermemeli."
+
+           SEBEP: `object-fit: cover` görseli hücreyi DOLDURMAYA zorlar;
+           oran uymayınca kırpar ve "yakınlaşmış" gösterir. Kapakler dikey
+           (2:3), hücreler ise kolaj yüzünden farklı oranlarda — bu yüzden
+           üstten/alttan kesiliyordu.
+
+           ÇÖZÜM: `object-fit: contain`. Kapak kendi oranında, TAM olarak
+           görünür. Hücrede artan yer arka plan rengiyle dolar (kapak
+           oranıyla aynı koyu ton) — böylece "boşluk" değil, çerçeve gibi
+           durur. */
+        .liste-kapak img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #0d1117;
+        }
+
+        /* ── BOŞ AFİŞ KARESİ — HÜCREYİ DOLDURMALI ─────────────────────
+           Kullanıcı: "listede tek film olduğunda da diğerlerinin
+           boyutunda olsun; watchlist'indeki Separation küçük kalmış."
+
+           SEBEP: `img` için `width/height: 100%` kuralı vardı ama
+           `.bos-kare` bir `div` ve hiç ölçü almıyordu. Grid hücresine
+           yerleşiyordu ama içeriği olmadığı için görünmez kalıyor, kolaj
+           da eksik/bozuk duruyordu.
+
+           ÇÖZÜM: boş kareye de img ile AYNI ölçüler verilir. Artık
+           kapaki olmayan film de kendi hücresini tam doldurur — tek
+           oyunlu liste de üç oyunlu gibi görünür. */
+        .liste-kapak .bos-kare {
+            width: 100%;
+            height: 100%;
+            background: #0d1117;
+            /* Hafif iç çerçeve: boş olduğu belli olsun, "yüklenmedi"
+               sanılmasın. */
+            box-shadow: inset 0 0 0 1px #161b22;
+            display: block;
+        }
+
+        /* Sayı rozeti — kapağın sağ üstünde.
+           Liste adının yanında değil kapakta: kapak kolajının üstünde
+           daha okunur ve kart yüksekliğini artırmaz. */
+        .liste-sayi {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 3px 9px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #0d1117;
+            background: #d9a441;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ── BİLGİ ALANI — SABİT YÜKSEKLİK ────────────────────────────
+           Kullanıcı: "kutular aynı boyut değil."
+
+           SEBEP: yüksekliği İÇERİK belirliyordu. Küratörlü kartta
+           2 satır (başlık + açıklama), kullanıcı kartında 3 satır
+           (başlık + açıklama + sahip adı) oluyordu. Açıklaması uzun olan
+           kart 3-4 satıra çıkıp diğerlerinden uzun görünüyordu.
+
+           ÇÖZÜM: bilgi alanına SABİT yükseklik. Kart yüksekliği artık
+           içerikten bağımsız, hepsi eşit.
+
+           YÜKSEKLİK HESABI (kart genişliği ~249px):
+             başlık    1 satır  × 1.3  × 0.92rem ≈ 19px
+             açıklama  2 satır  × 1.45 × 0.75rem ≈ 35px
+             sahip     1 satır  × 1.4  × 0.73rem ≈ 17px
+             aralar + dolgu                     ≈ 32px
+             ------------------------------------------
+             toplam                             ≈ 103px
+
+           104px verildi. Açıklaması 2 satırdan uzun olanlar KIRPILIR
+           (line-clamp) — taşma yok, kartlar eşit kalır. */
+        /* ⚠️ SABİT YÜKSEKLİK KALDIRILDI (23 Ekim 2026 — kullanıcı:
+           "oyun isimleri her yerde tam olmalı"). ÖNCEKİ: 92px sabit + taşan
+           içerik gizliydi. Sabit yükseklik, başlığı `nowrap + ellipsis` ile
+           kırpmayı ZORUNLU kılıyordu ("Fraden'in En Sevdiği 83 Film" →
+           "Fraden'in En Sevd…"). Artık yükseklik İÇERİKTEN gelir.
+           Kartlar yine eşit görünür: `.liste-izgara` bir grid ve varsayılan
+           `align-items: stretch` satırdaki kartları en uzuna eşitler. */
+        .liste-bilgi {
+            padding: 11px 12px 13px;
+            box-sizing: border-box;
+        }
+
+        .liste-bilgi h3 {
+            margin: 0 0 4px;
+            font-size: 0.92rem;
+            color: #f0f3f6;
+            line-height: 1.3;
+            /* Ad TAM görünür: kırpma yok, kelime ortadan bölünmez. */
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-break: normal;
+        }
+
+        /* Açıklama en fazla 2 satır — fazlası "..." ile kırpılır.
+           NEDEN 2: kart yüksekliğini sabit tutmanın tek yolu bu; tam
+           metin liste sayfasında zaten görünüyor. */
+        .liste-bilgi p {
+            margin: 0;
+            font-size: 0.75rem;
+            color: #6e7681;
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Kullanıcı listesi kartında sahip adı */
+        .liste-sahip {
+            display: block;
+            margin-top: 5px;
+            font-size: 0.73rem;
+            color: var(--aksan);
+            /* Sahip adı da tam görünür (bkz. h3 notu, 23 Ekim 2026). */
+            white-space: normal;
+            overflow-wrap: break-word;
+        }
+
+        /* ── Beğeni butonu ────────────────────────────────────────────
+           Kullanıcı isteği: "listelere bir de beğeni butonu ekleyelim,
+           onu da farklı bir ikonla yapabilirsin."
+
+           NEDEN ALEV: kalp her sitede var; alev sitenin "arşiv/ateş"
+           diliyle uyumlu (ikon: alev, ikonlar.js).
+
+           YERLEŞİM: kapak resminin SOL ALTINDA. NEDEN orada: kart bir
+           <a> (tümü tıklanabilir), buton onun İÇİNDE. Sağ üstte sayı
+           rozeti var; sol alt boş ve başparmağın telefonda doğal durduğu
+           yer. */
+        .liste-begeni {
+            position: absolute;
+            left: 8px;
+            bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px 4px 7px;
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #c9d1d9;
+            background: rgba(13, 17, 23, 0.85);
+            border: 1px solid #30363d;
+            border-radius: 20px;
+            cursor: pointer;
+            /* Tıklama kartın link'ine gitmesin diye: JS'te stopPropagation
+               + preventDefault var. Burada yalnızca görünüm. */
+            transition: color .2s, border-color .2s, background .2s;
+        }
+        .liste-begeni:hover {
+            color: #f0f3f6;
+            border-color: var(--aksan);
+        }
+
+        /* Beğenilmiş durum: alev turuncu ve dolu */
+        .liste-begeni.begenili {
+            color: #ff8c42;
+            border-color: rgba(255, 140, 66, 0.5);
+            background: rgba(60, 25, 8, 0.85);
+        }
+        .liste-begeni.begenili .cm-ikon svg { fill: currentColor; }
+
+        .liste-begeni:disabled { cursor: default; opacity: 0.7; }
+
+        /* Kullanıcı listesi YOKKEN gösterilen davet.
+           NEDEN GEREKLİ: site yeni, henüz kimse liste yayınlamamış olabilir.
+           Boş bir ızgara göstermek yerine ne yapılacağını anlatıyoruz. */
+        .liste-bos {
+            padding: 22px;
+            text-align: center;
+            background: #161b22;
+            border: 1px dashed #30363d;
+            border-radius: 10px;
+        }
+        .liste-bos p {
+            margin: 0 0 12px;
+            font-size: 0.88rem;
+            color: #8b949e;
+            line-height: 1.5;
+        }
+        .liste-bos a {
+            display: inline-block;
+            padding: 8px 18px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #0d1117;
+            background: var(--aksan);
+            border-radius: 8px;
+            text-decoration: none;
+        }
+        .liste-bos a:hover { background: var(--aksan-2); }
+    </style>
+
+    <!-- hesap katmani -->
+    <link rel="stylesheet" href="oyun-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <!-- Mobil uyum katmani - en son yuklenmeli -->
+    <!-- Font onceden indirilir. NEDEN: olcum, tarayicinin fontu ancak
+         CSS parse edilip @font-face goruldukten SONRA istedigini gosterdi
+         (index.html: istek 179 ms de basliyor, 239 ms suruyor). preload ile
+         istek sayfa taramasiyla PARALEL baslar; font hazir olunca metin
+         takilmadan cizilir. crossorigin SART: font istekleri CORS modunda
+         yapilir, bu ozellik olmadan onbellekte IKINCI kez indirilir. -->
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <!-- Dolu (filled) SVG ikon seti: emoji yerine. Bkz. ikonlar.js basligi. -->
+    <link rel="stylesheet" href="ikonlar.css">
+    <!-- ══ ERTELENEN CSS (5 Ekim 2026, mobil hız) ══════════════════════════
+         NEDEN: index.html'in FCP'si 2568 ms'ydi ve sebebi ~230 KB
+         bloklayici CSS'ti. Asagidaki uc dosya EKRANIN USTUYLE ILGISIZ
+         (robot dugmesi sag altta, gunluk bilgi ve yeni oyunlar seridi
+         sayfanin ALT bolumlerinde). Bunlar ilk boyamayi bloklamamali.
+
+         YONTEM: `media="print"` + onload ile "media=all" yapma. Tarayici
+         `media=print` stil dosyasini yine INDIRIR (onbellege alir) ama
+         EKRANA UYGULAMAZ; onload'da media=all yapilinca uygular. Boylece
+         indirme ilk boyamayi bloklamaz.
+         ⚠️ `media=print` stili oncelik sirasini degistirmez: dosya yine
+         ayni YERDE duruyor, yalnizca uygulanma ani gecikiyor. Mobil.css'ten
+         SONRA geldikleri icin ezme sirasi KORUNUR.
+         `<noscript>` yedegi: JS kapaliysa stiller normal yuklensin. -->
+    <link rel="stylesheet" href="dehliz-robot.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="gunluk-bilgi.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="yeni-oyunlar.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="dehliz-robot.css">
+        <link rel="stylesheet" href="gunluk-bilgi.css">
+        <link rel="stylesheet" href="yeni-oyunlar.css">
+    </noscript>
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+
+    <!-- ══ HEADER ══════════════════════════════════════════════════════
+         Kullanıcı isteği: "yukarıya profil arama çubuğu ve logoyu
+         kapsayacak bir header yapalım."
+
+         ÜÇ BÖLGE (masaüstünde yan yana):
+           sol   : logo + "GameLaby" yazısı  (tıklanınca ana sayfa)
+           orta  : arama çubuğu
+           sağ   : hesap şeridi — kullanici.js buraya taşınacak
+
+         NEDEN GRID, FLEX DEĞİL: arama çubuğu ORTADA tam ortalanmalı.
+         Flex'te sol bölge genişliği değişince (logo yazısı uzun/kısa)
+         orta bölge kayar. Grid'de `1fr auto 1fr` ile orta bölge HER ZAMAN
+         ekranın tam ortasında kalır — sol ve sağ eşit yer kaplar.
+
+         ESKİ HALİ: yalnızca ortada bir arama çubuğu vardı, logo/başlık
+         sayfanın içinde ayrı bir blok olarak duruyordu (bkz. aşağıdaki
+         eski .header-wrapper). Artık hepsi tek header'da. -->
+    <header class="cm-header">
+        <!-- Sol: logo -->
+        <a class="cm-header-logo" href="index.html" aria-label="GameLaby ana sayfa">
+            <img src="logo.svg" alt="" width="34" height="34">
+            <span class="cm-header-ad">GameLaby</span>
+        </a>
+
+        <!-- Orta: arama -->
+        <div class="cm-header-arama">
+            <input type="text" id="globalSearch"
+                   placeholder="Film, geliştirici, oyuncu veya tür ara..."
+                   autocomplete="off"
+                   aria-label="Sitede ara">
+            <div id="searchResults"></div>
+        </div>
+
+        <!-- Sağ: Pro düğmesi + hesap seridi.
+             Pro düğmesi (12 Ekim 2026, kullanıcı isteği) hesap ikonunun
+             SOLUNDA durur. Hesap seridini kullanici.js buraya taşıyor
+             (`.cm-header-hesap` boş kap). -->
+        <div class="cm-header-son">
+            <a class="cm-header-pro" href="pro.html" aria-label="GameLaby Pro">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none"
+                     stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 8l4 3.5L12 5l5 6.5L21 8l-1.5 10h-15z"/>
+                    <path d="M4 21h16"/>
+                </svg>
+                <span>Pro</span>
+            </a>
+            <div class="cm-header-hesap" id="cm-header-hesap"></div>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- ── Site Başlığı ────────────────────────────────────────────
+             Kullanıcı isteği: "üstteki cinemaze yazısını seviyordum onu
+             geri getirir misin, logolu olan aynı yerinde kalabilir."
+
+             İKİ "GameLaby" VAR ve ikisi FARKLI İŞ yapıyor:
+               header'daki  : küçük, sabit, her zaman görünür — gezinme
+                              çubuğu görevi görür, tıklayınca ana sayfa
+               buradaki     : büyük, başlık — sayfanın "kapak" yazısı,
+                              sloganla birlikte açılış etkisi verir
+
+             İlk sürümde buradaki yazıyı kaldırmıştım ("aynı yazı iki kez
+             gereksiz"). Kullanıcı geri istedi — büyük başlık, sitenin
+             kimliğini taşıyan görsel bir öğe olarak değerliymiş. -->
+        <div class="header-wrapper">
+            <h1 class="site-logo">GameLaby</h1>
+            <p class="site-slogan">Kuralların, Dünyaların ve Geliştiricilerin Zihin Sarayında Kaybolun...</p>
+        </div>
+
+        <!-- ── Ana İçerik ────────────────────────────────────────────── -->
+        <div class="main-content-layout">
+
+            
+            <div class="left-content">
+                <h2 class="section-title"><span class="cm-ikonli"><span data-ikon="takvim"></span>Günün Oyunları</span></h2>
+                <div class="movie-grid" id="dailyMovies"></div>
+            </div>
+
+            <!-- ── Sağ Kenar Çubuğu ──────────────────────────────────── -->
+            <div class="right-content">
+                <div class="sidebar-box">
+                    <h3><span class="cm-ikonli"><span data-ikon="klaket"></span>Günün Geliştiricileri</span></h3>
+                    <ul class="sidebar-links" id="dailyDirectors">
+                        <li>Yükleniyor...</li>
+                    </ul>
+                </div>
+
+                <!-- GÜNÜN OYUNCULARI — kullanıcı isteği (1 Ekim 2026):
+                     "Ana menüde her şey var ama günün oyuncusu/aktrisi yok.
+                     'Günün Yayıncıları' diye bir kutu yapalım."
+
+                     GÜNÜN TÜRLERİ KUTUSU KALDIRILDI (2 Ekim 2026):
+                     "Günün kategorilerini silelim çok gerek yok gibi; onun yerine
+                     günün oyuncu ve geliştiricilerini eskiden günün geliştirici ve
+                     kategorilerinde olduğu hale getirelim, yanda iki büyük
+                     kutucuk." Fotoğraflı satırlara geçilince kutular küçük
+                     kalmıştı; kategoriler kutusu çıkınca iki kutu yan yana
+                     genişleyip eskisi gibi ferah duruyor.
+                     Kategoriler içeriği (günün etiketleri) artık GÖSTERİLMİYOR —
+                     `#dailyTags` JS'te korunuyor ama DOM'da hedefi yok,
+                     bu yüzden çizim kodu sessizce atlanıyor (null kontrolü
+                     orada zaten var). -->
+                <div class="sidebar-box">
+                    <h3><span class="cm-ikonli"><span data-ikon="kullanicilar"></span>Günün Dünyaları</span></h3>
+                    <ul class="sidebar-links" id="dailyActors">
+                        <li>Yükleniyor...</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+
+
+            <!-- ══ YENİ FİLMLER ══════════════════════════════════════════
+                 Kullanıcı isteği (30 Eylül 2026): "Ana sayfaya yeni oyunlar
+                 diye bir kısım ekleyelim, kaydırmalı olsun. Bu oyunların en
+                 başında bu hafta vizyondaki oyunlar olsun, Türkiye'ye göre
+                 vizyonları seçelim. Vizyondakilerin altına da vizyonda gibi
+                 bir bildiri geçelim. Vizyondakilerden sonra da Netflix'te,
+                 Prime'da yeni çıkmış oyunları koyalım."
+
+                 SIRA: vizyon kartları → ayraç → platform kartları.
+                 VERİ: veriler-vizyon.js (yalnızca id + rozet bilgisi).
+                 ÇİZİM: yeni-oyunlar.js   STİL: yeni-oyunlar.css
+                 KAYNAK: node _yeni_filmler.js --yaz
+
+                 `hidden` başlangıçta açık: JS veriyi bulamazsa bölüm hiç
+                 görünmez (boş başlık göstermek yanıltıcı olurdu —
+                 listeler-goster.js ile aynı davranış). -->
+            <section id="yeni-oyunlar-bolumu" aria-label="Yeni oyunlar" hidden>
+                <div class="yf-bas">
+                    <h2>
+                        <span class="cm-ikonli"><span data-ikon="film"></span>Yeni Oyunlar</span>
+                    </h2>
+                    <div class="yf-oklar">
+                        <span class="yf-ok" id="yf-geri" role="button" tabindex="0"
+                              title="Geri kaydır" aria-label="Geri kaydır"
+                              data-ikon="geri" data-ikon-boyut="18"></span>
+                        <span class="yf-ok" id="yf-ileri" role="button" tabindex="0"
+                              title="İleri kaydır" aria-label="İleri kaydır"
+                              data-ikon="ileri" data-ikon-boyut="18"></span>
+                    </div>
+                </div>
+                <p class="yf-alt-yazi" id="yf-alt-yazi"></p>
+                <div class="yf-serit" id="yf-serit"></div>
+                <p class="yf-bildiri" id="yf-bildiri" hidden></p>
+            </section>
+
+        <!-- ── Alt Navigasyon ────────────────────────────────────────── -->
+        <div class="bottom-navigation-layout">
+            <div class="sidebar-box">
+                <h3><span class="cm-ikonli"><span data-ikon="kitaplik"></span>Arşiv</span></h3>
+                <ul class="sidebar-links">
+                    <li><a href="tumoyunlar.html" style="font-weight: bold; color: var(--aksan);">→ Tüm Oyunlar</a></li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-box">
+                <h3><span class="cm-ikonli"><span data-ikon="maske"></span>Yaratıcılar</span></h3>
+                <ul class="sidebar-links">
+                    <li><a href="gelistiriciler.html" style="font-weight: bold; color: var(--aksan);">→ Geliştiriciler Odası</a></li>
+                    <li><a href="yayincilar.html" style="font-weight: bold; color: var(--aksan); margin-top: 5px; display: inline-block;">→ Yayıncılar Odası</a></li>
+                </ul>
+            </div>
+
+            <div class="sidebar-box">
+                <h3><span class="cm-ikonli"><span data-ikon="katman"></span>Keşif</span></h3>
+                <ul class="sidebar-links">
+                    <li><a href="kategoriler.html" style="font-weight: bold; color: var(--aksan);">→ Tüm Kategoriler & Dünyalar</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ══ GÜNLÜK BİLGİ ═════════════════════════════════════════════
+             Kullanıcı isteği (25 Eylül 2026): "Günlük bilgi kısmı, ana
+             sayfada bir günlük bilgi kısmı yapalım. Bir buton olsun ve
+             tıklandığında sitedeki oyunlar hakkında ilgi çekici bilgiler
+             versin ve her gün yenilensin... bilgi hangi oyundanse onun
+             etiketi de çıksın, ayrıca eğer bilgi spoiler içeriyorsa
+             kullanıcıya uyarıyla söyleyelim."
+
+             YERLEŞİM: Günün oyunları + kenar çubuğunun ALTINDA, listelerin
+             ÜSTÜNDE. NEDEN BURASI: sayfanın üstü keşif (bugün ne var),
+             altı listelerdir; günlük bilgi ikisinin arasında bir "mola
+             noktası" olarak duruyor — kullanıcı oyunları gezdikten sonra
+             gözünü çeken tek sürpriz öğe burası.
+
+             İÇERİK: veriler-bilgi.js (ayrı dosya — ana sayfa dışında
+             inmez). Çizim ve gün seçimi: gunluk-bilgi.js.
+             Stil: gunluk-bilgi.css. -->
+        <section id="gunluk-bilgi-bolumu" aria-label="Günün bilgisi">
+            <div class="gb-bas">
+                <div>
+                    <h2><span class="cm-ikonli"><span data-ikon="parilti"></span>Günün Bilgisi</span></h2>
+                    <p class="gb-bas-yazi">
+                        Kütüphanedeki oyunlar hakkında az bilinen üretim notları.
+                        Her gün kendiliğinden yenilenir.
+                    </p>
+                </div>
+            </div>
+            <div id="gunluk-bilgi-kutu">
+                <!-- İçerik gunluk-bilgi.js tarafından doldurulur.
+                     JS çalışmazsa bu not görünür (boş kutu kalmasın). -->
+                <p class="gb-bos">Günün bilgisi yükleniyor…</p>
+            </div>
+        </section>
+
+        <!-- ══ LİSTELER ═════════════════════════════════════════════════
+             Kullanıcı isteği: "ana sayfada en alta listeler kısmı yapalım.
+             Burda ünlü listeler olsun... bir başlık altında alalım. Bide
+             kullanıcıların da liste oluşturup paylaşabilmeleri için bir
+             başlık oluşturalım. Listelerden ana sayfada 2-3 tane örnek
+             verelim... devamı için de tıklanabilir bir imleç yapalım."
+
+             İKİ GRUP:
+               1) Küratörlü listeler — kural tabanlı, film eklendikçe dolar
+               2) Kullanıcı listeleri — /api/kesfet'ten herkese açık listeler
+
+             Üçüncü bir gereklilik daha var: küratörlü listeden ana sayfada
+             YALNIZCA 3 kart gösterilir; "devamı" bağlantısı listeler.html'e
+             gider. Sayfa sayısını JS ayarlıyor (KURATOR_EN_COK).
+
+             YERLEŞİM: iki grup YAN YANA (sol küratörlü, sağ kullanıcı).
+             Aralarında dikey ayraç çizgisi var — bkz. .listeler-duzen. -->
+        <div class="listeler-duzen">
+
+        <section class="listeler-bolumu" id="kurator-bolumu">
+            <div class="listeler-bas">
+                <h2><span class="cm-ikonli"><span data-ikon="kitaplik"></span>Küratörlü Listeler</span></h2>
+                <a class="listeler-tumu" href="listeler.html">
+                    Tümü <span data-ikon="ileri" data-ikon-boyut="14"></span>
+                </a>
+            </div>
+            <p class="listeler-alt-yazi">
+                Oyun tarihinin öne çıkanları — kütüphaneye film eklendikçe
+                bu listeler kendiliğinden büyür.
+            </p>
+            <div class="liste-izgara" id="kurator-izgara"></div>
+        </section>
+
+        <section class="listeler-bolumu" id="kullanici-bolumu">
+            <div class="listeler-bas">
+                <h2><span class="cm-ikonli"><span data-ikon="kullanicilar"></span>Yayıncıların Listeleri</span></h2>
+                <a class="listeler-tumu" href="kesfet.html">
+                    Tümü <span data-ikon="ileri" data-ikon-boyut="14"></span>
+                </a>
+            </div>
+            <p class="listeler-alt-yazi">
+                Sitedeki gezginlerin kendi oluşturduğu, herkese açık listeler.
+            </p>
+            <div class="liste-izgara" id="kullanici-izgara"></div>
+        </section>
+
+        </div><!-- /.listeler-duzen -->
+
+        <!-- ══ REKLAM KAPAĞI (25 Ekim 2026) ═════════════════════════════
+             reklam.js kutuyu BURAYA ekler — yalnızca: yayıncı kimliği
+             tanımlı + çerez izni 'kabul' + kullanıcı Pro DEĞİL ise.
+             Aksi halde kutu hiç oluşmaz; boş çerçeve görünmez.
+             ⚠️ Izgaranın/kartların İÇİNE reklam konmaz. -->
+        <div id="reklam-ana"></div>
+
+        <!-- ══ ALT BİLGİ (11 Ekim 2026) ══════════════════════════════
+             Gizlilik ve kullanım koşulları bağlantıları BURADAN verilir:
+             Play Store her uygulamada erişilebilir bir gizlilik politikası
+             adresi ister; bu bağlantılar sitenin onu karşılar. -->
+        <footer class="cm-alt-bilgi">
+            <span>GameLaby — oynanabilir dünyalar arşivi</span>
+            <nav>
+                <a href="gizlilik.html">Gizlilik</a>
+                <a href="kosullar.html">Kullanım Koşulları</a>
+            </nav>
+        </footer>
+
+    </div>
+
+    <!-- ÜÇ DOSYA (eskiden veriler-cerceve.js ikisini birleştiriyordu;
+         5 Ekim 2026'da mobil hız için bölündü):
+           veriler-yonetmen.js → YONETMEN_KUTUPHANESI (gunun yonetmenleri + arama)
+           veriler-one-cikan.js → ONE_CIKAN_OYUNCULAR (gunun oyuncuları; 3+ film,
+                                  her kişide `filmSayisi` — "N film" satırı için)
+           veriler-vitrin.js   → VITRIN_FILMLERI (vitrinler: 6 alan, 294 KB br)
+         index İKİSİNİ de kullanır (geliştirici kutusu :1516, oyuncu kutusu :1562).
+         Üretici: node _liste_uret.js
+
+         ⚠️ ARAMA İÇİN AYRI (17 Ekim 2026): `veriler-liste.js` (695 KB br)
+         açılışta İNMİYOR — vitrinler `veriler-vitrin.js`'ten kurulur. Arama
+         kutusuna yazı yazılınca liste dosyası TEMBEL indirilir (bkz. arama
+         yükleyicisi). Ölçüm: ana sayfa açılışı ~6 sn → hedef <2.5 sn. -->
+    <script src="veriler-yonetmen.js" defer></script>
+    <script src="veriler-one-cikan.js" defer></script>
+    <script src="veriler-vitrin.js" defer></script>
+    <!-- ⚠️ `veriler-odul.js` ARTIK BURADA DEĞİL (5 Ekim 2026, mobil hız).
+         Dosya 1028 KB ham / ~130 KB brotli ve "Oscar Kazananlar" gibi
+         YALNIZCA küratörlü listeler için gerekli — o bölüm sayfanın ALTINDA.
+         Önden indirmek DOMContentLoaded'ı ~130 KB geciktiriyordu.
+         Artık `listeler-goster.js` bölüm ekrana yaklaşınca `TembelVeri` ile
+         yükler (aşağıda tembel-veri.js ekli). Bkz. o dosyadaki `basla()`. -->
+    <!-- Veri dosyalarını yalnızca gerektiğinde indiren küçük yükleyici.
+         SIRA: onu KULLANAN betiklerden önce olmalı. -->
+    <script src="tembel-veri.js" defer></script>
+    <!-- Günlük bilgi verisi + çizimi. SIRA ÖNEMLİ: veri dosyası önce,
+         onu kullanan modül sonra yüklenmeli (ikisi de defer, defer
+         betikler belge sırasına göre çalışır). -->
+    <script src="veriler-bilgi.js" defer></script>
+    <script src="gunluk-bilgi.js" defer></script>
+    <script src="kartlar.js" defer></script>
+    <script src="afis-kuyruk.js" defer></script>
+    <!-- Yatay şerit kaydırma düğmeleri (ortak): film-detay + yeni-oyunlar
+         kullanır. `kartlar.js`'ten sonra, `yeni-oyunlar.js`'ten önce. -->
+    <script src="serit.js" defer></script>
+    <!-- "Yeni Oyunlar" şeridi. SIRA ÖNEMLİ: veri dosyası (veriler-vizyon.js)
+         önce, onu kullanan modül sonra. `kartlar.js`'ten sonra olmalı —
+         CMKart'a bağımlı. -->
+    <script src="veriler-vizyon.js" defer></script>
+    <script src="yeni-oyunlar.js" defer></script>
+    <!-- Küratörlü liste kuralları + ana sayfa çizimi -->
+    <script src="listeler-kurator.js" defer></script>
+    <script src="listeler-goster.js" defer></script>
+    <!-- Dolu (filled) SVG ikon seti; sayfa sonundaki data-ikon'lari doldurur. -->
+    <script src="ikonlar.js" defer></script>
+    <!-- Yapay zeka rehberi: yalnizca sunucuda GEMINI_API_KEY varsa gorunur
+         (dehliz-robot.js /api/robot/durum'a sorar). -->
+    <script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script src="cerez-bildirimi.js" defer></script>
+<script src="reklam.js" defer></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+        // ═══════════════════════════════════════════════════════════
+        //  GUNUN DEHLIZLERI — Tarihe dayali dinamik
+        //  Her gun farkli 3 film, 3 yonetmen, 5 dünya gosterir
+        // ═══════════════════════════════════════════════════════════
+
+        function slugify(text) {
+            const m = {'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u',' ':'-'};
+            return text.replace('#','').trim().toLowerCase().split('').map(function(l){return m[l]||l;}).join('');
+        }
+
+        // Arama sonuclari HTML dizesi olarak uretiliyor; oraya <span data-ikon>
+        // koymak mumkun ama ikonlar.js'in MutationObserver'ina bagimli olur.
+        // Dize icinde dogrudan <svg> daha guvenli. ikonlar.js yuklenmediyse
+        // bos doner ve arama yalnizca metni gosterir (sayfa bozulmaz).
+        function ikonHtml(ad) {
+            return (window.CMIkon ? CMIkon.html(ad, 16) : '');
+        }
+
+        // Tarihe dayali deterministik shuffle (her gun ayni sira, yeni gun yeni sira)
+        function seededShuffle(arr, seed) {
+            var a = [].concat(arr);
+            var s = seed;
+            function rnd() { s = (s * 16807 + 0) % 2147483647; return (s - 1) / 2147483646; }
+            for (var i = a.length - 1; i > 0; i--) {
+                var j = Math.floor(rnd() * (i + 1));
+                var t = a[i]; a[i] = a[j]; a[j] = t;
+            }
+            return a;
+        }
+
+        // Bugunun seedi (YYYY-MM-DD formatinda)
+        var today = new Date();
+        var dateStr = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+        var seed = 0;
+        for (var i = 0; i < dateStr.length; i++) seed = ((seed << 5) - seed) + dateStr.charCodeAt(i);
+
+        // Oyunları tarihe gore shufflela, ilk 3'u al.
+        // ⚠️ KAYNAK: `VITRIN_FILMLERI` (veriler-vitrin.js, 294 KB br) —
+        // vitrinler yalnız id/ad/yil/afis/turler/temalar okur. Tam liste
+        // (`FILM_KUTUPHANESI`) artık açılışta inmez; arama için tembel gelir.
+        var FILM_KAYNAK = (typeof VITRIN_FILMLERI !== 'undefined')
+            ? VITRIN_FILMLERI
+            : (typeof FILM_KUTUPHANESI !== 'undefined' ? FILM_KUTUPHANESI : []);
+        var dailyFilms = seededShuffle(FILM_KAYNAK, seed).slice(0, 3);
+        var filmsGrid = document.getElementById('dailyMovies');
+        if (filmsGrid) {
+            // Kart uretimi ve afis yedegi artik kartlar.js'te (tek ortak yer).
+            // Kartlarin uzerine "listeye ekle" butonu da orada eklenir.
+            filmsGrid.innerHTML = dailyFilms.map(function (f) {
+                return CMKart.html(f);
+            }).join('');
+            CMKart.bagla(filmsGrid);
+        }
+
+        // ── SATIR ÜRETİCİ: avatar + isim (+ alt satır) ────────────────
+        // Kullanıcı (1 Ekim 2026): "Sağ taraf kaba duruyor, farklı bir
+        // stil yapsak." Düz gri metin yerine fotoğraflı satırlar.
+        //
+        // Fotoğraf bulunamazsa <img> yüklenmez ve görünmez kalır — o
+        // zaman satır yalnızca isimle çizilir (kırık görsel simgesi
+        // çıkmaz, çünkü style.visibility ile gizlenir).
+        function gunSatiri(ad, href, foto, altYazi) {
+            var img = foto
+                ? '<img class="ry-avatar" src="' + foto + '" alt="" loading="lazy" ' +
+                  'onerror="this.style.visibility=\'hidden\'">'
+                : '<span class="ry-avatar"></span>';
+            return '<li><a href="' + href + '">' + img +
+                '<span class="ry-metin"><span class="ry-ad">' + ad + '</span>' +
+                (altYazi ? '<span class="ry-alt">' + altYazi + '</span>' : '') +
+                '</span></a></li>';
+        }
+
+        // Yonetmenleri tarihe gore shufflela, ilk 3'u al.
+        // Alt satır: geliştiriciin `tarz` alanının İLK etiketi (varsa).
+        // Tamamı uzun olurdu ("Mitolojik, Tarihsel Gercekcilik"); ilki
+        // satırı tek satırda tutar ve karakterini yeterince anlatır.
+        var dailyDirs = seededShuffle(YONETMEN_KUTUPHANESI, seed + 999).slice(0, 3);
+        var dirsBox = document.getElementById('dailyDirectors');
+        if (dirsBox) {
+            dirsBox.innerHTML = dailyDirs.map(function(d){
+                var tarz = (d.tarz || '').split(',')[0].trim();
+                return gunSatiri(d.ad, 'profil.html?isim=' + encodeURIComponent(d.ad),
+                    d.gorsel, tarz);
+            }).join('');
+        }
+
+        // ── GÜNÜN OYUNCULARI ─────────────────────────────────────────
+        // Kullanıcı isteği (1 Ekim 2026): "Günün Oyuncuları" kutusu,
+        // Günün Geliştiricileri ile Günün Kategorileri ARASINDA.
+        //
+        // FARKLI SEED (seed + 555): geliştiricilerle aynı seed kullanılsaydı
+        // ikisi günden güne AYNI RİTMLE değişirdi. Ayrı sabit eklemek
+        // seçimleri bağımsızlaştırır — her gün kendi sırası olur.
+        //
+        // `profil.html?isim=` hem oyuncu hem geliştirici kabul ediyor
+        // (profil.html:226-232 ikisini birden arıyor), yani bağlantı
+        // geliştirici kutusuyla aynı biçimde kurulabilir.
+        //
+        // "Arşivi" son eki geliştirici kutusuyla simetri için; oyuncu da
+        // sitenin dehlizlerinde geçiyor.
+        //
+        // ── HAVUZ: EN AZ 3 FİLMİ OLANLAR (ölçüm sonrası karar) ────────
+        // Kullanıcı onayı (1 Ekim 2026). NEDEN filtre şart:
+        //   OYUNCU_KUTUPHANESI 3738 kişi ve %83'ü (3184) yalnızca TEK
+        //   oyunda geçiyor. Filtresiz rastgele seçim çoğu gün profili
+        //   neredeyse boş bir figüran getiriyordu ("Zuhair Abu Hanna").
+        //   Geliştirici kutusu ise 92 kişilik KÜRATÖRLÜ listeden seçtiği için
+        //   hep tanıdık isimler veriyor — oyuncu kutusu da aynı hissi
+        //   vermeli.
+        //   Ölçüm: 3+ oyunda görünen 239 oyuncu var; hepsinin profili dolu.
+        //   (2+ film: 661 kişi — bu da kabul edilebilirdi ama 3 daha güvenli.)
+        //
+        // Film sayımı BİR KEZ yapılır (sayfa ömründe değişmez), o yüzden
+        // maliyeti yok. Ağırlık YOK — eşit şans.
+        //
+        // ⚠️ 5 Ekim 2026 (mobil hız): süzgeç ARTIK BURADA DEĞİL, ÜRETİMDE.
+        // `veriler-one-cikan.js` zaten "3+ oyunda geçen" kişileri taşır
+        // (bkz. _liste_uret.js). Eskiden index tüm 8044 kişilik
+        // OYUNCU_KUTUPHANESI'ni indirip burada süzüyordu — tam liste 891 KB
+        // ham / 169 KB br idi, oysa yalnızca bu kutuya gerekiyordu.
+        // ⚠️ SAYIM ARTIK BURADA YAPILMAZ (17 Ekim 2026 — ana sayfa hızı).
+        // Eskiden TÜM liste dosyasındaki `oyuncular` alanı taranıp sayılıyordu
+        // (bu yüzden açılış 695 KB indiriyordu). Sayı üretimde hesaplanıp
+        // `veriler-one-cikan.js`'e `filmSayisi` olarak yazılıyor; o dosya
+        // zaten yükleniyor (91 KB). Liste dosyası artık açılışta İNMEZ.
+        var oyuncuFilmSayisi = {};
+        var oneCikanOyuncular = [];
+        if (typeof ONE_CIKAN_OYUNCULAR !== 'undefined') {
+            oneCikanOyuncular = ONE_CIKAN_OYUNCULAR;
+            oneCikanOyuncular.forEach(function (o) { oyuncuFilmSayisi[o.ad] = o.filmSayisi || 0; });
+        } else if (typeof OYUNCU_KUTUPHANESI !== 'undefined') {
+            // Yedek yol (eski veri): liste dosyası varsa oradan say.
+            var sayKaynak = (typeof FILM_KUTUPHANESI !== 'undefined') ? FILM_KUTUPHANESI : [];
+            sayKaynak.forEach(function (f) {
+                if (!f.oyuncular) return;
+                f.oyuncular.split(',').forEach(function (a) {
+                    a = a.trim();
+                    if (a) oyuncuFilmSayisi[a] = (oyuncuFilmSayisi[a] || 0) + 1;
+                });
+            });
+            oneCikanOyuncular = OYUNCU_KUTUPHANESI.filter(function (o) { return (oyuncuFilmSayisi[o.ad] || 0) >= 3; });
+        }
+
+        var dailyActors = seededShuffle(oneCikanOyuncular, seed + 555).slice(0, 3);
+        var actorsBox = document.getElementById('dailyActors');
+        if (actorsBox) {
+            // Alt satır: oyuncunun kaç oyunda geçtiği — geliştirici kutusundaki
+            // `tarz` satırıyla simetrik bir bilgi satırı.
+            actorsBox.innerHTML = dailyActors.map(function(o){
+                var n = oyuncuFilmSayisi[o.ad] || 0;
+                return gunSatiri(o.ad, 'profil.html?isim=' + encodeURIComponent(o.ad),
+                    o.resim, n + ' oyun');
+            }).join('');
+        }
+
+        // ── GÜNÜN TÜRLERİ VE METAFORLARI ─────────────────────────────
+        // 25 Eylül 2026 — KAPSAM GENİŞLETİLDİ.
+        // ÖNCE: yalnızca `temalar` alanından (yani dünyalardan) 5 etiket
+        //   seçiliyordu. Başlık "Günün Dünyaları"ydı ve doğruydu.
+        // ŞİMDİ: başlık "Günün Kategorileri ve Dünyaları" olduğu için içerik de
+        //   iki kaynağı kapsamalı:
+        //     - `turler` (TMDB, gerçek kategoriler: Dram, Gerilim, Korku...)
+        //     - `temalar` (elle yazılmış atmosfer etiketleri: #Ayna, #Zaman...)
+        //   Aksi halde başlık içeriği yanlış anlatırdı.
+        //
+        // KARIŞIK SEÇİM: 5 etiketin üçü tür, ikisi dünya alınır (sabit
+        // oran). NEDEN: kategoriler kütüphanede daha geniş bir yelpazeyi temsil
+        // ediyor, dünyalar sitenin kendi editoryal katmanı. Sabit oran
+        // günden güne değişen ama tanıdık bir ritim verir.
+        //
+        // ETİKETLER TEMALARDA "#" İLE TAŞINIR, TÜRLERDE TAŞINMAZ. Bu yüzden
+        // hangi kaynaktan geldiği bilgisi korunur; `temalar`dan gelen etiket
+        // "#Ayna" olarak, `turler`den gelen "Dram" olarak gösterilir —
+        // sitedeki mevcut yazımla tutarlı kalır.
+        var turHavuzu = {}, temaHavuzu = {};
+        FILM_KAYNAK.forEach(function (f) {
+            (f.turler || []).forEach(function (t) { turHavuzu[t] = true; });
+            (f.temalar || []).forEach(function (t) { temaHavuzu[t] = true; });
+        });
+
+        var secilenTurler = seededShuffle(Object.keys(turHavuzu), seed + 7777).slice(0, 3);
+        var secilenTemalar = seededShuffle(Object.keys(temaHavuzu), seed + 3131).slice(0, 2);
+
+        // Kategoriler önce, dünyalar sonra — başlıktaki sırayla aynı.
+        var tagList = secilenTurler.concat(secilenTemalar);
+
+        var tagsBox = document.getElementById('dailyTags');
+        if (tagsBox) {
+            tagsBox.innerHTML = tagList.map(function (t) {
+                // NOT: `temalar` etiketleri zaten "#" ile başlıyor
+                // ("#Ayna"), `turler` başlamıyor ("Dram"). Eklemek
+                // gerekmiyor — kaynaktaki yazım korunuyor.
+                return '<a href="kategoriler.html?tur=' + slugify(t) + '" class="tag">' + t + '</a>';
+            }).join('');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        //  ARAMA
+        // ═══════════════════════════════════════════════════════════
+
+        const searchInput = document.getElementById('globalSearch');
+        const resultsDiv  = document.getElementById('searchResults');
+
+        // ⚠️ TEMBEL LİSTE (17 Ekim 2026 — ana sayfa hızı): arama tam listeyi
+        // (`oyuncular` alanı, +292 KB) gerektirir; bu yüzden açılışta değil,
+        // kullanıcı İLK KEZ 2+ harf yazınca indirilir. `aramaHazir` olana
+        // kadar "aranıyor…" gösterilir; indirme bir kez olur.
+        var aramaHazir = (typeof FILM_KUTUPHANESI !== 'undefined');
+        var aramaYukleniyor = false;
+        function aramaListesiniYukle(devam) {
+            if (aramaHazir || aramaYukleniyor) return;
+            aramaYukleniyor = true;
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = '<div style="padding:10px 12px;color:#8b949e;">Aranıyor…</div>';
+            var s = document.createElement('script');
+            s.src = 'veriler-liste.js';
+            s.onload = function () {
+                aramaHazir = true; aramaYukleniyor = false;
+                devam();
+            };
+            s.onerror = function () {
+                aramaYukleniyor = false;
+                resultsDiv.style.display = 'none';
+            };
+            document.head.appendChild(s);
+        }
+
+        var arsivOyunlar = [];
+        if (typeof fetch === 'function' && location.protocol !== 'file:') {
+            fetch('/api/arsiv-oyunlar', { credentials: 'same-origin' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (v) { if (v && Array.isArray(v.oyunlar)) arsivOyunlar = v.oyunlar; })
+                .catch(function () {});
+        }
+
+        searchInput.addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase().trim();
+            resultsDiv.innerHTML = '';
+
+            if (query.length < 2) {
+                resultsDiv.style.display = 'none';
+                return;
+            }
+
+            if (!aramaHazir) { aramaListesiniYukle(function () { searchInput.dispatchEvent(new Event('input')); }); return; }
+
+            let htmlContent = '';
+            
+            // 1. Filmlerde/Oyunlarda Arama (+ arsivlenen yeni oyunlar)
+            const tumOyunHavuzu = FILM_KUTUPHANESI.concat(arsivOyunlar);
+            const gorulenOyun = {};
+            const matchingFilmler = tumOyunHavuzu.filter(f => {
+                if (!f || !f.id || gorulenOyun[f.id]) return false;
+                const eslesti = (f.ad && f.ad.toLowerCase().includes(query)) ||
+                    (f.ad_tr && f.ad_tr.toLowerCase().includes(query));
+                if (eslesti) gorulenOyun[f.id] = 1;
+                return eslesti;
+            });
+            if (matchingFilmler.length > 0) {
+                htmlContent += `<div style="padding: 8px 12px; background: #21262d; color: var(--aksan); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">Oyunlar</div>`;
+                matchingFilmler.forEach(f => {
+                    htmlContent += `<a href="oyun-detay.html?id=${f.id}" class="search-item">${ikonHtml('klaket')} ${f.ad}</a>`;
+                });
+            }
+
+            // 2. Geliştiricilerde Arama
+            const matchingYonetmenler = YONETMEN_KUTUPHANESI.filter(y => y.ad.toLowerCase().includes(query));
+            if (matchingYonetmenler.length > 0) {
+                htmlContent += `<div style="padding: 8px 12px; background: #21262d; color: var(--aksan); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">Geliştiriciler</div>`;
+                matchingYonetmenler.forEach(y => {
+                    htmlContent += `<a href="yonetmen-detay.html?id=${y.id}" class="search-item">${ikonHtml('kamera')} ${y.ad}</a>`;
+                });
+            }
+
+            // 3. Oyuncularda Arama
+            let matchingOyuncular = [];
+            FILM_KUTUPHANESI.forEach(f => {
+                if (f.oyuncular) {
+                    f.oyuncular.split(',').map(o => o.trim()).forEach(o => {
+                        if (o.toLowerCase().includes(query) && !matchingOyuncular.includes(o)) {
+                            matchingOyuncular.push(o);
+                        }
+                    });
+                }
+            });
+            
+            if (matchingOyuncular.length > 0) {
+                htmlContent += `<div style="padding: 8px 12px; background: #21262d; color: var(--aksan); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">Oyuncular</div>`;
+                matchingOyuncular.forEach(o => {
+                    htmlContent += `<a href="profil.html?isim=${encodeURIComponent(o)}" class="search-item">${ikonHtml('maske')} ${o}</a>`;
+                });
+            }
+
+            // 4. Dünyalar / Kategorilerde Arama
+            let matchingTemalar = [];
+            FILM_KUTUPHANESI.forEach(f => {
+                if (f.temalar) {
+                    f.temalar.forEach(t => {
+                        if (t.toLowerCase().replace('#', '').includes(query.replace('#', '')) && !matchingTemalar.includes(t)) {
+                            matchingTemalar.push(t);
+                        }
+                    });
+                }
+            });
+            
+            if (matchingTemalar.length > 0) {
+                htmlContent += `<div style="padding: 8px 12px; background: #21262d; color: var(--aksan); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">Dünyalar & Kategoriler</div>`;
+                matchingTemalar.forEach(t => {
+                    htmlContent += `<a href="kategoriler.html?tur=${slugify(t)}" class="search-item">${ikonHtml('parilti')} ${t}</a>`;
+                });
+            }
+
+            if (htmlContent !== '') { 
+                resultsDiv.innerHTML = htmlContent; 
+                resultsDiv.style.display = 'block'; 
+            } else {
+                resultsDiv.innerHTML = `<div style="padding: 15px 12px; color: #8b949e; font-size: 0.9rem; text-align: center;">Bu arşivde böyle bir kayıt yok...</div>`;
+                resultsDiv.style.display = 'block';
+            }
+        });
+
+        // Dışarı tıklanınca arama sonuçlarını kapat
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !resultsDiv.contains(e.target)) {
+                resultsDiv.style.display = 'none';
+            }
+        });
+    });
+    </script>
+
+    <!-- Arka plan suslemeleri. ONCEDEN bu etiket kosullu bir yukleyiciydi:
+         yalnizca min-width:901px ekranlarda yukleniyordu, cunku dosya mobilde
+         hicbir is yapmiyordu. Artik mobilde de efektler ACIK (kullanici istegi),
+         bu yuzden kosullu yukleme kaldirildi. -->
+    <script src="oyun-efekt.js" defer></script>
+<script src="kullanici.js" defer></script>
+<!-- PWA service worker kaydi. Dosya yoksa/hata verirse sayfa etkilenmez.
+     ⚠️ `updateViaCache: 'none'` ŞART (16 Ekim 2026 — yaşanan hata):
+     Kullanıcı "düzelttin ama bende eski hâli var" diyordu; gizli sekmede
+     düzeliyordu — yani cihazdaki ESKİ service worker bayat sayfa sunuyordu.
+     Varsayılan (`imports`) modda tarayıcı `sw.js`'i HTTP önbelleğinden
+     okuyabildiği için yeni sürüm GEÇ fark ediliyordu. `'none'` ile her
+     açılışta güncelleme denetimi AĞDAN yapılır; yeni SURUM anında devreye
+     girer ve `activate` adımı eski önbelleği siler. -->
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+            .then(function (kayit) {
+                // Kayıt hazırsa güncellemeyi hemen denetle.
+                try { kayit.update(); } catch (e) {}
+            })
+            .catch(function () {});
+
+        // Yeni bir service worker kontrolü devralınca sayfayı BİR KEZ
+        // yenile: böylece kullanıcı elle önbellek temizlemeden taze içeriği
+        // alır. `yenilendi` bayrağı sonsuz döngüyü engeller.
+        var yenilendi = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (yenilendi) return;
+            yenilendi = true;
+            window.location.reload();
+        });
+    });
+}
+</script>
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

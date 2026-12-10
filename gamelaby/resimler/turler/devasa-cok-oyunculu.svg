@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.25" y2="1">
+<stop offset="0" stop-color="#1b1533"/><stop offset="1" stop-color="#05030d"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.5" r="0.62">
+<stop offset="0" stop-color="#8fa2ff" stop-opacity="0.30"/>
+<stop offset="1" stop-color="#8fa2ff" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.76">
+<stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+</radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#z)"/>
+<rect width="600" height="800" fill="url(#h)"/>
+<g stroke="#8fa2ff" stroke-width="4" opacity="0.42">
+<line x1="300" y1="394" x2="176" y2="300"/><line x1="300" y1="394" x2="424" y2="300"/>
+<line x1="300" y1="394" x2="176" y2="488"/><line x1="300" y1="394" x2="424" y2="488"/>
+<line x1="300" y1="394" x2="300" y2="232"/><line x1="176" y1="300" x2="424" y2="300"/>
+<line x1="176" y1="488" x2="424" y2="488"/>
+</g>
+<circle cx="300" cy="394" r="58" fill="#8fa2ff" opacity="0.95"/>
+<g fill="#8fa2ff">
+<circle cx="176" cy="300" r="34" opacity="0.90"/>
+<circle cx="424" cy="300" r="34" opacity="0.90"/>
+<circle cx="176" cy="488" r="34" opacity="0.90"/>
+<circle cx="424" cy="488" r="34" opacity="0.90"/>
+<circle cx="300" cy="232" r="28" opacity="0.75"/>
+</g>
+<g fill="#04060a" opacity="0.55">
+<circle cx="300" cy="232" r="11"/><circle cx="176" cy="300" r="11"/>
+<circle cx="424" cy="300" r="11"/><circle cx="176" cy="488" r="11"/>
+<circle cx="424" cy="488" r="11"/>
+</g>
+<rect width="600" height="800" fill="url(#v)"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.25" y2="1">
+<stop offset="0" stop-color="#232a14"/><stop offset="1" stop-color="#080a04"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.5" r="0.62">
+<stop offset="0" stop-color="#c8e86a" stop-opacity="0.30"/>
+<stop offset="1" stop-color="#c8e86a" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.76">
+<stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+</radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#z)"/>
+<rect width="600" height="800" fill="url(#h)"/>
+<path d="M300 224 L418 300 L386 440 L214 440 L182 300 Z" fill="#c8e86a" opacity="0.30"/>
+<path d="M300 224 L418 300 L386 440 L214 440 L182 300 Z" fill="none" stroke="#c8e86a" stroke-width="11"
+      stroke-linejoin="round" opacity="0.95"/>
+<circle cx="300" cy="344" r="34" fill="none" stroke="#c8e86a" stroke-width="10" opacity="0.95"/>
+<path d="M288 330 L288 358 M288 330 L312 330 M288 344 L306 344" stroke="#c8e86a" stroke-width="9"
+      stroke-linecap="round" fill="none"/>
+<g fill="#c8e86a" opacity="0.92">
+<rect x="236" y="492" width="22" height="40" rx="4"/>
+<rect x="276" y="470" width="22" height="62" rx="4"/>
+<rect x="316" y="486" width="22" height="46" rx="4"/>
+<rect x="356" y="452" width="22" height="80" rx="4"/>
+</g>
+<rect width="600" height="800" fill="url(#v)"/>
+</svg>

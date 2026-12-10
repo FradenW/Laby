@@ -1,0 +1,420 @@
+/* dehliz-robot.css — GameLaby yapay zeka rehberi arayuzu
+   --------------------------------------------------------------------------
+   Sayfalarin KENDI <style> blogundan SONRA yuklenmeli (kullanici.css gibi).
+
+   Z-INDEX: 10150. Hesap seridi 10002, toast 10100. Robot paneli toast'in
+   USTUNDE olmali ki bildirim paneli kapatmasin; ama panel acikken toast
+   hala gorunur kalir (ikisi de kosede degil).
+
+   MOBIL: 640px altinda panel TAM EKRAN olur. Alt bar (cm-altbar) z-index
+   10001'de; panel onun ustunde durur ve alt bari kapatmaz — panelin alt
+   dolgusu alt bar yuksekligi kadar birakilir.
+   -------------------------------------------------------------------------- */
+
+/* KONUM — MASAÜSTÜ (7 Ekim 2026: en sağ köşe denemesi GERİ ALINDI).
+   Kullanıcı: mobilde köşe iyi, ama PC'de eski yerine dönsün.
+   Bu yüzden masaüstü taban değerleri eski hâline döndürüldü:
+   düğme `right: 62px / bottom: 18px`, panel `right: 62px / bottom: 84px`.
+   (4 Ekim'deki `right: 8 / bottom: 62` yalnızca MOBİLDE kalıyor —
+   aşağıdaki `@media (max-width: 640px)` bloğu.)
+
+   PANELLE AYNI `right` OLMALI: panel düğmenin üstünde açılır; değerler
+   farklı olursa panel düğmeyle hizasız durur. */
+.cm-robot-dugme {
+    position: fixed;
+    right: 62px;
+    bottom: 18px;
+    z-index: 10150;
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0d1117;
+    background: linear-gradient(135deg, #d9a441, #c98a2b);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .45), 0 0 0 1px rgba(217, 164, 65, .3);
+    transition: transform .18s, box-shadow .18s;
+}
+.cm-robot-dugme:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .5), 0 0 0 1px rgba(217, 164, 65, .5);
+}
+.cm-robot-dugme:active { transform: translateY(-1px); }
+
+/* Panel acikken dugme kucuk bir "kapat" gostergesine doner */
+.cm-robot-dugme.acik {
+    background: #21262d;
+    color: #c9d1d9;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .4);
+}
+
+/* ==========================================================================
+   PANEL
+   ========================================================================== */
+.cm-robot-panel {
+    position: fixed;
+    right: 62px;                 /* dugmeyle ayni hiza (bkz. yukarisi) */
+    bottom: 84px;                /* dugmenin ustunde */
+    z-index: 10150;
+    /* Genislik: dugme 62px kenarda; panel sagdan 62px payli oldugu icin
+       soldan da 62px birakilir (iki kenar toplami 124px). Yoksa panel
+       dar ekranda soldan disari tasar. */
+    width: min(420px, calc(100vw - 124px));
+    height: min(600px, calc(100vh - 130px));
+    display: flex;
+    flex-direction: column;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .6);
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    animation: cmRobotAc .2s ease-out;
+}
+
+@keyframes cmRobotAc {
+    from { opacity: 0; transform: translateY(12px) scale(.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Baslik ───────────────────────────────────────────────────────────── */
+.cm-robot-bas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: #161b22;
+    border-bottom: 1px solid #21262d;
+    flex: none;
+}
+.cm-robot-bas-sol { display: flex; align-items: center; gap: 9px; }
+.cm-robot-bas-ikon { color: #d9a441; display: inline-flex; }
+.cm-robot-bas-ad {
+    font-size: .92rem;
+    font-weight: 600;
+    color: #e6edf3;
+    letter-spacing: .01em;
+}
+.cm-robot-kapat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    color: #8b949e;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: color .15s, background .15s;
+}
+.cm-robot-kapat:hover { color: #e6edf3; background: #21262d; }
+
+/* ── Mesaj listesi ────────────────────────────────────────────────────── */
+.cm-robot-liste {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #30363d transparent;
+}
+.cm-robot-liste::-webkit-scrollbar { width: 8px; }
+.cm-robot-liste::-webkit-scrollbar-thumb {
+    background: #30363d;
+    border-radius: 4px;
+}
+
+.cm-robot-satir { display: flex; flex-direction: column; gap: 6px; }
+.cm-robot-kullanici { align-items: flex-end; }
+.cm-robot-robot { align-items: flex-start; }
+
+.cm-robot-baloncuk {
+    max-width: 88%;
+    padding: 10px 13px;
+    font-size: .87rem;
+    line-height: 1.55;
+    border-radius: 12px;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+}
+.cm-robot-kullanici .cm-robot-baloncuk {
+    color: #0d1117;
+    background: #d9a441;
+    border-bottom-right-radius: 4px;
+}
+.cm-robot-robot .cm-robot-baloncuk {
+    color: #c9d1d9;
+    background: #161b22;
+    border: 1px solid #21262d;
+    border-bottom-left-radius: 4px;
+}
+.cm-robot-robot .cm-robot-baloncuk strong { color: #e6edf3; }
+.cm-robot-robot .cm-robot-baloncuk code {
+    padding: 1px 5px;
+    font-size: .95em;
+    color: #d9a441;
+    background: #0d1117;
+    border-radius: 4px;
+}
+
+/* ── Kaynak film cipleri ──────────────────────────────────────────────── */
+.cm-robot-kaynaklar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 92%;
+}
+.cm-robot-kaynak {
+    padding: 5px 11px;
+    font-size: .76rem;
+    color: #d9a441;
+    text-decoration: none;
+    background: rgba(217, 164, 65, .1);
+    border: 1px solid rgba(217, 164, 65, .3);
+    border-radius: 14px;
+    transition: background .15s, border-color .15s;
+}
+.cm-robot-kaynak:hover {
+    background: rgba(217, 164, 65, .2);
+    border-color: rgba(217, 164, 65, .55);
+}
+
+/* ── "Yaziyor" gostergesi ─────────────────────────────────────────────── */
+.cm-robot-yaziyor { display: flex; gap: 5px; align-items: center; padding: 13px; }
+.cm-robot-nokta {
+    width: 6px;
+    height: 6px;
+    background: #6e7681;
+    border-radius: 50%;
+    animation: cmRobotNokta 1.2s infinite ease-in-out;
+}
+.cm-robot-nokta:nth-child(2) { animation-delay: .18s; }
+.cm-robot-nokta:nth-child(3) { animation-delay: .36s; }
+
+@keyframes cmRobotNokta {
+    0%, 60%, 100% { opacity: .3; transform: translateY(0); }
+    30%           { opacity: 1;  transform: translateY(-4px); }
+}
+
+/* ── Giris alani ──────────────────────────────────────────────────────── */
+.cm-robot-alt {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 12px 14px;
+    background: #161b22;
+    border-top: 1px solid #21262d;
+    flex: none;
+}
+.cm-robot-girdi {
+    flex: 1;
+    min-height: 40px;
+    max-height: 96px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: .87rem;
+    line-height: 1.4;
+    color: #e6edf3;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    resize: none;
+    outline: none;
+    transition: border-color .15s;
+}
+.cm-robot-girdi:focus { border-color: #d9a441; }
+.cm-robot-girdi::placeholder { color: #6e7681; }
+.cm-robot-girdi:disabled { opacity: .55; }
+
+.cm-robot-gonder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    color: #0d1117;
+    background: #d9a441;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .15s, transform .15s;
+}
+.cm-robot-gonder:hover:not(:disabled) { background: #e8b455; }
+.cm-robot-gonder:disabled { opacity: .45; cursor: default; }
+
+.cm-robot-not {
+    margin: 0;
+    padding: 0 14px 10px;
+    font-size: .7rem;
+    line-height: 1.5;
+    color: #6e7681;
+    background: #161b22;
+    flex: none;
+}
+
+/* ==========================================================================
+   MOBIL — tam ekran panel
+   ========================================================================== */
+@media (max-width: 640px) {
+    .cm-robot-dugme {
+        /* EN SAĞ KÖŞE (4 Ekim 2026) — masaüstüyle aynı mantık.
+           Mobilde alt bar 795..848; "Hesap" ikonu x 325..390.
+           right 8 → robot x 332..382 (yatayda Hesap'ın üstünde),
+           bottom 62 → y 782..832... DEĞİL: mobilde düğme 50px ve alt bar
+           farklı; ÖLÇÜLDÜ ve `bottom: 70px` ile alt barın 13px üstünde
+           kalıyor (y 724..774, alt bar 795). Kesişme yok. */
+        right: 8px;
+        bottom: 70px;
+        width: 50px;
+        height: 50px;
+    }
+    .cm-robot-panel {
+        right: 0;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+        border: 0;
+        /* Alt bar'i kapatmamak icin altta bosluk birakilir */
+        padding-bottom: 56px;
+        box-sizing: border-box;
+    }
+    .cm-robot-dugme.acik { display: none; }   /* tam ekranda basliga gerek yok */
+}
+
+/* Panel acikken arka plan kaymasin (mobil) */
+body.cm-robot-acik { overflow: hidden; }
+@media (min-width: 641px) {
+    /* Masaustunde panel kucuk; sayfayi kilitlemeye gerek yok */
+    body.cm-robot-acik { overflow: auto; }
+}
+
+/* Hareket azaltma tercihi olan kullanicilar icin animasyonlari kapat */
+@media (prefers-reduced-motion: reduce) {
+    .cm-robot-panel { animation: none; }
+    .cm-robot-nokta { animation: none; opacity: .6; }
+    .cm-robot-dugme { transition: none; }
+    .cm-yorum-dugme { transition: none; }
+}
+
+/* ==========================================================================
+   YORUM KUTUSU — yüzen ikon + panel (9 Ekim 2026)
+   Robot ile BİREBİR aynı görsel dil: aynı boyut, aynı köşe hizası, aynı
+   hover kaldırması. Robot ile ÇAKIŞMASIN diye DİKEYDE üstüne yığılır:
+     robot  : right 62px, bottom 18px  -> y 18..72
+     yorum  : right 62px, bottom 84px  -> y 84..138  (12px boşluk)
+   İkon: 'konusma' (konuşma balonu) — kutunun ne olduğu ikondan anlaşılır.
+   ========================================================================== */
+.cm-yorum-dugme {
+    position: fixed;
+    right: 62px;
+    bottom: 84px;
+    z-index: 10150;
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0d1117;
+    background: linear-gradient(135deg, #d9a441, #c98a2b);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .45), 0 0 0 1px rgba(217, 164, 65, .3);
+    transition: transform .18s, box-shadow .18s;
+}
+.cm-yorum-dugme:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .5), 0 0 0 1px rgba(217, 164, 65, .5);
+}
+.cm-yorum-dugme:active { transform: translateY(-1px); }
+.cm-yorum-dugme.acik {
+    background: #21262d;
+    color: #c9d1d9;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .4);
+}
+
+.cm-yorum-panel {
+    position: fixed;
+    right: 62px;
+    bottom: 150px;               /* düğmenin (84+54) 12px üstünde */
+    z-index: 10150;
+    width: min(420px, calc(100vw - 124px));
+    max-height: min(520px, calc(100vh - 200px));
+    display: flex;
+    flex-direction: column;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .6);
+    overflow: hidden;
+}
+.cm-yorum-bas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid #21262d;
+}
+.cm-yorum-bas-sol { display: flex; align-items: center; gap: 9px; }
+.cm-yorum-bas-ikon { color: #d9a441; display: inline-flex; }
+.cm-yorum-bas-ad { font-weight: 700; color: #f0f3f6; font-size: .95rem; }
+.cm-yorum-kapat {
+    background: none; border: 0; color: #8b949e; cursor: pointer;
+    padding: 6px; border-radius: 8px; display: inline-flex;
+}
+.cm-yorum-kapat:hover { color: #e6edf3; background: #21262d; }
+.cm-yorum-govde { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.cm-yorum-metin {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: #f0f3f6;
+    font-size: .9rem;
+    resize: vertical;
+    font-family: inherit;
+    min-height: 90px;
+}
+.cm-yorum-metin:focus { outline: none; border-color: var(--aksan); }
+.cm-yorum-alt { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cm-yorum-durum { margin: 0; font-size: .82rem; color: #8b949e; }
+.cm-yorum-durum-tamam { color: #3fb950; }
+.cm-yorum-durum-hata { color: #f85149; }
+.cm-yorum-gonder {
+    background: #d9a441; color: #0d1117; border: 0; border-radius: 8px;
+    padding: 9px 20px; font-size: .9rem; font-weight: 700; cursor: pointer;
+    white-space: nowrap; transition: transform .15s, box-shadow .15s;
+}
+.cm-yorum-gonder:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(217,164,65,.3); }
+.cm-yorum-gonder:disabled { opacity: .6; cursor: default; transform: none; }
+.cm-yorum-not { margin: 0; font-size: .72rem; color: #6e7681; }
+.cm-yorum-giris { text-align: center; padding: 18px 6px; display: flex; flex-direction: column; gap: 12px; }
+.cm-yorum-giris-p { margin: 0; color: #c9d1d9; font-size: .9rem; }
+.cm-yorum-giris-dugme {
+    align-self: center; background: #d9a441; color: #0d1117;
+    text-decoration: none; padding: 9px 20px; border-radius: 8px;
+    font-weight: 700; font-size: .9rem;
+}
+
+/* Mobil: panel tam ekran (robot ile aynı), ikon robotun üstünde kalır */
+@media (max-width: 640px) {
+    .cm-yorum-dugme { right: 8px; bottom: 132px; width: 50px; height: 50px; }
+        /* robot mobilde bottom:70px, 50px → 70..120; yorum 132..182 (12px üstü) */
+    .cm-yorum-panel {
+        right: 0; left: 0; bottom: 0; width: 100%;
+        height: 100%; max-height: 100%;
+        border-radius: 0; border: 0;
+        padding-bottom: 56px; box-sizing: border-box;
+    }
+    .cm-yorum-dugme.acik { display: none; }
+}

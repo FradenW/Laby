@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="KRAFTON">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.3" y2="1">
+<stop offset="0" stop-color="#262018"/><stop offset="1" stop-color="#090604"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.42" r="0.62">
+<stop offset="0" stop-color="#e8c87a" stop-opacity="0.22"/>
+<stop offset="1" stop-color="#e8c87a" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.75">
+<stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+</radialGradient>
+</defs>
+<rect width="400" height="400" fill="url(#z)"/>
+<rect width="400" height="400" fill="url(#h)"/>
+<path d="M200 62 L318 131 L318 269 L200 338 L82 269 L82 131 Z"
+        fill="none" stroke="#e8c87a" stroke-width="9" opacity="0.55"/>
+<text x="200" y="200" text-anchor="middle" dominant-baseline="central"
+      font-family="'Segoe UI', system-ui, sans-serif" font-size="132"
+      font-weight="800" letter-spacing="4" fill="#e8c87a" opacity="0.92">KR</text>
+<rect width="400" height="400" fill="url(#v)"/>
+</svg>

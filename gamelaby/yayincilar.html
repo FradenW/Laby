@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Yayıncılar Odası | GameLaby</title>
+    <meta name="description" content="Oyun oyuncuları hakkında detaylı analizler ve oyun katalogları. Oyuncuların unutulmaz performanslarını keşfedin.">
+    <link rel="canonical" href="https://gamelaby.onrender.com/yayincilar.html">
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        body { background-color: var(--zemin, #061310); color: #f0f3f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .back-nav { margin-bottom: 30px; }
+        .back-nav a { color: var(--aksan); text-decoration: none; font-weight: bold; }
+        .back-nav a:hover { color: var(--aksan); }
+        .page-header h1 { color: #fff; font-size: 2.2rem; margin: 0 0 10px 0; }
+        .page-header p  { color: #8b949e; margin: 0; font-style: italic; }
+        .page-search-container { margin-top: 25px; }
+        .page-search-container input {
+            width: 100%; max-width: 400px; padding: 11px 16px;
+            background-color: #161b22; border: 1px solid #30363d;
+            border-radius: 20px; color: #fff; font-size: 0.9rem;
+            outline: none; transition: border-color 0.2s; box-sizing: border-box;
+        }
+        .page-search-container input:focus { border-color: var(--aksan); }
+        .actors-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+            gap: 20px; margin-top: 40px;
+        }
+        .actor-card {
+            background-color: #161b22; border: 1px solid #30363d; border-radius: 8px;
+            padding: 20px; text-decoration: none; display: flex; align-items: center;
+            gap: 20px; color: inherit; transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            /* ── UZUN LİSTE PERFORMANSI (25 Eylül 2026) ──────────────────
+               Bu sayfa 942 kart basıyordu, oyuncu kütüphanesi 1805'e çıkınca
+               (~2 kat) tarayıcı ekran dışı kartların TAMAMINI boyamak zorunda
+               kaldı. `content-visibility: auto` ekran dışı kartı tamamen
+               atlar; `contain-intrinsic-size` ise kaydırma çubuğunun gerçek
+               yüksekliği bilmesini sağlar — bu ikinci satır olmadan çubuk
+               zıplar (bu tuzak "tüm oyunlar" sayfasında yaşanmıştı,
+               bkz. film-sitesi hafızası).
+               DEĞER NEDEN auto 104px: kart yüksekliği 85px avatar + 40px
+               dikey padding = ~125px. `auto` ile tarayıcı gerçek yüksekliği
+               öğrenince bu tahmini kendisi düzeltir; tahmin yalnızca ilk
+               boyamada kullanılır. */
+            content-visibility: auto;
+            contain-intrinsic-size: auto 125px;
+        }
+        .actor-card:hover { transform: translateY(-4px); border-color: var(--aksan); box-shadow: 0 10px 20px rgba(64,169,255,0.1); }
+        /* ⚠️ FOTOĞRAF BÜYÜTÜLDÜ (24 Ekim 2026 — kullanıcı: "remove those
+           informations ı cant see the poster"). ÖNCEKİ: 85px avatar,
+           yanında ad + HER FİLM İÇİN AYRI ETİKET + "N film" satırı.
+           "50 Cent" gibi 6 oyunlu kayıtta etiketler metin sütununu
+           doldurup avatarı sıkıştırıyordu. Kart artık bir KİŞİ kartı:
+           büyük fotoğraf + ad yanında. Etiket ve künye kaldırıldı
+           (bkz. .actor-tags / .actor-meta notu). */
+        .actor-avatar-wrapper {
+            width: 110px; height: 110px; border-radius: 50%; overflow: hidden;
+            flex-shrink: 0; border: 2px solid #30363d; background-color: #21262d;
+            position: relative; transition: border-color 0.3s;
+        }
+        .actor-card:hover .actor-avatar-wrapper { border-color: var(--aksan); }
+        .actor-img {
+            /* Yuvarlak avatar oldugu icin cover dogru: cerceveyi tamamen doldurur */
+            width: 100%; height: 100%; object-fit: cover;
+            /* 11 Kasım 2026: grayscale KALDIRILDI (aynı gerekçe) */
+            transition: filter 0.3s, transform 0.3s;
+            position: absolute; top: 0; left: 0;
+            /* GORSEL YUKLENENE KADAR SEFFAF (1 Ekim 2026).
+               NEDEN: fotografi olmayan oyuncuda `resim: ""` geliyor, yani
+               data-src BOS. Bos src'li <img> yuklenmez AMA GORUNUR kalir ve
+               tarayici `alt` metnini bas harfin ARKASINA yazar. Kullanici
+               bunu "arkada bozuk isim" olarak bildirdi (ornek: Abbas Sayah).
+
+               ⚠️ display:none KULLANILMAZ — denendi ve REGRESYON yaratti:
+               display:none elemanin LAYOUT KUTUSU olmaz, bu yuzden
+               IntersectionObserver onu hic "gorunur" saymaz, `src` hic
+               atanmaz ve FOTOGRAFI OLAN oyuncular da bas harfe duser.
+               opacity:0 hem gizler hem kutuyu korur. */
+            opacity: 0;
+        }
+        .actor-card:hover .actor-img { filter: brightness(1.18) saturate(1.15); }
+        .avatar-fallback {
+            width: 100%; height: 100%; display: flex; align-items: center;
+            justify-content: center; font-size: 2rem; font-weight: bold;
+            color: var(--aksan); background: #21262d; border-radius: 50%;
+        }
+        .actor-details { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+        .actor-name { color: #fff; font-size: 1.15rem; margin: 0; font-weight: bold; }
+        /* ⚠️ ETİKETLER VE KÜNYE KALDIRILDI (24 Ekim 2026 — kullanıcı:
+           "remove those informations ı cant see the poster"). Sayfa bir
+           KİŞİ dizini; film etiketleri her kartta 4-6 kutuya yayılıp
+           fotoğrafı gölgeliyordu ve kart yüksekliklerini dengesizleştiriyordu.
+           Film bilgisi kişinin kendi sayfasında zaten var.
+           `display:none` yerine kurallar SİLİNDİ: HTML'deki etiket
+           üretimini de kaldırdık (bkz. kart şablonu) — böylece boş div
+           de kalmıyor. */
+        .actor-tags { display: none; }
+        .actor-meta { display: none; }
+        .empty-msg { color: #8b949e; font-style: italic; grid-column: 1/-1; padding: 20px 0; }
+    </style>
+
+    <!-- hesap katmani -->
+    <link rel="stylesheet" href="oyun-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <!-- Mobil uyum katmani - en son yuklenmeli -->
+    <!-- Font onceden indirilir. NEDEN: olcum, tarayicinin fontu ancak
+         CSS parse edilip @font-face goruldukten SONRA istedigini gosterdi
+         (index.html: istek 179 ms de basliyor, 239 ms suruyor). preload ile
+         istek sayfa taramasiyla PARALEL baslar; font hazir olunca metin
+         takilmadan cizilir. crossorigin SART: font istekleri CORS modunda
+         yapilir, bu ozellik olmadan onbellekte IKINCI kez indirilir. -->
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <!-- Dolu (filled) SVG ikon seti: emoji yerine. Bkz. ikonlar.js basligi. -->
+    <link rel="stylesheet" href="ikonlar.css">
+    <!-- Yapay zeka rehberi (sag altta yuzen dugme + sohbet paneli) -->
+    <link rel="stylesheet" href="dehliz-robot.css">
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+    <div class="container">
+        <div class="back-nav"><a href="index.html">← GameLaby ANA SAYFA</a></div>
+        <div class="page-header">
+            <h1><span class="cm-ikonli"><span data-ikon="maske"></span>Yayıncılar Odası</span></h1>
+            <p>Performanslarıyla zihnimizde iz bırakanlar, karakterlerin ardındaki yüzler...</p>
+        </div>
+        <div class="page-search-container">
+            <input type="text" id="actorSearch" placeholder="Oyuncu adı ara...">
+        </div>
+        <div class="actors-grid" id="actorsGrid">
+            <p class="empty-msg">Yükleniyor...</p>
+        </div>
+
+        <!-- SONSUZ KAYDIRMA GOZCUSU — grid'in KARDESI (grid icine konursa
+             grid duzeniyle cakisir). Buraya gelince sonraki parti eklenir. -->
+        <div id="kaydirma-nobeti" aria-hidden="true" style="height:1px"></div>
+    </div>
+
+    <!-- IKI DOSYA: cerceve (OYUNCU_KUTUPHANESI) + hafif film verisi.
+         Tam veriler.js 151 KB brotli; bu ikisi toplam ~105 KB. -->
+    <script src="veriler-oyuncu.js"></script>
+    <script src="veriler-liste.js"></script>
+    <script>
+    // ── Wikipedia'dan otomatik fotoğraf çekme ─────────────────────
+    // Yerel dosya bulunamazsa Wikipedia API'sinden çeker (API key yok)
+    async function wikiGorselGetir(imgEl, fallbackEl, isim) {
+        // Wikipedia'da dogru sayfayi bulmak icin alternatif aramalar
+        const isimHarita = {
+            'Sergi Lopez': 'Sergi Lopez i Ayats',
+            'Sergi Lopez i Ayats': 'Sergi Lopez i Ayats',
+        };
+        const adayIsimler = [isimHarita[isim] || isim];
+        if (!isimHarita[isim]) {
+            adayIsimler.push(isim + ' (actor)', isim + ' (actress)');
+        }
+
+        for (const aday of adayIsimler) {
+            try {
+                const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(aday);
+                const resp = await fetch(url);
+                if (!resp.ok) continue;
+                const data = await resp.json();
+                // Boyut DEGISTIRILMEZ: thumb.wikimedia.org farkli boyutu 400 ile reddediyor.
+                let wikiUrl = (data.thumbnail && data.thumbnail.source) ? data.thumbnail.source : null;
+                if (wikiUrl && wikiUrl.indexOf('//') === 0) wikiUrl = 'https:' + wikiUrl;
+                if (!wikiUrl) continue;
+
+                // .actor-img CSS'te `opacity:0` baslar; burada gorunur
+                // yapilmazsa fallback gizlenir ama GORSEL DE GORUNMEZ
+                // (kart bos kalir). Ikisi birlikte yapilir.
+                imgEl.onload = function() {
+                    this.style.opacity = '1';
+                    if (fallbackEl) fallbackEl.style.display = 'none';
+                };
+                imgEl.onerror = function() {};
+                imgEl.src = wikiUrl;
+                return;
+            } catch (e) {}
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  ONBELLEK — buildActorsData() BIR KEZ hesaplanir
+    //
+    //  SORUN (olculdu): bu fonksiyon her cagrilda 1802 oyuncu x 427 film
+    //  = ~770.000 yineleme yapiyordu. renderActors() her TUS VURUSUNDA
+    //  cagrildigi icin (debounce yoktu), arama yazmak telefonu kilitliyordu;
+    //  olculen kaydirma kare suresi 748 ms idi.
+    //
+    //  Veri sabit (FILM_KUTUPHANESI sayfa boyunca degismez), o yuzden
+    //  sonuc onbelleklenir ve bir daha hesaplanmaz.
+    // ══════════════════════════════════════════════════════════════════════
+    var oyuncuVerisi = null;   // tembel: ilk render'da doldurulur
+
+    // ⚠️ NEDEN YENİDEN YAZILDI (5 Ekim 2026, mobil hız).
+    // ÖNCEKİ DESEN: her oyuncu için TÜM oyunlar taranıyordu
+    //   (`OYUNCU_KUTUPHANESI.map(o => FILM_KUTUPHANESI.filter(...))`)
+    //   → 8044 oyuncu × 3132 film = ~25 MİLYON `includes()` çağrısı.
+    //   Kütüphane 1004 oyundayken 770 bin yineleme vardı; 3132 oyunda
+    //   25 milyona çıktı ve ölçümde DCL 22 SANİYEYE vardı.
+    // YENİ DESEN: TEK geçiş. Oyunları bir kez gez, her oyunun oyuncu
+    //   alanını böl ve haritaya yaz → O(film × kadro) ≈ 15 bin yineleme.
+    function buildActorsData() {
+        if (oyuncuVerisi) return oyuncuVerisi;
+        // 1) Oyuncu adı → oynadığı film adları (tek geçişte)
+        var oyunları = new Map();
+        for (var i = 0; i < FILM_KUTUPHANESI.length; i++) {
+            var f = FILM_KUTUPHANESI[i];
+            if (!f.oyuncular) continue;
+            var adlar = String(f.oyuncular).split(',');
+            for (var j = 0; j < adlar.length; j++) {
+                var a = adlar[j].trim();
+                if (!a) continue;
+                var dizi = oyunları.get(a);
+                if (!dizi) { dizi = []; oyunları.set(a, dizi); }
+                dizi.push(f.ad);
+            }
+        }
+        // 2) Oyuncu kayıtlarını bu haritadan besle (arama için küçük harf adı)
+        oyuncuVerisi = OYUNCU_KUTUPHANESI.map(function (o) {
+            return {
+                name: o.ad,
+                nameKucuk: o.ad.toLowerCase(),
+                url: o.url,
+                img: o.resim,
+                oyunlar: oyunları.get(o.ad) || [],
+            };
+        }).sort(function (a, b) { return a.name.localeCompare(b.name, 'tr'); });
+        return oyuncuVerisi;
+    }
+
+    const grid      = document.getElementById('actorsGrid');
+    const searchBox = document.getElementById('actorSearch');
+
+    // Fotograflari ekrana yaklasinca yukle (afislerdeki gibi).
+    // rootMargin 2500px -> 350px: kartlar.js:49-60 ayni degeri bu yuzden
+    // dusurmustu (ekran disindaki yuzlerce gorsel ayni anda isteniyor,
+    // kaydirma takiliyordu). Mobilde 350px yeterli on yukleme mesafesi.
+    var gozlemci = ('IntersectionObserver' in window)
+        ? new IntersectionObserver(function(girisler) {
+            girisler.forEach(function(g) {
+                if (!g.isIntersecting) return;
+                var img = g.target;
+                gozlemci.unobserve(img);
+                // Bos src ATANMAZ: bos src'li <img> yuklenmez ama gorunur
+                // kalip `alt` metnini basar (bkz. .actor-img CSS notu).
+                if (img.dataset.src) img.src = img.dataset.src;
+            });
+        }, { rootMargin: '350px' })
+        : null;
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  SONSUZ KAYDIRMA — 1802 kart tek seferde basilinca DOM 16.773 dugume
+    //  cikiyor ve kaydirma kare basina 278 ms suruyordu (olculdu).
+    //  Artik parti parti basilir; kullanici sona yaklasinca sonraki eklenir.
+    //  (Ayni desen: tumoyunlar.html "SONSUZ KAYDIRMA" bolumu.)
+    // ══════════════════════════════════════════════════════════════════════
+    const AKTOR_SAYFA = 60;      // mobilde 20 satir x 3 sutun; ~4 ekran icerik
+    var akKokListe = [];         // suzulmus oyuncu listesi
+    var akIndeks = 0;
+    var akNobet = null;
+    var akNobetKap = document.getElementById('kaydirma-nobeti');
+
+    function aktorHtml(baslangic, bitis) {
+        var parcalar = '';
+        for (var i = baslangic; i < bitis; i++) {
+            const actor = akKokListe[i];
+            // ⚠️ ETİKET ÜRETİMİ KALDIRILDI (24 Ekim 2026 — kullanıcı:
+            // "remove those informations ı cant see the poster"). ÖNCEKİ:
+            // her film için ayrı <span class="a-tag"> + "N film" satırı.
+            // 6 oyunlu bir oyuncuda 6 kutu metin sütununu doldurup fotoğrafı
+            // sıkıştırıyordu. Kart artık fotoğraf + ad. Film bilgisi kişinin
+            // kendi sayfasında (profil.html) duruyor.
+            // id'ler parti icinde degil, GLOBAL sirayla uretilir (cakisma olmasin)
+            parcalar += `
+                <a href="${actor.url}" class="actor-card">
+                    <div class="actor-avatar-wrapper">
+                        <div class="avatar-fallback" id="afb${i}">${actor.name.charAt(0)}</div>
+                        <img id="aimg${i}" data-src="${actor.img}" alt="${actor.name}" class="actor-img">
+                    </div>
+                    <div class="actor-details">
+                        <h3 class="actor-name">${actor.name}</h3>
+                    </div>
+                </a>`;
+        }
+        return parcalar;
+    }
+
+    // Verilen araliktaki kartlara handler baglar + gozlemciye verir.
+    // NOT — sorgu BIR KEZ yapilir: eskiden dongu icinde
+    // `document.getElementById('aimg'+i)` cagriliyordu, yani 1805 kart
+    // icin 3610 tam-DOM aramasi. Artik indeksle eslesiyor.
+    function aktorBagla(baslangic, bitis) {
+        const imgler = grid.querySelectorAll('.actor-img');
+        const fbler = grid.querySelectorAll('.avatar-fallback');
+        for (var i = baslangic; i < bitis; i++) {
+            const img = imgler[i];
+            if (!img) continue;
+            const fb = fbler[i];
+            const actor = akKokListe[i];
+
+            // .actor-img CSS'te `opacity:0` baslar (gerekce orada — display:none
+            // DEGIL, yoksa IntersectionObserver kutuyu gormez ve src atanmaz).
+            // Yalnizca GERCEKTEN yuklendiginde gorunur yapilir.
+            img.onload = function () {
+                this.style.opacity = '1';
+                if (fb) fb.style.display = 'none';
+            };
+            // ── OYUN TEMASI: VIKIPEDI FOTOGRAFI KAPATILDI ─────────────────
+            // SINEMA: oyuncu bir INSANDIR; Vikipedi portresi anlamli.
+            // OYUN  : yayinci bir SIRKETTIR — şirket adı Vikipedi'de
+            //         arandığında alakasız bir insan fotoğrafı dönebiliyor.
+            //         Yerine harf monogramı (fallback) gösterilir.
+            img.onerror = function () {
+                if (fb) fb.style.display = 'flex';
+            };
+            if (!img.dataset.src) {
+                if (fb) fb.style.display = 'flex';
+                continue;
+            }
+            if (gozlemci) gozlemci.observe(img);
+            else img.src = img.dataset.src;
+        }
+    }
+
+    // Sonraki partiyi SONA ekler (one eklenirse kaydirma konumu kayar).
+    function aktorPartiEkle() {
+        if (akIndeks >= akKokListe.length) { aktorNobetiKapat(); return; }
+        var bitis = Math.min(akIndeks + AKTOR_SAYFA, akKokListe.length);
+        grid.insertAdjacentHTML('beforeend', aktorHtml(akIndeks, bitis));
+        aktorBagla(akIndeks, bitis);
+        akIndeks = bitis;
+        if (akIndeks >= akKokListe.length) aktorNobetiKapat();
+    }
+
+    function aktorNobetiKapat() {
+        if (akNobet) { akNobet.disconnect(); akNobet = null; }
+    }
+
+    function aktorNobetiKur() {
+        aktorNobetiKapat();
+        if (!akNobetKap || !('IntersectionObserver' in window)) return;
+        akNobet = new IntersectionObserver(function (girisler) {
+            for (var i = 0; i < girisler.length; i++) {
+                if (girisler[i].isIntersecting) { aktorPartiEkle(); break; }
+            }
+        }, { rootMargin: '600px' });
+        akNobet.observe(akNobetKap);
+    }
+
+    function renderActors(q = "") {
+        grid.innerHTML = "";
+        const kucuk = q.toLowerCase();
+        akKokListe = buildActorsData().filter(a => !kucuk || a.nameKucuk.includes(kucuk));
+        akIndeks = 0;
+
+        if (!akKokListe.length) {
+            grid.innerHTML = `<p class="empty-msg">Aradığınız kriterde oyuncu bulunamadı.</p>`;
+            aktorNobetiKapat();
+            return;
+        }
+
+        var ilk = Math.min(AKTOR_SAYFA, akKokListe.length);
+        grid.innerHTML = aktorHtml(0, ilk);
+        aktorBagla(0, ilk);
+        akIndeks = ilk;
+
+        if (akIndeks < akKokListe.length) aktorNobetiKur();
+        else aktorNobetiKapat();
+    }
+
+    renderActors();
+
+    // ARAMA: her tus vurusunda degil, yazma durunca calisir (debounce).
+    // ONCE: her harfte 1802 kart yeniden uretilip innerHTML'e yaziliyordu;
+    // telefonda klavye acikken yazmayi kilitliyordu. Ayni cozum
+    // tumoyunlar.html:266-268'de uygulanmis ve olculmustu.
+    var aramaZamani = null;
+    searchBox.addEventListener('input', function (e) {
+        var deger = e.target.value;
+        if (aramaZamani) clearTimeout(aramaZamani);
+        aramaZamani = setTimeout(function () { renderActors(deger); }, 180);
+    });
+    </script>
+    <!-- Arka plan suslemeleri. ONCEDEN bu etiket kosullu bir yukleyiciydi:
+         yalnizca min-width:901px ekranlarda yukleniyordu, cunku dosya mobilde
+         hicbir is yapmiyordu. Artik mobilde de efektler ACIK (kullanici istegi),
+         bu yuzden kosullu yukleme kaldirildi. -->
+    <script src="oyun-efekt.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script src="basa-don.js" defer></script>
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

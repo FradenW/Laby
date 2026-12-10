@@ -1,0 +1,10 @@
+# ARAC DOSYALARI — kok dizinde "_" ile baslayan her sey
+_*
+# Sirlar
+.env
+# Bagimliliklar
+node_modules/
+# Kullanici verisi / onbellek
+*.log
+gamelaby-yerel-db.json
+_studio_logo.json

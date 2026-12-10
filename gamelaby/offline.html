@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>GameLaby — Çevrimdışı</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+    body {
+        margin: 0; min-height: 100vh;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--zemin, #061310); color: #f0f3f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        text-align: center; padding: 24px;
+        padding-top: calc(24px + env(safe-area-inset-top));
+        padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    .kutu { max-width: 420px; }
+    .logo { width: 84px; height: 84px; margin-bottom: 18px; color: #d9a441; }
+    h1 { font-size: 1.4rem; margin: 0 0 10px; }
+    p { color: #8b949e; line-height: 1.6; margin: 0 0 22px; font-size: 0.95rem; }
+    button {
+        background: #d9a441; color: #0d1117; border: 0; border-radius: 9px;
+        padding: 12px 26px; font-size: 0.95rem; font-weight: 700;
+        cursor: pointer; min-height: 48px;
+    }
+    button:hover { transform: translateY(-1px); }
+</style>
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <link rel="stylesheet" href="pro-uygula.css">
+    <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
+    <link rel="stylesheet" href="oyun-kimlik.css">
+</head>
+<body>
+<div class="kutu">
+    <!-- Logo disaridan yuklenir; cihazda onbellekte oldugu icin gorunur. -->
+    <img class="logo" src="icon-192.png" alt="GameLaby" width="84" height="84">
+    <h1>Bağlantı yok</h1>
+    <p>İnternet bağlantın yok gibi görünüyor. Bağlandığında GameLaby
+       yeniden çalışacak — arşivin seni bekliyor.</p>
+    <button type="button" onclick="location.reload()">Tekrar dene</button>
+</div>
+    <!-- OYUN KIMLIGI: neon perspektif izgara (Pro kapisindan bagimsiz kimlik) -->
+    <script src="oyun-kimlik.js" defer></script>
+</body>
+</html>

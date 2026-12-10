@@ -1,0 +1,45 @@
+# render.yaml — LABY + GameLaby Render.com Blueprint
+#
+# Tek repo (FradenW/Laby) ile iki servisi birlikte canliya alir:
+#   1) laby     (Static Site, ucretsiz) -> https://laby.onrender.com
+#   2) gamelaby (Node Web Service, ucretsiz) -> https://gamelaby.onrender.com
+#
+# ORTAM DEGISKENLERI (gamelaby):
+#   JWT_SECRET     -> Render otomatik uretir
+#   DATABASE_URL   -> Neon PostgreSQL adresi (Render panelinden girilir)
+#   GEMINI_API_KEY -> Yapay zeka rehberi anahtari (Render panelinden girilir)
+
+services:
+  - type: web
+    name: gamelaby
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: gamelaby
+    buildCommand: npm install
+    startCommand: npm run basla
+    healthCheckPath: /api/saglik
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+  - type: web
+    name: laby
+    runtime: static
+    buildCommand: mkdir -p _portal_dist && cp index.html logo.svg apple-touch-icon.png _portal_dist/
+    staticPublishPath: _portal_dist
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

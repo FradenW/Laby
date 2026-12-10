@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Ion Storm">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.3" y2="1">
+<stop offset="0" stop-color="#2a2418"/><stop offset="1" stop-color="#0b0904"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.42" r="0.62">
+<stop offset="0" stop-color="#ffd08a" stop-opacity="0.22"/>
+<stop offset="1" stop-color="#ffd08a" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.75">
+<stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+</radialGradient>
+</defs>
+<rect width="400" height="400" fill="url(#z)"/>
+<rect width="400" height="400" fill="url(#h)"/>
+<circle cx="200" cy="200" r="132" fill="none" stroke="#ffd08a" stroke-width="9" opacity="0.55"/>
+              <circle cx="200" cy="200" r="104" fill="none" stroke="#ffd08a" stroke-width="3" opacity="0.30"/>
+<text x="200" y="200" text-anchor="middle" dominant-baseline="central"
+      font-family="'Segoe UI', system-ui, sans-serif" font-size="132"
+      font-weight="800" letter-spacing="4" fill="#ffd08a" opacity="0.92">IS</text>
+<rect width="400" height="400" fill="url(#v)"/>
+</svg>
