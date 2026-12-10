@@ -389,49 +389,108 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   1g) FILM SERIDI — kenarlarda delikli serit dokusu
-   OYUN TEMASI: 35mm film şeridi yerine HUD / arcade kenar çubuğu.
+   1g) OYUN HUD YAN ENERJI & TELEMETRI BARLARI (makara / film seridi yerine)
    --------------------------------------------------------------------------
-   SINEMA: kare delikli film makarası, yukarı doğru akardı.
-   OYUN  : ekranın sol/sağ kenarında İNCE piksel ızgara + akan veri blokları.
-           Delik yerine 4px'lik kare hücreler; akış aşağı doğru (veri
-           indirme hissi). Gövde rengi tema aksanından türetilir.
+   FPS / Sci-Fi / RPG oyun arayuzu kenar gostergeleri:
+     - Sol ve sag kenarda dikey ortalanmis acik HUD vizor rayi ([  ]) +
+       kalibrasyon centikleri
+     - ::before -> 7 segmentli keskin neon Can / Enerji (HP / MP) bari
+     - ::after  -> ray boyunca yumusakca suzulen parlak hedef tarama imleci
+   Tamamen GPU transform/opacity ile calisir, aktif temaya uyumludur.
    -------------------------------------------------------------------------- */
 .film-seridi {
     position: fixed;
-    top: 0;
-    bottom: 0;
-    width: 34px;
+    top: 20vh;
+    height: 60vh;
+    width: 24px;
     pointer-events: none;
     z-index: -1;
-    opacity: 0.55;
-    background-image:
-        /* akan piksel blokları (film deliklerinin oyun karşılığı) */
-        repeating-linear-gradient(180deg,
-            transparent 0 12px,
-            rgba(var(--aksan-rgb), 0.30) 12px 22px,
-            transparent 22px 36px),
-        /* ince piksel ızgara dokusu */
-        repeating-linear-gradient(0deg,
-            rgba(var(--aksan2-rgb), 0.06) 0 1px,
-            transparent 1px 4px),
-        repeating-linear-gradient(90deg,
-            rgba(var(--aksan2-rgb), 0.06) 0 1px,
-            transparent 1px 4px);
-    background-size: 7px 36px, 100% 100%, 100% 100%;
-    background-position: 5px 0, 0 0, 0 0;
-    background-repeat: repeat-y, no-repeat, no-repeat;
-    animation: seritAkisi 6s steps(18, end) infinite;
-    image-rendering: pixelated;
+    opacity: 0.72;
+    background: none;
 }
 
-.film-seridi.sol  { left: 0;  border-right: 1px solid rgba(var(--aksan-rgb), 0.14); }
-.film-seridi.sag  { right: 0; border-left: 1px solid rgba(var(--aksan-rgb), 0.14); }
+.film-seridi.sol {
+    left: 14px;
+    border-left: 1.5px solid rgba(var(--aksan-rgb), 0.30);
+    border-top: 1.5px solid rgba(var(--aksan-rgb), 0.58);
+    border-bottom: 1.5px solid rgba(var(--aksan-rgb), 0.58);
+    border-right: none;
+    background:
+        repeating-linear-gradient(180deg,
+            rgba(var(--aksan2-rgb), 0.34) 0 1px,
+            transparent 1px 18px) left top / 6px 100% no-repeat;
+}
 
-/* steps() kullanildi: piksel ızgarası yumuşak kaymaz, HÜCRE HÜCRE ilerler. */
-@keyframes seritAkisi {
-    from { background-position: 5px 0, 0 0, 0 0; }
-    to   { background-position: 5px 36px, 0 0, 0 0; }
+.film-seridi.sag {
+    right: 14px;
+    border-right: 1.5px solid rgba(var(--aksan-rgb), 0.30);
+    border-top: 1.5px solid rgba(var(--aksan-rgb), 0.58);
+    border-bottom: 1.5px solid rgba(var(--aksan-rgb), 0.58);
+    border-left: none;
+    background:
+        repeating-linear-gradient(180deg,
+            rgba(var(--aksan2-rgb), 0.34) 0 1px,
+            transparent 1px 18px) right top / 6px 100% no-repeat;
+}
+
+/* Segmente HP / Enerji bari: keskin neon bloklar, nefes alir gibi dolup bosalir */
+.film-seridi::before {
+    content: '';
+    position: absolute;
+    bottom: 14%;
+    width: 6px;
+    height: 36%;
+    background: repeating-linear-gradient(
+        0deg,
+        var(--aksan, #35e08a) 0 7px,
+        transparent 7px 11px
+    );
+    box-shadow: 0 0 10px rgba(var(--aksan-rgb), 0.55);
+    transform-origin: bottom center;
+    animation: hudEnerjiNefes 5.5s ease-in-out infinite;
+}
+
+.film-seridi.sol::before { left: 8px; }
+.film-seridi.sag::before {
+    right: 8px;
+    background: repeating-linear-gradient(
+        0deg,
+        var(--aksan-2, #8dffc3) 0 7px,
+        transparent 7px 11px
+    );
+    box-shadow: 0 0 10px rgba(var(--aksan2-rgb), 0.55);
+    animation-duration: 6.8s;
+    animation-delay: -2.4s;
+}
+
+/* Ray boyunca yukari-asagi kayan parlak hedef / tarama imleci */
+.film-seridi::after {
+    content: '';
+    position: absolute;
+    top: 8%;
+    width: 12px;
+    height: 3px;
+    background: var(--aksan-2, #8dffc3);
+    box-shadow: 0 0 10px rgba(var(--aksan2-rgb), 0.9),
+                0 0 20px rgba(var(--aksan-rgb), 0.55);
+    animation: hudImlecSuzul 8s ease-in-out infinite;
+}
+
+.film-seridi.sol::after { left: -2px; }
+.film-seridi.sag::after {
+    right: -2px;
+    animation-duration: 9.5s;
+    animation-delay: -4.2s;
+}
+
+@keyframes hudEnerjiNefes {
+    0%, 100% { transform: scaleY(0.52); opacity: 0.45; }
+    50%      { transform: scaleY(1);    opacity: 0.92; }
+}
+
+@keyframes hudImlecSuzul {
+    0%, 100% { transform: translateY(0);    opacity: 0.35; }
+    50%      { transform: translateY(46vh); opacity: 0.95; }
 }
 
 /* --------------------------------------------------------------------------

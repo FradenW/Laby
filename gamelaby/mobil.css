@@ -142,9 +142,12 @@
     body::before {
         animation: none !important;
     }
-    .tarama-cizgisi,
-    .film-seridi {
+    .tarama-cizgisi {
         animation: none !important;
+    }
+    /* Yan HUD enerji barlari dar mobil ekranda icerigi sikistirmasin diye gizlenir */
+    .film-seridi {
+        display: none !important;
     }
 
     /* ══ KALAN EN PAHALI 4 EFEKT KAPATILIR (1 Ekim 2026, mobil hız) ══════
