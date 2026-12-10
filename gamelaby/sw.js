@@ -37,7 +37,7 @@
 //           dogrulandi: eskisi Шоушенк / Kiril idi) ama cihaz onbellegi
 //           hic sormadan eski dosyayi donduruyordu. Artirim eski onbellegi
 //           siler + afis yolu artik AGA SORAR.
-const SURUM = 'gamelaby-v15';
+const SURUM = 'gamelaby-v16';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 

@@ -361,12 +361,68 @@
             line-height: 1.7;
         }
 
-        /* ── Mobil ───────────────────────────────────────────────────────── */
+        /* ── Mobil: masaüstüyle aynı 2 sütunlu yan yana düzen ─────────────── */
         @media (max-width: 720px) {
-            .kabuk { gap: 28px; padding-top: 32px; }
-            .siteler { grid-template-columns: 1fr; gap: 16px; }
-            .site-kart { padding: 22px 20px 20px; }
-            .marka svg { width: 54px; height: 54px; }
+            .kabuk {
+                gap: 24px;
+                padding: 28px 12px calc(28px + env(safe-area-inset-bottom, 0px));
+            }
+            .marka { gap: 10px; }
+            .marka svg { width: 52px; height: 52px; }
+            .marka p { font-size: 0.86rem; }
+            .siteler {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+            .site-kart {
+                padding: 15px 12px 13px;
+                gap: 10px;
+                border-radius: 13px;
+            }
+            .site-ust { gap: 8px; }
+            .site-ikon {
+                width: 34px;
+                height: 34px;
+                border-radius: 9px;
+            }
+            .site-ikon svg { width: 18px; height: 18px; }
+            .site-ad { font-size: 1.02rem; }
+            .site-tur {
+                font-size: 0.62rem;
+                letter-spacing: 0.1em;
+                margin-top: 2px;
+            }
+            .site-aciklama {
+                font-size: 0.75rem;
+                line-height: 1.48;
+            }
+            .site-alt {
+                gap: 6px;
+                padding-top: 2px;
+                flex-wrap: wrap;
+            }
+            .site-sayi { font-size: 0.68rem; }
+            .site-gir {
+                font-size: 0.74rem;
+                gap: 4px;
+            }
+            .site-gir svg { width: 13px; height: 13px; }
+            .yakinda { gap: 6px; }
+            .yakinda-etiket {
+                padding: 5px 10px;
+                font-size: 0.7rem;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .kabuk { padding: 24px 10px calc(24px + env(safe-area-inset-bottom, 0px)); }
+            .siteler { gap: 8px; }
+            .site-kart { padding: 13px 10px 11px; gap: 8px; }
+            .site-ikon { width: 30px; height: 30px; }
+            .site-ikon svg { width: 16px; height: 16px; }
+            .site-ad { font-size: 0.94rem; }
+            .site-aciklama { font-size: 0.71rem; line-height: 1.44; }
+            .site-gir { font-size: 0.7rem; }
         }
 
         /* Hareket azaltma tercihi */

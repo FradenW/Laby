@@ -50,6 +50,26 @@
             e.setAttribute('aria-hidden', 'true');
             document.body.appendChild(e);
         });
+
+        // 4) KONSOL TUSLARI (1-12: × ○ △ □ +) & DEVRE NABIZ CIZGILERI (13-16)
+        // Site kimliginin parcasi: Pro girisi gerektirmeden tum ziyaretcilerde
+        // (masaustu + mobil) acik olur; yalnizca kullanici efekti kapattiysa
+        // veya sistem "hareketi azalt" aciksa kurulmaz.
+        var azHareket = window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var efektKapali = false;
+        try { efektKapali = localStorage.getItem('gamelaby_efekt') === 'kapali'; } catch (_) {}
+        if (!azHareket && !efektKapali && !document.querySelector('.isik-huzmesi')) {
+            var huzme = document.createElement('div');
+            huzme.className = 'isik-huzmesi';
+            huzme.setAttribute('aria-hidden', 'true');
+            huzme.innerHTML =
+                '<span></span><span></span><span></span><span></span>' +
+                '<span></span><span></span><span></span><span></span>' +
+                '<span></span><span></span><span></span><span></span>' +
+                '<span></span><span></span><span></span><span></span>';
+            document.body.appendChild(huzme);
+        }
     }
 
     if (document.readyState === 'loading') {
