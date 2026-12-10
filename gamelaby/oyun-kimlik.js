@@ -70,6 +70,17 @@
                 '<span></span><span></span><span></span><span></span>';
             document.body.appendChild(huzme);
         }
+
+        // 5) OYUN HUD YAN ENERJI & TELEMETRI BARLARI (sol + sag kenar)
+        if (!azHareket && !efektKapali) {
+            ['sol', 'sag'].forEach(function (yon) {
+                if (document.querySelector('.film-seridi.' + yon)) return;
+                var ray = document.createElement('div');
+                ray.className = 'film-seridi ' + yon;
+                ray.setAttribute('aria-hidden', 'true');
+                document.body.appendChild(ray);
+            });
+        }
     }
 
     if (document.readyState === 'loading') {

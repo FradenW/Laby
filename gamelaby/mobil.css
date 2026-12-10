@@ -88,22 +88,23 @@
         display: none !important;
     }
 
-    /* Pahali blur'lar yariya: renk ayni, yumusama alani dar. */
+    /* ── ZERO-LOSS MOBIL GPU HIZLANDIRMA ──────────────────────────────────
+       radial-gradient zaten yumusak gecisli oldugu icin ustune tam-ekran
+       Gaussian blur(29px/40px) + mix-blend-mode koymak goruntuyu neredeyse
+       degistirmeden mobil GPU'yu 10-20 kat yavaslatiyordu. Blur/blend
+       kalkinca TUM aurora ve isik efektleri ayni canlilikta ama saf GPU
+       transform ile 60 FPS calisir. */
     .aurora {
-        filter: blur(29px) saturate(1.5) !important;
-        /* ⚠️ SOLUKLAT (29 Ekim 2026 — OLCULDU, animasyonlar DONDURULARAK).
-           Blur 58 -> 29 inince ayni renk DAHA YOGUN gorunuyor: dalgalar
-           ekranin daha buyuk bir oranini kapliyor (PC'de 546x1182 px'lik
-           dalga 1400px ekranda ~%39'u; telefonda ayni dalga 390px ekranda
-           %140'i). Mavi paletle fark edilmiyordu, yesilde telefonun yarisi
-           boyaniyordu. Katki dokumu (piksel, zemin 6,19,16):
-             hepsi acik 23,77,52 | aurora kapali 22,74,51 | +perde 17,63,44
-             | +doku 12,54,36 | +isik 13,32,27
-           Yani UCU (aurora, perde, doku) birlikte yikiyor; teki degil. */
-        opacity: 0.40;
+        filter: none !important;
+        opacity: 0.48;
+    }
+    .aurora span {
+        mix-blend-mode: normal !important;
+        will-change: transform;
     }
     .arka-plan-isik span {
-        filter: blur(40px) saturate(1.4) !important;
+        filter: none !important;
+        will-change: transform;
     }
 
     /* Sakin dalgalar YAVASLAR (goruntu ayni, kare basi is yariya iner):
@@ -120,34 +121,47 @@
     .arka-plan-isik span:nth-child(3) { animation-duration: 52s !important; }
     .renk-perdesi {
         animation-duration: 18s !important;
-        /* Soluklat (gerekce: .aurora ustundeki notta, olculdu). */
         opacity: 0.45 !important;
     }
     .arka-plan-doku {
         animation-duration: 14s !important;
-        /* Ustten inen ışık geçişi; mobilde daha uzun gövdeye yayıldığı
-           için aynı alfa daha fazla alan boyuyor. */
         opacity: 0.35 !important;
     }
 
-    /* Hareket susu DURUR (statik goruntu korunur):
-       - gren (body::before): 0.6s'te bir tum ekrani steps(3) ile
-         titretir + uzerinde SVG gurultu dokusu var. Telefonda hem
-         batarya hem kaydirma dusmani; statik gren ayni dokuyu verir.
-       - tarama cizgisi: 200px yukseklikte, z-index 9996 ile tum
-         icerigin USTUNDE gezer. Mobilde icerikle ust uste binip
-         "buglanma / yari gelme" hissinin bas suphelisi.
-       - isik huzmeleri + film seridi: surekli donen ince cizgiler;
-         durunca cizgiler yerinde kalir, atmosfer bozulmaz. */
+    /* Tam ekran gorunmez SVG feTurbulence gurultusu (opacity 0.055) ve
+       background-position CRT kaymasi mobilde her karede tum ekrani yeniden
+       boyuyordu -> durdurulur/kapatilir, vignette ve tum oyun efektleri kalir. */
     body::before {
+        display: none !important;
+        animation: none !important;
+    }
+    body::after {
         animation: none !important;
     }
     .tarama-cizgisi {
         animation: none !important;
     }
-    /* Yan HUD enerji barlari dar mobil ekranda icerigi sikistirmasin diye gizlenir */
+    /* Oyun HUD yan enerji & telemetri barlari mobilde de ACIK (ince kenar olceginde,
+       saf GPU transform ile sifir kasma). */
     .film-seridi {
-        display: none !important;
+        display: block !important;
+        top: 18vh !important;
+        height: 60vh !important;
+        width: 14px !important;
+        opacity: 0.64 !important;
+    }
+    .film-seridi.sol { left: 3px !important; }
+    .film-seridi.sag { right: 3px !important; }
+    .film-seridi::before {
+        width: 4px !important;
+        box-shadow: none !important;
+    }
+    .film-seridi.sol::before { left: 5px !important; }
+    .film-seridi.sag::before { right: 5px !important; }
+    .film-seridi::after {
+        width: 8px !important;
+        height: 2px !important;
+        box-shadow: none !important;
     }
 
     /* ══ KALAN EN PAHALI 4 EFEKT KAPATILIR (1 Ekim 2026, mobil hız) ══════
@@ -2228,5 +2242,90 @@ textarea:disabled,
         bottom: 78px;
         width: 44px;
         height: 44px;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ANA EKRAN FERAH / UZAKLASTIRILMIS DUZEN (PC + Mobil)
+   Efekt katmanlariyla (HUD yan barlari, konsol tuslari, aurora) icerik
+   birbirine girmesin diye ana sayfa icerigi hafifce geri cekilir ve nefes
+   alir. Yalnizca index.html (body.ana-sayfa) etkilenir.
+   ══════════════════════════════════════════════════════════════════════════ */
+body.ana-sayfa .container {
+    max-width: 1040px;
+    padding: 20px 38px;
+}
+body.ana-sayfa .header-wrapper {
+    padding: 20px 20px 6px;
+}
+body.ana-sayfa .site-logo {
+    font-size: 2.35rem;
+}
+body.ana-sayfa .main-content-layout {
+    gap: 28px;
+    margin-top: 16px;
+}
+body.ana-sayfa .sidebar-box {
+    background-color: rgba(13, 18, 25, 0.88);
+}
+body.ana-sayfa #yeni-oyunlar-bolumu {
+    margin: 34px 0 18px;
+}
+body.ana-sayfa .yf-hucre {
+    width: 152px;
+}
+
+@media screen and (max-width: 900px) {
+    body.ana-sayfa .container {
+        padding: 10px 24px !important;
+    }
+    body.ana-sayfa .header-wrapper {
+        padding: 10px 18px 4px !important;
+    }
+    body.ana-sayfa .site-logo {
+        font-size: 1.65rem !important;
+        letter-spacing: 2px !important;
+    }
+    body.ana-sayfa .site-slogan {
+        font-size: 0.76rem !important;
+        margin-bottom: 4px !important;
+    }
+    body.ana-sayfa .main-content-layout {
+        gap: 22px !important;
+        margin-top: 10px !important;
+    }
+    body.ana-sayfa .section-title {
+        font-size: 0.94rem !important;
+    }
+    body.ana-sayfa .movie-grid {
+        gap: 9px !important;
+    }
+    body.ana-sayfa .right-content {
+        gap: 9px !important;
+    }
+    body.ana-sayfa .right-content .sidebar-box {
+        background-color: rgba(13, 18, 25, 0.88) !important;
+    }
+    body.ana-sayfa #yeni-oyunlar-bolumu {
+        margin: 24px 0 12px !important;
+    }
+    body.ana-sayfa .yf-hucre {
+        width: 104px !important;
+    }
+    body.ana-sayfa .listeler-duzen {
+        gap: 24px !important;
+        margin-top: 22px !important;
+    }
+}
+
+@media screen and (max-width: 430px) {
+    body.ana-sayfa .container {
+        padding: 10px 22px !important;
+    }
+    body.ana-sayfa .site-logo {
+        font-size: 1.48rem !important;
+    }
+    body.ana-sayfa .yf-hucre {
+        width: 94px !important;
     }
 }

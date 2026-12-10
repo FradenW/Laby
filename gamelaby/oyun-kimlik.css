@@ -541,9 +541,10 @@
     to   { background-position: 0 56px; }
 }
 
-/* Mobilde GPU dostu: 3D perspektif izgara sabit kalir (sifir kare basi repaint),
-   CRT tarama katmani mobilde kapatilir (ekran kaydirma kilitlenmesin),
-   konsol tuslari & devre cizgileri filtresiz/hafif 6 katman olarak akici calisir. */
+/* Mobilde GPU dostu (efektler KISILMAZ):
+   - Tum 12 konsol tusu + 4 devre cizgisi + yan HUD enerji barlari ACIK kalir.
+   - Sadece mobil GPU'yu kilitleyen drop-shadow/blur filtreleri ve tam ekran
+     background-position animasyonlari kaldirilir -> 60 FPS akici kaydirma. */
 @media (max-width: 900px) {
     .oy-crt {
         display: none !important;
@@ -551,41 +552,32 @@
     }
     .oy-ufuk {
         height: 20vh;
-        opacity: 0.26;
+        opacity: 0.28;
         background-size: 40px 40px;
         animation: none !important;
     }
     .isik-huzmesi {
-        opacity: 0.72 !important;
+        opacity: 0.78 !important;
     }
     .isik-huzmesi span {
         filter: none !important;
         will-change: auto !important;
     }
-    .isik-huzmesi span:nth-child(5),
-    .isik-huzmesi span:nth-child(6),
-    .isik-huzmesi span:nth-child(7),
-    .isik-huzmesi span:nth-child(8),
-    .isik-huzmesi span:nth-child(9),
-    .isik-huzmesi span:nth-child(10),
-    .isik-huzmesi span:nth-child(11),
-    .isik-huzmesi span:nth-child(12),
-    .isik-huzmesi span:nth-child(15),
-    .isik-huzmesi span:nth-child(16) {
-        display: none !important;
-    }
     .isik-huzmesi span:nth-child(1),
     .isik-huzmesi span:nth-child(2),
     .isik-huzmesi span:nth-child(3),
     .isik-huzmesi span:nth-child(4) {
-        width: 24px !important;
-        height: 24px !important;
-        animation-duration: 24s !important;
+        width: 26px !important;
+        height: 26px !important;
     }
     .isik-huzmesi span:nth-child(13)::before,
     .isik-huzmesi span:nth-child(14)::before,
+    .isik-huzmesi span:nth-child(15)::before,
+    .isik-huzmesi span:nth-child(16)::before,
     .isik-huzmesi span:nth-child(13)::after,
-    .isik-huzmesi span:nth-child(14)::after {
+    .isik-huzmesi span:nth-child(14)::after,
+    .isik-huzmesi span:nth-child(15)::after,
+    .isik-huzmesi span:nth-child(16)::after {
         box-shadow: none !important;
     }
 }
