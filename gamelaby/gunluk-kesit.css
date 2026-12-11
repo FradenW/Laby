@@ -63,7 +63,6 @@
     min-width: 0;
 }
 
-/* Dikey 9:16 mini Reels önizleme kartı */
 .gk-onizleme {
     position: relative;
     flex: 0 0 82px;
@@ -203,27 +202,61 @@
 .gk-buton:active { transform: translateY(0); }
 
 /* ═══════════════════════════════════════════════════════════════════
-   TAM EKRAN DİKEY 9:16 SHORTS / REELS OYNATICI
+   REELS AÇIKKEN ARKA PLAN EFEKTLERİNİ VE SABİT ÖĞELERİ TAMAMEN GİZLE
+   (Oyun simgeleri, HUD şeritleri, robot vb. asla Reels'in üstüne binmez)
    ═══════════════════════════════════════════════════════════════════ */
-body.kr-acik { overflow: hidden !important; }
-
-.kr-katman {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    width: 100vw;
-    max-width: 100%;
-    box-sizing: border-box;
-    background: #030706;
-    color: #f0f6fc;
-    display: flex;
-    flex-direction: column;
-    animation: krAcil 0.2s ease-out;
+html.kr-acik,
+body.kr-acik {
+    overflow: hidden !important;
+    background: #000000 !important;
+    color-scheme: dark;
 }
 
-@keyframes krAcil {
-    from { opacity: 0; }
-    to   { opacity: 1; }
+body.kr-acik::before,
+body.kr-acik::after {
+    display: none !important;
+    content: none !important;
+}
+
+body.kr-acik > :not(#kesit-reels-katman) {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+body.kr-acik .aurora,
+body.kr-acik .arka-plan-doku,
+body.kr-acik .arka-plan-isik,
+body.kr-acik .isik-huzmesi,
+body.kr-acik .film-seridi,
+body.kr-acik .tarama-cizgisi,
+body.kr-acik .renk-perdesi,
+body.kr-acik .parcacik-kap,
+body.kr-acik .oy-crt,
+body.kr-acik .oy-ufuk,
+body.kr-acik .imlec-kap,
+body.kr-acik .cm-header,
+body.kr-acik .dr-dugme,
+body.kr-acik .dr-panel,
+body.kr-acik #dehliz-robot-dugme,
+body.kr-acik #dehliz-robot-panel {
+    display: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TAM EKRAN DİKEY 9:16 SHORTS / REELS OYNATICI
+   ═══════════════════════════════════════════════════════════════════ */
+.kr-katman {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483647 !important;
+    width: 100% !important;
+    height: 100% !important;
+    box-sizing: border-box;
+    background: #000000 !important;
+    color: #f0f6fc;
+    color-scheme: dark;
+    display: flex;
+    flex-direction: column;
 }
 
 .kr-ilerleme {
@@ -241,8 +274,8 @@ body.kr-acik { overflow: hidden !important; }
     flex: 1;
     height: 2.5px;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.2);
-    transition: background 0.25s ease;
+    background: rgba(255, 255, 255, 0.22);
+    transition: background 0.2s ease;
 }
 
 .kr-ilerleme-cubuk.gecildi { background: rgba(var(--aksan2-rgb), 0.55); }
@@ -258,7 +291,7 @@ body.kr-acik { overflow: hidden !important; }
     justify-content: space-between;
     gap: 10px;
     padding: calc(16px + env(safe-area-inset-top, 0px)) 14px 12px;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0) 100%);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 100%);
     pointer-events: none;
 }
 
@@ -276,9 +309,7 @@ body.kr-acik { overflow: hidden !important; }
     gap: 7px;
     padding: 5px 12px;
     border-radius: 999px;
-    background: rgba(10, 20, 17, 0.78);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(10, 20, 17, 0.82);
     border: 1px solid rgba(var(--aksan-rgb), 0.36);
     font-size: 0.78rem;
     font-weight: 800;
@@ -295,7 +326,7 @@ body.kr-acik { overflow: hidden !important; }
 .kr-sayac {
     padding: 5px 10px;
     border-radius: 999px;
-    background: rgba(10, 20, 17, 0.78);
+    background: rgba(10, 20, 17, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.14);
     font-size: 0.74rem;
     font-weight: 700;
@@ -318,8 +349,8 @@ body.kr-acik { overflow: hidden !important; }
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(10, 20, 17, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(10, 20, 17, 0.84);
     color: #ffffff;
     font-size: 1.15rem;
     line-height: 1;
@@ -337,6 +368,7 @@ body.kr-acik { overflow: hidden !important; }
 
 .kr-akis {
     flex: 1;
+    width: 100%;
     height: 100dvh;
     overflow-y: auto;
     overflow-x: hidden;
@@ -344,6 +376,7 @@ body.kr-acik { overflow: hidden !important; }
     overscroll-behavior-y: contain;
     touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
+    background: #000000;
     scrollbar-width: none;
 }
 
@@ -361,7 +394,7 @@ body.kr-acik { overflow: hidden !important; }
     padding: calc(58px + env(safe-area-inset-top, 0px)) 74px calc(20px + env(safe-area-inset-bottom, 0px)) 24px;
     box-sizing: border-box;
     overflow: hidden;
-    background: #030706;
+    background: #000000;
 }
 
 .kr-arka-parlama {
@@ -369,8 +402,8 @@ body.kr-acik { overflow: hidden !important; }
     inset: 0;
     background-size: cover;
     background-position: center;
-    opacity: 0.17;
-    filter: blur(36px) saturate(1.3);
+    opacity: 0.16;
+    filter: blur(36px) saturate(1.25);
     transform: scale(1.16);
     pointer-events: none;
 }
@@ -387,7 +420,6 @@ body.kr-acik { overflow: hidden !important; }
     max-width: 100%;
 }
 
-/* GERÇEK DİKEY 9:16 SHORTS / REELS VİDEO KUTUSU */
 .kr-video-kap {
     position: relative;
     height: 100%;
@@ -396,8 +428,9 @@ body.kr-acik { overflow: hidden !important; }
     border-radius: 18px;
     overflow: hidden;
     background: #000000;
-    border: 1px solid rgba(var(--aksan-rgb), 0.38);
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.8), 0 0 38px rgba(var(--aksan-rgb), 0.14);
+    color-scheme: dark;
+    border: 1px solid rgba(var(--aksan-rgb), 0.36);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85), 0 0 36px rgba(var(--aksan-rgb), 0.12);
     flex-shrink: 0;
 }
 
@@ -408,15 +441,31 @@ body.kr-acik { overflow: hidden !important; }
     height: 100%;
     border: 0;
     display: block;
+    background: #000000;
+    color-scheme: dark;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    z-index: 2;
+}
+
+.kr-video-kap iframe.kr-hazir {
+    opacity: 1;
 }
 
 .kr-kapak-bekle {
     position: absolute;
     inset: 0;
+    z-index: 1;
     display: grid;
     place-items: center;
-    background: #050c0a;
+    background: #000000;
     cursor: pointer;
+    transition: opacity 0.25s ease;
+}
+
+.kr-kapak-bekle.kr-gizli {
+    opacity: 0;
+    pointer-events: none;
 }
 
 .kr-kapak-bekle img {
@@ -425,35 +474,28 @@ body.kr-acik { overflow: hidden !important; }
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0.74;
+    opacity: 0.9;
 }
 
-.kr-kapak-play {
+.kr-yukleniyor {
     position: relative;
     z-index: 2;
-    width: 64px;
-    height: 64px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    border: 2px solid var(--aksan-2);
-    background: rgba(6, 16, 13, 0.78);
-    color: var(--aksan-2);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    box-shadow: 0 0 28px rgba(var(--aksan-rgb), 0.45);
-    transition: transform 0.2s ease, background 0.2s ease;
+    border: 3px solid rgba(255, 255, 255, 0.18);
+    border-top-color: var(--aksan-2);
+    animation: krDon 0.75s linear infinite;
 }
 
-.kr-kapak-play:hover {
-    transform: scale(1.08);
-    background: var(--aksan);
-    color: #05120c;
+@keyframes krDon {
+    to { transform: rotate(360deg); }
 }
 
 .kr-spoiler-perde {
     position: absolute;
     inset: 0;
-    z-index: 5;
+    z-index: 6;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -461,7 +503,7 @@ body.kr-acik { overflow: hidden !important; }
     justify-content: center;
     text-align: center;
     padding: 24px 20px;
-    background: rgba(5, 11, 10, 0.94);
+    background: rgba(4, 10, 9, 0.94);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
 }
@@ -655,10 +697,8 @@ body.kr-acik { overflow: hidden !important; }
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(12, 22, 19, 0.82);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(12, 22, 19, 0.84);
     color: #ffffff;
     font-size: 1.15rem;
     cursor: pointer;
@@ -780,6 +820,8 @@ body.kr-acik { overflow: hidden !important; }
     cursor: pointer;
 }
 
+.kr-kenar-kaydir { display: none; }
+
 @media (max-width: 900px) {
     .gunun-vitrini-duzen {
         grid-template-columns: 1fr;
@@ -819,42 +861,57 @@ body.kr-acik { overflow: hidden !important; }
         max-height: 100dvh;
         flex-direction: column;
         align-items: stretch;
-        justify-content: flex-start;
+        justify-content: center;
         gap: 0;
-        padding-top: calc(52px + env(safe-area-inset-top, 0px));
+        padding: 0;
         box-sizing: border-box;
         background: #000000;
     }
 
     .kr-video-kap {
-        flex: 1 1 auto;
+        position: relative;
         width: 100%;
+        flex: 1 1 auto;
         height: auto;
         min-height: 0;
         aspect-ratio: auto;
         border-radius: 0;
         border: none;
         box-shadow: none;
+        background: #000000;
     }
+
+    .kr-kenar-kaydir {
+        display: block;
+        position: absolute;
+        top: 56px;
+        bottom: 92px;
+        width: 28px;
+        z-index: 8;
+        touch-action: pan-y;
+        background: transparent;
+    }
+    .kr-kenar-sol { left: 0; }
+    .kr-kenar-sag { right: 0; width: 58px; }
 
     .kr-bilgi-kart {
         flex: 0 0 auto;
         width: 100%;
         border-radius: 0;
         border: none;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-        background: #060d0b;
-        padding: 12px 62px calc(14px + env(safe-area-inset-bottom, 0px)) 14px;
-        gap: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        background: #050a09;
+        padding: 10px 62px calc(12px + env(safe-area-inset-bottom, 0px)) 14px;
+        gap: 4px;
         touch-action: pan-y;
     }
 
     .kr-bilgi-sag { display: none; }
-    .kr-afis { width: 38px; height: 54px; border-radius: 6px; }
-    .kr-sahne-ad { font-size: 0.92rem; margin-bottom: 2px; }
+    .kr-afis { width: 34px; height: 48px; border-radius: 6px; }
+    .kr-sahne-ad { font-size: 0.9rem; margin-bottom: 2px; }
     .kr-sahne-aciklama {
-        font-size: 0.78rem;
-        line-height: 1.4;
+        font-size: 0.76rem;
+        line-height: 1.38;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
@@ -864,7 +921,7 @@ body.kr-acik { overflow: hidden !important; }
     .kr-nav {
         right: 10px;
         top: auto;
-        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
         transform: none;
         gap: 8px;
     }
@@ -873,8 +930,8 @@ body.kr-acik { overflow: hidden !important; }
         width: 40px;
         height: 40px;
         font-size: 1rem;
-        background: rgba(14, 24, 21, 0.86);
-        border-color: rgba(255, 255, 255, 0.22);
+        background: rgba(14, 24, 21, 0.88);
+        border-color: rgba(255, 255, 255, 0.24);
     }
 
     .kr-slayt.kr-slayt-son {

@@ -1,11 +1,13 @@
-// gunluk-kesit.js — GameLaby "Günün Kesidi" + YouTube Shorts / Reels tarzı dikey oynatıcı
+// gunluk-kesit.js — GameLaby "Günün Kesidi" + Dikey 9:16 Shorts / Reels Oynatıcı
 //
-// TELİF & YEREL DENEYİM:
-//   Videolar sunucumuzda barındırılmaz; YouTube'un resmi gömülü oynatıcısı
-//   (youtube-nocookie.com/embed) üzerinden hak sahibinin akışından doğrudan
-//   oynatılır. Arayüz ise GameLaby'nin kendi yerleşik Reels deneyimi olarak
-//   tasarlanmıştır (üst ilerleme çubuğu, tek elle erişilen sağ aksiyon rayı,
-//   dikey snap-scroll ve tam spoiler koruması).
+// AKICILIK & SIFIR SİYAH/BEYAZ EKRAN:
+//   - 3 slaytlık kayan ön-yükleme penceresi (aktif - 1, aktif, aktif + 1):
+//     Bir sonraki kesit sen mevcut videoyu izlerken arka planda `autoplay=0&enablejsapi=1`
+//     ile hazır bekler; kaydırdığın anda `playVideo` komutuyla anında oynar!
+//   - iframe yüklenene kadar `opacity: 0` kalır, arkasında kesitin kapağı görünür;
+//     `onload` sonrası yumuşak geçişle açılır — beyaz ekran kesinlikle oluşmaz.
+//   - Reels açıkken `html.kr-acik` / `body.kr-acik` ile sitenin tüm arka plan
+//     efektleri ve oyun simgeleri gizlenir.
 
 (function (kok) {
     'use strict';
@@ -61,9 +63,20 @@
         return 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg';
     }
 
-    function ytEmbedUrl(yt) {
+    function ytEmbedUrl(yt, autoPlay) {
+        var origin = '';
+        try { if (window.location.origin && window.location.origin !== 'null') origin = '&origin=' + encodeURIComponent(window.location.origin); } catch (_) {}
         return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) +
-            '?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&cc_load_policy=1&cc_lang_pref=tr&hl=tr';
+            '?enablejsapi=1&autoplay=' + (autoPlay ? '1' : '0') +
+            '&loop=1&playlist=' + encodeURIComponent(yt) +
+            '&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&cc_load_policy=1&cc_lang_pref=tr&hl=tr' + origin;
+    }
+
+    function ytKomut(ifr, komut) {
+        if (!ifr || !ifr.contentWindow) return;
+        try {
+            ifr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: komut, args: [] }), '*');
+        } catch (_) {}
     }
 
     function tostGoster(mesaj) {
@@ -101,8 +114,8 @@
             ? (kacis(eserAdi) + ' · Spoiler Korumalı Sahne')
             : (kacis(eserAdi) + ' — ' + kacis(ilk.sahne));
         var altMetin = isPro
-            ? 'Aşağı kaydırarak bugünün ' + bugunku.length + ' ikonik oyun sahnesini Reels akışında izle.'
-            : 'Bugünün ikonik oyun sahnesi hazır. Pro ile kaydırarak günde ' + PRO_GUNLUK_ADET + ' kesit izle.';
+            ? 'Dikey Reels akışında bugünün ' + bugunku.length + ' kısa ve ikonik oyun sahnesini izle.'
+            : 'Bugünün dikey ikonik oyun sahnesi hazır. Pro ile kaydırarak günde ' + PRO_GUNLUK_ADET + ' kesit izle.';
 
         kutu.innerHTML =
             '<div class="gk-kart">' +
@@ -150,10 +163,10 @@
         var ifr = kap.querySelector('iframe');
         if (ifr) ifr.remove();
         var kapak = kap.querySelector('.kr-kapak-bekle');
-        if (kapak) kapak.style.display = '';
+        if (kapak) kapak.classList.remove('kr-gizli');
     }
 
-    function iframeKur(slayt) {
+    function iframeKur(slayt, oynat) {
         if (!slayt) return;
         var yt = slayt.getAttribute('data-yt');
         if (!yt) return;
@@ -162,18 +175,59 @@
         if (spoiler && !acikSpoilerlar[idx]) return;
 
         var kap = slayt.querySelector('.kr-video-kap');
-        if (!kap || kap.querySelector('iframe')) return;
-
-        var kapak = kap.querySelector('.kr-kapak-bekle');
-        if (kapak) kapak.style.display = 'none';
+        if (!kap) return;
+        var mevcut = kap.querySelector('iframe');
+        if (mevcut) {
+            ytKomut(mevcut, oynat ? 'playVideo' : 'pauseVideo');
+            if (oynat && mevcut.getAttribute('data-yuklendi') === '1') {
+                mevcut.classList.add('kr-hazir');
+                var kp = kap.querySelector('.kr-kapak-bekle');
+                if (kp) kp.classList.add('kr-gizli');
+            }
+            return;
+        }
 
         var ifr = document.createElement('iframe');
-        ifr.src = ytEmbedUrl(yt);
-        ifr.title = slayt.getAttribute('data-baslik') || (SITE_AD + ' Kesit');
+        ifr.src = ytEmbedUrl(yt, oynat);
+        ifr.title = slayt.getAttribute('data-baslik') || (SITE_AD + ' Reels');
         ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
         ifr.allowFullscreen = true;
         ifr.referrerPolicy = 'strict-origin-when-cross-origin';
+        ifr.setAttribute('data-istek-oynat', oynat ? '1' : '0');
+
+        ifr.addEventListener('load', function () {
+            ifr.setAttribute('data-yuklendi', '1');
+            setTimeout(function () {
+                ifr.classList.add('kr-hazir');
+                var kp = kap.querySelector('.kr-kapak-bekle');
+                if (kp) kp.classList.add('kr-gizli');
+                var slIdx = parseInt(slayt.getAttribute('data-idx'), 10);
+                if (slIdx === aktifIndeks) {
+                    ytKomut(ifr, 'playVideo');
+                } else {
+                    ytKomut(ifr, 'pauseVideo');
+                }
+            }, 140);
+        });
+
         kap.appendChild(ifr);
+    }
+
+    function pencereyiGuncelle(merkezIdx) {
+        if (!katman) return;
+        var slaytlar = katman.querySelectorAll('.kr-slayt');
+        for (var i = 0; i < slaytlar.length; i++) {
+            var sl = slaytlar[i];
+            var idx = parseInt(sl.getAttribute('data-idx'), 10);
+            var fark = Math.abs(idx - merkezIdx);
+            if (idx === merkezIdx) {
+                iframeKur(sl, true);
+            } else if (fark === 1) {
+                iframeKur(sl, false);
+            } else {
+                iframeKaldir(sl);
+            }
+        }
     }
 
     function ustBarGuncelle(idx) {
@@ -232,6 +286,7 @@
             katman.remove();
             katman = null;
         }
+        document.documentElement.classList.remove('kr-acik');
         document.body.classList.remove('kr-acik');
     }
 
@@ -253,7 +308,7 @@
         }
     }
 
-    function slaytHtml(k, idx, isPro) {
+    function slaytHtml(k, idx) {
         var eser = eserBul(k.id);
         var eserAdi = eser ? eser.ad : k.id;
         var yil = eser && eser.yil ? ' · ' + eser.yil : '';
@@ -284,25 +339,18 @@
             ? 'Sahne başlığı ve detayları, yukarıdaki spoiler uyarısını onayladıktan sonra açılır.'
             : k.aciklama;
 
-        var ipucu = (idx === 0)
-            ? '<div class="kr-kaydir-ipucu">' +
-                (isPro ? '↑↓ Yukarı / aşağı kaydır veya sağdaki okları kullan' : '↓ Sonraki için aşağı kaydır') +
-              '</div>'
-            : '';
-
         return (
             '<article class="kr-slayt" data-idx="' + idx + '" data-yt="' + kacis(k.yt) + '" ' +
                 'data-spoiler="' + (k.s ? '1' : '0') + '" data-baslik="' + kacis(eserAdi + ' - Kesit') + '">' +
                 '<div class="kr-arka-parlama" style="background-image:url(\'' + kapak + '\')"></div>' +
                 '<div class="kr-slayt-icerik">' +
-                    ipucu +
                     '<div class="kr-video-kap">' +
                         '<div class="kr-kapak-bekle" data-manuel-oynat="' + idx + '">' +
-                            '<img src="' + kapak + '" alt="" loading="lazy">' +
-                            '<button type="button" class="kr-kapak-play" aria-label="Oynat">' +
-                                '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>' +
-                            '</button>' +
+                            '<img src="' + kapak + '" alt="" loading="eager">' +
+                            '<span class="kr-yukleniyor" aria-hidden="true"></span>' +
                         '</div>' +
+                        '<div class="kr-kenar-kaydir kr-kenar-sol" aria-hidden="true"></div>' +
+                        '<div class="kr-kenar-kaydir kr-kenar-sag" aria-hidden="true"></div>' +
                         spoilerHtml +
                     '</div>' +
                     '<div class="kr-bilgi-kart">' +
@@ -375,7 +423,7 @@
         var slaytlarHtml = '';
         var ilerlemeHtml = '';
         for (var i = 0; i < seciliListe.length; i++) {
-            slaytlarHtml += slaytHtml(seciliListe[i], i, isPro);
+            slaytlarHtml += slaytHtml(seciliListe[i], i);
             ilerlemeHtml += '<span class="kr-ilerleme-cubuk' + (i === 0 ? ' aktif' : '') + '"></span>';
         }
         slaytlarHtml += sonSlaytHtml(seciliListe.length, isPro);
@@ -410,8 +458,9 @@
                 '</button>' +
             '</div>';
 
-        document.body.appendChild(katman);
+        document.documentElement.classList.add('kr-acik');
         document.body.classList.add('kr-acik');
+        document.body.appendChild(katman);
 
         katman.addEventListener('click', function (e) {
             if (e.target.closest('[data-kr-kapat]')) { reelsKapat(); return; }
@@ -443,7 +492,7 @@
                     if (aEl) aEl.textContent = kayit.aciklama;
                 }
                 var sl = katman.querySelector('.kr-slayt[data-idx="' + idx + '"]');
-                iframeKur(sl);
+                iframeKur(sl, true);
                 return;
             }
 
@@ -458,7 +507,7 @@
             if (manuel) {
                 var idx3 = manuel.getAttribute('data-manuel-oynat');
                 var sl3 = katman.querySelector('.kr-slayt[data-idx="' + idx3 + '"]');
-                iframeKur(sl3);
+                iframeKur(sl3, true);
             }
         });
 
@@ -476,26 +525,21 @@
             gozlemci = new IntersectionObserver(function (entries) {
                 for (var j = 0; j < entries.length; j++) {
                     var entry = entries[j];
-                    var el = entry.target;
-                    if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-                        var yeniIdx = parseInt(el.getAttribute('data-idx'), 10) || 0;
+                    if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+                        var yeniIdx = parseInt(entry.target.getAttribute('data-idx'), 10) || 0;
                         aktifIndeks = yeniIdx;
                         ustBarGuncelle(yeniIdx);
-                        for (var k = 0; k < slaytlar.length; k++) {
-                            if (slaytlar[k] !== el) iframeKaldir(slaytlar[k]);
-                        }
-                        iframeKur(el);
+                        pencereyiGuncelle(yeniIdx);
                     }
                 }
-            }, { root: akis, threshold: [0.6] });
+            }, { root: akis, threshold: [0.55] });
 
             for (var m = 0; m < slaytlar.length; m++) {
                 gozlemci.observe(slaytlar[m]);
             }
-        } else {
-            iframeKur(slaytlar[0]);
         }
         ustBarGuncelle(0);
+        pencereyiGuncelle(0);
     }
 
     function basla() {
