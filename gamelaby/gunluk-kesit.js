@@ -213,8 +213,9 @@
         var kapak = ytKapak(k.yt);
         var altyaziMetin = k.tr ? 'TR Altyazılı' : 'TR Altyazı Açık';
 
+        var gizliSpoiler = !!(k.s && !acikSpoilerlar[idx]);
         var spoilerHtml = '';
-        if (k.s && !acikSpoilerlar[idx]) {
+        if (gizliSpoiler) {
             var spNot = k.sn ? ' · ' + kacis(k.sn) : '';
             spoilerHtml =
                 '<div class="kr-spoiler-perde" data-sp-perde="' + idx + '">' +
@@ -228,6 +229,11 @@
                 '</div>';
         }
 
+        var gorunenSahne = gizliSpoiler ? 'Spoiler Korumalı Sahne' : k.sahne;
+        var gorunenAciklama = gizliSpoiler
+            ? 'Sahne başlığı ve detayları, yukarıdaki spoiler uyarısını onayladıktan sonra açılır.'
+            : k.aciklama;
+
         var ipucu = (idx === 0)
             ? '<div class="kr-kaydir-ipucu">' +
                 (isPro ? '↓ Sonraki kesit için aşağı kaydır' : '↓ Daha fazla kesit için aşağı kaydır') +
@@ -236,7 +242,7 @@
 
         return (
             '<article class="kr-slayt" data-idx="' + idx + '" data-yt="' + kacis(k.yt) + '" ' +
-                'data-spoiler="' + (k.s ? '1' : '0') + '" data-baslik="' + kacis(eserAdi + ' - ' + k.sahne) + '">' +
+                'data-spoiler="' + (k.s ? '1' : '0') + '" data-baslik="' + kacis(eserAdi + ' - Kesit') + '">' +
                 '<div class="kr-arka-parlama" style="background-image:url(\'' + kapak + '\')"></div>' +
                 '<div class="kr-slayt-icerik">' +
                     '<div class="kr-video-kap">' +
@@ -259,12 +265,12 @@
                                     '<span class="kr-altyazi-hap">' + altyaziMetin + '</span>' +
                                     (k.s ? '<span class="kr-altyazi-hap" style="color:#f2c45a;border-color:rgba(210,153,34,0.45);background:rgba(210,153,34,0.14)">Spoiler</span>' : '') +
                                 '</div>' +
-                                '<h3 class="kr-sahne-ad">' + kacis(k.sahne) + '</h3>' +
-                                '<p class="kr-sahne-aciklama">' + kacis(k.aciklama) + '</p>' +
+                                '<h3 class="kr-sahne-ad" data-sp-baslik="' + idx + '">' + kacis(gorunenSahne) + '</h3>' +
+                                '<p class="kr-sahne-aciklama" data-sp-aciklama="' + idx + '">' + kacis(gorunenAciklama) + '</p>' +
                             '</div>' +
                         '</div>' +
                         '<div class="kr-bilgi-sag">' +
-                            '<a class="kr-yt-link" href="https://www.youtube.com/watch?v=' + encodeURIComponent(k.yt) + '" target="_blank" rel="noopener">YouTube ↗</a>' +
+                            '<a class="kr-yt-link" data-sp-yt="' + idx + '"' + (gizliSpoiler ? ' style="display:none"' : '') + ' href="https://www.youtube.com/watch?v=' + encodeURIComponent(k.yt) + '" target="_blank" rel="noopener">YouTube ↗</a>' +
                         '</div>' +
                     '</div>' +
                     ipucu +
@@ -364,9 +370,19 @@
             var spAc = e.target.closest('[data-sp-ac]');
             if (spAc) {
                 var idx = spAc.getAttribute('data-sp-ac');
+                var numIdx = parseInt(idx, 10);
                 acikSpoilerlar[idx] = true;
                 var perde = katman.querySelector('[data-sp-perde="' + idx + '"]');
                 if (perde) perde.remove();
+                var kayit = secilenler[numIdx];
+                if (kayit) {
+                    var bEl = katman.querySelector('[data-sp-baslik="' + idx + '"]');
+                    var aEl = katman.querySelector('[data-sp-aciklama="' + idx + '"]');
+                    var yEl = katman.querySelector('[data-sp-yt="' + idx + '"]');
+                    if (bEl) bEl.textContent = kayit.sahne;
+                    if (aEl) aEl.textContent = kayit.aciklama;
+                    if (yEl) yEl.style.display = '';
+                }
                 var sl = katman.querySelector('.kr-slayt[data-idx="' + idx + '"]');
                 iframeKur(sl);
                 return;
