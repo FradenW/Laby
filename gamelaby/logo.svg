@@ -1,113 +1,71 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="GameLaby">
-  <title>GameLaby — Oyun Kolu</title>
+  <title>GameLaby</title>
   <defs>
-    <linearGradient id="gl-rim" x1="16" y1="36" x2="112" y2="114" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#b8ffdc"/>
-      <stop offset="45%" stop-color="#35e08a"/>
-      <stop offset="100%" stop-color="#118751"/>
+    <linearGradient id="gl-green" x1="6" y1="30" x2="54" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9effcf"/>
+      <stop offset="48%" stop-color="#2ee086"/>
+      <stop offset="100%" stop-color="#0f9653"/>
     </linearGradient>
-    <linearGradient id="gl-body" x1="64" y1="40" x2="64" y2="114" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#233d45"/>
-      <stop offset="48%" stop-color="#122228"/>
-      <stop offset="100%" stop-color="#081115"/>
+    <linearGradient id="gl-amber" x1="36" y1="24" x2="92" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe79e"/>
+      <stop offset="50%" stop-color="#ffae36"/>
+      <stop offset="100%" stop-color="#d6680f"/>
     </linearGradient>
-    <linearGradient id="gl-grip" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1c343b"/>
-      <stop offset="100%" stop-color="#0b171b"/>
+    <linearGradient id="gl-cyan" x1="74" y1="34" x2="124" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9ef9ff"/>
+      <stop offset="50%" stop-color="#22d4f0"/>
+      <stop offset="100%" stop-color="#0c7fb0"/>
     </linearGradient>
-    <linearGradient id="gl-bumper" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#8dffc3"/>
-      <stop offset="100%" stop-color="#1f9e62"/>
+    <linearGradient id="gl-mix1" x1="35" y1="44" x2="56" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#f2ffde"/>
+      <stop offset="100%" stop-color="#d8f9be"/>
     </linearGradient>
-    <linearGradient id="gl-dpad" x1="22" y1="54" x2="42" y2="76" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#d2ffe8"/>
-      <stop offset="55%" stop-color="#45e895"/>
-      <stop offset="100%" stop-color="#18965a"/>
+    <linearGradient id="gl-mix2" x1="72" y1="40" x2="93" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#eefff9"/>
+      <stop offset="100%" stop-color="#d2f8f2"/>
     </linearGradient>
-    <radialGradient id="gl-stick" cx="38%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="#304e58"/>
-      <stop offset="65%" stop-color="#132229"/>
-      <stop offset="100%" stop-color="#081014"/>
-    </radialGradient>
-    <linearGradient id="gl-pad" x1="64" y1="44" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#14272e"/>
-      <stop offset="100%" stop-color="#071014"/>
+    <linearGradient id="gl-shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52"/>
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
-    <filter id="gl-glow" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur stdDeviation="2.1" result="b"/>
-      <feMerge>
-        <feMergeNode in="b"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+
+    <path id="gl-tri" d="M 25.6 38.0 C 28.2 33.4 33.8 33.4 36.4 38.0 L 55.2 79.4 C 57.6 84.4 54.1 90 48.6 90 L 13.4 90 C 7.9 90 4.4 84.4 6.8 79.4 Z"/>
+    <path id="gl-dia" d="M 59.8 27.6 C 62.1 24.4 65.9 24.4 68.2 27.6 L 91.2 59.8 C 93.6 62.3 93.6 65.7 91.2 68.2 L 68.2 100.4 C 65.9 103.6 62.1 103.6 59.8 100.4 L 36.8 68.2 C 34.4 65.7 34.4 62.3 36.8 59.8 Z"/>
+
+    <clipPath id="gl-clip-tri">
+      <use href="#gl-tri"/>
+    </clipPath>
+    <clipPath id="gl-clip-cir">
+      <circle cx="97.5" cy="64" r="25.8"/>
+    </clipPath>
+    <filter id="gl-aura" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.4"/>
     </filter>
   </defs>
 
-  <g transform="translate(64 66) scale(1.06) translate(-64 -66)">
-    <g fill="none" stroke-linecap="round" filter="url(#gl-glow)" transform="translate(0 4)">
-      <path d="M 43 21 A 27 27 0 0 1 85 21" stroke="#35e08a" stroke-width="3.6" opacity="0.88"/>
-      <path d="M 51.5 29 A 15.5 15.5 0 0 1 76.5 29" stroke="#a6ffd3" stroke-width="3.4"/>
-      <circle cx="64" cy="34.5" r="2.6" fill="#d2ffe8"/>
+  <g opacity="0.32" filter="url(#gl-aura)">
+    <use href="#gl-tri" fill="#2ee086"/>
+    <use href="#gl-dia" fill="#ffae36"/>
+    <circle cx="97.5" cy="64" r="25.8" fill="#22d4f0"/>
+  </g>
+
+  <g>
+    <use href="#gl-tri" fill="url(#gl-green)"/>
+    <use href="#gl-dia" fill="url(#gl-amber)"/>
+    <circle cx="97.5" cy="64" r="25.8" fill="url(#gl-cyan)"/>
+
+    <g clip-path="url(#gl-clip-tri)">
+      <use href="#gl-dia" fill="url(#gl-mix1)"/>
+    </g>
+    <g clip-path="url(#gl-clip-cir)">
+      <use href="#gl-dia" fill="url(#gl-mix2)"/>
     </g>
 
-    <path d="M 22 45 Q 33 35.5 46 42.5 L 44 47 L 21 47 Z" fill="url(#gl-bumper)"/>
-    <path d="M 106 45 Q 95 35.5 82 42.5 L 84 47 L 107 47 Z" fill="url(#gl-bumper)"/>
-
-    <path d="M 34 43
-             H 94
-             C 109 43 117 52 118.5 67
-             L 120 93.5
-             C 120.8 105.5 111.5 113.5 100.5 111
-             C 94 109.5 89.5 104.5 85 97
-             L 80 88.5
-             H 48
-             L 43 97
-             C 38.5 104.5 34 109.5 27.5 111
-             C 16.5 113.5 7.2 105.5 8 93.5
-             L 9.5 67
-             C 11 52 19 43 34 43 Z"
-          fill="url(#gl-body)" stroke="url(#gl-rim)" stroke-width="3.6" stroke-linejoin="round"/>
-
-    <path d="M 13.5 76 C 17 78 21.5 84 22.5 92 L 23.5 107.5 C 16 108 11 102 11.5 93 Z"
-          fill="url(#gl-grip)" stroke="#35e08a" stroke-opacity="0.38" stroke-width="1.2"/>
-    <path d="M 114.5 76 C 111 78 106.5 84 105.5 92 L 104.5 107.5 C 112 108 117 102 116.5 93 Z"
-          fill="url(#gl-grip)" stroke="#35e08a" stroke-opacity="0.38" stroke-width="1.2"/>
-
-    <path d="M 32 46.8 H 96" fill="none" stroke="#c4ffe2" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round"/>
-
-    <path d="M 48.5 44.5 H 79.5 L 75 61.5 H 53 Z" fill="url(#gl-pad)"/>
-    <path d="M 49.5 45.5 L 53.2 61.2 H 74.8 L 78.5 45.5" fill="none" stroke="#8dffc3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl-glow)"/>
-    <line x1="57" y1="53" x2="71" y2="53" stroke="#35e08a" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round"/>
-
-    <circle cx="64" cy="72" r="4.2" fill="#071014" stroke="#35e08a" stroke-width="1.4"/>
-    <circle cx="64" cy="72" r="1.9" fill="#a8ffd4" filter="url(#gl-glow)"/>
-
-    <circle cx="31.5" cy="64" r="13.8" fill="#071014" stroke="#35e08a" stroke-opacity="0.42" stroke-width="1.3"/>
-    <path d="M 28.2 53.8 H 34.8 V 60.7 H 41.7 V 67.3 H 34.8 V 74.2 H 28.2 V 67.3 H 21.3 V 60.7 H 28.2 Z"
-          fill="url(#gl-dpad)" stroke="#d2ffe8" stroke-opacity="0.55" stroke-width="0.9" stroke-linejoin="round"/>
-    <circle cx="31.5" cy="64" r="2.2" fill="#0c261c"/>
-
-    <circle cx="96.5" cy="64" r="13.8" fill="#071014" stroke="#35e08a" stroke-opacity="0.42" stroke-width="1.3"/>
-    <g filter="url(#gl-glow)">
-      <circle cx="96.5" cy="54.8" r="3.9" fill="#5cffad"/>
-      <circle cx="105.7" cy="64" r="3.9" fill="#ffb454"/>
-      <circle cx="96.5" cy="73.2" r="3.9" fill="#4ce4ff"/>
-      <circle cx="87.3" cy="64" r="3.9" fill="#c39bff"/>
-    </g>
-    <g fill="#ffffff" opacity="0.72">
-      <circle cx="95.4" cy="53.6" r="1.1"/>
-      <circle cx="104.6" cy="62.8" r="1.1"/>
-      <circle cx="95.4" cy="72" r="1.1"/>
-      <circle cx="86.2" cy="62.8" r="1.1"/>
-    </g>
-
-    <g>
-      <circle cx="47" cy="80" r="8.8" fill="#071014" stroke="#35e08a" stroke-width="1.7"/>
-      <circle cx="47" cy="80" r="6.1" fill="url(#gl-stick)" stroke="#8dffc3" stroke-opacity="0.35" stroke-width="0.9"/>
-      <path d="M 43.2 77.2 A 4.8 4.8 0 0 1 50.8 77.2" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.1" stroke-linecap="round"/>
-
-      <circle cx="81" cy="80" r="8.8" fill="#071014" stroke="#35e08a" stroke-width="1.7"/>
-      <circle cx="81" cy="80" r="6.1" fill="url(#gl-stick)" stroke="#8dffc3" stroke-opacity="0.35" stroke-width="0.9"/>
-      <path d="M 77.2 77.2 A 4.8 4.8 0 0 1 84.8 77.2" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.1" stroke-linecap="round"/>
-    </g>
+    <use href="#gl-tri" fill="none" stroke="url(#gl-shine)" stroke-width="1.5"/>
+    <use href="#gl-dia" fill="none" stroke="url(#gl-shine)" stroke-width="1.6"/>
+    <circle cx="97.5" cy="64" r="24.9" fill="none" stroke="url(#gl-shine)" stroke-width="1.5"/>
   </g>
 </svg>
