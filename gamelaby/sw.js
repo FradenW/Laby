@@ -13,7 +13,7 @@
 //   Her guncellemede SURUM artirilir -> activate eski KABUK onbellegini siler
 //   ve register('sw.js', { updateViaCache: 'none' }) taze surumu hemen devreye alir.
 
-const SURUM = 'gamelaby-v21';
+const SURUM = 'gamelaby-v22';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 
@@ -31,6 +31,7 @@ const KABUK_DOSYALAR = [
   '/pro.html',
   '/offline.html',
   '/manifest.json',
+  '/logo.svg',
   '/icon-192.png',
   '/icon-512.png',
   '/index.css',

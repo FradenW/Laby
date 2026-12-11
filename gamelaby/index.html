@@ -13,7 +13,7 @@
     <!-- Favicon: logo.svg'nin kendisi. Ayri bir .ico uretmeye gerek yok —
          SVG favicon'u modern tarayicilar dogrudan kullanir ve her boyutta
          net kalir. -->
-    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="icon" type="image/svg+xml" href="logo.svg?v=2">
     <!-- PWA / Play Store (TWA): manifest + PNG ikonlar. tarayicilar SVG
          favicon'u kullanmaya devam eder; PNG'ler kurulum ve store icin. -->
     <link rel="manifest" href="manifest.json">
@@ -594,13 +594,13 @@
             display: block;
             width: 34px;
             height: 34px;
-            /* İkon rengi `currentColor` ile gelir; <img> ile yüklenince
-               SVG'nin kendi currentColor'u çalışmaz. Bu yüzden SVG'yi
-               maske olarak kullanıp rengi CSS'ten veriyoruz — böylece
-               header rengi değişince logo da değişir. */
+            /* <img> icerigini gorunmez yapip sadece maske + currentColor gosterir,
+               boylece logo her tema ve hover rengine aninda uyar. */
+            object-fit: none;
+            object-position: -9999px -9999px;
             background-color: currentColor;
-            -webkit-mask: url('logo.svg') center / contain no-repeat;
-            mask: url('logo.svg') center / contain no-repeat;
+            -webkit-mask: url('logo.svg?v=2') center / contain no-repeat;
+            mask: url('logo.svg?v=2') center / contain no-repeat;
         }
 
         .cm-header-ad {
@@ -1300,7 +1300,7 @@
     <header class="cm-header">
         <!-- Sol: logo -->
         <a class="cm-header-logo" href="index.html" aria-label="GameLaby ana sayfa">
-            <img src="logo.svg" alt="" width="34" height="34">
+            <img src="logo.svg?v=2" alt="" width="34" height="34">
             <span class="cm-header-ad">GameLaby</span>
         </a>
 
