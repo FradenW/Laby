@@ -13,7 +13,7 @@
 //   Her guncellemede SURUM artirilir -> activate eski KABUK onbellegini siler
 //   ve register('sw.js', { updateViaCache: 'none' }) taze surumu hemen devreye alir.
 
-const SURUM = 'gamelaby-v25';
+const SURUM = 'gamelaby-v26';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 
@@ -40,6 +40,8 @@ const KABUK_DOSYALAR = [
   '/oyun-kimlik.css',
   '/kullanici.css',
   '/pro-uygula.css',
+  '/gunluk-bilgi.css',
+  '/gunluk-kesit.css',
   '/ikonlar.css',
   '/pro-onizleme.js',
   '/pro-tema.js',
@@ -50,6 +52,10 @@ const KABUK_DOSYALAR = [
   '/oyun-efekt.js',
   '/oyun-kimlik.js',
   '/ikonlar.js',
+  '/veriler-bilgi.js',
+  '/gunluk-bilgi.js',
+  '/veriler-kesit.js',
+  '/gunluk-kesit.js',
   '/tembel-veri.js',
 ];
 

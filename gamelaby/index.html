@@ -1269,10 +1269,12 @@
          `<noscript>` yedegi: JS kapaliysa stiller normal yuklensin. -->
     <link rel="stylesheet" href="dehliz-robot.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="gunluk-bilgi.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="gunluk-kesit.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="yeni-oyunlar.css" media="print" onload="this.media='all'">
     <noscript>
         <link rel="stylesheet" href="dehliz-robot.css">
         <link rel="stylesheet" href="gunluk-bilgi.css">
+        <link rel="stylesheet" href="gunluk-kesit.css">
         <link rel="stylesheet" href="yeni-oyunlar.css">
     </noscript>
     <!-- OYUN KIMLIGI — en SON yuklenir (bkz. oyun-kimlik.css basligi) -->
@@ -1473,13 +1475,14 @@
              İÇERİK: veriler-bilgi.js (ayrı dosya — ana sayfa dışında
              inmez). Çizim ve gün seçimi: gunluk-bilgi.js.
              Stil: gunluk-bilgi.css. -->
+        <div class="gunun-vitrini-duzen">
         <section id="gunluk-bilgi-bolumu" aria-label="Günün bilgisi">
             <div class="gb-bas">
                 <div>
                     <h2><span class="cm-ikonli"><span data-ikon="parilti"></span>Günün Bilgisi</span></h2>
                     <p class="gb-bas-yazi">
-                        Kütüphanedeki oyunlar hakkında az bilinen üretim notları.
-                        Her gün kendiliğinden yenilenir.
+                        Oyun dünyasından rekorlar, efsaneler ve az bilinen geliştirme hikâyeleri.
+                        Her gün yenilenir.
                     </p>
                 </div>
             </div>
@@ -1489,6 +1492,21 @@
                 <p class="gb-bos">Günün bilgisi yükleniyor…</p>
             </div>
         </section>
+
+        <section id="gunluk-kesit-bolumu" aria-label="Günün kesidi">
+            <div class="gb-bas">
+                <div>
+                    <h2><span class="cm-ikonli"><span data-ikon="klaket"></span>Günün Kesidi</span></h2>
+                    <p class="gb-bas-yazi">
+                        Arşivdeki oyunlardan unutulmaz sahneler — Pro'da Reels gibi kaydırarak izle.
+                    </p>
+                </div>
+            </div>
+            <div id="gunluk-kesit-kutu">
+                <p class="gb-bos">Günün kesidi yükleniyor…</p>
+            </div>
+        </section>
+        </div><!-- /.gunun-vitrini-duzen -->
 
         <!-- ══ LİSTELER ═════════════════════════════════════════════════
              Kullanıcı isteği: "ana sayfada en alta listeler kısmı yapalım.
@@ -1589,6 +1607,8 @@
          betikler belge sırasına göre çalışır). -->
     <script src="veriler-bilgi.js" defer></script>
     <script src="gunluk-bilgi.js" defer></script>
+    <script src="veriler-kesit.js" defer></script>
+    <script src="gunluk-kesit.js" defer></script>
     <script src="kartlar.js" defer></script>
     <script src="afis-kuyruk.js" defer></script>
     <!-- Yatay şerit kaydırma düğmeleri (ortak): film-detay + yeni-oyunlar

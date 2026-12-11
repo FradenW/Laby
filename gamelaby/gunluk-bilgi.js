@@ -51,16 +51,19 @@
         var simdi = new Date();
         var yilBasi = new Date(simdi.getFullYear(), 0, 0);
         var gunSayisi = Math.floor((simdi - yilBasi) / 86400000);
-        var adim = 4;
+        var adim = 16;
         while (uzunluk > 1 && ebBol(adim, uzunluk) !== 1) adim++;
         return (((gunSayisi * adim) % uzunluk) + uzunluk) % uzunluk;
     }
 
-    // ── Film bilgisi (etiket + kapak için) ────────────────────────────
+    // ── Oyun bilgisi (etiket + kapak için) ───────────────────────────
     function filmBul(id) {
-        if (typeof FILM_KUTUPHANESI === 'undefined') return null;
-        for (var i = 0; i < FILM_KUTUPHANESI.length; i++) {
-            if (FILM_KUTUPHANESI[i].id === id) return FILM_KUTUPHANESI[i];
+        var kaynak = (typeof VITRIN_FILMLERI !== 'undefined' && VITRIN_FILMLERI.length)
+            ? VITRIN_FILMLERI
+            : (typeof FILM_KUTUPHANESI !== 'undefined' ? FILM_KUTUPHANESI : null);
+        if (!kaynak) return null;
+        for (var i = 0; i < kaynak.length; i++) {
+            if (kaynak[i].id === id) return kaynak[i];
         }
         return null;
     }
@@ -87,7 +90,7 @@
         var filmAdi = film ? film.ad : secili.id;
         var yil = film && film.yil ? ' · ' + film.yil : '';
 
-        // Film etiketi: kapak + ad, oyuna tıklanabilir bağlantı
+        // Oyun etiketi: kapak + ad, oyuna tıklanabilir bağlantı; genel oyun dünyası kaydında konu etiketi
         var etiket = '';
         if (film) {
             var afis = film.afis
@@ -98,6 +101,11 @@
                     afis +
                     '<span class="gb-etiket-metin">' + kacis(filmAdi) + kacis(yil) + '</span>' +
                 '</a>';
+        } else if (secili.etiket) {
+            etiket =
+                '<span class="gb-etiket gb-etiket-statik">' +
+                    '<span class="gb-etiket-metin">' + kacis(secili.etiket) + '</span>' +
+                '</span>';
         }
 
         // Gövde: spoiler değilse açık; spoiler ise kapı
@@ -114,10 +122,10 @@
                     '<div class="gb-spoiler-ikon">!</div>' +
                     '<p class="gb-spoiler-baslik">' +
                         (spoilerFilm
-                            ? 'Bu bilgi ' + spoilerFilm + ' oyununden spoiler içeriyor'
+                            ? 'Bu bilgi ' + spoilerFilm + ' oyunundan spoiler içeriyor'
                             : 'Bu bilgi spoiler içeriyor') +
                     '</p>' +
-                    '<p class="gb-spoiler-yazi">Bu oyunu henüz izlemediyseniz bilgi sürprizinizi bozabilir.</p>' +
+                    '<p class="gb-spoiler-yazi">Bu oyunu henüz oynamadıysanız bilgi sürprizinizi bozabilir.</p>' +
                     '<div class="gb-spoiler-dugme">' +
                         '<button type="button" class="gb-vazgec" data-gb="vazgec">Vazgeç</button>' +
                         '<button type="button" class="gb-goster" data-gb="goster">Yine de göster</button>' +
@@ -159,7 +167,7 @@
                 '<div class="gb-kapali">' +
                     '<div class="gb-kapali-metin">' +
                         '<p class="gb-kapali-baslik">Bugünün oyun bilgisi</p>' +
-                        '<p class="gb-kapali-alt">Sitedeki bir film hakkında, az bilinen bir üretim notu.</p>' +
+                        '<p class="gb-kapali-alt">Oyun dünyasından rekorlar, efsaneler ve az bilinen geliştirme hikâyeleri.</p>' +
                     '</div>' +
                     '<button type="button" class="gb-buton" data-gb="ac">' +
                         '<span class="gb-buton-parilti"></span>Bilgiyi göster' +
@@ -198,11 +206,10 @@
         }
     }
 
-    // ── Pro yenileme (12 Ekim 2026) ──────────────────────────────────────
-    // Pro üye günde 3 kez bilgiyi yenileyebilir. Sayaç localStorage'da
-    // {tarih, adet, ek} olarak tutulur; gece yarısı tarih değişince sıfırlanır.
-    // Yenileme HER ZAMAN bir sonraki bilgiye geçer (ek = toplam kayma).
-    var PRO_EN_COK = 3;
+    // ── Pro yenileme ────────────────────────────────────────────────────
+    // Pro üye günde 15 kez bilgiyi yenileyebilir (toplam 16 yeni bilgi/gün).
+    // Sayaç localStorage'da {tarih, adet, ek} tutulur; gece yarısı sıfırlanır.
+    var PRO_EN_COK = 15;
     var PRO_ANAHTAR = 'gamelaby_bilgi_yenileme';
     var gununIndeks = 0;   // bugünün taban indeksi (basla'da hesaplanır)
 
@@ -241,8 +248,8 @@
         d.type = 'button';
         d.className = 'gb-yenile' + (kalan <= 0 ? ' gb-yenile-bitti' : '');
         d.innerHTML = '<span aria-hidden="true">↻</span> ' +
-            (kalan > 0 ? 'Yenile (' + kalan + ' hakkı kaldı)' : 'Bugünkü haklar bitti');
-        d.title = 'Bugün ' + kalan + ' yenileme hakkın kaldı';
+            (kalan > 0 ? 'Yeni bilgi (' + kalan + ' kaldı)' : 'Bugünlük bilgiler bitti · Yarın yenileri gelecek');
+        d.title = kalan > 0 ? ('Bugün ' + kalan + ' yeni bilgi hakkın kaldı') : 'Yarın gece yarısı yeni bilgiler açılır';
         if (kalan <= 0) d.disabled = true;
         kart.appendChild(d);
 

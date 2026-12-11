@@ -1,0 +1,441 @@
+// gunluk-kesit.js — GameLaby "Günün Kesidi" + Pro Reels (dikey kaydırmalı oynatıcı)
+//
+// ÜCRETSİZ: Günde 1 ikonik oyun sahnesi (gece yarısı değişir).
+//   Aşağı kaydırınca Pro Reels kilit ekranı çıkar.
+// PRO: Günde 10 ikonik sahne — Instagram Reels gibi dikey kaydırarak akar.
+//   10 kesit bitince "Bugünlük kesitler bitti" ekranı görünür.
+// SPOILER: `s: 1` olan sahneler bulanık uyarı perdesi arkasında kilitli başlar;
+//   kullanıcı "Yine de İzle" demeden YouTube oynatıcı yüklenmez.
+// PERFORMANS: Yalnızca ekranda aktif olan slaydın YouTube iframe'i kurulur;
+//   başka slayta geçince önceki iframe anında kaldırılır.
+
+(function (kok) {
+    'use strict';
+
+    var SITE_AD = 'GameLaby';
+    var DETAY_SAYFA = 'oyun-detay.html';
+    var PRO_ANAHTAR = 'gamelaby_pro';
+    var ESER_TEKIL = 'oyun';
+    var IZLE_FIIL = 'oynamadıysan';
+    var PRO_GUNLUK_ADET = 10;
+
+    function kacis(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function proMu() {
+        try { return localStorage.getItem(PRO_ANAHTAR) === '1'; } catch (e) { return false; }
+    }
+
+    function ebBol(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+
+    function gunlukKesitleriSec(havuz, adet) {
+        if (!havuz || !havuz.length) return [];
+        var simdi = new Date();
+        var yilBasi = new Date(simdi.getFullYear(), 0, 0);
+        var gunSayisi = Math.floor((simdi - yilBasi) / 86400000);
+        var n = havuz.length;
+        var adim = Math.min(adet, Math.max(1, n - 1));
+        while (n > 1 && ebBol(adim, n) !== 1) adim++;
+        var taban = (((gunSayisi * adim) % n) + n) % n;
+        var sonuc = [];
+        var max = Math.min(adet, n);
+        for (var i = 0; i < max; i++) {
+            sonuc.push(havuz[(taban + i) % n]);
+        }
+        return sonuc;
+    }
+
+    function eserBul(id) {
+        var kaynak = (typeof VITRIN_FILMLERI !== 'undefined' && VITRIN_FILMLERI.length)
+            ? VITRIN_FILMLERI
+            : (typeof FILM_KUTUPHANESI !== 'undefined' ? FILM_KUTUPHANESI : null);
+        if (!kaynak) return null;
+        for (var i = 0; i < kaynak.length; i++) {
+            if (kaynak[i].id === id) return kaynak[i];
+        }
+        return null;
+    }
+
+    function ytKapak(yt) {
+        return 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg';
+    }
+
+    function ytEmbedUrl(yt) {
+        return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) +
+            '?autoplay=1&rel=0&modestbranding=1&playsinline=1&cc_load_policy=1&cc_lang_pref=tr&hl=tr';
+    }
+
+    function anaSayfaKartiCiz() {
+        var kutu = document.getElementById('gunluk-kesit-kutu');
+        if (!kutu) return;
+        if (typeof GUNUN_KESITLERI === 'undefined' || !GUNUN_KESITLERI.length) {
+            kutu.innerHTML = '<p class="gb-bos">Günün kesidi yüklenemedi.</p>';
+            return;
+        }
+
+        var bugunku = gunlukKesitleriSec(GUNUN_KESITLERI, PRO_GUNLUK_ADET);
+        var ilk = bugunku[0];
+        var eser = eserBul(ilk.id);
+        var eserAdi = eser ? eser.ad : ilk.id;
+        var isPro = proMu();
+
+        var rozetHtml = isPro
+            ? '<span class="gk-rozet gk-rozet-pro">PRO REELS · ' + bugunku.length + ' KESİT</span>'
+            : '<span class="gk-rozet">GÜNÜN KESİDİ · 1/1</span>' +
+              '<span class="gk-rozet gk-rozet-pro">Pro\'da Reels Akışı</span>';
+
+        var spoilerRozet = ilk.s ? '<span class="gk-spoiler-mini">SPOILER</span>' : '';
+        var baslikMetin = ilk.s
+            ? (kacis(eserAdi) + ' · Spoiler Korumalı Sahne')
+            : (kacis(eserAdi) + ' — ' + kacis(ilk.sahne));
+        var altMetin = isPro
+            ? 'Instagram Reels gibi aşağı kaydırarak bugünün ' + bugunku.length + ' ikonik oyun sahnesini izle.'
+            : 'Bugünün ikonik oyun sahnesi hazır. Pro ile kaydırarak günde ' + PRO_GUNLUK_ADET + ' kesit izle.';
+
+        kutu.innerHTML =
+            '<div class="gk-kart">' +
+                '<div class="gk-onizleme' + (ilk.s ? ' gk-onizleme-spoiler' : '') + '" data-gk-ac="1" role="button" tabindex="0" aria-label="Günün kesidini aç">' +
+                    '<img src="' + ytKapak(ilk.yt) + '" alt="" loading="lazy">' +
+                    spoilerRozet +
+                    '<div class="gk-play-rozet"><span class="gk-play-daire" aria-hidden="true">' +
+                        '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>' +
+                    '</span></div>' +
+                '</div>' +
+                '<div class="gk-metin">' +
+                    '<div class="gk-ust-rozetler">' + rozetHtml + '</div>' +
+                    '<p class="gk-baslik">' + baslikMetin + '</p>' +
+                    '<p class="gk-alt">' + altMetin + '</p>' +
+                    '<button type="button" class="gk-buton" data-gk-ac="1">' +
+                        '<span class="gb-buton-parilti"></span>' +
+                        '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' +
+                        (isPro ? 'Reels Akışını Aç' : 'Kesidi İzle') +
+                    '</button>' +
+                '</div>' +
+            '</div>';
+
+        var acicilar = kutu.querySelectorAll('[data-gk-ac]');
+        for (var i = 0; i < acicilar.length; i++) {
+            acicilar[i].addEventListener('click', reelsAc);
+            acicilar[i].addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reelsAc(); }
+            });
+        }
+    }
+
+    var katman = null;
+    var gozlemci = null;
+    var acikSpoilerlar = {};
+    var aktifIndeks = 0;
+    var toplamSlayt = 0;
+    var kesitSayisi = 0;
+    var tusDinleyici = null;
+
+    function iframeKaldir(slayt) {
+        if (!slayt) return;
+        var kap = slayt.querySelector('.kr-video-kap');
+        if (!kap) return;
+        var ifr = kap.querySelector('iframe');
+        if (ifr) ifr.remove();
+        var kapak = kap.querySelector('.kr-kapak-bekle');
+        if (kapak) kapak.style.display = '';
+    }
+
+    function iframeKur(slayt) {
+        if (!slayt) return;
+        var yt = slayt.getAttribute('data-yt');
+        if (!yt) return;
+        var idx = slayt.getAttribute('data-idx');
+        var spoiler = slayt.getAttribute('data-spoiler') === '1';
+        if (spoiler && !acikSpoilerlar[idx]) return;
+
+        var kap = slayt.querySelector('.kr-video-kap');
+        if (!kap || kap.querySelector('iframe')) return;
+
+        var kapak = kap.querySelector('.kr-kapak-bekle');
+        if (kapak) kapak.style.display = 'none';
+
+        var ifr = document.createElement('iframe');
+        ifr.src = ytEmbedUrl(yt);
+        ifr.title = slayt.getAttribute('data-baslik') || 'Kesit';
+        ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        ifr.allowFullscreen = true;
+        ifr.referrerPolicy = 'strict-origin-when-cross-origin';
+        kap.appendChild(ifr);
+    }
+
+    function ustBarGuncelle(idx) {
+        if (!katman) return;
+        var sayac = katman.querySelector('.kr-sayac');
+        if (sayac) {
+            if (idx >= kesitSayisi) {
+                sayac.textContent = proMu() ? 'Tamamlandı' : 'Pro Reels';
+            } else {
+                sayac.textContent = (idx + 1) + ' / ' + kesitSayisi;
+            }
+        }
+        var yukari = katman.querySelector('[data-kr-nav="up"]');
+        var asagi = katman.querySelector('[data-kr-nav="down"]');
+        if (yukari) yukari.disabled = (idx <= 0);
+        if (asagi) asagi.disabled = (idx >= toplamSlayt - 1);
+    }
+
+    function slaytaGit(hedefIdx) {
+        if (!katman) return;
+        var akis = katman.querySelector('.kr-akis');
+        if (!akis) return;
+        var clamped = Math.max(0, Math.min(toplamSlayt - 1, hedefIdx));
+        var slayt = akis.querySelector('.kr-slayt[data-idx="' + clamped + '"]');
+        if (slayt) slayt.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function reelsKapat() {
+        if (gozlemci) { gozlemci.disconnect(); gozlemci = null; }
+        if (tusDinleyici) { document.removeEventListener('keydown', tusDinleyici); tusDinleyici = null; }
+        if (katman) {
+            var slaytlar = katman.querySelectorAll('.kr-slayt');
+            for (var i = 0; i < slaytlar.length; i++) iframeKaldir(slaytlar[i]);
+            katman.remove();
+            katman = null;
+        }
+        document.body.classList.remove('kr-acik');
+    }
+
+    function slaytHtml(k, idx, isPro) {
+        var eser = eserBul(k.id);
+        var eserAdi = eser ? eser.ad : k.id;
+        var yil = eser && eser.yil ? ' · ' + eser.yil : '';
+        var afis = eser && eser.afis
+            ? '<img class="kr-afis" src="' + kacis(eser.afis) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
+            : '';
+        var kapak = ytKapak(k.yt);
+        var altyaziMetin = k.tr ? 'TR Altyazılı' : 'TR Altyazı Açık';
+
+        var spoilerHtml = '';
+        if (k.s && !acikSpoilerlar[idx]) {
+            var spNot = k.sn ? ' · ' + kacis(k.sn) : '';
+            spoilerHtml =
+                '<div class="kr-spoiler-perde" data-sp-perde="' + idx + '">' +
+                    '<span class="kr-spoiler-etiket">⚠ SPOILER UYARISI</span>' +
+                    '<p class="kr-spoiler-baslik">' + kacis(eserAdi) + spNot + '</p>' +
+                    '<p class="kr-spoiler-aciklama">Bu ' + ESER_TEKIL + 'u henüz ' + IZLE_FIIL + ' bu sahne önemli bir sürprizi bozabilir.</p>' +
+                    '<div class="kr-spoiler-butonlar">' +
+                        '<button type="button" class="kr-sp-ac" data-sp-ac="' + idx + '">Yine de İzle</button>' +
+                        '<button type="button" class="kr-sp-gec" data-sp-gec="' + idx + '">Sonrakine Geç ↓</button>' +
+                    '</div>' +
+                '</div>';
+        }
+
+        var ipucu = (idx === 0)
+            ? '<div class="kr-kaydir-ipucu">' +
+                (isPro ? '↓ Sonraki kesit için aşağı kaydır' : '↓ Daha fazla kesit için aşağı kaydır') +
+              '</div>'
+            : '';
+
+        return (
+            '<article class="kr-slayt" data-idx="' + idx + '" data-yt="' + kacis(k.yt) + '" ' +
+                'data-spoiler="' + (k.s ? '1' : '0') + '" data-baslik="' + kacis(eserAdi + ' - ' + k.sahne) + '">' +
+                '<div class="kr-arka-parlama" style="background-image:url(\'' + kapak + '\')"></div>' +
+                '<div class="kr-slayt-icerik">' +
+                    '<div class="kr-video-kap">' +
+                        '<div class="kr-kapak-bekle" data-manuel-oynat="' + idx + '">' +
+                            '<img src="' + kapak + '" alt="" loading="lazy">' +
+                            '<button type="button" class="kr-kapak-play" aria-label="Oynat">' +
+                                '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>' +
+                            '</button>' +
+                        '</div>' +
+                        spoilerHtml +
+                    '</div>' +
+                    '<div class="kr-bilgi-kart">' +
+                        '<div class="kr-bilgi-sol">' +
+                            afis +
+                            '<div class="kr-bilgi-metin">' +
+                                '<div class="kr-ust-satir">' +
+                                    '<a class="kr-eser-link" href="' + DETAY_SAYFA + '?id=' + encodeURIComponent(k.id) + '">' +
+                                        kacis(eserAdi) + kacis(yil) +
+                                    '</a>' +
+                                    '<span class="kr-altyazi-hap">' + altyaziMetin + '</span>' +
+                                    (k.s ? '<span class="kr-altyazi-hap" style="color:#f2c45a;border-color:rgba(210,153,34,0.45);background:rgba(210,153,34,0.14)">Spoiler</span>' : '') +
+                                '</div>' +
+                                '<h3 class="kr-sahne-ad">' + kacis(k.sahne) + '</h3>' +
+                                '<p class="kr-sahne-aciklama">' + kacis(k.aciklama) + '</p>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="kr-bilgi-sag">' +
+                            '<a class="kr-yt-link" href="https://www.youtube.com/watch?v=' + encodeURIComponent(k.yt) + '" target="_blank" rel="noopener">YouTube ↗</a>' +
+                        '</div>' +
+                    '</div>' +
+                    ipucu +
+                '</div>' +
+            '</article>'
+        );
+    }
+
+    function sonSlaytHtml(idx, isPro) {
+        if (!isPro) {
+            return (
+                '<article class="kr-slayt" data-idx="' + idx + '">' +
+                    '<div class="kr-son-kart kr-son-pro">' +
+                        '<div class="kr-son-ikon" aria-hidden="true">👑</div>' +
+                        '<h3 class="kr-son-baslik">Bugünlük Kesit Hakkın Doldu</h3>' +
+                        '<p class="kr-son-yazi">Ücretsiz sürümde günde 1 ikonik oyun sahnesi açılır. ' +
+                            SITE_AD + ' Pro ile Instagram Reels gibi kaydırarak her gün ' + PRO_GUNLUK_ADET + ' farklı ikonik kesit izleyebilirsin.</p>' +
+                        '<div class="kr-son-butonlar">' +
+                            '<a class="kr-son-cta" href="pro.html">Pro\'yu Keşfet</a>' +
+                            '<button type="button" class="kr-son-ikincil" data-kr-basa="1">Keside Dön ↑</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</article>'
+            );
+        }
+        return (
+            '<article class="kr-slayt" data-idx="' + idx + '">' +
+                '<div class="kr-son-kart">' +
+                    '<div class="kr-son-ikon" aria-hidden="true">✓</div>' +
+                    '<h3 class="kr-son-baslik">Bugünlük Kesitler Bitti!</h3>' +
+                    '<p class="kr-son-yazi">Bugünün ' + kesitSayisi + ' ikonik oyun sahnesini tamamladın. Gece yarısından sonra yepyeni kesitler seni bekliyor.</p>' +
+                    '<div class="kr-son-butonlar">' +
+                        '<button type="button" class="kr-son-cta" data-kr-basa="1">Başa Dön ↑</button>' +
+                        '<button type="button" class="kr-son-ikincil" data-kr-kapat="1">Kapat</button>' +
+                    '</div>' +
+                '</div>' +
+            '</article>'
+        );
+    }
+
+    function reelsAc() {
+        if (typeof GUNUN_KESITLERI === 'undefined' || !GUNUN_KESITLERI.length) return;
+        reelsKapat();
+
+        var isPro = proMu();
+        var secilenler = gunlukKesitleriSec(GUNUN_KESITLERI, isPro ? PRO_GUNLUK_ADET : 1);
+        kesitSayisi = secilenler.length;
+        toplamSlayt = kesitSayisi + 1;
+        aktifIndeks = 0;
+
+        var slaytlarHtml = '';
+        for (var i = 0; i < secilenler.length; i++) {
+            slaytlarHtml += slaytHtml(secilenler[i], i, isPro);
+        }
+        slaytlarHtml += sonSlaytHtml(secilenler.length, isPro);
+
+        katman = document.createElement('div');
+        katman.className = 'kr-katman';
+        katman.id = 'kesit-reels-katman';
+        katman.setAttribute('role', 'dialog');
+        katman.setAttribute('aria-modal', 'true');
+        katman.setAttribute('aria-label', SITE_AD + ' Günün Kesidi');
+        katman.innerHTML =
+            '<div class="kr-ust-bar">' +
+                '<div class="kr-ust-sol">' +
+                    '<span class="kr-marka-hap">' + SITE_AD + ' Kesitler</span>' +
+                    '<span class="kr-sayac">1 / ' + kesitSayisi + '</span>' +
+                    (isPro ? '<span class="kr-pro-hap">PRO REELS</span>' : '') +
+                '</div>' +
+                '<div class="kr-ust-sag">' +
+                    '<button type="button" class="kr-kapat" data-kr-kapat="1" aria-label="Kapat">✕</button>' +
+                '</div>' +
+            '</div>' +
+            '<div class="kr-akis">' + slaytlarHtml + '</div>' +
+            '<div class="kr-nav" aria-label="Kesitler arası gezinme">' +
+                '<button type="button" class="kr-nav-btn" data-kr-nav="up" aria-label="Önceki kesit" disabled>↑</button>' +
+                '<button type="button" class="kr-nav-btn" data-kr-nav="down" aria-label="Sonraki kesit">↓</button>' +
+            '</div>';
+
+        document.body.appendChild(katman);
+        document.body.classList.add('kr-acik');
+
+        katman.addEventListener('click', function (e) {
+            var kapatBtn = e.target.closest('[data-kr-kapat]');
+            if (kapatBtn) { reelsKapat(); return; }
+
+            var basaBtn = e.target.closest('[data-kr-basa]');
+            if (basaBtn) { slaytaGit(0); return; }
+
+            var navBtn = e.target.closest('[data-kr-nav]');
+            if (navBtn) {
+                var yon = navBtn.getAttribute('data-kr-nav');
+                slaytaGit(yon === 'up' ? aktifIndeks - 1 : aktifIndeks + 1);
+                return;
+            }
+
+            var spAc = e.target.closest('[data-sp-ac]');
+            if (spAc) {
+                var idx = spAc.getAttribute('data-sp-ac');
+                acikSpoilerlar[idx] = true;
+                var perde = katman.querySelector('[data-sp-perde="' + idx + '"]');
+                if (perde) perde.remove();
+                var sl = katman.querySelector('.kr-slayt[data-idx="' + idx + '"]');
+                iframeKur(sl);
+                return;
+            }
+
+            var spGec = e.target.closest('[data-sp-gec]');
+            if (spGec) {
+                var idx2 = parseInt(spGec.getAttribute('data-sp-gec'), 10) || 0;
+                slaytaGit(idx2 + 1);
+                return;
+            }
+
+            var manuel = e.target.closest('[data-manuel-oynat]');
+            if (manuel) {
+                var idx3 = manuel.getAttribute('data-manuel-oynat');
+                var sl3 = katman.querySelector('.kr-slayt[data-idx="' + idx3 + '"]');
+                iframeKur(sl3);
+            }
+        });
+
+        tusDinleyici = function (e) {
+            if (e.key === 'Escape') { reelsKapat(); }
+            else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); slaytaGit(aktifIndeks + 1); }
+            else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); slaytaGit(aktifIndeks - 1); }
+        };
+        document.addEventListener('keydown', tusDinleyici);
+
+        var akis = katman.querySelector('.kr-akis');
+        var slaytlar = katman.querySelectorAll('.kr-slayt');
+
+        if ('IntersectionObserver' in window) {
+            gozlemci = new IntersectionObserver(function (entries) {
+                for (var j = 0; j < entries.length; j++) {
+                    var entry = entries[j];
+                    var el = entry.target;
+                    if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+                        var yeniIdx = parseInt(el.getAttribute('data-idx'), 10) || 0;
+                        aktifIndeks = yeniIdx;
+                        ustBarGuncelle(yeniIdx);
+                        for (var k = 0; k < slaytlar.length; k++) {
+                            if (slaytlar[k] !== el) iframeKaldir(slaytlar[k]);
+                        }
+                        iframeKur(el);
+                    }
+                }
+            }, { root: akis, threshold: [0.6] });
+
+            for (var m = 0; m < slaytlar.length; m++) {
+                gozlemci.observe(slaytlar[m]);
+            }
+        } else {
+            iframeKur(slaytlar[0]);
+        }
+        ustBarGuncelle(0);
+    }
+
+    function basla() {
+        anaSayfaKartiCiz();
+    }
+
+    kok.GunlukKesit = {
+        basla: basla,
+        ac: reelsAc,
+        kapat: reelsKapat
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', basla);
+    } else {
+        basla();
+    }
+})(typeof window !== 'undefined' ? window : globalThis);
