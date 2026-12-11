@@ -293,7 +293,7 @@
         .laby-sinema .site-ikon { background: rgba(var(--sinema-rgb), 0.10); color: var(--sinema); }
         .laby-oyun   .site-ikon { background: rgba(var(--oyun-rgb), 0.10);   color: var(--oyun); }
 
-        .site-ikon svg { width: 22px; height: 22px; }
+        .site-ikon svg { width: 30px; height: 30px; }
 
         .site-ad {
             margin: 0;
@@ -385,7 +385,7 @@
                 height: 34px;
                 border-radius: 9px;
             }
-            .site-ikon svg { width: 18px; height: 18px; }
+            .site-ikon svg { width: 24px; height: 24px; }
             .site-ad { font-size: 1.02rem; }
             .site-tur {
                 font-size: 0.62rem;
@@ -419,7 +419,7 @@
             .siteler { gap: 8px; }
             .site-kart { padding: 13px 10px 11px; gap: 8px; }
             .site-ikon { width: 30px; height: 30px; }
-            .site-ikon svg { width: 16px; height: 16px; }
+            .site-ikon svg { width: 22px; height: 22px; }
             .site-ad { font-size: 0.94rem; }
             .site-aciklama { font-size: 0.71rem; line-height: 1.44; }
             .site-gir { font-size: 0.7rem; }
@@ -460,18 +460,49 @@
            target="_blank" rel="noopener">
             <div class="site-ust">
                 <span class="site-ikon" aria-hidden="true">
-                    <!-- CineLaby logosu: 35mm sinema makarası + oynat + film şeridi -->
-                    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor"
-                         stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="30" cy="32" r="23" stroke-width="4.2"/>
-                        <circle cx="19.6" cy="21.6" r="3.8" stroke-width="3"/>
-                        <circle cx="40.4" cy="21.6" r="3.8" stroke-width="3"/>
-                        <circle cx="19.6" cy="42.4" r="3.8" stroke-width="3"/>
-                        <circle cx="40.4" cy="42.4" r="3.8" stroke-width="3"/>
-                        <path d="M 26.8 25.8 L 37.2 32 L 26.8 38.2 Z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/>
-                        <path d="M 30 55 H 58" stroke-width="4.2"/>
-                        <path d="M 46.5 48.8 H 58" stroke-width="3"/>
-                        <path d="M 51.5 49.4 V 54.4 M 56.2 49.4 V 54.4" stroke-width="2.4"/>
+                    <!-- CineLaby logosu: detaylı 35mm sinema makarası + altın lens + film şeridi -->
+                    <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="cl-rim" x1="12" y1="10" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#c4f1ff"/>
+                                <stop offset="42%" stop-color="#4aa8ff"/>
+                                <stop offset="100%" stop-color="#1956b8"/>
+                            </linearGradient>
+                            <radialGradient id="cl-disc" cx="42%" cy="34%" r="68%">
+                                <stop offset="0%" stop-color="#22446e"/>
+                                <stop offset="55%" stop-color="#0f2038"/>
+                                <stop offset="100%" stop-color="#07101e"/>
+                            </radialGradient>
+                            <linearGradient id="cl-gold" x1="38" y1="40" x2="78" y2="82" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fff1b8"/>
+                                <stop offset="45%" stop-color="#f7b74a"/>
+                                <stop offset="100%" stop-color="#b86614"/>
+                            </linearGradient>
+                            <linearGradient id="cl-play" x1="52" y1="48" x2="70" y2="72" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fff8dc"/>
+                                <stop offset="55%" stop-color="#ffd06b"/>
+                                <stop offset="100%" stop-color="#eb8f24"/>
+                            </linearGradient>
+                            <linearGradient id="cl-strip" x1="56" y1="90" x2="122" y2="114" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#153257"/>
+                                <stop offset="100%" stop-color="#3c8fe6"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M 58 89 L 117 89 Q 123 89 123 95 L 123 105 Q 123 111 117 111 L 58 111 Z" fill="url(#cl-strip)" stroke="url(#cl-rim)" stroke-width="2.4"/>
+                        <rect x="86" y="95.7" width="11.5" height="8.6" rx="1.4" fill="#f7b74a" opacity="0.9"/>
+                        <rect x="102" y="95.7" width="11.5" height="8.6" rx="1.4" fill="#f7b74a" opacity="0.7"/>
+                        <circle cx="58" cy="60" r="51" fill="url(#cl-rim)"/>
+                        <circle cx="58" cy="60" r="46.2" fill="url(#cl-disc)"/>
+                        <g fill="#060d18" stroke="url(#cl-rim)" stroke-width="2.2">
+                            <circle cx="58" cy="27.5" r="9.8"/>
+                            <circle cx="88.9" cy="50" r="9.8"/>
+                            <circle cx="77.1" cy="86.3" r="9.8"/>
+                            <circle cx="38.9" cy="86.3" r="9.8"/>
+                            <circle cx="27.1" cy="50" r="9.8"/>
+                        </g>
+                        <circle cx="58" cy="60" r="19.2" fill="url(#cl-gold)"/>
+                        <circle cx="58" cy="60" r="15.5" fill="#091526"/>
+                        <path d="M 53.2 50.8 L 69.2 60 L 53.2 69.2 Z" fill="url(#cl-play)"/>
                     </svg>
                 </span>
                 <div>
@@ -505,17 +536,42 @@
            href="https://gamelaby.onrender.com" target="_blank" rel="noopener">
             <div class="site-ust">
                 <span class="site-ikon" aria-hidden="true">
-                    <!-- GameLaby logosu: oyun kolu + kablosuz sinyal -->
-                    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor"
-                         stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M 27.4 14.8 A 6.6 6.6 0 0 1 36.6 14.8" stroke-width="3"/>
-                        <path d="M 23.2 10.6 A 12.2 12.2 0 0 1 40.8 10.6" stroke-width="3"/>
-                        <path d="M 18 21.5 H 46 C 53.5 21.5 57.5 26 58.3 33 L 59.1 45.5 C 59.5 51.2 55 54.5 50 53.6 C 47.2 53.1 45.2 51 43.2 48 L 40.2 43.5 H 23.8 L 20.8 48 C 18.8 51 16.8 53.1 14 53.6 C 9 54.5 4.5 51.2 4.9 45.5 L 5.7 33 C 6.5 26 10.5 21.5 18 21.5 Z" stroke-width="4"/>
-                        <path d="M 20.5 28 V 38 M 15.5 33 H 25.5" stroke-width="3.8"/>
-                        <circle cx="43.5" cy="28.6" r="2.4" fill="currentColor" stroke="none"/>
-                        <circle cx="43.5" cy="37.4" r="2.4" fill="currentColor" stroke="none"/>
-                        <circle cx="39.1" cy="33" r="2.4" fill="currentColor" stroke="none"/>
-                        <circle cx="47.9" cy="33" r="2.4" fill="currentColor" stroke="none"/>
+                    <!-- GameLaby logosu: detaylı oyun kolu + neon tuşlar + kablosuz sinyal -->
+                    <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="gl-rim" x1="16" y1="36" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#b8ffdc"/>
+                                <stop offset="45%" stop-color="#35e08a"/>
+                                <stop offset="100%" stop-color="#118751"/>
+                            </linearGradient>
+                            <linearGradient id="gl-body" x1="64" y1="40" x2="64" y2="114" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#233d45"/>
+                                <stop offset="50%" stop-color="#122228"/>
+                                <stop offset="100%" stop-color="#081115"/>
+                            </linearGradient>
+                            <linearGradient id="gl-dpad" x1="22" y1="54" x2="42" y2="76" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#d2ffe8"/>
+                                <stop offset="100%" stop-color="#28cc7a"/>
+                            </linearGradient>
+                        </defs>
+                        <g transform="translate(64 66) scale(1.06) translate(-64 -66)">
+                            <g fill="none" stroke-linecap="round" transform="translate(0 4)">
+                                <path d="M 43 21 A 27 27 0 0 1 85 21" stroke="#35e08a" stroke-width="4"/>
+                                <path d="M 51.5 29 A 15.5 15.5 0 0 1 76.5 29" stroke="#a6ffd3" stroke-width="3.8"/>
+                                <circle cx="64" cy="34.5" r="2.8" fill="#d2ffe8"/>
+                            </g>
+                            <path d="M 34 43 H 94 C 109 43 117 52 118.5 67 L 120 93.5 C 120.8 105.5 111.5 113.5 100.5 111 C 94 109.5 89.5 104.5 85 97 L 80 88.5 H 48 L 43 97 C 38.5 104.5 34 109.5 27.5 111 C 16.5 113.5 7.2 105.5 8 93.5 L 9.5 67 C 11 52 19 43 34 43 Z" fill="url(#gl-body)" stroke="url(#gl-rim)" stroke-width="4" stroke-linejoin="round"/>
+                            <path d="M 49.5 45.5 L 53.2 61.2 H 74.8 L 78.5 45.5" fill="#081217" stroke="#8dffc3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="31.5" cy="64" r="13.8" fill="#071014"/>
+                            <path d="M 28.2 53.8 H 34.8 V 60.7 H 41.7 V 67.3 H 34.8 V 74.2 H 28.2 V 67.3 H 21.3 V 60.7 H 28.2 Z" fill="url(#gl-dpad)"/>
+                            <circle cx="96.5" cy="64" r="13.8" fill="#071014"/>
+                            <circle cx="96.5" cy="54.8" r="4.1" fill="#5cffad"/>
+                            <circle cx="105.7" cy="64" r="4.1" fill="#ffb454"/>
+                            <circle cx="96.5" cy="73.2" r="4.1" fill="#4ce4ff"/>
+                            <circle cx="87.3" cy="64" r="4.1" fill="#c39bff"/>
+                            <circle cx="47" cy="80" r="8.2" fill="#071014" stroke="#35e08a" stroke-width="2"/>
+                            <circle cx="81" cy="80" r="8.2" fill="#071014" stroke="#35e08a" stroke-width="2"/>
+                        </g>
                     </svg>
                 </span>
                 <div>
