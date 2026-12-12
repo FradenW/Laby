@@ -101,7 +101,7 @@
     }
 
     function ytKapak(yt) {
-        return 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/maxresdefault.jpg';
+        return 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/oar2.jpg';
     }
 
     function ytKapakYedek(imgEl, yt) {
@@ -109,9 +109,12 @@
         var adim = parseInt(imgEl.getAttribute('data-kapak-adim') || '0', 10);
         if (adim === 0) {
             imgEl.setAttribute('data-kapak-adim', '1');
-            imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/sddefault.jpg';
+            imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/maxresdefault.jpg';
         } else if (adim === 1) {
             imgEl.setAttribute('data-kapak-adim', '2');
+            imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/sddefault.jpg';
+        } else if (adim === 2) {
+            imgEl.setAttribute('data-kapak-adim', '3');
             imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg';
         }
     }
@@ -128,7 +131,7 @@
         imgEl.src = ytKapak(yt);
     }
 
-    var KAPAK_FALLBACK_ATTR = 'onerror="if(this.src.indexOf(\'maxresdefault\')>-1){this.src=this.src.replace(\'maxresdefault\',\'sddefault\');}else if(this.src.indexOf(\'sddefault\')>-1){this.src=this.src.replace(\'sddefault\',\'hqdefault\');}"';
+    var KAPAK_FALLBACK_ATTR = 'onerror="if(this.src.indexOf(\'oar2\')>-1){this.src=this.src.replace(\'oar2\',\'maxresdefault\');}else if(this.src.indexOf(\'maxresdefault\')>-1){this.src=this.src.replace(\'maxresdefault\',\'sddefault\');}else if(this.src.indexOf(\'sddefault\')>-1){this.src=this.src.replace(\'sddefault\',\'hqdefault\');}"';
 
     var ytApiIstendi = false;
     var ytApiBekleyenler = [];
@@ -324,16 +327,11 @@
         var ifr = slotEl.querySelector('iframe');
         if (!ifr) return;
 
-        var w = sw;
-        var h = Math.round(sw * 9 / 16);
-        if (h > sh) {
-            h = sh;
-            w = Math.round(sh * 16 / 9);
-        }
-        ifr.width = String(w);
-        ifr.height = String(h);
-        ifr.style.width = w + 'px';
-        ifr.style.height = h + 'px';
+        // 9:16 dikey Reels tam ekran: iframe daima sahneyi %100 kaplar, ASLA 100vw taşmaz!
+        ifr.width = String(sw);
+        ifr.height = String(sh);
+        ifr.style.width = sw + 'px';
+        ifr.style.height = sh + 'px';
     }
 
     function tumSlotlariBoyutla() {
@@ -521,7 +519,7 @@
             var sw = Math.max(300, Math.round((sahne && sahne.clientWidth) || window.innerWidth));
             var sh = Math.max(240, Math.round((sahne && sahne.clientHeight) || window.innerHeight));
             var initW = sw;
-            var initH = Math.min(sh, Math.round(sw * 9 / 16));
+            var initH = sh;
 
             var ilkSessiz = !s.bekleyenOynat || mobilMi() || kullaniciSessiz || otomatikSessiz;
             if (s.bekleyenOynat && mobilMi() && !kullaniciSessiz) {
@@ -919,7 +917,6 @@
         katman.setAttribute('aria-label', SITE_AD + ' Reels');
         katman.innerHTML =
             '<div class="kr-sahne">' +
-                '<div class="kr-ambiyans" id="kr-ambiyans"><img id="kr-ambiyans-img" src="' + ytKapak(seciliListe[0].yt) + '" alt="" ' + KAPAK_FALLBACK_ATTR + '></div>' +
                 '<div class="kr-oynatici-katman" id="kr-oynatici-katman">' +
                     '<div class="kr-slot kr-slot-aktif" id="kr-slot-0"></div>' +
                     '<div class="kr-slot kr-slot-yedek" id="kr-slot-1"></div>' +
@@ -951,10 +948,6 @@
                     '<div class="kr-ray-oge">' +
                         '<button type="button" class="kr-ray-btn" data-kr-ses="1" aria-label="Ses">' + IKON_SES_ACIK + '</button>' +
                         '<span class="kr-ray-etiket" data-kr-ses-etiket="1">Ses</span>' +
-                    '</div>' +
-                    '<div class="kr-ray-oge">' +
-                        '<button type="button" class="kr-ray-btn kr-aktif-buton" data-kr-ambiyans="1" aria-label="Ambiyans Işığı">' + IKON_AMBIYANS + '</button>' +
-                        '<span class="kr-ray-etiket">Işık</span>' +
                     '</div>' +
                     '<div class="kr-ray-oge">' +
                         '<a class="kr-ray-btn" data-kr-detay="1" href="' + DETAY_SAYFA + '?id=' + encodeURIComponent(seciliListe[0].id) + '" aria-label="' + ESER_ETIKET + ' detayı">' + IKON_BILGI + '</a>' +
