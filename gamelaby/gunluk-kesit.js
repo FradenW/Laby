@@ -286,14 +286,8 @@
         setTimeout(function () { if (t.parentNode) t.remove(); }, 1800);
     }
 
-    function durumIkonGoster(svgHtml) {
-        if (!katman) return;
-        var el = katman.querySelector('#kr-durum-ikon');
-        if (!el) return;
-        if (ikonZamanlayici) clearTimeout(ikonZamanlayici);
-        el.innerHTML = svgHtml;
-        el.classList.add('kr-goster');
-        ikonZamanlayici = setTimeout(function () { el.classList.remove('kr-goster'); }, 520);
+    function durumIkonGoster() {
+        // Kaldırıldı: kaydırma ve duraklatma sırasında ekranda pause/play ikonu gösterilmez
     }
 
     function sesDugmesiGuncelle() {
@@ -484,11 +478,12 @@
                     if (sessizOl) s.pl.mute();
                     else { s.pl.unMute(); s.pl.setVolume(100); }
                     if (s.yt === ytId) {
-                        s.pl.playVideo();
+                        var st = -1;
+                        try { st = s.pl.getPlayerState(); } catch (_) {}
+                        if (st !== 1) s.pl.playVideo();
                     } else {
                         s.yt = ytId;
                         s.pl.loadVideoById(ytId);
-                        s.pl.playVideo();
                     }
                     slotBoyutla(slotIdx);
                     otomatikOynatBekcisiKur();
@@ -568,7 +563,9 @@
                                     }
                                     if (kullaniciSessiz || otomatikSessiz) s.pl.mute();
                                     else { s.pl.unMute(); s.pl.setVolume(100); }
-                                    s.pl.playVideo();
+                                    var stR = -1;
+                                    try { stR = s.pl.getPlayerState(); } catch (_) {}
+                                    if (stR !== 1 && stR !== 3) s.pl.playVideo();
                                 } catch (_) {}
                                 otomatikOynatBekcisiKur();
                             }
@@ -701,9 +698,9 @@
             ? '<a href="' + DETAY_SAYFA + '?id=' + encodeURIComponent(k.id) + '"><img class="kr-afis" src="' + kacis(eser.afis) + '" alt="" onerror="this.style.display=\'none\'"></a>'
             : '';
         var gizliSpoiler = !!(k.s && !acikSpoilerlar[String(idx)]);
-        var trRozet = k.tr
-            ? '<span class="kr-altyazi-hap">TR Altyazılı</span>'
-            : '<span class="kr-altyazi-hap">Orijinal HD</span>';
+        var trRozet = k.tr === 2
+            ? '<span class="kr-altyazi-hap">TR Dublaj</span>'
+            : (k.tr ? '<span class="kr-altyazi-hap">TR Altyazılı</span>' : '<span class="kr-altyazi-hap">Orijinal HD</span>');
         var gorunenSahne = gizliSpoiler ? 'Spoiler Korumalı Sahne' : k.sahne;
         var gorunenAciklama = gizliSpoiler
             ? 'Sahne başlığı ve detayları, spoiler uyarısını onayladıktan sonra açılır.'
