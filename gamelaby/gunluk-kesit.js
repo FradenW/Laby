@@ -158,6 +158,12 @@
     var kesitSayisi = 0;
     var seciliListe = [];
     var tusDinleyici = null;
+    var kayitliScrollY = 0;
+    var mobilZamanlayici = null;
+
+    function mobilMi() {
+        return window.innerWidth <= 768;
+    }
 
     function iframeKaldir(slayt) {
         if (!slayt) return;
@@ -220,7 +226,30 @@
 
     function pencereyiGuncelle(merkezIdx) {
         if (!katman) return;
+        if (mobilZamanlayici) { clearTimeout(mobilZamanlayici); mobilZamanlayici = null; }
         var slaytlar = katman.querySelectorAll('.kr-slayt');
+
+        if (mobilMi()) {
+            var hedefSlayt = null;
+            for (var m = 0; m < slaytlar.length; m++) {
+                var slM = slaytlar[m];
+                var idxM = parseInt(slM.getAttribute('data-idx'), 10);
+                if (idxM === merkezIdx) {
+                    hedefSlayt = slM;
+                } else {
+                    iframeKaldir(slM);
+                }
+            }
+            if (hedefSlayt) {
+                mobilZamanlayici = setTimeout(function () {
+                    mobilZamanlayici = null;
+                    if (!katman || aktifIndeks !== merkezIdx) return;
+                    iframeKur(hedefSlayt, true);
+                }, 90);
+            }
+            return;
+        }
+
         for (var i = 0; i < slaytlar.length; i++) {
             var sl = slaytlar[i];
             var idx = parseInt(sl.getAttribute('data-idx'), 10);
@@ -283,6 +312,8 @@
     }
 
     function reelsKapat() {
+        var acikti = !!katman;
+        if (mobilZamanlayici) { clearTimeout(mobilZamanlayici); mobilZamanlayici = null; }
         if (gozlemci) { gozlemci.disconnect(); gozlemci = null; }
         if (tusDinleyici) { document.removeEventListener('keydown', tusDinleyici); tusDinleyici = null; }
         if (katman) {
@@ -293,6 +324,9 @@
         }
         document.documentElement.classList.remove('kr-acik');
         document.body.classList.remove('kr-acik');
+        if (acikti) {
+            window.scrollTo(0, kayitliScrollY);
+        }
     }
 
     function aktifKesitPaylas() {
@@ -466,9 +500,11 @@
                 '</button>' +
             '</div>';
 
+        kayitliScrollY = window.scrollY || document.documentElement.scrollTop || 0;
         document.documentElement.classList.add('kr-acik');
         document.body.classList.add('kr-acik');
         document.body.appendChild(katman);
+        window.scrollTo(0, 0);
 
         katman.addEventListener('click', function (e) {
             if (e.target.closest('[data-kr-kapat]')) { reelsKapat(); return; }
@@ -500,7 +536,8 @@
                     if (aEl) aEl.textContent = kayit.aciklama;
                 }
                 var sl = katman.querySelector('.kr-slayt[data-idx="' + idx + '"]');
-                iframeKur(sl, true);
+                if (mobilZamanlayici) { clearTimeout(mobilZamanlayici); mobilZamanlayici = null; }
+                requestAnimationFrame(function () { iframeKur(sl, true); });
                 return;
             }
 

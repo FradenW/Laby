@@ -207,6 +207,10 @@
    ═══════════════════════════════════════════════════════════════════ */
 html.kr-acik,
 body.kr-acik {
+    height: 100% !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
     overflow: hidden !important;
     background: #000000 !important;
     color-scheme: dark;
@@ -219,8 +223,7 @@ body.kr-acik::after {
 }
 
 body.kr-acik > :not(#kesit-reels-katman) {
-    visibility: hidden !important;
-    pointer-events: none !important;
+    display: none !important;
 }
 
 body.kr-acik .aurora,
@@ -437,35 +440,32 @@ body.kr-acik #dehliz-robot-panel {
 
 .kr-video-kap iframe {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
     border: 0;
     display: block;
-    background: #000000;
+    background: #000000 !important;
     color-scheme: dark;
-    opacity: 0;
-    transition: opacity 0.22s ease;
-    z-index: 2;
-}
-
-.kr-video-kap iframe.kr-hazir {
     opacity: 1;
+    z-index: 1;
 }
 
 .kr-kapak-bekle {
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 3;
     display: grid;
     place-items: center;
     background: #000000;
     cursor: pointer;
-    transition: opacity 0.25s ease;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
 .kr-kapak-bekle.kr-gizli {
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
 }
 
@@ -849,14 +849,12 @@ body.kr-acik #dehliz-robot-panel {
 
 @media (max-width: 768px) {
     .kr-arka-parlama {
-        display: block;
-        opacity: 0.24;
-        filter: blur(28px) saturate(1.2);
+        display: none !important;
     }
 
     .kr-slayt {
         padding: 0;
-        background: #000000;
+        background: radial-gradient(ellipse at 50% 42%, rgba(var(--aksan-rgb), 0.14) 0%, #000000 68%);
         align-items: stretch;
         justify-content: stretch;
     }
@@ -871,7 +869,7 @@ body.kr-acik #dehliz-robot-panel {
         align-items: stretch;
         justify-content: center;
         gap: 0;
-        padding: 0;
+        padding: calc(56px + env(safe-area-inset-top, 0px)) 0 calc(116px + env(safe-area-inset-bottom, 0px)) 0;
         box-sizing: border-box;
         background: transparent;
     }
@@ -880,18 +878,20 @@ body.kr-acik #dehliz-robot-panel {
         position: relative;
         width: 100%;
         flex: 0 0 auto;
-        height: auto;
+        height: 0;
         min-height: 0;
         max-height: none;
-        aspect-ratio: 16 / 9;
-        margin: -34px 0 0 0;
+        padding-bottom: 56.25%;
+        aspect-ratio: auto;
+        margin: 0;
         border-radius: 0;
         border-left: none;
         border-right: none;
         border-top: 1px solid rgba(255, 255, 255, 0.12);
         border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 10px 44px rgba(0, 0, 0, 0.85);
-        background: #000000;
+        box-shadow: none;
+        background: #000000 !important;
+        transform: none;
     }
 
     .kr-kenar-kaydir { display: none; }
@@ -911,7 +911,12 @@ body.kr-acik #dehliz-robot-panel {
         touch-action: pan-y;
     }
 
-    .kr-spoiler-perde { padding: 12px 16px; }
+    .kr-spoiler-perde {
+        padding: 12px 16px;
+        background: rgba(4, 10, 9, 0.96);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
     .kr-spoiler-etiket { font-size: 0.66rem; padding: 3px 10px; margin-bottom: 6px; }
     .kr-spoiler-baslik { font-size: 0.9rem; margin-bottom: 4px; }
     .kr-spoiler-aciklama { font-size: 0.74rem; line-height: 1.4; margin-bottom: 10px; }
