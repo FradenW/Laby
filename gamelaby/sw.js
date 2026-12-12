@@ -13,7 +13,7 @@
 //   Her guncellemede SURUM artirilir -> activate eski KABUK onbellegini siler
 //   ve register('sw.js', { updateViaCache: 'none' }) taze surumu hemen devreye alir.
 
-const SURUM = 'gamelaby-v32';
+const SURUM = 'gamelaby-v33';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 
@@ -64,7 +64,9 @@ self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(KABUK).then(function (c) {
       return Promise.all(KABUK_DOSYALAR.map(function (u) {
-        return c.add(u).catch(function () { /* eksik dosya kurulumu bozmasin */ });
+        return fetch(new Request(u, { cache: 'reload' })).then(function (r) {
+          if (r && r.status === 200) return c.put(u, r);
+        }).catch(function () { /* eksik dosya kurulumu bozmasin */ });
       }));
     }).then(function () { return self.skipWaiting(); })
   );
