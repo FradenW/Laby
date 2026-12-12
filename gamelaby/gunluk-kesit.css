@@ -260,9 +260,6 @@ body.kr-acik > :not(#kesit-reels-katman) {
     z-index: 1;
     background: #000000;
     overflow: hidden;
-}
-
-.kr-oynatici-katman.kr-sigdir {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -270,11 +267,11 @@ body.kr-acik > :not(#kesit-reels-katman) {
 
 .kr-oynatici-katman iframe {
     display: block;
+    flex: 0 0 auto;
     border: 0;
     margin: 0;
     padding: 0;
     background: #000000;
-    pointer-events: none;
 }
 
 .kr-onizleme-katman {
@@ -285,12 +282,10 @@ body.kr-acik > :not(#kesit-reels-katman) {
     display: grid;
     place-items: center;
     pointer-events: none;
-    opacity: 1;
-    transition: opacity 0.24s ease;
 }
 
 .kr-onizleme-katman.kr-gizli {
-    opacity: 0;
+    display: none !important;
 }
 
 .kr-onizleme-katman img {

@@ -282,11 +282,9 @@
         var sw = Math.max(300, Math.round(sahne.clientWidth || window.innerWidth));
         var sh = Math.max(240, Math.round(sahne.clientHeight || window.innerHeight));
         var ifr = kap.querySelector('iframe');
-
-        kap.classList.toggle('kr-sigdir', !doldurMod);
         if (!ifr) return;
 
-        var w, h, ml = 0, mt = 0;
+        var w, h;
         if (doldurMod) {
             h = sh;
             w = Math.ceil(h * 16 / 9);
@@ -294,8 +292,6 @@
                 w = sw;
                 h = Math.ceil(sw * 9 / 16);
             }
-            ml = -Math.round((w - sw) / 2);
-            mt = -Math.round((h - sh) / 2);
         } else {
             w = sw;
             h = Math.round(sw * 9 / 16);
@@ -309,8 +305,6 @@
         ifr.height = String(h);
         ifr.style.width = w + 'px';
         ifr.style.height = h + 'px';
-        ifr.style.marginLeft = ml + 'px';
-        ifr.style.marginTop = mt + 'px';
     }
 
     function zamanCubuguBaslat() {
@@ -325,21 +319,23 @@
 
             var simdi = 0;
             try { simdi = oynatici.getCurrentTime() || 0; } catch (_) { return; }
-            var bas = k.basla || 0;
-            var bit = k.bitis || 0;
+            var toplam = 58;
+            try {
+                var gercekSure = oynatici.getDuration ? (oynatici.getDuration() || 0) : 0;
+                if (gercekSure > 5 && gercekSure < 58) toplam = gercekSure - 0.4;
+            } catch (_) {}
 
-            if (bit > bas && simdi >= bit - 0.35) {
+            if (simdi >= toplam) {
                 try {
-                    oynatici.seekTo(bas, true);
+                    oynatici.seekTo(0, true);
                     oynatici.playVideo();
                 } catch (_) {}
-                simdi = bas;
+                simdi = 0;
             }
 
             var dolgu = katman.querySelector('#kr-zaman-dolgu');
             if (dolgu) {
-                var toplam = bit > bas ? (bit - bas) : (oynatici.getDuration ? (oynatici.getDuration() || 60) : 60);
-                var oran = Math.max(0, Math.min(100, ((simdi - bas) / Math.max(1, toplam)) * 100));
+                var oran = Math.max(0, Math.min(100, (simdi / Math.max(1, toplam)) * 100));
                 dolgu.style.width = oran.toFixed(1) + '%';
             }
         }, 200);
@@ -440,7 +436,6 @@
     function oynaticiKurVeyaYukle(k) {
         if (!k || !katman) return;
         duraklatildi = false;
-        hedefBaslaAtlandi = false;
         onizlemeGoster(k.yt);
 
         if (oynatici && oynaticiHazir) {
@@ -451,8 +446,6 @@
                     oynatici.unMute();
                 }
                 oynatici.loadVideoById(k.yt);
-                try { oynatici.setPlaybackQuality('hd1080'); } catch (_) {}
-                try { if (oynatici.setPlaybackQualityRange) oynatici.setPlaybackQualityRange('hd1080', 'highres'); } catch (_) {}
                 oynatici.playVideo();
                 oynaticiBoyutla();
                 otomatikOynatBekcisiKur();
@@ -494,8 +487,7 @@
                 disablekb: 1,
                 cc_load_policy: 1,
                 cc_lang_pref: 'tr',
-                hl: 'tr',
-                vq: 'hd1080'
+                hl: 'tr'
             };
             try {
                 if (window.location.origin && window.location.origin !== 'null') {
@@ -518,11 +510,8 @@
                         if (hedef && aktifIndeks < kesitSayisi && !(hedef.s && !acikSpoilerlar[String(aktifIndeks)])) {
                             try {
                                 if (hedef.yt !== ilk.yt) {
-                                    hedefBaslaAtlandi = false;
                                     oynatici.loadVideoById(hedef.yt);
                                 }
-                                try { oynatici.setPlaybackQuality('hd1080'); } catch (_) {}
-                                try { if (oynatici.setPlaybackQualityRange) oynatici.setPlaybackQualityRange('hd1080', 'highres'); } catch (_) {}
                                 if (kullaniciSessiz || otomatikSessiz) oynatici.mute();
                                 oynatici.playVideo();
                             } catch (_) {}
@@ -534,34 +523,13 @@
                     },
                     onStateChange: function (ev) {
                         if (!katman || !ev) return;
-                        if (ev.data === 3) {
-                            try { oynatici.setPlaybackQuality('hd1080'); } catch (_) {}
-                            try { if (oynatici.setPlaybackQualityRange) oynatici.setPlaybackQualityRange('hd1080', 'highres'); } catch (_) {}
-                        } else if (ev.data === 1) {
+                        if (ev.data === 1) {
                             if (bekciZamanlayici) { clearTimeout(bekciZamanlayici); bekciZamanlayici = null; }
-                            try { oynatici.setPlaybackQuality('hd1080'); } catch (_) {}
-                            try { if (oynatici.setPlaybackQualityRange) oynatici.setPlaybackQualityRange('hd1080', 'highres'); } catch (_) {}
-                            var curK = seciliListe[aktifIndeks];
-                            if (!hedefBaslaAtlandi && curK && curK.basla > 0) {
-                                hedefBaslaAtlandi = true;
-                                var tSimdi = 0;
-                                try { tSimdi = oynatici.getCurrentTime() || 0; } catch (_) {}
-                                if (tSimdi < curK.basla - 2) {
-                                    try { oynatici.seekTo(curK.basla, true); } catch (_) {}
-                                    setTimeout(function () {
-                                        if (katman && oynatici && oynaticiHazir) {
-                                            try { if (oynatici.getPlayerState() === 1) onizlemeGizle(); } catch (_) {}
-                                        }
-                                    }, 1500);
-                                    return;
-                                }
-                            }
-                            setTimeout(onizlemeGizle, 60);
+                            setTimeout(onizlemeGizle, 50);
                         } else if (ev.data === 0) {
-                            var curK = seciliListe[aktifIndeks];
-                            if (curK && !duraklatildi) {
+                            if (!duraklatildi) {
                                 try {
-                                    oynatici.seekTo(curK.basla || 0, true);
+                                    oynatici.seekTo(0, true);
                                     oynatici.playVideo();
                                 } catch (_) {}
                             }
