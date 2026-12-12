@@ -698,9 +698,11 @@
             ? '<a href="' + DETAY_SAYFA + '?id=' + encodeURIComponent(k.id) + '"><img class="kr-afis" src="' + kacis(eser.afis) + '" alt="" onerror="this.style.display=\'none\'"></a>'
             : '';
         var gizliSpoiler = !!(k.s && !acikSpoilerlar[String(idx)]);
-        var trRozet = k.tr === 2
-            ? '<span class="kr-altyazi-hap">TR Dublaj</span>'
-            : (k.tr ? '<span class="kr-altyazi-hap">TR Altyazılı</span>' : '<span class="kr-altyazi-hap">Orijinal HD</span>');
+        var trRozet = k.kaynak
+            ? '<span class="kr-altyazi-hap">' + kacis(k.kaynak) + '</span>'
+            : (k.tr === 2
+                ? '<span class="kr-altyazi-hap">TR Dublaj</span>'
+                : (k.tr ? '<span class="kr-altyazi-hap">TR Altyazılı</span>' : '<span class="kr-altyazi-hap">Resmi Kanal</span>'));
         var gorunenSahne = gizliSpoiler ? 'Spoiler Korumalı Sahne' : k.sahne;
         var gorunenAciklama = gizliSpoiler
             ? 'Sahne başlığı ve detayları, spoiler uyarısını onayladıktan sonra açılır.'
