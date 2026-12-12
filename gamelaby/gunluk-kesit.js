@@ -60,15 +60,18 @@
     }
 
     function ytKapak(yt) {
-        return 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg';
+        return 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hq2.jpg';
     }
 
-    function ytEmbedUrl(yt, autoPlay) {
+    function ytEmbedUrl(yt, autoPlay, basla, bitis) {
         var origin = '';
         try { if (window.location.origin && window.location.origin !== 'null') origin = '&origin=' + encodeURIComponent(window.location.origin); } catch (_) {}
+        var zaman = '';
+        if (basla && basla > 0) zaman += '&start=' + Math.floor(basla);
+        if (bitis && bitis > 0) zaman += '&end=' + Math.floor(bitis);
         return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) +
             '?enablejsapi=1&autoplay=' + (autoPlay ? '1' : '0') +
-            '&loop=1&playlist=' + encodeURIComponent(yt) +
+            zaman +
             '&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&cc_load_policy=1&cc_lang_pref=tr&hl=tr' + origin;
     }
 
@@ -114,8 +117,8 @@
             ? (kacis(eserAdi) + ' · Spoiler Korumalı Sahne')
             : (kacis(eserAdi) + ' — ' + kacis(ilk.sahne));
         var altMetin = isPro
-            ? 'Dikey Reels akışında bugünün ' + bugunku.length + ' kısa ve ikonik oyun sahnesini izle.'
-            : 'Bugünün dikey ikonik oyun sahnesi hazır. Pro ile kaydırarak günde ' + PRO_GUNLUK_ADET + ' kesit izle.';
+            ? 'Reels akışında bugünün ' + bugunku.length + ' kısa ve filigransız ikonik oyun sahnesini izle.'
+            : 'Bugünün kısa ikonik oyun sahnesi hazır. Pro ile kaydırarak günde ' + PRO_GUNLUK_ADET + ' kesit izle.';
 
         kutu.innerHTML =
             '<div class="gk-kart">' +
@@ -187,8 +190,10 @@
             return;
         }
 
+        var basla = parseInt(slayt.getAttribute('data-basla'), 10) || 0;
+        var bitis = parseInt(slayt.getAttribute('data-bitis'), 10) || 0;
         var ifr = document.createElement('iframe');
-        ifr.src = ytEmbedUrl(yt, oynat);
+        ifr.src = ytEmbedUrl(yt, oynat, basla, bitis);
         ifr.title = slayt.getAttribute('data-baslik') || (SITE_AD + ' Reels');
         ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
         ifr.allowFullscreen = true;
@@ -339,8 +344,12 @@
             ? 'Sahne başlığı ve detayları, yukarıdaki spoiler uyarısını onayladıktan sonra açılır.'
             : k.aciklama;
 
+        var sureSn = (k.bitis && k.basla != null && k.bitis > k.basla) ? (k.bitis - k.basla) : 0;
+        var sureRozet = sureSn ? '<span class="kr-altyazi-hap">' + sureSn + ' sn</span>' : '';
+
         return (
             '<article class="kr-slayt" data-idx="' + idx + '" data-yt="' + kacis(k.yt) + '" ' +
+                'data-basla="' + (k.basla || 0) + '" data-bitis="' + (k.bitis || 0) + '" ' +
                 'data-spoiler="' + (k.s ? '1' : '0') + '" data-baslik="' + kacis(eserAdi + ' - Kesit') + '">' +
                 '<div class="kr-arka-parlama" style="background-image:url(\'' + kapak + '\')"></div>' +
                 '<div class="kr-slayt-icerik">' +
@@ -349,8 +358,6 @@
                             '<img src="' + kapak + '" alt="" loading="eager">' +
                             '<span class="kr-yukleniyor" aria-hidden="true"></span>' +
                         '</div>' +
-                        '<div class="kr-kenar-kaydir kr-kenar-sol" aria-hidden="true"></div>' +
-                        '<div class="kr-kenar-kaydir kr-kenar-sag" aria-hidden="true"></div>' +
                         spoilerHtml +
                     '</div>' +
                     '<div class="kr-bilgi-kart">' +
@@ -361,6 +368,7 @@
                                     '<a class="kr-eser-link" href="' + DETAY_SAYFA + '?id=' + encodeURIComponent(k.id) + '">' +
                                         kacis(eserAdi) + kacis(yil) +
                                     '</a>' +
+                                    sureRozet +
                                     '<span class="kr-altyazi-hap">' + altyaziMetin + '</span>' +
                                     (k.s ? '<span class="kr-altyazi-hap" style="color:#f2c45a;border-color:rgba(210,153,34,0.45);background:rgba(210,153,34,0.14)">Spoiler</span>' : '') +
                                 '</div>' +

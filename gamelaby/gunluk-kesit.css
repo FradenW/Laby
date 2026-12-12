@@ -65,9 +65,9 @@
 
 .gk-onizleme {
     position: relative;
-    flex: 0 0 82px;
-    width: 82px;
-    height: 122px;
+    flex: 0 0 132px;
+    width: 132px;
+    height: 82px;
     border-radius: 10px;
     overflow: hidden;
     background: #0a1210;
@@ -411,25 +411,26 @@ body.kr-acik #dehliz-robot-panel {
 .kr-slayt-icerik {
     position: relative;
     z-index: 2;
-    height: min(86dvh, 780px);
+    width: min(88vw, 900px);
+    max-height: calc(100dvh - 96px);
     display: flex;
-    flex-direction: row;
-    align-items: flex-end;
+    flex-direction: column;
+    align-items: stretch;
     justify-content: center;
-    gap: 22px;
-    max-width: 100%;
+    gap: 14px;
 }
 
 .kr-video-kap {
     position: relative;
-    height: 100%;
-    aspect-ratio: 9 / 16;
-    max-width: 100%;
-    border-radius: 18px;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 64dvh;
+    margin: 0 auto;
+    border-radius: 16px;
     overflow: hidden;
     background: #000000;
     color-scheme: dark;
-    border: 1px solid rgba(var(--aksan-rgb), 0.36);
+    border: 1px solid rgba(var(--aksan-rgb), 0.34);
     box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85), 0 0 36px rgba(var(--aksan-rgb), 0.12);
     flex-shrink: 0;
 }
@@ -575,14 +576,15 @@ body.kr-acik #dehliz-robot-panel {
 }
 
 .kr-bilgi-kart {
-    width: 300px;
-    max-width: 100%;
+    width: 100%;
     display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 18px;
-    border-radius: 16px;
-    background: rgba(11, 20, 18, 0.86);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: rgba(11, 20, 18, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.11);
     box-sizing: border-box;
 }
@@ -829,22 +831,28 @@ body.kr-acik #dehliz-robot-panel {
         margin: 28px 0;
     }
 
-    .gk-kart {
-        padding: 16px;
-        gap: 14px;
+    .gk-onizleme {
+        flex: none;
+        width: 100%;
+        height: 148px;
     }
 
-    .gk-onizleme {
-        flex: 0 0 76px;
-        width: 76px;
-        height: 114px;
+    .gk-kart {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+        gap: 14px;
     }
 
     .gk-buton { width: 100%; }
 }
 
 @media (max-width: 768px) {
-    .kr-arka-parlama { display: none; }
+    .kr-arka-parlama {
+        display: block;
+        opacity: 0.24;
+        filter: blur(28px) saturate(1.2);
+    }
 
     .kr-slayt {
         padding: 0;
@@ -865,46 +873,50 @@ body.kr-acik #dehliz-robot-panel {
         gap: 0;
         padding: 0;
         box-sizing: border-box;
-        background: #000000;
+        background: transparent;
     }
 
     .kr-video-kap {
         position: relative;
         width: 100%;
-        flex: 1 1 auto;
+        flex: 0 0 auto;
         height: auto;
         min-height: 0;
-        aspect-ratio: auto;
+        max-height: none;
+        aspect-ratio: 16 / 9;
+        margin: -34px 0 0 0;
         border-radius: 0;
-        border: none;
-        box-shadow: none;
+        border-left: none;
+        border-right: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 10px 44px rgba(0, 0, 0, 0.85);
         background: #000000;
     }
 
-    .kr-kenar-kaydir {
-        display: block;
-        position: absolute;
-        top: 56px;
-        bottom: 92px;
-        width: 28px;
-        z-index: 8;
-        touch-action: pan-y;
-        background: transparent;
-    }
-    .kr-kenar-sol { left: 0; }
-    .kr-kenar-sag { right: 0; width: 58px; }
+    .kr-kenar-kaydir { display: none; }
 
     .kr-bilgi-kart {
-        flex: 0 0 auto;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 12;
         width: 100%;
         border-radius: 0;
         border: none;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
-        background: #050a09;
-        padding: 10px 62px calc(12px + env(safe-area-inset-bottom, 0px)) 14px;
-        gap: 4px;
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.72) 68%, rgba(0, 0, 0, 0) 100%);
+        padding: 36px 64px calc(18px + env(safe-area-inset-bottom, 0px)) 14px;
+        gap: 6px;
         touch-action: pan-y;
     }
+
+    .kr-spoiler-perde { padding: 12px 16px; }
+    .kr-spoiler-etiket { font-size: 0.66rem; padding: 3px 10px; margin-bottom: 6px; }
+    .kr-spoiler-baslik { font-size: 0.9rem; margin-bottom: 4px; }
+    .kr-spoiler-aciklama { font-size: 0.74rem; line-height: 1.4; margin-bottom: 10px; }
+    .kr-spoiler-butonlar { flex-direction: row; justify-content: center; max-width: none; gap: 8px; }
+    .kr-sp-ac, .kr-sp-gec { padding: 8px 14px; font-size: 0.76rem; }
 
     .kr-bilgi-sag { display: none; }
     .kr-afis { width: 34px; height: 48px; border-radius: 6px; }
