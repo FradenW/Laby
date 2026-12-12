@@ -64,7 +64,31 @@
     }
 
     function ytKapak(yt) {
-        return 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hq2.jpg';
+        return 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/maxresdefault.jpg';
+    }
+
+    function ytKapakYedek(imgEl, yt) {
+        if (!imgEl || !yt) return;
+        var adim = parseInt(imgEl.getAttribute('data-kapak-adim') || '0', 10);
+        if (adim === 0) {
+            imgEl.setAttribute('data-kapak-adim', '1');
+            imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/sddefault.jpg';
+        } else if (adim === 1) {
+            imgEl.setAttribute('data-kapak-adim', '2');
+            imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg';
+        }
+    }
+
+    function ytKapakYukle(imgEl, yt) {
+        if (!imgEl || !yt) return;
+        imgEl.setAttribute('data-kapak-adim', '0');
+        imgEl.onload = function () {
+            if (imgEl.naturalWidth && imgEl.naturalWidth <= 120) {
+                ytKapakYedek(imgEl, yt);
+            }
+        };
+        imgEl.onerror = function () { ytKapakYedek(imgEl, yt); };
+        imgEl.src = ytKapak(yt);
     }
 
     var ytApiIstendi = false;
@@ -156,7 +180,7 @@
         kutu.innerHTML =
             '<div class="gk-kart">' +
                 '<div class="gk-onizleme' + (ilk.s ? ' gk-onizleme-spoiler' : '') + '" data-gk-ac="1" role="button" tabindex="0" aria-label="Günün kesidini aç">' +
-                    '<img src="' + ytKapak(ilk.yt) + '" alt="" loading="lazy">' +
+                    '<img src="' + ytKapak(ilk.yt) + '" alt="" loading="lazy" onerror="if(this.src.indexOf(\'maxresdefault\')>-1){this.src=this.src.replace(\'maxresdefault\',\'sddefault\');}else if(this.src.indexOf(\'sddefault\')>-1){this.src=this.src.replace(\'sddefault\',\'hqdefault\');}">' +
                     spoilerRozet +
                     '<div class="gk-play-rozet"><span class="gk-play-daire" aria-hidden="true">' +
                         '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>' +
@@ -204,6 +228,7 @@
     var otomatikSessiz = false;
     var duraklatildi = false;
     var gecisKilidi = false;
+    var hedefBaslaAtlandi = false;
 
     function tostGoster(mesaj) {
         if (!katman) return;
@@ -263,7 +288,7 @@
 
         var w, h, ml = 0, mt = 0;
         if (doldurMod) {
-            h = Math.ceil(sh * 1.08);
+            h = sh;
             w = Math.ceil(h * 16 / 9);
             if (w < sw) {
                 w = sw;
@@ -330,7 +355,11 @@
 
             var durum = -1;
             try { durum = oynatici.getPlayerState(); } catch (_) {}
-            if (durum !== 1 && durum !== 3) {
+            if (durum === 1) {
+                onizlemeGizle();
+                return;
+            }
+            if (durum !== 3) {
                 try {
                     otomatikSessiz = true;
                     oynatici.mute();
@@ -338,7 +367,15 @@
                     sesDugmesiGuncelle();
                 } catch (_) {}
             }
-        }, 720);
+            setTimeout(function () {
+                if (!katman || !oynatici || !oynaticiHazir) return;
+                try {
+                    if (oynatici.getPlayerState() === 1 || (oynatici.getCurrentTime && oynatici.getCurrentTime() > 0)) {
+                        onizlemeGizle();
+                    }
+                } catch (_) {}
+            }, 900);
+        }, 650);
     }
 
     function sesiAc() {
@@ -390,7 +427,7 @@
         if (!katman) return;
         var onz = katman.querySelector('#kr-onizleme-katman');
         var img = katman.querySelector('#kr-onizleme-img');
-        if (img && ytId) img.src = ytKapak(ytId);
+        if (img && ytId) ytKapakYukle(img, ytId);
         if (onz) onz.classList.remove('kr-gizli');
     }
 
@@ -403,6 +440,7 @@
     function oynaticiKurVeyaYukle(k) {
         if (!k || !katman) return;
         duraklatildi = false;
+        hedefBaslaAtlandi = false;
         onizlemeGoster(k.yt);
 
         if (oynatici && oynaticiHazir) {
@@ -412,9 +450,9 @@
                 } else {
                     oynatici.unMute();
                 }
-                var yukOpts = { videoId: k.yt, startSeconds: k.basla || 0 };
-                if (k.bitis && k.bitis > (k.basla || 0)) yukOpts.endSeconds = k.bitis;
-                oynatici.loadVideoById(yukOpts);
+                oynatici.loadVideoById(k.yt);
+                try { oynatici.setPlaybackQuality('hd1080'); } catch (_) {}
+                try { if (oynatici.setPlaybackQualityRange) oynatici.setPlaybackQualityRange('hd1080', 'highres'); } catch (_) {}
                 oynatici.playVideo();
                 oynaticiBoyutla();
                 otomatikOynatBekcisiKur();
@@ -438,8 +476,15 @@
             var initW = doldurMod ? Math.ceil(sh * 16 / 9) : sw;
             var initH = doldurMod ? sh : Math.round(sw * 9 / 16);
 
+            var baslangicSessiz = mobilMi() || kullaniciSessiz;
+            if (baslangicSessiz && !kullaniciSessiz) {
+                otomatikSessiz = true;
+                sesDugmesiGuncelle();
+            }
+
             var pVars = {
                 autoplay: 1,
+                mute: baslangicSessiz ? 1 : 0,
                 controls: 0,
                 rel: 0,
                 modestbranding: 1,
@@ -450,9 +495,8 @@
                 cc_load_policy: 1,
                 cc_lang_pref: 'tr',
                 hl: 'tr',
-                start: ilk.basla || 0
+                vq: 'hd1080'
             };
-            if (ilk.bitis && ilk.bitis > (ilk.basla || 0)) pVars.end = ilk.bitis;
             try {
                 if (window.location.origin && window.location.origin !== 'null') {
                     pVars.origin = window.location.origin;
@@ -460,7 +504,6 @@
             } catch (_) {}
 
             oynatici = new window.YT.Player('kr-yt-hedef', {
-                host: 'https://www.youtube-nocookie.com',
                 videoId: ilk.yt,
                 width: String(initW),
                 height: String(initH),
@@ -475,10 +518,11 @@
                         if (hedef && aktifIndeks < kesitSayisi && !(hedef.s && !acikSpoilerlar[String(aktifIndeks)])) {
                             try {
                                 if (hedef.yt !== ilk.yt) {
-                                    var o = { videoId: hedef.yt, startSeconds: hedef.basla || 0 };
-                                    if (hedef.bitis && hedef.bitis > (hedef.basla || 0)) o.endSeconds = hedef.bitis;
-                                    oynatici.loadVideoById(o);
+                                    hedefBaslaAtlandi = false;
+                                    oynatici.loadVideoById(hedef.yt);
                                 }
+                                try { oynatici.setPlaybackQuality('hd1080'); } catch (_) {}
+                                try { if (oynatici.setPlaybackQualityRange) oynatici.setPlaybackQualityRange('hd1080', 'highres'); } catch (_) {}
                                 if (kullaniciSessiz || otomatikSessiz) oynatici.mute();
                                 oynatici.playVideo();
                             } catch (_) {}
@@ -490,9 +534,29 @@
                     },
                     onStateChange: function (ev) {
                         if (!katman || !ev) return;
-                        if (ev.data === 1) {
+                        if (ev.data === 3) {
+                            try { oynatici.setPlaybackQuality('hd1080'); } catch (_) {}
+                            try { if (oynatici.setPlaybackQualityRange) oynatici.setPlaybackQualityRange('hd1080', 'highres'); } catch (_) {}
+                        } else if (ev.data === 1) {
                             if (bekciZamanlayici) { clearTimeout(bekciZamanlayici); bekciZamanlayici = null; }
-                            setTimeout(onizlemeGizle, 90);
+                            try { oynatici.setPlaybackQuality('hd1080'); } catch (_) {}
+                            try { if (oynatici.setPlaybackQualityRange) oynatici.setPlaybackQualityRange('hd1080', 'highres'); } catch (_) {}
+                            var curK = seciliListe[aktifIndeks];
+                            if (!hedefBaslaAtlandi && curK && curK.basla > 0) {
+                                hedefBaslaAtlandi = true;
+                                var tSimdi = 0;
+                                try { tSimdi = oynatici.getCurrentTime() || 0; } catch (_) {}
+                                if (tSimdi < curK.basla - 2) {
+                                    try { oynatici.seekTo(curK.basla, true); } catch (_) {}
+                                    setTimeout(function () {
+                                        if (katman && oynatici && oynaticiHazir) {
+                                            try { if (oynatici.getPlayerState() === 1) onizlemeGizle(); } catch (_) {}
+                                        }
+                                    }, 1500);
+                                    return;
+                                }
+                            }
+                            setTimeout(onizlemeGizle, 60);
                         } else if (ev.data === 0) {
                             var curK = seciliListe[aktifIndeks];
                             if (curK && !duraklatildi) {
@@ -683,7 +747,7 @@
         var eserAdi = eser ? eser.ad : k.id;
         var gizliSp = !!(k.s && !acikSpoilerlar[String(idx)]);
         return '<div class="kr-surukle-kart' + (gizliSp ? ' kr-surukle-spoiler' : '') + '" data-konum="' + konum + '">' +
-            '<img src="' + ytKapak(k.yt) + '" alt="">' +
+            '<img src="' + ytKapak(k.yt) + '" alt="" onerror="if(this.src.indexOf(\'maxresdefault\')>-1){this.src=this.src.replace(\'maxresdefault\',\'sddefault\');}else if(this.src.indexOf(\'sddefault\')>-1){this.src=this.src.replace(\'sddefault\',\'hqdefault\');}">' +
             '<div class="kr-surukle-bilgi">' +
                 '<div class="kr-surukle-eser">' + kacis(eserAdi) + '</div>' +
                 '<div class="kr-surukle-baslik">' + kacis(gizliSp ? '⚠ Spoiler Korumalı Sahne' : k.sahne) + '</div>' +
