@@ -13,10 +13,11 @@
   {
     "id": "steam-2272360",
     "steamId": 2272360,
+    "mcSlug": null,
     "ad": "Warhammer 40,000: Dawn of War IV",
     "yil": 2026,
     "imdb": null,
-    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2272360/c7dfb77d135e6da1b8a392af39b4272c59b1162a/library_capsule_2x.jpg?t=1796830479",
+    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2272360/c7dfb77d135e6da1b8a392af39b4272c59b1162a/library_capsule_2x.jpg?t=1796889810",
     "turler": [],
     "temalar": [],
     "tarih": "2026-12-03"
@@ -47,10 +48,11 @@
   {
     "id": "steam-4348910",
     "steamId": 4348910,
+    "mcSlug": null,
     "ad": "Probably Stolen - Cyberpunk Shopkeeper Sim",
     "yil": 2026,
     "imdb": null,
-    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4348910/5cb0a6457762778c2c3bcaaa06768bb77cc791a8/library_capsule_2x.jpg?t=1796807780",
+    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4348910/5cb0a6457762778c2c3bcaaa06768bb77cc791a8/library_capsule_2x.jpg?t=1796994197",
     "turler": [],
     "temalar": [],
     "tarih": "2026-10-28"
@@ -73,7 +75,7 @@
     "ad": "Attack on Titan 3 / A.O.T. 3",
     "yil": 2026,
     "imdb": null,
-    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2916700/b7fac268df18e16d8281f6abf487657451c6cb8b/library_capsule_2x.jpg?t=1796867515",
+    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2916700/b7fac268df18e16d8281f6abf487657451c6cb8b/library_capsule_2x.jpg?t=1796961515",
     "turler": [],
     "temalar": [],
     "tarih": "2026-12-10"
@@ -136,10 +138,11 @@
   {
     "id": "steam-5279840",
     "steamId": 5279840,
+    "mcSlug": null,
     "ad": "SCRAPSCRAP",
     "yil": 2026,
     "imdb": null,
-    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5279840/7737cdbdf672c1fc14dbe7407c38e4439deecce2/library_capsule_2x.jpg?t=1796824070",
+    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5279840/7737cdbdf672c1fc14dbe7407c38e4439deecce2/library_capsule_2x.jpg?t=1797020757",
     "turler": [],
     "temalar": [],
     "tarih": "2026-12-01"
@@ -227,7 +230,7 @@
     "mcSlug": "grand-theft-auto-vi",
     "ad": "Grand Theft Auto VI",
     "yil": 2026,
-    "imdb": "99",
+    "imdb": "98",
     "afis": "https://www.metacritic.com/a/img/catalog/provider/7/2/7-1781823122.jpg",
     "turler": [
       "Open-World Action"
@@ -350,9 +353,57 @@
     "ad": "Quadrillion Carrots",
     "yil": 2026,
     "imdb": null,
-    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5152560/6c6a816a96e243898e1ed50af35edd166ad5f7a3/library_capsule_2x.jpg?t=1796726054",
+    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5152560/6c6a816a96e243898e1ed50af35edd166ad5f7a3/library_capsule_2x.jpg?t=1796983982",
     "turler": [],
     "temalar": [],
     "tarih": "2026-12-03"
+  },
+  {
+    "id": "steam-2694490",
+    "steamId": 2694490,
+    "mcSlug": null,
+    "ad": "Path of Exile 2",
+    "yil": 2026,
+    "imdb": null,
+    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/c7c5fdc822e3dcb4cc39faf79d90d2d7d9a8834e/library_capsule_2x.jpg?t=1797031047",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2026-12-11"
+  },
+  {
+    "id": "steam-3797790",
+    "steamId": 3797790,
+    "mcSlug": null,
+    "ad": "Abyssal Lapidary",
+    "yil": 2026,
+    "imdb": null,
+    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3797790/10c84a75abdbfd06c6e21505db6ec0503b314a86/library_capsule_2x.jpg?t=1796899207",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2026-12-10"
+  },
+  {
+    "id": "steam-2828020",
+    "steamId": 2828020,
+    "mcSlug": null,
+    "ad": "Citystate Metropolis",
+    "yil": 2026,
+    "imdb": null,
+    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2828020/ff1991f541f1146276e1770d1a170b1cd1ca5c93/library_600x900_2x.jpg?t=1796990855",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2026-12-10"
+  },
+  {
+    "id": "steam-4824220",
+    "steamId": 4824220,
+    "mcSlug": null,
+    "ad": "Meltdown Crew",
+    "yil": 2026,
+    "imdb": null,
+    "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4824220/337565c49ba314a1d007a587e89cf317d03e56f3/library_capsule_2x.jpg?t=1797090838",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2026-12-10"
   }
 ]

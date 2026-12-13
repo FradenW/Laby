@@ -267,6 +267,8 @@
     var otomatikSessiz = false;
     var duraklatildi = false;
     var gecisKilidi = false;
+    var onIsitmaDestekli = true;
+    var sonOnIsitmaZamani = 0;
 
     function aktifPl() {
         var s = slotlar[aktifSlot];
@@ -367,7 +369,23 @@
             var durum = -1;
             try { durum = pl.getPlayerState(); } catch (_) { return; }
             if (durum !== 1) return;
+            try {
+                if (pl.getPlaybackRate && pl.getPlaybackRate() !== 1) pl.setPlaybackRate(1);
+            } catch (_) {}
             onizlemeGizle();
+
+            // Yedek slot arka planda sessiz 0.25x ön-ısıtılıyorsa başlangıç penceresinde (0-6 sn) tut
+            var yedek = slotlar[1 - aktifSlot];
+            if (yedek && yedek.hazir && yedek.pl) {
+                try {
+                    if (yedek.pl.getPlayerState && yedek.pl.getPlayerState() === 1) {
+                        if (yedek.pl.isMuted && !yedek.pl.isMuted()) yedek.pl.mute();
+                        if (yedek.pl.getPlaybackRate && yedek.pl.getPlaybackRate() !== 0.25) yedek.pl.setPlaybackRate(0.25);
+                        var ytSure = yedek.pl.getCurrentTime ? (yedek.pl.getCurrentTime() || 0) : 0;
+                        if (ytSure >= 6) yedek.pl.seekTo(0, true);
+                    }
+                } catch (_) {}
+            }
 
             var simdi = 0;
             try { simdi = pl.getCurrentTime() || 0; } catch (_) { return; }
@@ -475,6 +493,7 @@
         if (s.pl && s.hazir) {
             try {
                 if (hemenOynat) {
+                    if (s.pl.setPlaybackRate) s.pl.setPlaybackRate(1);
                     var suAnSessiz = false;
                     try { suAnSessiz = !!(s.pl.isMuted && s.pl.isMuted()); } catch (_) {}
                     if (sessizOl) { if (!suAnSessiz) s.pl.mute(); }
@@ -482,7 +501,12 @@
                     if (s.yt === ytId) {
                         var st = -1;
                         try { st = s.pl.getPlayerState(); } catch (_) {}
-                        if (st !== 1 && st !== 3) s.pl.playVideo();
+                        if (st === 1) {
+                            onizlemeGizle();
+                            sonrakiniOnHazirlaPlanla();
+                        } else if (st !== 3) {
+                            s.pl.playVideo();
+                        }
                     } else {
                         s.yt = ytId;
                         s.pl.loadVideoById(ytId);
@@ -493,7 +517,13 @@
                     if (s.yt !== ytId) {
                         s.yt = ytId;
                         s.pl.mute();
-                        s.pl.cueVideoById(ytId);
+                        if (onIsitmaDestekli) {
+                            sonOnIsitmaZamani = Date.now();
+                            s.pl.loadVideoById(ytId);
+                            if (s.pl.setPlaybackRate) s.pl.setPlaybackRate(0.25);
+                        } else {
+                            s.pl.cueVideoById(ytId);
+                        }
                     }
                 }
             } catch (_) {}
@@ -525,7 +555,7 @@
             }
 
             var pVars = {
-                autoplay: s.bekleyenOynat ? 1 : 0,
+                autoplay: (s.bekleyenOynat || onIsitmaDestekli) ? 1 : 0,
                 mute: ilkSessiz ? 1 : 0,
                 controls: 0,
                 rel: 0,
@@ -571,6 +601,7 @@
                                     else { if (rSessiz) { s.pl.unMute(); s.pl.setVolume(100); } }
                                     var stR = -1;
                                     try { stR = s.pl.getPlayerState(); } catch (_) {}
+                                    if (s.pl.setPlaybackRate) s.pl.setPlaybackRate(1);
                                     if (!yeniYuklendi && (stR === 5 || stR === 2)) s.pl.playVideo();
                                 } catch (_) {}
                                 otomatikOynatBekcisiKur();
@@ -578,17 +609,42 @@
                         } else if (slotIdx !== aktifSlot) {
                             try {
                                 s.pl.mute();
-                                s.pl.cueVideoById(s.yt);
+                                if (onIsitmaDestekli) {
+                                    sonOnIsitmaZamani = Date.now();
+                                    if (s.pl.setPlaybackRate) s.pl.setPlaybackRate(0.25);
+                                    var stY = -1;
+                                    try { stY = s.pl.getPlayerState(); } catch (_) {}
+                                    if (stY !== 1 && stY !== 3) s.pl.playVideo();
+                                } else {
+                                    s.pl.cueVideoById(s.yt);
+                                }
                             } catch (_) {}
                         }
                         zamanCubuguBaslat();
                     },
                     onStateChange: function (ev) {
-                        if (!katman || !ev || slotIdx !== aktifSlot) return;
+                        if (!katman || !ev) return;
+                        if (slotIdx !== aktifSlot) {
+                            if (ev.data === 1) {
+                                try {
+                                    s.pl.mute();
+                                    if (s.pl.setPlaybackRate) s.pl.setPlaybackRate(0.25);
+                                } catch (_) {}
+                            }
+                            return;
+                        }
                         if (ev.data === 1) {
                             if (bekciZamanlayici) { clearTimeout(bekciZamanlayici); bekciZamanlayici = null; }
+                            try {
+                                if (s.pl.getPlaybackRate && s.pl.getPlaybackRate() !== 1) s.pl.setPlaybackRate(1);
+                            } catch (_) {}
                             onizlemeGizle();
                             sonrakiniOnHazirlaPlanla();
+                        } else if (ev.data === 2 && !duraklatildi && (Date.now() - sonOnIsitmaZamani) < 1600) {
+                            onIsitmaDestekli = false;
+                            var yd = slotlar[1 - aktifSlot];
+                            if (yd && yd.pl && yd.hazir) { try { yd.pl.pauseVideo(); } catch (_) {} }
+                            try { s.pl.playVideo(); } catch (_) {}
                         } else if (ev.data === 0) {
                             if (!duraklatildi) {
                                 try {
@@ -621,7 +677,7 @@
             if (sonrakiK.s && !acikSpoilerlar[String(sonrakiIdx)]) return;
             var yedek = 1 - aktifSlot;
             slotuKurVeyaHazirla(yedek, sonrakiK.yt, false);
-        }, 450);
+        }, 150);
     }
 
     function ustBarGuncelle(idx) {
@@ -778,18 +834,24 @@
             return;
         }
 
-        onizlemeGoster(k.yt);
-
         var yedekIdx = 1 - aktifSlot;
         var yedekSlot = slotlar[yedekIdx];
         if (yedekSlot.pl && yedekSlot.hazir && yedekSlot.yt === k.yt) {
+            var yDurum = -1;
+            try { yDurum = yedekSlot.pl.getPlayerState(); } catch (_) {}
+            if (yDurum === 1) {
+                onizlemeGizle();
+            } else {
+                onizlemeGoster(k.yt);
+            }
             if (eskiSlot.pl && eskiSlot.hazir) {
-                try { eskiSlot.pl.stopVideo(); } catch (_) {}
+                try { eskiSlot.pl.mute(); eskiSlot.pl.pauseVideo(); } catch (_) {}
             }
             aktifSlot = yedekIdx;
             slotGorunurlukGuncelle();
             slotuKurVeyaHazirla(aktifSlot, k.yt, true);
         } else {
+            onizlemeGoster(k.yt);
             slotGorunurlukGuncelle();
             slotuKurVeyaHazirla(aktifSlot, k.yt, true);
         }

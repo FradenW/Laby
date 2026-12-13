@@ -21,7 +21,17 @@ const filmler = require('./filmler');
 
 const KOK = path.join(__dirname, '..');
 const STATIK_YOLU = path.join(KOK, 'veriler-vizyon.js');
+const CEVIRI_YOLU = path.join(__dirname, 'vizyon-ceviri.json');
 const ARSIV_YOLU = path.join(KOK, 'veri-yeni-arsiv.json');
+
+function envAl(ad) {
+  if (process.env[ad]) return process.env[ad];
+  try {
+    const s = fs.readFileSync(path.join(KOK, '.env'), 'utf8');
+    const m = s.match(new RegExp('^\\s*' + ad + '\\s*=\\s*(.*?)\\s*$', 'm'));
+    return m ? m[1].replace(/^["']|["']$/g, '').trim() : null;
+  } catch (_) { return null; }
+}
 const PENCERE_GUN = 30;      // standart yeni oyun penceresi (1 ay)
 const DEV_PENCERE = 60;      // ununu koruyan buyuk oyunlar (2 ay)
 const EFSANE_PENCERE = 90;   // jenerasyonluk dev hitler (orn. GTA 6)
@@ -124,13 +134,88 @@ function parcalaraBol(metin, maxUzunluk) {
 }
 
 const ceviriOnbellek = new Map();
+let statikCeviriler = null;
+function statikCeviriOku() {
+  if (statikCeviriler) return statikCeviriler;
+  try {
+    const j = JSON.parse(fs.readFileSync(CEVIRI_YOLU, 'utf8'));
+    statikCeviriler = (j && typeof j === 'object') ? j : {};
+  } catch (_) { statikCeviriler = {}; }
+  return statikCeviriler;
+}
 
-async function ozetiTurkcelestir(metin) {
+const GEMINI_MODELLER = [
+  'gemini-flash-latest',
+  'gemini-3-flash-preview',
+  'gemini-3.6-flash',
+];
+let aktifGeminiModel = null;
+
+function geminiPost(model, apiKey, metin) {
+  return new Promise((resolve) => {
+    const body = JSON.stringify({
+      contents: [{ parts: [{ text: 'Asagidaki oyun aciklamasini dogal ve akici Turkceye cevir. Sadece Turkce ceviriyi yaz, baska aciklama veya tirnak ekleme:\n\n' + metin }] }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 600 },
+    });
+    const req = https.request(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey),
+      { family: 4, method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } },
+      (r) => {
+        let d = '';
+        r.on('data', (c) => { d += c; });
+        r.on('end', () => {
+          if (r.statusCode !== 200) { resolve({ ok: false, status: r.statusCode }); return; }
+          try {
+            const j = JSON.parse(d);
+            const t = j && j.candidates && j.candidates[0] && j.candidates[0].content &&
+              j.candidates[0].content.parts && j.candidates[0].content.parts.map((p) => p.text || '').join('').trim();
+            resolve(t ? { ok: true, text: t } : { ok: false, status: 200 });
+          } catch (_) { resolve({ ok: false, status: 200 }); }
+        });
+      }
+    );
+    req.on('error', () => resolve({ ok: false, status: 0 }));
+    req.setTimeout(12000, () => { req.destroy(); resolve({ ok: false, status: 0 }); });
+    req.write(body);
+    req.end();
+  });
+}
+
+async function geminiIleCevir(metin) {
+  const apiKey = envAl('GEMINI_API_KEY');
+  if (!apiKey) return null;
+  const liste = aktifGeminiModel
+    ? [aktifGeminiModel, ...GEMINI_MODELLER.filter((m) => m !== aktifGeminiModel)]
+    : GEMINI_MODELLER;
+  for (const m of liste) {
+    const r = await geminiPost(m, apiKey, metin);
+    if (r && r.ok && r.text) {
+      aktifGeminiModel = m;
+      return r.text.replace(/^["'«»]+|["'«»]+$/g, '').trim();
+    }
+    if (r && r.status !== 404 && r.status !== 429 && r.status !== 400) break;
+  }
+  return null;
+}
+
+async function ozetiTurkcelestir(metin, kayitId) {
+  const statik = statikCeviriOku();
+  if (kayitId && statik[kayitId]) return statik[kayitId];
   const temiz = htmlTemizle(metin).replace(/\s*\[[A-Z0-9\s:-]{2,18}\]\s*$/i, '').trim();
   if (!temiz || turkceMi(temiz)) return temiz;
   if (ceviriOnbellek.has(temiz)) return ceviriOnbellek.get(temiz);
 
-  // 1) Google Translate lightweight endpoint (clients5)
+  // 1) Gemini API (Render dahil her sunucuda engellenmeden calisir)
+  try {
+    const g = await geminiIleCevir(temiz);
+    if (g && g.length >= 10 && turkceMi(g)) {
+      if (ceviriOnbellek.size > 600) ceviriOnbellek.clear();
+      ceviriOnbellek.set(temiz, g);
+      return g;
+    }
+  } catch (_) {}
+
+  // 2) Google Translate lightweight endpoint (clients5)
   try {
     const parcalar = parcalaraBol(temiz, 900);
     const cevrilenler = [];
@@ -155,7 +240,7 @@ async function ozetiTurkcelestir(metin) {
     }
   } catch (_) {}
 
-  // 2) Yedek: MyMemory API
+  // 3) Yedek: MyMemory API
   try {
     const parcalar = parcalaraBol(temiz, 450);
     const cevrilenler = [];
@@ -775,7 +860,7 @@ async function steamOyunDetay(appid) {
   const fragmanObj = Array.isArray(d.movies) && d.movies[0];
   const fragman = fragmanObj && ((fragmanObj.mp4 && (fragmanObj.mp4.max || fragmanObj.mp4['480'])) || null);
   const fragmanHls = fragmanObj && (fragmanObj.hls_h264 || null);
-  const ozet = await ozetiTurkcelestir(d.short_description || '');
+  const ozet = await ozetiTurkcelestir(d.short_description || '', anahtar);
 
   const oyun = {
     id: anahtar,
@@ -850,7 +935,7 @@ async function mcOyunDetay(slug) {
   const relDate = d.releaseDate ? new Date(d.releaseDate) : null;
   const yil = relDate && !isNaN(relDate.getTime()) ? relDate.getFullYear() : (d.premiereYear || null);
   const score = d.criticScoreSummary && d.criticScoreSummary.score;
-  const ozet = await ozetiTurkcelestir(d.description || '');
+  const ozet = await ozetiTurkcelestir(d.description || '', anahtar);
 
   const oyun = {
     id: anahtar,
@@ -878,4 +963,4 @@ async function mcOyunDetay(slug) {
 setTimeout(() => { guncelAl(true); }, 2500).unref();
 setInterval(() => { guncelAl(true); }, ONBELLEK_MS).unref();
 
-module.exports = { getir, guncelAl, canliCek, steamOyunDetay, mcOyunDetay, arsivGetir, arsivListesi, PENCERE_GUN };
+module.exports = { getir, guncelAl, canliCek, steamOyunDetay, mcOyunDetay, arsivGetir, arsivListesi, PENCERE_GUN, ozetiTurkcelestir };

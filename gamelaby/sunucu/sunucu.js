@@ -301,6 +301,7 @@ app.get('/api/film/:filmId', sarmala(async function (req, res) {
   // Bu yuzden yanit verilirken veriler.js bicimine GERI cevrilir.
   const filmCikti = Object.assign({}, f, {
     oyuncular: Array.isArray(f.oyuncular) ? f.oyuncular.join(', ') : (f.oyuncular || ''),
+    ozet: f.ozet ? await vizyon.ozetiTurkcelestir(f.ozet, f.id) : '',
   });
 
   res.json({ film: filmCikti, oyuncuFotolari: kadroFotolari });
