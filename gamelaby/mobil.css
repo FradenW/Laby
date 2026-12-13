@@ -848,7 +848,7 @@
 
     .actor-img,
     .director-img {
-        object-fit: cover !important;
+        object-fit: contain !important;
     }
 
     .actor-details,

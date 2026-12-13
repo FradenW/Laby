@@ -196,7 +196,10 @@ async function ben(req, res) {
 //   - rozet, bilinen 8 degerden biri olmali (keyfi yazi YOK)
 //   - 'yok' disinda rozet icin Pro uyelik SART (ucretsiz `yok` secebilir)
 async function rozetSec(req, res) {
-  const GECERLI = ['yok', 'tac', 'elmas', 'yildiz', 'sinema', 'spot', 'film', 'parilti'];
+  const GECERLI = [
+    'yok', 'gamepad', 'kilic', 'platin', 'yildirim', 'zar', 'kalkan', 'piksel',
+    'tac', 'elmas', 'yildiz', 'oyun', 'sinema', 'spot', 'film', 'parilti',
+  ];
   const govde = req.body || {};
   const rozet = typeof govde.rozet === 'string' ? govde.rozet.trim() : '';
   if (!GECERLI.includes(rozet)) {

@@ -364,10 +364,10 @@
             width: 58px; height: 58px;
             max-width: 58px;
             border-radius: 50%;
-            object-fit: cover;
+            object-fit: contain;
             flex-shrink: 0;
             border: 1px solid #333c47;
-            background: #1b2129;
+            background: #0d131b;
         }
 
         /* ⚠️ `flex: 1` ŞART — yalnızca `min-width: 0` YETMİYOR. Flex
@@ -1744,7 +1744,7 @@
             dirsBox.innerHTML = dailyDirs.map(function(d){
                 var tarz = (d.tarz || '').split(',')[0].trim();
                 return gunSatiri(d.ad, 'profil.html?isim=' + encodeURIComponent(d.ad),
-                    d.gorsel, tarz);
+                    d.resim || d.gorsel, tarz);
             }).join('');
         }
 

@@ -50,21 +50,23 @@
   // currentColor ile temanin aksanini alir, sitenin diliyle aynidir.
   // Rozet adlari burada, cizim + renk rozet.js'te (TEK KAYNAK).
   // rozet.js yuklenmemisse yol/renk bos kalir — sayfa bozulmaz.
-  var ROZET_ADLARI = {
-    yok: 'Rozetsiz', tac: 'Taç', elmas: 'Elmas', yildiz: 'Yıldız',
-    oyun: 'Oyunsever', spot: 'Sahne Işığı', film: 'Makara', parilti: 'Işıltı'
+  var R_MOD = window.Rozet || {};
+  var ROZET_ADLARI = R_MOD.ADLAR || {
+    yok: 'Rozetsiz', gamepad: 'Pro Oyuncu', kilic: 'Boss Slayer', platin: 'Platin Kupa',
+    yildirim: 'Speedrunner', zar: 'RPG Ustası', kalkan: 'Hardcore', piksel: 'Efsane (GG)'
   };
-  var ROZET_SIRA = ['yok', 'tac', 'elmas', 'yildiz', 'oyun', 'spot', 'film', 'parilti'];
+  var ROZET_SIRA = R_MOD.SIRA || ['yok', 'gamepad', 'kilic', 'platin', 'yildirim', 'zar', 'kalkan', 'piksel'];
 
   function rozetBilgi(id) {
     var R = window.Rozet || {};
-    var renk = (R.RENKLER || {})[id] || [];
+    var renk = (R.renkAl ? R.renkAl(id) : (R.RENKLER || {})[id]) || [];
+    var stil = (R.stilAl ? R.stilAl(id) : (R.STILLER || {})[id]) || null;
     return {
       id: id,
       ad: ROZET_ADLARI[id] || id,
-      yol: (R.YOLLAR || {})[id] || null,
       renk: renk[0] || null,
-      isik: renk[1] || null
+      isik: renk[1] || null,
+      stil: stil
     };
   }
   var ROZETLER = ROZET_SIRA.map(rozetBilgi);
@@ -205,30 +207,12 @@
   function rozetKur() {
     var kap = document.getElementById('pro-rozet-izgara');
     if (!kap) return;
-    var secili = oku('gamelaby_rozet', 'yok');
+    var hamSecili = oku('gamelaby_rozet', 'yok');
+    var secili = (window.Rozet && window.Rozet.coz) ? window.Rozet.coz(hamSecili) : hamSecili;
     var kadi = 'Fraden';   // onizlemede gorunen ornek ad
     try {
       if (window.CMKullanici && window.CMKullanici.kadi) kadi = window.CMKullanici.kadi;
     } catch (_) {}
-
-    // Cizgi SVG rozet — emoji DEGIL (bkz. ROZETLER notu).
-    function rozetSvg(yol) {
-      var NS = 'http://www.w3.org/2000/svg';
-      var svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('viewBox', '0 0 24 24');
-      svg.setAttribute('width', '16');
-      svg.setAttribute('height', '16');
-      svg.setAttribute('fill', 'none');
-      svg.setAttribute('stroke', 'currentColor');
-      svg.setAttribute('stroke-width', '1.7');
-      svg.setAttribute('stroke-linecap', 'round');
-      svg.setAttribute('stroke-linejoin', 'round');
-      svg.setAttribute('aria-hidden', 'true');
-      var p = document.createElementNS(NS, 'path');
-      p.setAttribute('d', yol);
-      svg.appendChild(p);
-      return svg;
-    }
 
     ROZETLER.forEach(function (r) {
       var d = document.createElement('button');
@@ -238,6 +222,11 @@
       if (r.id === secili) d.classList.add('secili');
 
       if (r.renk) { d.style.setProperty('--rr-renk', r.renk); d.style.setProperty('--rr-isik', r.isik); }
+      if (r.stil) {
+        d.style.setProperty('--rr-font', r.stil.font);
+        d.style.setProperty('--rr-harf', r.stil.harf);
+        d.style.setProperty('--rr-stil', r.stil.stil);
+      }
       var ornek = document.createElement('span');
       ornek.className = 'pro-rozet-ornek';
       var kul = document.createElement('span');
@@ -246,7 +235,10 @@
       ornek.appendChild(kul);
       var isaret = document.createElement('span');
       isaret.className = 'pro-rozet-isaret';
-      if (r.yol) isaret.appendChild(rozetSvg(r.yol));
+      if (r.id !== 'yok' && window.Rozet && window.Rozet.svg) {
+        var rzEl = window.Rozet.svg(r.id, 17);
+        if (rzEl) isaret.appendChild(rzEl);
+      }
       ornek.appendChild(isaret);
       d.appendChild(ornek);
 

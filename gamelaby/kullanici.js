@@ -217,12 +217,21 @@
     // Dugmeye --rz-renk / --rz-isik yazilir; CSS nefes animasyonu bunlari
     // okur. Rozet yoksa parlayan isim de yok.
     function rozetShaderYaz(dugme, rozetId) {
-        var renk = (window.Rozet && window.Rozet.RENKLER) ?
-            window.Rozet.RENKLER[rozetId] : null;
-        if (!renk) return;
+        var R = window.Rozet;
+        var renk = (R && R.renkAl) ? R.renkAl(rozetId) : (R && R.RENKLER ? R.RENKLER[rozetId] : null);
+        if (!renk) {
+            dugme.classList.remove('cm-pro-isim');
+            return;
+        }
         dugme.classList.add('cm-pro-isim');
         dugme.style.setProperty('--rz-renk', renk[0]);
         dugme.style.setProperty('--rz-isik', renk[1]);
+        var stil = (R && R.stilAl) ? R.stilAl(rozetId) : null;
+        if (stil) {
+            dugme.style.setProperty('--rz-font', stil.font);
+            dugme.style.setProperty('--rz-harf', stil.harf);
+            dugme.style.setProperty('--rz-stil', stil.stil);
+        }
     }
 
     function cikisYap() {

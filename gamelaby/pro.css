@@ -341,8 +341,9 @@
    yazar). Eskiden ikisi de tema aksanındaydı, rozetler birbirinden
    ayırt edilmezdi. */
 .pro-rozet-ornek {
-    display: flex; align-items: center; gap: 5px;
-    font-size: 0.9rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    white-space: nowrap;
+    font-size: 0.94rem; font-weight: 800;
     color: var(--rr-renk, #c9d1d9);
     animation: proRozetNefes 3.6s ease-in-out infinite;
 }
@@ -355,12 +356,20 @@
                      0 0 28px var(--rr-isik, rgba(139, 148, 158, 0.3));
     }
 }
-.pro-rozet-kullanici { color: inherit; }
+.pro-rozet-ornek .pro-rozet-kullanici {
+    color: inherit;
+    font-family: var(--rr-font, 'Space Grotesk', sans-serif) !important;
+    letter-spacing: var(--rr-harf, 0.3px) !important;
+    font-style: var(--rr-stil, normal) !important;
+}
 .pro-rozet[data-rozet="yok"] .pro-rozet-ornek { animation: none; }
-.pro-rozet-isaret {
-    display: inline-flex; align-items: center;
-    color: var(--rr-renk, #6e7681);
-    filter: drop-shadow(0 0 6px var(--rr-isik, rgba(139, 148, 158, 0.4)));
+.pro-rozet-isaret,
+.pro-rozet-isaret .cm-rozet {
+    display: inline-flex !important; align-items: center !important;
+    padding: 0 !important; margin: 0 !important;
+    background: none !important; border: none !important;
+    color: var(--rr-renk, #6e7681) !important;
+    filter: drop-shadow(0 0 6px var(--rr-isik, rgba(139, 148, 158, 0.45)));
 }
 .pro-rozet-isaret svg { display: block; }
 .pro-rozet-ad { font-size: 0.78rem; color: #8b949e; }
@@ -378,7 +387,7 @@
     .pro-cta { width: 100%; padding: 15px 20px; }
     .pro-tema-izgara { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
     .pro-yogunluk-dugme { min-width: 44px; padding: 8px 4px 6px; }
-    .pro-rozet-izgara { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+    .pro-rozet-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ── YEREL ÖNİZLEME DÜĞMESİ (29 Ekim 2026) ─────────────────────────────

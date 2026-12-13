@@ -174,10 +174,16 @@ textarea:disabled,
    YOK) — ama filtre KULLANMAZ; yalnizca text-shadow gecisi yapar (mobilde
    de ucuz). Pro degilse bu sinif hic eklenmez, davranis degismez.
    ══════════════════════════════════════════════════════════════════════════ */
-.cm-serit-dugme.cm-pro-isim {
+.cm-serit .cm-serit-dugme.cm-pro-isim,
+.cm-serit .cm-serit-dugme.cm-pro-isim span {
     font-weight: 800;
-    color: var(--rz-renk, #e8c660);
-    border-color: var(--rz-isik, rgba(217, 164, 65, 0.55));
+    font-family: var(--rz-font, 'Space Grotesk', sans-serif) !important;
+    letter-spacing: var(--rz-harf, 0.7px) !important;
+    font-style: var(--rz-stil, normal) !important;
+}
+.cm-serit-dugme.cm-pro-isim {
+    color: var(--rz-renk, #39ff88);
+    border-color: var(--rz-isik, rgba(57, 255, 136, 0.55));
     animation: cmProIsimNefes 3.6s ease-in-out infinite;
 }
 @keyframes cmProIsimNefes {
@@ -190,8 +196,12 @@ textarea:disabled,
     }
 }
 .cm-serit-dugme.cm-pro-isim .cm-rozet {
-    color: var(--rz-renk, #e8c660);
-    filter: drop-shadow(0 0 6px var(--rz-isik, rgba(217, 164, 65, 0.65)));
+    padding: 0 !important;
+    margin-left: 3px !important;
+    background: none !important;
+    border: none !important;
+    color: var(--rz-renk, #39ff88) !important;
+    filter: drop-shadow(0 0 6px var(--rz-isik, rgba(57, 255, 136, 0.65)));
 }
 
 .cm-serit-menu {

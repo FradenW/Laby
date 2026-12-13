@@ -67,7 +67,7 @@
         .actor-card:hover .actor-avatar-wrapper { border-color: var(--aksan); }
         .actor-img {
             /* Yuvarlak avatar oldugu icin cover dogru: cerceveyi tamamen doldurur */
-            width: 100%; height: 100%; object-fit: cover;
+            width: 100%; height: 100%; object-fit: contain;
             /* 11 Kasım 2026: grayscale KALDIRILDI (aynı gerekçe) */
             transition: filter 0.3s, transform 0.3s;
             position: absolute; top: 0; left: 0;
@@ -131,10 +131,10 @@
         <div class="back-nav"><a href="index.html">← GameLaby ANA SAYFA</a></div>
         <div class="page-header">
             <h1><span class="cm-ikonli"><span data-ikon="maske"></span>Yayıncılar Odası</span></h1>
-            <p>Performanslarıyla zihnimizde iz bırakanlar, karakterlerin ardındaki yüzler...</p>
+            <p>Oyun dünyasının en büyük yapımlarını oyuncularla buluşturan yayıncılar.</p>
         </div>
         <div class="page-search-container">
-            <input type="text" id="actorSearch" placeholder="Oyuncu adı ara...">
+            <input type="text" id="actorSearch" placeholder="Yayıncı adı ara...">
         </div>
         <div class="actors-grid" id="actorsGrid">
             <p class="empty-msg">Yükleniyor...</p>
