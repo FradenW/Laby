@@ -145,10 +145,11 @@
         menu.innerHTML = '';
 
         if (kullanici) {
-            // Emoji yerine dolu SVG ikon. ikonlar.js yuklenmemis olabilir
-            // (bu dosya tek basina da calisir) — o durumda yalnizca ad kalir.
+            // Evrimlesen karakter avatari (avatar.js); henuz yuklenmediyse varsayilan ikon.
             dugme.textContent = '';
-            if (window.CMIkon) {
+            if (window.CMAvatar) {
+                dugme.innerHTML = window.CMAvatar.svgHtml(kullanici, 18) + ' ';
+            } else if (window.CMIkon) {
                 dugme.innerHTML = CMIkon.html('kullanici', 16) + ' ';
             }
             dugme.appendChild(document.createTextNode(kullanici.kadi));
@@ -175,6 +176,8 @@
                 dugme.classList.remove('cm-pro-isim');
             }
 
+            menu.appendChild(menuSatiri('Avatarım & Ödüller', 'hesap.html?sekme=avatar'));
+            menu.appendChild(menuSatiri('Oynadıklarım', 'hesap.html?sekme=izlediklerim'));
             menu.appendChild(menuSatiri('Listelerim', 'hesap.html?sekme=listelerim'));
             menu.appendChild(menuSatiri('Keşfet', 'kesfet.html'));
             menu.appendChild(menuSatiri('GameLaby Pro ✦', 'pro.html'));
@@ -675,6 +678,60 @@
         });
         kap.appendChild(dugme);
 
+        // ── "Oynadım" — oyun sevgisini ölçen ve karakter avatarını geliştiren buton ──
+        var oynaBtn = cmEleman('button', 'cm-buton-izledim');
+        oynaBtn.type = 'button';
+        oynaBtn.setAttribute('aria-pressed', 'false');
+        var oynaDurum = { aktif: false, toplam: 0, mesgul: false };
+        function oynaBtnCiz() {
+            var ikonSvg = oynaDurum.aktif
+                ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>'
+                : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 8h11a4 4 0 0 1 3.9 4.8l-.8 3.6a2.5 2.5 0 0 1-4.3 1.1L14.5 15h-5l-1.8 2.5a2.5 2.5 0 0 1-4.3-1.1l-.8-3.6A4 4 0 0 1 6.5 8z"/><path d="M7.5 11.5v3M6 13h3"/><circle cx="15.5" cy="11.5" r="0.8" fill="currentColor"/><circle cx="17.5" cy="13.5" r="0.8" fill="currentColor"/></svg>';
+            oynaBtn.innerHTML = ikonSvg + '<span>Oynadım</span>' +
+                (oynaDurum.toplam > 0 ? '<span class="cm-buton-sayi">(' + oynaDurum.toplam + ')</span>' : '');
+            oynaBtn.classList.toggle('aktif', oynaDurum.aktif);
+            oynaBtn.setAttribute('aria-pressed', oynaDurum.aktif ? 'true' : 'false');
+            oynaBtn.title = oynaDurum.aktif ? 'Oynadıklarımdan çıkar' : 'Bu oyunu oynadım olarak işaretle';
+        }
+        oynaBtnCiz();
+        api('/api/filmler/' + encodeURIComponent(filmId) + '/izledim').then(function (r) {
+            oynaDurum.aktif = !!r.izlendi;
+            oynaDurum.toplam = Number(r.toplam) || 0;
+            oynaBtnCiz();
+        }).catch(function () {});
+
+        oynaBtn.addEventListener('click', function () {
+            if (!kullanici) {
+                bildir('Oynadım olarak işaretlemek için giriş yapmalısın', 'uyari');
+                return;
+            }
+            if (oynaDurum.mesgul) return;
+            oynaDurum.mesgul = true;
+            oynaBtn.disabled = true;
+            api('/api/filmler/' + encodeURIComponent(filmId) + '/izledim', { yontem: 'POST' })
+                .then(function (r) {
+                    oynaDurum.aktif = !!r.izlendi;
+                    oynaDurum.toplam = Number(r.toplam) || 0;
+                    oynaBtnCiz();
+                    if (kullanici) {
+                        kullanici.izlenenSayi = Number(r.adet) || 0;
+                        if (r.avatar) kullanici.avatar = r.avatar;
+                        seritGuncelle();
+                        kullaniciDegistiBildir();
+                    }
+                    if (r.yeniAcilan && window.CMAvatar && window.CMAvatar.HARITA[r.yeniAcilan]) {
+                        bildir('Yeni karakter avatarı açıldı: ' + window.CMAvatar.HARITA[r.yeniAcilan].ad + '!', 'basari');
+                    } else if (r.izlendi) {
+                        bildir('Oynadıklarına eklendi (' + (r.adet || 0) + ' oyun)', 'basari');
+                    } else {
+                        bildir('Oynadıklarından çıkarıldı', 'uyari');
+                    }
+                })
+                .catch(function (e) { bildir(e.message || 'İşlem başarısız', 'hata'); })
+                .then(function () { oynaDurum.mesgul = false; oynaBtn.disabled = false; });
+        });
+        kap.appendChild(oynaBtn);
+
         // ── "Oyuncu Notları" — birincil butonun SİMETRİĞİ ────────────────
         // Kullanıcı istegi: "yorum da listeye ekle butonunun yanında olsun
         // ama simetrik olması lazım." Stil .cm-buton-ikincil'de; ikisi aynı
@@ -731,7 +788,17 @@
         }
     }
 
+    function avatarYukle() {
+        if (window.CMAvatar || document.querySelector('script[data-cm-avatar]')) return;
+        var s = document.createElement('script');
+        s.src = 'avatar.js';
+        s.dataset.cmAvatar = '1';
+        s.onload = function () { seritGuncelle(); };
+        document.head.appendChild(s);
+    }
+
     function basla() {
+        avatarYukle();
         dokunmatikSinifi();
         seritKur();
         filmAksiyonGuncelle();

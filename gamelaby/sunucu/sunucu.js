@@ -148,6 +148,7 @@ app.get('/api/saglik', function (req, res) {
 const kimlik = require('./uclar/kimlik');
 const listeler = require('./uclar/listeler');
 const puanlar = require('./uclar/puanlar');
+const izlenenler = require('./uclar/izlenenler');
 const filmler = require('./filmler');
 const oyuncular = require('./oyuncular');
 const vizyon = require('./vizyon');
@@ -158,6 +159,11 @@ app.post('/api/giris', sarmala(kimlik.giris));
 app.get('/api/ben', zorunluKimlik, sarmala(kimlik.ben));
 // Rozet secimi: herkese acik gorunen isaret (12 Ekim 2026)
 app.post('/api/rozet', zorunluKimlik, sarmala(kimlik.rozetSec));
+// Oynadim takibi & evrimlesen karakter avatari
+app.get('/api/izlediklerim', zorunluKimlik, sarmala(izlenenler.izlediklerim));
+app.get('/api/filmler/:filmId/izledim', istegeBagliKimlik, sarmala(izlenenler.izlendiDurum));
+app.post('/api/filmler/:filmId/izledim', zorunluKimlik, sarmala(izlenenler.izlendiDegistir));
+app.post('/api/avatar', zorunluKimlik, sarmala(izlenenler.avatarSec));
 // Hesap silme (25 Ekim 2026): Google Play "hesap silme" sarti + KVKK/GDPR.
 // Sifre + 'SIL' onayi ister; alt tablolar CASCADE ile birlikte gider.
 app.delete('/api/hesap', zorunluKimlik, sarmala(kimlik.hesapSil));

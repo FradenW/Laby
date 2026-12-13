@@ -174,16 +174,21 @@ async function ben(req, res) {
   // Yine de asil kapi SUNUCUDA (robot kotasi, bkz. robot.js) — istemci
   // bayragi taklit etse bile sunucu kendi kararini verir.
   const kul = await sorgu(
-    'SELECT id, kadi, olusturma, pro, pro_bitis, rozet, yonetici FROM kullanicilar WHERE id = $1',
+    'SELECT id, kadi, olusturma, pro, pro_bitis, rozet, avatar, yonetici FROM kullanicilar WHERE id = $1',
     [req.kullanici.alt]
   );
   if (!kul.rows.length) return res.status(401).json({ hata: 'oturum_yok' });
   const r = kul.rows[0];
+  let izlenenSayi = 0;
+  try {
+    const izR = await sorgu('SELECT COUNT(*)::int AS n FROM izlenenler WHERE kullanici_id = $1', [r.id]);
+    izlenenSayi = (izR.rows[0] && izR.rows[0].n) || 0;
+  } catch (_) {}
   // Suresi gecmis uyelik "pro degil" sayilir (bitis NULL ise suresiz).
   const proAktif = !!r.pro && (!r.pro_bitis || new Date(r.pro_bitis) > new Date());
   return res.json({
     kullanici: { id: r.id, kadi: r.kadi, pro: proAktif, proBitis: r.pro_bitis || null,
-      rozet: r.rozet || 'yok', yonetici: yoneticiHesapMi(r) },
+      rozet: r.rozet || 'yok', avatar: r.avatar || 'otomatik', izlenenSayi: izlenenSayi, yonetici: yoneticiHesapMi(r) },
   });
 }
 

@@ -521,6 +521,47 @@ textarea:disabled,
 }
 .cm-buton-ikincil:active { transform: translateY(0); }
 
+/* "Oynadım" toggle butonu (oyun-detay aksiyon çubuğu) */
+.film-aksiyon {
+    margin-top: 18px;
+    align-items: stretch !important;
+}
+.film-aksiyon .cm-buton,
+.film-aksiyon .cm-buton-izledim,
+.film-aksiyon .cm-buton-ikincil {
+    margin-top: 0 !important;
+}
+.cm-buton-izledim {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #d0d7de;
+    background: rgba(22, 27, 34, 0.9);
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s, box-shadow .2s, transform .15s;
+}
+.cm-buton-izledim:hover {
+    color: #39ff88;
+    border-color: rgba(57, 255, 136, 0.7);
+    transform: translateY(-1px);
+}
+.cm-buton-izledim.aktif {
+    color: #39ff88;
+    background: rgba(57, 255, 136, 0.14);
+    border-color: #39ff88;
+    box-shadow: 0 0 14px rgba(57, 255, 136, 0.25);
+}
+.cm-buton-izledim.aktif .cm-buton-sayi { color: rgba(57, 255, 136, 0.85); }
+.cm-buton-izledim:active { transform: translateY(0); }
+
 /* Buton içindeki yorum sayısı: "(12)" gibi, biraz soluk */
 .cm-buton-sayi {
     color: #6e7681;
@@ -583,8 +624,18 @@ textarea:disabled,
     .cm-serit { top: 6px; right: 6px; }
     .cm-serit-dugme { padding: 6px 11px; font-size: 0.78rem; min-height: 34px; }
 
-    /* Film detay butonu tam genislik */
+    /* Oyun detay aksiyon butonları: simetrik ve dengeli dizilim */
     .cm-buton { width: 100%; justify-content: center; }
+    .film-aksiyon .cm-buton,
+    .film-aksiyon .cm-buton-izledim,
+    .film-aksiyon .cm-buton-ikincil {
+        width: auto;
+        flex: 1 1 0;
+        min-width: 104px;
+        padding: 10px 10px;
+        font-size: 0.83rem;
+        white-space: nowrap;
+    }
 
     /* Modal kenarlardan bosluk */
     .cm-modal { padding: 14px; }

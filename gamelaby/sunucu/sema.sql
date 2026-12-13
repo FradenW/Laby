@@ -225,3 +225,15 @@ CREATE INDEX IF NOT EXISTS play_satinalmalar_kullanici_idx
 -- Artik yetki VERIDE: bu sutun. `kadi` yalnizca ILK kURULUS icin tohum
 -- olarak kullanilir (bkz. geri-bildirim.js → yoneticiMi), sonra DB gecerlidir.
 ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS yonetici BOOLEAN NOT NULL DEFAULT false;
+
+-- ── Oynanan oyunlar + evrimlesen karakter avatari ────────────────────────
+ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS avatar TEXT NOT NULL DEFAULT 'otomatik';
+
+CREATE TABLE IF NOT EXISTS izlenenler (
+  film_id      TEXT    NOT NULL,
+  kullanici_id INTEGER NOT NULL REFERENCES kullanicilar(id) ON DELETE CASCADE,
+  olusturma    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (film_id, kullanici_id)
+);
+CREATE INDEX IF NOT EXISTS izlenenler_kullanici_idx ON izlenenler (kullanici_id, olusturma DESC);
+CREATE INDEX IF NOT EXISTS izlenenler_film_idx ON izlenenler (film_id);

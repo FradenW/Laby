@@ -9,6 +9,7 @@
     <script src="pro-tema.js"></script>
     <script src="pro-uygula.js"></script>
     <script src="rozet.js"></script>
+    <script src="avatar.js"></script>
     <link rel="stylesheet" href="index.css">
     <style>
         body { background-color: var(--zemin, #061310); color: #f0f3f6; margin: 0; padding: 0; }
@@ -234,6 +235,65 @@
         }
         .gorunurluk-sec:hover { color: #c9d1d9; }
 
+        /* ── Avatar Evrimi & Ödül Kartı ──────────────────────────────── */
+        .avatar-ozet-kart {
+            display: flex; align-items: center; gap: 16px;
+            padding: 16px 18px; margin: 0 0 22px;
+            background: linear-gradient(135deg, rgba(22, 27, 34, 0.92), rgba(13, 19, 27, 0.96));
+            border: 1px solid #30363d; border-radius: 14px;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+        }
+        .avatar-ozet-daire {
+            width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.08), rgba(10,14,20,0.95));
+            border: 2px solid var(--av-renk, var(--aksan));
+            box-shadow: 0 0 20px var(--av-isik, rgba(88,166,255,0.28));
+        }
+        .avatar-ozet-bilgi { flex: 1; min-width: 0; }
+        .avatar-ozet-ust { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .avatar-ozet-unvan { font-size: 1.04rem; font-weight: 800; color: var(--av-renk, #f0f3f6); }
+        .avatar-ozet-sayac { font-size: 0.8rem; font-weight: 700; color: #c9d1d9; background: rgba(255,255,255,0.06); padding: 3px 9px; border-radius: 99px; border: 1px solid #30363d; }
+        .avatar-cubuk-kap { width: 100%; height: 7px; border-radius: 99px; background: #21262d; overflow: hidden; margin: 9px 0 6px; }
+        .avatar-cubuk-dolgu { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--aksan), var(--av-renk, #34d399)); transition: width .35s ease; }
+        .avatar-ozet-alt { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: #8b949e; flex-wrap: wrap; }
+        .avatar-ozet-btn { padding: 4px 10px; font-size: 0.76rem; font-weight: 700; border-radius: 7px; border: 1px solid #30363d; background: rgba(255,255,255,0.05); color: #f0f3f6; cursor: pointer; }
+        .avatar-ozet-btn:hover { border-color: var(--aksan); color: var(--aksan); }
+
+        .avatar-aciklama { color: #8b949e; font-size: 0.88rem; margin: 0 0 14px; line-height: 1.5; }
+        .avatar-oto-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; margin-bottom: 14px; background: #161b22; border: 1px solid #30363d; border-radius: 10px; flex-wrap: wrap; }
+        .avatar-oto-bar.secili { border-color: var(--aksan); box-shadow: 0 0 0 1px var(--aksan); }
+        .avatar-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; }
+        .avatar-kart {
+            display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+            padding: 18px 12px 14px; background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+            cursor: pointer; transition: border-color .2s, transform .15s, box-shadow .2s;
+            position: relative; font-family: inherit; color: inherit;
+        }
+        .avatar-kart:hover:not(.kilitli) { border-color: var(--av-renk, var(--aksan)); transform: translateY(-2px); }
+        .avatar-kart.secili { border-color: var(--av-renk, var(--aksan)); box-shadow: 0 0 0 1px var(--av-renk, var(--aksan)), 0 8px 22px var(--av-isik, rgba(88,166,255,0.22)); }
+        .avatar-kart.kilitli { opacity: 0.62; cursor: not-allowed; }
+        .avatar-kart-daire {
+            width: 56px; height: 56px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.08), rgba(10,14,20,0.95));
+            border: 1.5px solid var(--av-renk, #30363d);
+        }
+        .avatar-kart-ad { font-size: 0.94rem; font-weight: 800; color: var(--av-renk, #f0f3f6); }
+        .avatar-kart-not { font-size: 0.76rem; color: #8b949e; line-height: 1.35; min-height: 2.1em; }
+        .avatar-kart-durum { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid #30363d; color: #c9d1d9; }
+        .avatar-kart.secili .avatar-kart-durum { background: rgba(52, 211, 153, 0.16); border-color: #34d399; color: #34d399; }
+        .avatar-kart.kilitli .avatar-kart-durum { background: rgba(139, 148, 158, 0.1); color: #8b949e; }
+        .izle-cikar { flex-shrink: 0; width: 32px; height: 32px; border-radius: 7px; border: 1px solid #30363d; background: transparent; color: #8b949e; cursor: pointer; font-size: 1rem; line-height: 1; }
+        .izle-cikar:hover { border-color: #ff7b72; color: #ff7b72; }
+
+        @media (max-width: 560px) {
+            .avatar-ozet-kart { padding: 13px 14px; gap: 12px; }
+            .avatar-ozet-daire { width: 54px; height: 54px; }
+            .avatar-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+            .avatar-kart { padding: 14px 8px 12px; }
+        }
+
         @media (max-width: 560px) {
             .hesap-kap { padding: 64px 16px 40px; }
             h1 { font-size: 1.5rem; }
@@ -289,6 +349,8 @@
         Çıkış Yap
     </button>
 
+    <div class="avatar-ozet-kart" id="avatar-ozet-kart" style="display:none;"></div>
+
     <div class="sekmeler" id="sekmeler">
         <button class="sekme" type="button" data-sekme="giris" id="sekme-giris">Giriş Yap</button>
         <button class="sekme" type="button" data-sekme="kayit" id="sekme-kayit">Kayıt Ol</button>
@@ -297,6 +359,10 @@
              puanladigi oyunlar, yorumlarim ve begendigi listeler kismi
              yapalim." Bu ucu, kullanicinin LISTE OLUSTURMADAN da dolan
              kendi etkinligidir. -->
+        <button class="sekme" type="button" data-sekme="avatar" id="sekme-avatar"
+                style="display:none;">Avatarlar</button>
+        <button class="sekme" type="button" data-sekme="izlediklerim" id="sekme-izlediklerim"
+                style="display:none;">Oynadıklarım</button>
         <button class="sekme" type="button" data-sekme="listelerim" id="sekme-listelerim"
                 style="display:none;">Listelerim</button>
         <button class="sekme" type="button" data-sekme="puanladiklarim" id="sekme-puanladiklarim"
@@ -343,6 +409,16 @@
         </div>
         <button class="ana-buton" type="button" id="kayit-buton">Kayıt Ol</button>
         <div class="hata-kutu" id="kayit-hata"></div>
+    </div>
+
+    <!-- ── AVATARLAR & OYNADIKLARIM ─────────────────────────────────── -->
+    <div class="panel" id="panel-avatar">
+        <p class="avatar-aciklama">Oyun sayfalarındaki <strong>Oynadım</strong> butonuna bastıkça oyun karakterin evrimleşir (250 oyunda <strong>Efsane Savaşçı</strong> olur!) ve kullanıcı adının solundaki ikon değişir. Açtığın herhangi bir karakteri aşağıdan seçebilirsin.</p>
+        <div id="avatar-galeri-kap"></div>
+    </div>
+
+    <div class="panel" id="panel-izlediklerim">
+        <div id="izlediklerim-kap"></div>
     </div>
 
     <!-- ── LİSTELERİM ────────────────────────────────────────────────── -->
@@ -425,6 +501,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var paneller = {
         giris: document.getElementById('panel-giris'),
         kayit: document.getElementById('panel-kayit'),
+        avatar: document.getElementById('panel-avatar'),
+        izlediklerim: document.getElementById('panel-izlediklerim'),
         listelerim: document.getElementById('panel-listelerim'),
         puanladiklarim: document.getElementById('panel-puanladiklarim'),
         yorumlarim: document.getElementById('panel-yorumlarim'),
@@ -435,11 +513,11 @@ document.addEventListener('DOMContentLoaded', function () {
     // NEDEN: sayfa acilisinda uc ayri istek atmak (puanlar+yorumlar+
     // begeniler) mobilde gereksiz yuk olurdu; kullanici cogu zaman
     // yalnizca birine bakar. Cikista (cmHesapYenile) sifirlanir.
-    var yuklendi = { puanladiklarim: false, yorumlarim: false, begendigim: false };
+    var yuklendi = { avatar: false, izlediklerim: false, puanladiklarim: false, yorumlarim: false, begendigim: false };
 
     function sekmeAc(ad) {
-        if ((ad === 'giris' || ad === 'kayit') && CM.jetonaSahip() && CM.kullaniciAl()) ad = 'listelerim';
-        if (!paneller[ad]) ad = (CM.jetonaSahip() && CM.kullaniciAl()) ? 'listelerim' : 'giris';
+        if ((ad === 'giris' || ad === 'kayit') && CM.jetonaSahip() && CM.kullaniciAl()) ad = 'avatar';
+        if (!paneller[ad]) ad = (CM.jetonaSahip() && CM.kullaniciAl()) ? 'avatar' : 'giris';
         sekmeler.forEach(function (s) {
             s.classList.toggle('aktif', s.dataset.sekme === ad);
         });
@@ -450,7 +528,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (history.replaceState) {
             history.replaceState(null, '', '?sekme=' + ad);
         }
-        if (ad === 'listelerim') listeleriYukle();
+        if (ad === 'avatar') avatarlariYukle();
+        else if (ad === 'izlediklerim') izlediklerimiYukle();
+        else if (ad === 'listelerim') listeleriYukle();
         else if (ad === 'puanladiklarim' && !yuklendi.puanladiklarim) {
             yuklendi.puanladiklarim = true; puanlariYukle();
         } else if (ad === 'yorumlarim' && !yuklendi.yorumlarim) {
@@ -681,6 +761,162 @@ document.addEventListener('DOMContentLoaded', function () {
         img.src = f.afis;
         img.addEventListener('error', function () { img.style.visibility = 'hidden'; });
         satir.appendChild(img);
+    }
+
+    // ── Avatar Evrimi Özeti + Galeri + Oynadıklarım ──────────────────
+    function avatarOzetGuncelle() {
+        var kart = document.getElementById('avatar-ozet-kart');
+        var kul = CM.kullaniciAl();
+        if (!kart || !kul || !window.CMAvatar) { if (kart) kart.style.display = 'none'; return; }
+        var A = window.CMAvatar;
+        var adet = Number(kul.izlenenSayi) || 0;
+        var aktifAv = A.coz(kul);
+        var sonraki = A.sonrakiSeviye(adet);
+        var oncekiEsik = A.enYuksekAcik(adet).esik;
+        var yuzde = sonraki ? Math.max(4, Math.min(100, Math.round(((adet - oncekiEsik) / Math.max(1, sonraki.esik - oncekiEsik)) * 100))) : 100;
+        var kalanMetin = sonraki
+            ? ('Sonraki: ' + sonraki.ad + ' (' + sonraki.esik + ' oyun · ' + (sonraki.esik - adet) + ' kaldı)')
+            : 'Tüm oyun karakterleri açıldı ✦';
+
+        kart.style.display = 'flex';
+        kart.style.setProperty('--av-renk', aktifAv.renk);
+        kart.style.setProperty('--av-isik', aktifAv.isik);
+        kart.innerHTML =
+            '<div class="avatar-ozet-daire">' + A.svgHtml(aktifAv.id, 38) + '</div>' +
+            '<div class="avatar-ozet-bilgi">' +
+                '<div class="avatar-ozet-ust">' +
+                    '<span class="avatar-ozet-unvan">' + aktifAv.ad + '</span>' +
+                    '<span class="avatar-ozet-sayac">' + adet + ' oyun oynandı</span>' +
+                '</div>' +
+                '<div class="avatar-cubuk-kap"><div class="avatar-cubuk-dolgu" style="width:' + yuzde + '%"></div></div>' +
+                '<div class="avatar-ozet-alt">' +
+                    '<span>' + kalanMetin + '</span>' +
+                    '<button type="button" class="avatar-ozet-btn" id="avatar-ozet-git">Avatarları Gör</button>' +
+                '</div>' +
+            '</div>';
+        var gitBtn = document.getElementById('avatar-ozet-git');
+        if (gitBtn) gitBtn.addEventListener('click', function () { sekmeAc('avatar'); });
+    }
+
+    function avatarSecUygula(secim) {
+        CM.api('/api/avatar', { yontem: 'POST', govde: { avatar: secim } })
+            .then(function (r) {
+                var kul = CM.kullaniciAl();
+                if (kul) {
+                    kul.avatar = r.avatar;
+                    kul.izlenenSayi = Number(r.adet) || 0;
+                    CM.seritGuncelle();
+                }
+                avatarOzetGuncelle();
+                avatarlariYukle();
+                var ad = secim === 'otomatik' ? 'Otomatik (En Yüksek)' : ((window.CMAvatar.HARITA[secim] || {}).ad || secim);
+                CM.bildir('Avatarın güncellendi: ' + ad, 'basari');
+            })
+            .catch(function (e) { CM.bildir(mesajCevir(e), 'hata'); });
+    }
+
+    function avatarlariYukle() {
+        var kap = document.getElementById('avatar-galeri-kap');
+        var kul = CM.kullaniciAl();
+        if (!kap || !kul || !window.CMAvatar) return;
+        var A = window.CMAvatar;
+        var adet = Number(kul.izlenenSayi) || 0;
+        var secim = kul.avatar || 'otomatik';
+        var otoMu = secim === 'otomatik';
+        var aktifId = A.coz(kul).id;
+
+        kap.innerHTML = '';
+        var otoBar = document.createElement('div');
+        otoBar.className = 'avatar-oto-bar' + (otoMu ? ' secili' : '');
+        otoBar.innerHTML = '<div><strong style="font-size:0.9rem;color:#f0f3f6;">Otomatik Evrim</strong><div style="font-size:0.78rem;color:#8b949e;">Yeni oyun oynadıkça açılan en yüksek karakteri otomatik kullan.</div></div>';
+        var otoBtn = document.createElement('button');
+        otoBtn.type = 'button';
+        otoBtn.className = 'kucuk';
+        otoBtn.textContent = otoMu ? '✓ Aktif' : 'Otomatik Yap';
+        otoBtn.disabled = otoMu;
+        otoBtn.addEventListener('click', function () { avatarSecUygula('otomatik'); });
+        otoBar.appendChild(otoBtn);
+        kap.appendChild(otoBar);
+
+        var izgara = document.createElement('div');
+        izgara.className = 'avatar-izgara';
+        A.SEVIYELER.forEach(function (sv) {
+            var acik = adet >= sv.esik || !!kul.yonetici;
+            var secili = !otoMu && secim === sv.id;
+            var suAnTakili = aktifId === sv.id;
+            var kart = document.createElement('button');
+            kart.type = 'button';
+            kart.className = 'avatar-kart' + (secili || (otoMu && suAnTakili) ? ' secili' : '') + (acik ? '' : ' kilitli');
+            kart.style.setProperty('--av-renk', sv.renk);
+            kart.style.setProperty('--av-isik', sv.isik);
+            var durumMetin = secili ? '✓ Seçili' : (otoMu && suAnTakili ? '✓ Aktif (Oto)' : (acik ? 'Seç' : (sv.esik + ' oyun · ' + (sv.esik - adet) + ' kaldı')));
+            kart.innerHTML =
+                '<div class="avatar-kart-daire">' + A.svgHtml(sv.id, 34) + '</div>' +
+                '<div class="avatar-kart-ad">' + sv.ad + '</div>' +
+                '<div class="avatar-kart-not">' + sv.aciklama + '</div>' +
+                '<span class="avatar-kart-durum">' + durumMetin + '</span>';
+            if (acik) {
+                kart.addEventListener('click', function () { avatarSecUygula(sv.id); });
+            } else {
+                kart.addEventListener('click', function () {
+                    CM.bildir(sv.ad + ' için ' + (sv.esik - adet) + ' oyun daha oynamalısın', 'uyari');
+                });
+            }
+            izgara.appendChild(kart);
+        });
+        kap.appendChild(izgara);
+    }
+
+    function izlediklerimiYukle() {
+        var kap = document.getElementById('izlediklerim-kap');
+        if (!CM.jetonaSahip()) return bosDurum(kap, 'Oynadığın oyunları görmek için giriş yapmalısın.');
+        yukleniyorYaz(kap);
+        CM.api('/api/izlediklerim').then(function (sonuc) {
+            var kul = CM.kullaniciAl();
+            if (kul) {
+                kul.izlenenSayi = Number(sonuc.adet) || 0;
+                if (sonuc.avatar) kul.avatar = sonuc.avatar;
+                CM.seritGuncelle();
+                avatarOzetGuncelle();
+            }
+            var liste = sonuc.kayitlar || [];
+            if (!liste.length) return bosDurum(kap, 'Henüz hiçbir oyunu Oynadım olarak işaretlemedin. Oyun detay sayfalarından ekleyebilirsin!');
+            gridKur(kap);
+            liste.forEach(function (f) {
+                var satir = document.createElement('div');
+                satir.className = 'film-satir';
+                afisEkle(satir, f);
+                var bilgi = document.createElement('div');
+                bilgi.className = 'film-bilgi';
+                bilgi.appendChild(filmBaglantisi(f));
+                var yan = document.createElement('div');
+                yan.className = 'film-yan';
+                yan.textContent = filmYani(f);
+                bilgi.appendChild(yan);
+                satir.appendChild(bilgi);
+                var silBtn = document.createElement('button');
+                silBtn.type = 'button';
+                silBtn.className = 'izle-cikar';
+                silBtn.title = 'Oynadıklarım listesinden çıkar';
+                silBtn.textContent = '×';
+                silBtn.addEventListener('click', function () {
+                    silBtn.disabled = true;
+                    CM.api('/api/filmler/' + encodeURIComponent(f.film_id) + '/izledim', { yontem: 'POST' })
+                        .then(function (r) {
+                            if (kul) {
+                                kul.izlenenSayi = Number(r.adet) || 0;
+                                CM.seritGuncelle();
+                                avatarOzetGuncelle();
+                            }
+                            izlediklerimiYukle();
+                        }).catch(function () { silBtn.disabled = false; });
+                });
+                satir.appendChild(silBtn);
+                kap.appendChild(satir);
+            });
+        }).catch(function (e) {
+            bosDurum(kap, 'Oynadıklarım yüklenemedi: ' + mesajCevir(e));
+        });
     }
 
     // ── Puanladıklarım ──────────────────────────────────────────────
@@ -928,6 +1164,10 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('alt-yazi').textContent = 'Giriş yap veya yeni hesap oluştur.';
         // Tembel yukleme bayraklarini sifirla: sonraki giris BASKA bir
         // kullanici olabilir; onceki kullanicinin verisi gorunmesin.
+        var avKart = document.getElementById('avatar-ozet-kart');
+        if (avKart) avKart.style.display = 'none';
+        yuklendi.avatar = false;
+        yuklendi.izlediklerim = false;
         yuklendi.puanladiklarim = false;
         yuklendi.yorumlarim = false;
         yuklendi.begendigim = false;
@@ -994,6 +1234,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // gerekli; tek yerde tutmak, yeni sekme eklendiginde ikisinden birini
     // guncellemeyi unutma riskini kaldirir.
     var PROFIL_SEKME_IDLERI = [
+        'sekme-avatar', 'sekme-izlediklerim',
         'sekme-listelerim', 'sekme-puanladiklarim',
         'sekme-yorumlarim', 'sekme-begendigim',
     ];
@@ -1022,7 +1263,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 CM.kullaniciAl().kadi + ' olarak giriş yaptın.';
         }
         var istenen = new URLSearchParams(location.search).get('sekme');
-        sekmeAc(istenen || (girisli ? 'listelerim' : 'giris'));
+        if (girisli) avatarOzetGuncelle();
+        sekmeAc(istenen || (girisli ? 'avatar' : 'giris'));
     }
 
     // kullanici.js jetonu asenkron dogruluyor; kisa bir gecikmeyle bekle
