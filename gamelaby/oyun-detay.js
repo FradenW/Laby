@@ -470,6 +470,170 @@ document.addEventListener("film-detay-hazir", () => {
         fragKutu.style.display = 'block';
     })();
 
+    // ── İkonik Klipler (Reels havuzu veriler-kesit.js ile tam senkron) ──
+    (function ikonikKlipleriKur() {
+        var kutu = document.getElementById('ikonik-klipler-alani');
+        var serit = document.getElementById('film-ikonik-klipler');
+        if (!kutu || !serit) return;
+        if (typeof GUNUN_KESITLERI === 'undefined' || !Array.isArray(GUNUN_KESITLERI)) return;
+
+        var klipler = GUNUN_KESITLERI.filter(function (k) { return k && k.id === film.id && k.yt; });
+        if (!klipler.length) return;
+
+        serit.innerHTML = '';
+
+        function ytKapakYedek(imgEl, yt) {
+            var adim = parseInt(imgEl.dataset.kapakAdim || '0', 10);
+            if (adim === 0) {
+                imgEl.dataset.kapakAdim = '1';
+                imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/maxresdefault.jpg';
+            } else if (adim === 1) {
+                imgEl.dataset.kapakAdim = '2';
+                imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/sddefault.jpg';
+            } else if (adim === 2) {
+                imgEl.dataset.kapakAdim = '3';
+                imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg';
+            }
+        }
+
+        function klipModalAc(klip) {
+            var modal = document.createElement('div');
+            modal.className = 'klip-modal';
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-modal', 'true');
+            modal.setAttribute('aria-label', film.ad + ' — ' + (klip.sahne || 'İkonik Klip'));
+
+            var kKutu = document.createElement('div');
+            kKutu.className = 'klip-modal-kutu';
+
+            var ust = document.createElement('div');
+            ust.className = 'klip-modal-ust';
+            var baslik = document.createElement('div');
+            baslik.className = 'klip-modal-baslik';
+            baslik.textContent = klip.s ? (film.ad + ' · Spoiler Korumalı Klip') : (klip.sahne || film.ad);
+            var kapat = document.createElement('button');
+            kapat.type = 'button';
+            kapat.className = 'klip-modal-kapat';
+            kapat.setAttribute('aria-label', 'Kapat');
+            kapat.textContent = '✕';
+            ust.appendChild(baslik);
+            ust.appendChild(kapat);
+
+            var sahne = document.createElement('div');
+            sahne.className = 'klip-modal-sahne';
+
+            function oynat() {
+                sahne.innerHTML = '';
+                baslik.textContent = klip.sahne || film.ad;
+                var ifr = document.createElement('iframe');
+                ifr.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(klip.yt) +
+                    '?autoplay=1&playsinline=1&rel=0&modestbranding=1&hl=tr';
+                ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+                ifr.allowFullscreen = true;
+                sahne.appendChild(ifr);
+            }
+
+            if (klip.s) {
+                var sp = document.createElement('div');
+                sp.className = 'klip-modal-spoiler';
+                var spYazi = document.createElement('p');
+                spYazi.textContent = 'Bu klip oyunun önemli bir sürprizini içerebilir. Yine de izlemek istiyor musunuz?';
+                var spBtn = document.createElement('button');
+                spBtn.type = 'button';
+                spBtn.textContent = 'Yine de İzle';
+                spBtn.addEventListener('click', oynat);
+                sp.appendChild(spYazi);
+                sp.appendChild(spBtn);
+                sahne.appendChild(sp);
+            } else {
+                oynat();
+            }
+
+            kKutu.appendChild(ust);
+            kKutu.appendChild(sahne);
+            modal.appendChild(kKutu);
+            document.body.appendChild(modal);
+            requestAnimationFrame(function () { modal.classList.add('acik'); });
+
+            function kapatFn() {
+                modal.classList.remove('acik');
+                setTimeout(function () {
+                    if (modal.parentNode) modal.parentNode.removeChild(modal);
+                }, 200);
+                document.removeEventListener('keydown', escFn);
+            }
+            function escFn(e) { if (e.key === 'Escape') kapatFn(); }
+
+            kapat.addEventListener('click', kapatFn);
+            modal.addEventListener('click', function (e) { if (e.target === modal) kapatFn(); });
+            document.addEventListener('keydown', escFn);
+        }
+
+        klipler.forEach(function (k) {
+            var kart = document.createElement('div');
+            kart.className = 'klip-kart' + (k.s ? ' klip-spoiler' : '');
+            kart.setAttribute('role', 'button');
+            kart.tabIndex = 0;
+
+            var kapak = document.createElement('div');
+            kapak.className = 'klip-kapak';
+
+            var img = document.createElement('img');
+            img.alt = film.ad + ' — ' + (k.sahne || 'İkonik Klip');
+            img.loading = 'lazy';
+            img.dataset.kapakAdim = '0';
+            img.onload = function () { if (this.naturalWidth && this.naturalWidth <= 120) ytKapakYedek(this, k.yt); };
+            img.onerror = function () { ytKapakYedek(this, k.yt); };
+            img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(k.yt) + '/oar2.jpg';
+            kapak.appendChild(img);
+
+            if (k.kaynak) {
+                var rozet = document.createElement('span');
+                rozet.className = 'klip-rozet';
+                rozet.textContent = k.kaynak;
+                kapak.appendChild(rozet);
+            }
+            if (k.s) {
+                var spR = document.createElement('span');
+                spR.className = 'klip-rozet klip-rozet-spoiler';
+                spR.textContent = '⚠ Spoiler';
+                kapak.appendChild(spR);
+            }
+
+            var playBtn = document.createElement('span');
+            playBtn.className = 'klip-oynat';
+            playBtn.setAttribute('aria-hidden', 'true');
+            playBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+            kapak.appendChild(playBtn);
+
+            var bilgi = document.createElement('div');
+            bilgi.className = 'klip-bilgi';
+            var baslik = document.createElement('p');
+            baslik.className = 'klip-baslik';
+            baslik.textContent = k.s ? 'Spoiler Korumalı Sahne' : (k.sahne || film.ad);
+            bilgi.appendChild(baslik);
+            if (!k.s && k.aciklama) {
+                var ac = document.createElement('p');
+                ac.className = 'klip-aciklama';
+                ac.textContent = k.aciklama;
+                bilgi.appendChild(ac);
+            }
+
+            kart.appendChild(kapak);
+            kart.appendChild(bilgi);
+            kart.addEventListener('click', function () { klipModalAc(k); });
+            kart.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); klipModalAc(k); }
+            });
+            serit.appendChild(kart);
+        });
+
+        kutu.style.display = 'block';
+        seritKaydirmaKur(serit,
+            document.getElementById('klip-geri'),
+            document.getElementById('klip-ileri'), '.klip-kart', 14);
+    })();
+
     // ── Oyundan Kareler ─────────────────────────────────────────────────
     // Kareler SUNUCU VEKILI ile gelir: /kare/<film-id>/k1.jpg -> R2.
     //
