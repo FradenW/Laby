@@ -1,25 +1,30 @@
-// veriler-kesit.js — GameLaby: %100 RESMİ YAYINCI VE STÜDYO KANALLARINDAN
-// (PlayStation Türkiye, Cyberpunk 2077 / CD PROJEKT RED, Bandai Namco)
-// filigransız tam ekran 9:16 dikey oyun kesitleri.
-// PlayStation Türkiye resmi Türkçe kesitleri (tr: 1) daima önceliklidir.
+// veriler-kesit.js — GameLaby: Yorumsuz (No-Commentary), yüz kamerasız,
+// filigransız saf oyun oynanışı (boss dövüşü / aksiyon) ve oyun içi ara sahneler.
+// Türkçe oyun içi altyazılı/dublajlı kesitler (tr: 1) önceliklidir.
 // Tüm videolar YouTube'un resmi gömülü oynatıcısı üzerinden telif uyumlu akar.
 
 var GUNUN_KESITLERI = [
-    // ── Resmi PlayStation Türkiye Kanalı (Öncelikli) ─────────────────
-    { id: "god-of-war", yt: "meRjd9KWiuo", basla: 0, bitis: 20, sahne: "Benim Adım Kratos", aciklama: "PlayStation Türkiye resmi kanalından Kratos'un unutulmaz sahnesi.", s: 0, tr: 1, kaynak: "PlayStation Türkiye" },
-    { id: "the-last-of-us-part-i", yt: "SmJsYSJON0A", basla: 0, bitis: 17, sahne: "Joel ve Ellie — Her Zaman", aciklama: "The Last of Us'ın en duygusal anlarından resmi PlayStation Türkiye kesidi.", s: 0, tr: 1, kaynak: "PlayStation Türkiye" },
-    { id: "red-dead-redemption-2", yt: "3gIuXrGbI4U", basla: 0, bitis: 10, sahne: "Arthur Morgan — Kamp Ateşi", aciklama: "Red Dead Redemption 2'den PlayStation Türkiye resmi kesidi.", s: 0, tr: 1, kaynak: "PlayStation Türkiye" },
-    { id: "resident-evil-4-2023", yt: "auEZixtPawU", basla: 0, bitis: 22, sahne: "Her Şeye Parry İşlemez!", aciklama: "Resident Evil 4 Remake'ten resmi PlayStation Türkiye kesidi.", s: 0, tr: 1, kaynak: "PlayStation Türkiye" },
-    { id: "god-of-war", yt: "kRJp-gX6b-g", basla: 0, bitis: 13, sahne: "Kratos'un Kaderi", aciklama: "God of War evreninden PlayStation Türkiye resmi kesidi.", s: 0, tr: 1, kaynak: "PlayStation Türkiye" },
-    { id: "ghost-of-tsushima", yt: "vIKkBSZlMjU", basla: 0, bitis: 19, sahne: "Tsushima'nın Efsane Zırhları", aciklama: "Ghost of Tsushima'dan resmi PlayStation Türkiye kesidi.", s: 0, tr: 1, kaynak: "PlayStation Türkiye" },
-    { id: "the-last-of-us-part-i", yt: "q8ihuQzQs64", basla: 0, bitis: 12, sahne: "En Büyük Korkusu", aciklama: "Ellie'nin hikâyesinden resmi PlayStation Türkiye kesidi.", s: 0, tr: 1, kaynak: "PlayStation Türkiye" },
-    { id: "elden-ring", yt: "A2Iy6064rQo", basla: 0, bitis: 18, sahne: "Ara Topraklar", aciklama: "Elden Ring'den resmi PlayStation Türkiye kesidi.", s: 0, tr: 1, kaynak: "PlayStation Türkiye" },
-    { id: "god-of-war", yt: "jxfaS9JSv4E", basla: 0, bitis: 12, sahne: "Sparta'nın Hayaleti", aciklama: "Kratos'un gücünü hissettiren PlayStation Türkiye resmi kesidi.", s: 0, tr: 1, kaynak: "PlayStation Türkiye" },
-    { id: "resident-evil-4-2023", yt: "9VJtM4aP6kM", basla: 0, bitis: 10, sahne: "Dünyanın En Ürkütücü Noktası", aciklama: "Resident Evil geriliminden resmi PlayStation Türkiye kesidi.", s: 0, tr: 1, kaynak: "PlayStation Türkiye" },
-    { id: "elden-ring", yt: "65BZT6pMWkM", basla: 0, bitis: 8, sahne: "Boss Karşılaşması", aciklama: "Elden Ring'in nefes kesen anlarından resmi kesit.", s: 0, tr: 1, kaynak: "PlayStation Türkiye" },
-    { id: "grand-theft-auto-v", yt: "DHp_U1zqGxo", basla: 0, bitis: 12, sahne: "Los Santos Anıları", aciklama: "GTA evreninden resmi PlayStation Türkiye kesidi.", s: 0, tr: 1, kaynak: "PlayStation Türkiye" },
-    // ── Resmi Global Yayıncı Kanalları ───────────────────────────────
-    { id: "cyberpunk-2077", yt: "n_WWZrlIWQw", basla: 0, bitis: 43, sahne: "Johnny Silverhand — Night City", aciklama: "CD PROJEKT RED resmi kanalından Johnny Silverhand kesidi.", s: 0, tr: 0, kaynak: "Cyberpunk 2077" },
-    { id: "elden-ring", yt: "qRhKNfybSo8", basla: 0, bitis: 15, sahne: "Zafer Anı", aciklama: "Bandai Namco resmi kanalından Elden Ring kesidi.", s: 0, tr: 0, kaynak: "Bandai Namco" },
-    { id: "elden-ring", yt: "PU0mp6Aom4M", basla: 0, bitis: 12, sahne: "Rünlerini Geri Al", aciklama: "Bandai Namco resmi kanalından Elden Ring sahnesi.", s: 0, tr: 0, kaynak: "Bandai Namco" }
+    // ── Saf Yorumsuz Oynanış (Gameplay), Boss Dövüşleri & Ara Sahneler ──
+    { id: "the-last-of-us-part-i", yt: "d-95u_Md55c", basla: 0, bitis: 30, sahne: "PS5 Pro 4K60 — Saf Oynanış", aciklama: "Yorumsuz 4K60 The Last of Us Part I çatışma ve gizlilik oynanışı.", s: 0, tr: 0, kaynak: "Oynanış · 4K" },
+    { id: "sekiro-shadows-die-twice", yt: "DlFUBoNua4A", basla: 0, bitis: 55, sahne: "Sword Saint Isshin — Kusursuz Parry", aciklama: "Hasarsız kılıç ritmiyle efsanevi final boss oynanışı.", s: 0, tr: 0, kaynak: "Boss Oynanış" },
+    { id: "red-dead-redemption-2", yt: "pcgWGT2GUR8", basla: 0, bitis: 28, sahne: "Vahşi Batı — Saf Oynanış", aciklama: "Yorumsuz Red Dead Redemption 2 çatışma ve at üstü oynanış.", s: 0, tr: 0, kaynak: "Oynanış" },
+    { id: "ghost-of-tsushima", yt: "95iiGmBp3MQ", basla: 0, bitis: 15, sahne: "Samuray Karşılaşması (Standoff)", aciklama: "Tek hamlede biten kusursuz Ghost of Tsushima düello oynanışı.", s: 0, tr: 0, kaynak: "Oynanış" },
+    { id: "god-of-war", yt: "k6efu-W7hEs", basla: 0, bitis: 46, sahne: "Kratos — Hasarsız Boss Mücadelesi", aciklama: "Kratos'un ağır balta ve kılıç kombolarıyla saf boss oynanışı.", s: 0, tr: 0, kaynak: "Boss Oynanış" },
+    { id: "elden-ring", yt: "N9FaKnWNRPA", basla: 0, bitis: 21, sahne: "Ara Topraklar — Boss Çatışması", aciklama: "Yorumsuz Elden Ring yüksek tempolu boss dövüşü oynanışı.", s: 0, tr: 0, kaynak: "Boss Oynanış" },
+    { id: "the-last-of-us-part-i", yt: "mpTvtiTnMhc", basla: 0, bitis: 58, sahne: "Saf Aksiyon — 4K60 Oynanış", aciklama: "PS5 Pro'da kesintisiz, yorumsuz The Last of Us aksiyon sahnesi.", s: 0, tr: 0, kaynak: "Oynanış · 4K" },
+    { id: "red-dead-redemption-2", yt: "aGPcBYE9iKM", basla: 0, bitis: 58, sahne: "Sinematik Vahşi Batı Oynanışı", aciklama: "PS5 yorumsuz sinematik Red Dead Redemption 2 oynanış kesidi.", s: 0, tr: 0, kaynak: "Oynanış · PS5" },
+    { id: "sekiro-shadows-die-twice", yt: "quR9JdHzwdw", basla: 0, bitis: 35, sahne: "Kusursuz Kılıç Parry Serisi", aciklama: "Sekiro'nun en tatmin edici art arda kılıç savunma oynanışı.", s: 0, tr: 0, kaynak: "Oynanış" },
+    { id: "god-of-war", yt: "DJDZ1V5rP18", basla: 0, bitis: 58, sahne: "Níðhöggr Boss Dövüşü — 4K", aciklama: "God of War evreninden sinematik boss dövüşü ve ara sahne.", s: 0, tr: 0, kaynak: "Boss · 4K" },
+    { id: "ghost-of-tsushima", yt: "IBdiLs2CviM", basla: 0, bitis: 46, sahne: "Tsushima — Samuray Düellosu", aciklama: "Kesintisiz katana çarpışması ve yorumsuz savaş oynanışı.", s: 0, tr: 0, kaynak: "Oynanış" },
+    { id: "dark-souls-iii", yt: "L9LxGZQPsHw", basla: 0, bitis: 16, sahne: "Dark Souls III — Boss Karşılaşması", aciklama: "Yorumsuz Dark Souls III zorlu boss dövüşü anı.", s: 0, tr: 0, kaynak: "Boss Oynanış" },
+    { id: "doom-eternal", yt: "30ZwX4HeW_s", basla: 0, bitis: 41, sahne: "DOOM — Saf Hız ve Aksiyon", aciklama: "Yorumsuz yüksek tempolu FPS çatışma oynanışı.", s: 0, tr: 0, kaynak: "Oynanış" },
+    { id: "the-witcher-3-wild-hunt", yt: "mqcsjQveR5U", basla: 0, bitis: 37, sahne: "Geralt — Oyun İçi Ara Sahne", aciklama: "The Witcher 3'ün unutulmaz karakter diyaloglarından ara sahne.", s: 0, tr: 0, kaynak: "Ara Sahne" },
+    { id: "red-dead-redemption-2", yt: "-N7535lXv9A", basla: 0, bitis: 24, sahne: "Dutch Van Der Linde — 4K Ara Sahne", aciklama: "Çetenin gerilim dolu anlarından 4K oyun içi ara sahne.", s: 0, tr: 0, kaynak: "Ara Sahne · 4K" },
+    { id: "the-last-of-us-part-i", yt: "iMQxEKPXgNs", basla: 0, bitis: 21, sahne: "Sessiz Gizlilikten Yakın Dövüşe", aciklama: "Kesintisiz gizlilik ve aksiyon geçişi oynanış kesidi.", s: 0, tr: 0, kaynak: "Oynanış" },
+    { id: "elden-ring", yt: "1j_TPfxh5Og", basla: 0, bitis: 23, sahne: "Elden Ring — Boss Mücadelesi", aciklama: "Yorumsuz saf Elden Ring boss çatışması.", s: 0, tr: 0, kaynak: "Boss Oynanış" },
+    { id: "dark-souls-iii", yt: "UpUnZLiCuwE", basla: 0, bitis: 21, sahne: "Lothric — Saf Savaş Oynanışı", aciklama: "Yorumsuz Dark Souls III yakın dövüş kesidi.", s: 0, tr: 0, kaynak: "Oynanış" },
+    { id: "cyberpunk-2077", yt: "Nd6fHusiyrk", basla: 0, bitis: 14, sahne: "Johnny Silverhand ve Songbird", aciklama: "Night City'den oyun içi sinematik ara sahne.", s: 0, tr: 0, kaynak: "Ara Sahne" },
+    { id: "skyrim", yt: "r33fEX3jCGA", basla: 0, bitis: 14, sahne: "Ejderha Ateşi — Skyrim Oynanış", aciklama: "Gökyüzünden inen ejderha karşılaşması saf oynanış anı.", s: 0, tr: 0, kaynak: "Oynanış" },
+    { id: "grand-theft-auto-v", yt: "vNb3vfph6xM", basla: 0, bitis: 19, sahne: "Los Santos — Oyun İçi Ara Sahne", aciklama: "GTA V'in kült oyun içi ara sahnelerinden biri.", s: 0, tr: 0, kaynak: "Ara Sahne" },
+    { id: "sekiro-shadows-die-twice", yt: "EGBeQXIllH0", basla: 0, bitis: 58, sahne: "Sıfır Hata Boss Dövüşü", aciklama: "Yorumsuz, kusursuz zamanlamalı Sekiro boss oynanışı.", s: 0, tr: 0, kaynak: "Boss Oynanış" }
 ];
