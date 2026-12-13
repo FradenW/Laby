@@ -913,7 +913,7 @@
           yol: 'M4 5h16v14H4zM4 9h16M9 9v10' },
         { ad: 'Geliştiriciler', sayfa: 'gelistiriciler.html',
           yol: 'M4 4h16v12H4zM8 20h8M12 16v4M9 8l4 2.5L9 13z' },
-        { ad: 'Oyuncular', sayfa: 'yayincilar.html',
+        { ad: 'Yayıncılar', sayfa: 'yayincilar.html',
           yol: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c0-2.9 3.1-5 7-5s7 2.1 7 5M17 11.5a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.2-2.4-5.4' },
         { ad: 'Kategoriler', sayfa: 'kategoriler.html',
           yol: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },

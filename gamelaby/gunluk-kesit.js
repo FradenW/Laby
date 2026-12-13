@@ -408,15 +408,15 @@
                 onizlemeGizle();
                 return;
             }
-            if (durum !== 3) {
+            if (durum === -1 || durum === 5) {
                 try {
                     otomatikSessiz = true;
-                    pl.mute();
+                    if (!pl.isMuted || !pl.isMuted()) pl.mute();
                     pl.playVideo();
                     sesDugmesiGuncelle();
                 } catch (_) {}
             }
-        }, 700);
+        }, 1500);
     }
 
     function sesiAc() {
@@ -475,12 +475,14 @@
         if (s.pl && s.hazir) {
             try {
                 if (hemenOynat) {
-                    if (sessizOl) s.pl.mute();
-                    else { s.pl.unMute(); s.pl.setVolume(100); }
+                    var suAnSessiz = false;
+                    try { suAnSessiz = !!(s.pl.isMuted && s.pl.isMuted()); } catch (_) {}
+                    if (sessizOl) { if (!suAnSessiz) s.pl.mute(); }
+                    else { if (suAnSessiz) { s.pl.unMute(); s.pl.setVolume(100); } }
                     if (s.yt === ytId) {
                         var st = -1;
                         try { st = s.pl.getPlayerState(); } catch (_) {}
-                        if (st !== 1) s.pl.playVideo();
+                        if (st !== 1 && st !== 3) s.pl.playVideo();
                     } else {
                         s.yt = ytId;
                         s.pl.loadVideoById(ytId);
@@ -557,15 +559,19 @@
                             var aktifK = seciliListe[aktifIndeks];
                             if (aktifK && !(aktifK.s && !acikSpoilerlar[String(aktifIndeks)])) {
                                 try {
+                                    var yeniYuklendi = false;
                                     if (s.yt !== aktifK.yt) {
                                         s.yt = aktifK.yt;
                                         s.pl.loadVideoById(aktifK.yt);
+                                        yeniYuklendi = true;
                                     }
-                                    if (kullaniciSessiz || otomatikSessiz) s.pl.mute();
-                                    else { s.pl.unMute(); s.pl.setVolume(100); }
+                                    var rSessiz = false;
+                                    try { rSessiz = !!(s.pl.isMuted && s.pl.isMuted()); } catch (_) {}
+                                    if (kullaniciSessiz || otomatikSessiz) { if (!rSessiz) s.pl.mute(); }
+                                    else { if (rSessiz) { s.pl.unMute(); s.pl.setVolume(100); } }
                                     var stR = -1;
                                     try { stR = s.pl.getPlayerState(); } catch (_) {}
-                                    if (stR !== 1 && stR !== 3) s.pl.playVideo();
+                                    if (!yeniYuklendi && (stR === 5 || stR === 2)) s.pl.playVideo();
                                 } catch (_) {}
                                 otomatikOynatBekcisiKur();
                             }

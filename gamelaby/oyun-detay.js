@@ -354,6 +354,12 @@ document.addEventListener("film-detay-hazir", () => {
             // 1) Steam CDN yatay kapak: ayni appid, farkli gorsel.
             if (film.steamId && !this.dataset.capsuleDenendi) {
                 this.dataset.capsuleDenendi = '1';
+                this.src = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' +
+                    film.steamId + '/header.jpg';
+                return;
+            }
+            if (film.steamId && this.dataset.capsuleDenendi === '1') {
+                this.dataset.capsuleDenendi = '2';
                 this.src = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' +
                     film.steamId + '/capsule_616x353.jpg';
                 return;
@@ -366,10 +372,15 @@ document.addEventListener("film-detay-hazir", () => {
         // ÖNCELİKLİ olmalı. `_afis_varyant.js` küçük kopyaları üretir;
         // mobilde 200px, masaüstünde 500px iner (240px gösterim için).
         var afisYolu = film.afis || '';
+        elAfis.style.display = '';
+        delete elAfis.dataset.capsuleDenendi;
         var mAfis = afisYolu.match(/^resimler\/(.+)$/);
         if (mAfis) {
             elAfis.srcset = 'resimler/w200/' + mAfis[1] + ' 200w, ' + afisYolu + ' 500w';
             elAfis.sizes = '(max-width:900px) 160px, 240px';
+        } else {
+            elAfis.removeAttribute('srcset');
+            elAfis.removeAttribute('sizes');
         }
         try { elAfis.fetchPriority = 'high'; } catch (e) {}
         elAfis.loading = 'eager';

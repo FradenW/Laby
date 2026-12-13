@@ -80,6 +80,153 @@ function alJson(url) {
   });
 }
 
+function htmlTemizle(s) {
+  return String(s || '')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&ndash;/g, '–')
+    .replace(/&mdash;/g, '—')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function turkceMi(metin) {
+  const s = String(metin || '').trim();
+  if (s.length < 4) return true;
+  const trHarf = (s.match(/[çğıöşüÇĞİÖŞÜ]/g) || []).length;
+  const trKelime = (s.match(/\b(bir|ve|bu|için|ile|olan|olarak|ancak|fakat|daha|çok|kendi|oyun|oyunda|oyunu|dünya|dünyasında|hikaye|hikâye|hayatta|karşı|yeni|tüm|kadar|sonra|önce|tarafından|gibi|üzerinde|içinde|arasında|keşfet|savaş|mücadele)\b/gi) || []).length;
+  const enKelime = (s.match(/\b(the|and|with|from|into|that|this|their|when|where|which|about|after|before|through|between|against|while|your|you|are|is|was|were|have|has|had|will|must|can|his|her|they|them|who|what|players|world|story|game|experience|discover|journey|set|find|take|make|become|fight|survive|explore|build|play|console|battle|action)\b/gi) || []).length;
+  if (trHarf >= 2 && trKelime >= 1 && enKelime <= trKelime) return true;
+  if (enKelime < 2 && trHarf >= 1) return true;
+  if (enKelime === 0 && trKelime >= 1) return true;
+  return false;
+}
+
+function parcalaraBol(metin, maxUzunluk) {
+  if (metin.length <= maxUzunluk) return [metin];
+  const cumleler = metin.match(/[^.!?]+[.!?]*\s*/g) || [metin];
+  const parcalar = [];
+  let guncel = '';
+  for (const c of cumleler) {
+    if (guncel && (guncel.length + c.length) > maxUzunluk) {
+      parcalar.push(guncel.trim());
+      guncel = c;
+    } else {
+      guncel += c;
+    }
+  }
+  if (guncel.trim()) parcalar.push(guncel.trim());
+  return parcalar.length ? parcalar : [metin.slice(0, maxUzunluk)];
+}
+
+const ceviriOnbellek = new Map();
+
+async function ozetiTurkcelestir(metin) {
+  const temiz = htmlTemizle(metin).replace(/\s*\[[A-Z0-9\s:-]{2,18}\]\s*$/i, '').trim();
+  if (!temiz || turkceMi(temiz)) return temiz;
+  if (ceviriOnbellek.has(temiz)) return ceviriOnbellek.get(temiz);
+
+  // 1) Google Translate lightweight endpoint (clients5)
+  try {
+    const parcalar = parcalaraBol(temiz, 900);
+    const cevrilenler = [];
+    let basarili = true;
+    for (const p of parcalar) {
+      const j = await alJson(
+        'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl=tr&q=' + encodeURIComponent(p)
+      );
+      let parcaCeviri = '';
+      if (Array.isArray(j)) {
+        if (typeof j[0] === 'string') parcaCeviri = j.join(' ');
+        else if (Array.isArray(j[0]) && typeof j[0][0] === 'string') parcaCeviri = j.map((x) => (Array.isArray(x) ? x[0] : '')).join(' ');
+      }
+      if (!parcaCeviri || !parcaCeviri.trim()) { basarili = false; break; }
+      cevrilenler.push(parcaCeviri.trim());
+    }
+    if (basarili && cevrilenler.length) {
+      const sonuc = cevrilenler.join(' ').replace(/\s+/g, ' ').trim();
+      if (ceviriOnbellek.size > 600) ceviriOnbellek.clear();
+      ceviriOnbellek.set(temiz, sonuc);
+      return sonuc;
+    }
+  } catch (_) {}
+
+  // 2) Yedek: MyMemory API
+  try {
+    const parcalar = parcalaraBol(temiz, 450);
+    const cevrilenler = [];
+    let basarili = true;
+    for (const p of parcalar) {
+      const j = await alJson(
+        'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(p) + '&langpair=en|tr'
+      );
+      const t = j && j.responseData && j.responseData.translatedText;
+      if (!t || j.quotaFinished || /^MYMEMORY WARNING/i.test(t)) { basarili = false; break; }
+      cevrilenler.push(htmlTemizle(t));
+    }
+    if (basarili && cevrilenler.length) {
+      const sonuc = cevrilenler.join(' ').replace(/\s+/g, ' ').trim();
+      if (ceviriOnbellek.size > 600) ceviriOnbellek.clear();
+      ceviriOnbellek.set(temiz, sonuc);
+      return sonuc;
+    }
+  } catch (_) {}
+
+  return temiz;
+}
+
+const TUR_CEVIRI = {
+  'open-world action': 'Açık Dünya Aksiyon',
+  'action adventure': 'Aksiyon Macera',
+  'action-adventure': 'Aksiyon Macera',
+  'action rpg': 'Aksiyon RYO',
+  'role-playing': 'RYO',
+  'turn-based tactics': 'Sıra Tabanlı Taktik',
+  'turn-based strategy': 'Sıra Tabanlı Strateji',
+  'real-time strategy': 'Gerçek Zamanlı Strateji',
+  'third person shooter': 'Üçüncü Şahıs Nişancı',
+  'third-person shooter': 'Üçüncü Şahıs Nişancı',
+  'first-person shooter': 'Birinci Şahıs Nişancı',
+  'first person shooter': 'Birinci Şahıs Nişancı',
+  'future racing': 'Yarış',
+  'racing': 'Yarış',
+  'flight combat': 'Uçuş Aksiyon',
+  'survival horror': 'Hayatta Kalma Korku',
+  'horror': 'Korku',
+  'roguelike': 'Roguelike',
+  'strategy': 'Strateji',
+  'adventure': 'Macera',
+  'simulation': 'Simülasyon',
+  'puzzle': 'Bulmaca',
+  'platformer': 'Platform',
+  'fighting': 'Dövüş',
+  'sports': 'Spor',
+  'action': 'Aksiyon',
+  'indie': 'Bağımsız',
+};
+
+function turuTurkcelestir(tur) {
+  const k = String(tur || '').trim().toLowerCase();
+  return TUR_CEVIRI[k] || tur;
+}
+
+function yedekAfisBul(id) {
+  const statik = statikYedekOku();
+  const havuz = [
+    ...((statik && statik.vizyonda) || []),
+    ...((statik && statik.yeni) || []),
+    ...((statik && statik.vizyondaTarih) || []),
+    ...((statik && statik.yeniTarih) || []),
+    ...arsivOku(),
+  ];
+  const kayit = havuz.find((x) => x && x.id === id && x.afis);
+  return kayit ? kayit.afis : '';
+}
+
 function htmlAppIdleri(html) {
   const liste = [];
   const gor = new Set();
@@ -618,7 +765,7 @@ async function steamOyunDetay(appid) {
 
   const browseItem = browseYanit && browseYanit.response && browseYanit.response.store_items &&
     browseYanit.response.store_items[0];
-  const kapak = (browseItem && steamGorselUrl(browseItem.assets)) || d.header_image || '';
+  const kapak = (browseItem && steamGorselUrl(browseItem.assets)) || d.header_image || yedekAfisBul(anahtar) || '';
 
   const relMetin = (d.release_date && d.release_date.date) || '';
   const relTarih = tarihCozMetin(relMetin);
@@ -628,6 +775,7 @@ async function steamOyunDetay(appid) {
   const fragmanObj = Array.isArray(d.movies) && d.movies[0];
   const fragman = fragmanObj && ((fragmanObj.mp4 && (fragmanObj.mp4.max || fragmanObj.mp4['480'])) || null);
   const fragmanHls = fragmanObj && (fragmanObj.hls_h264 || null);
+  const ozet = await ozetiTurkcelestir(d.short_description || '');
 
   const oyun = {
     id: anahtar,
@@ -637,8 +785,8 @@ async function steamOyunDetay(appid) {
     imdb_oy: null,
     steamId: sid,
     sure: null,
-    turler: (d.genres || []).map((g) => g.description).filter(Boolean),
-    ozet: d.short_description || '',
+    turler: (d.genres || []).map((g) => turuTurkcelestir(g.description)).filter(Boolean),
+    ozet: ozet,
     yonetmen_adi: (d.developers || []).join(', ') || 'Bilinmiyor',
     oyuncular: (d.publishers || []).join(', ') || '',
     temalar: [],
@@ -674,14 +822,14 @@ async function mcOyunDetay(slug) {
   const imgs = Array.isArray(d.images) ? d.images : [];
   const cardImg = imgs.find((im) => im && im.typeName === 'cardImage' && im.bucketPath) || imgs[0];
   const mainImg = imgs.find((im) => im && im.typeName === 'mainImage' && im.bucketPath);
-  const kapak = cardImg && cardImg.bucketPath ? (MC_IMG_BASE + cardImg.bucketPath) : '';
+  const kapak = (cardImg && cardImg.bucketPath ? (MC_IMG_BASE + cardImg.bucketPath) : '') || yedekAfisBul(anahtar) || '';
   const kareler = mainImg && mainImg.bucketPath ? [MC_IMG_BASE + mainImg.bucketPath] : [];
 
   const sirketler = (d.production && Array.isArray(d.production.companies)) ? d.production.companies : [];
   const gelistiriciler = [...new Set(sirketler.filter((c) => c.typeName === 'Developer').map((c) => c.name))];
   const yayincilar = [...new Set(sirketler.filter((c) => c.typeName === 'Publisher').map((c) => c.name))];
   const platformlar = (d.platforms || []).map((p) => p && p.name).filter(Boolean);
-  const turler = (d.genres || []).map((g) => g && g.name).filter(Boolean);
+  const turler = (d.genres || []).map((g) => g && turuTurkcelestir(g.name)).filter(Boolean);
 
   const mcUrl = 'https://www.metacritic.com/game/' + temizSlug + '/';
   const izle = [];
@@ -702,6 +850,7 @@ async function mcOyunDetay(slug) {
   const relDate = d.releaseDate ? new Date(d.releaseDate) : null;
   const yil = relDate && !isNaN(relDate.getTime()) ? relDate.getFullYear() : (d.premiereYear || null);
   const score = d.criticScoreSummary && d.criticScoreSummary.score;
+  const ozet = await ozetiTurkcelestir(d.description || '');
 
   const oyun = {
     id: anahtar,
@@ -712,7 +861,7 @@ async function mcOyunDetay(slug) {
     imdb_oy: (d.criticScoreSummary && d.criticScoreSummary.reviewCount) || null,
     sure: null,
     turler: turler,
-    ozet: d.description || '',
+    ozet: ozet,
     yonetmen_adi: gelistiriciler.join(', ') || 'Bilinmiyor',
     oyuncular: yayincilar.join(', ') || '',
     temalar: platformlar.slice(0, 4).map((p) => '#' + p),

@@ -1489,7 +1489,7 @@
     (function () {
         try {
             var id = new URLSearchParams(location.search).get('id');
-            if (!id || !/^[a-z0-9-]+$/.test(id)) return;
+            if (!id || !/^[a-z0-9-]+$/.test(id) || /^(steam|mc)-/.test(id)) return;
             var l = document.createElement('link');
             l.rel = 'preload';
             l.as = 'image';

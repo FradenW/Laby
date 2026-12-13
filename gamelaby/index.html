@@ -1336,7 +1336,7 @@
         <!-- Orta: arama -->
         <div class="cm-header-arama">
             <input type="text" id="globalSearch"
-                   placeholder="Film, geliştirici, oyuncu veya tür ara..."
+                   placeholder="Oyun, geliştirici veya tür ara..."
                    autocomplete="off"
                    aria-label="Sitede ara">
             <div id="searchResults"></div>
@@ -1949,7 +1949,7 @@
             });
             
             if (matchingOyuncular.length > 0) {
-                htmlContent += `<div style="padding: 8px 12px; background: #21262d; color: var(--aksan); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">Oyuncular</div>`;
+                htmlContent += `<div style="padding: 8px 12px; background: #21262d; color: var(--aksan); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">Yayıncılar</div>`;
                 matchingOyuncular.forEach(o => {
                     htmlContent += `<a href="profil.html?isim=${encodeURIComponent(o)}" class="search-item">${ikonHtml('maske')} ${o}</a>`;
                 });
