@@ -26,7 +26,7 @@ const filmler = require('../filmler');
 const AD_EN_COK = 120;
 const ACIKLAMA_EN_COK = 2000;
 const KULLANICI_LISTE_EN_COK = 50;
-const LISTE_FILM_EN_COK = 206;      // toplam film sayisi
+const LISTE_FILM_EN_COK = 500;      // dinamik oyunlar dahil ust sinir
 
 // ── Yardimcilar ──────────────────────────────────────────────────────────
 function idSayi(deger) {
@@ -166,14 +166,14 @@ async function listeGetir(req, res) {
     [listeId]
   );
 
-  // Film detaylarini veriler.js'ten birlestir.
-  // Silinmis/eski bir film_id varsa atlanir (veri kaymasi olursa cokme yok).
-  const filmListesi = [];
-  for (const u of uyeler.rows) {
-    const f = filmler.bul(u.film_id);
-    if (!f) continue;
-    filmListesi.push({ ...f, sira: u.sira });
-  }
+  // Oyun detaylarini veriler.js + dinamik vizyon/arsivden birlestir.
+  const bulunanlar = await Promise.all(
+    uyeler.rows.map(async function (u) {
+      const f = await filmler.bulAsync(u.film_id);
+      return f ? { ...f, sira: u.sira } : null;
+    })
+  );
+  const filmListesi = bulunanlar.filter(Boolean);
 
   res.json({
     liste: {
@@ -420,14 +420,14 @@ async function kartlariKur(rows) {
   const listeler = await sayilariEkle(rows);
   const kapaklar = await kapakFilmleri(listeler.map(function (l) { return l.id; }));
 
-  return listeler.map(function (l) {
+  return Promise.all(listeler.map(async function (l) {
     // Kapak artik BIR LISTE (3 afis). Geriye uyumluluk icin `kapak_afis` ve
     // `kapak_ad` alanlari da donuyor (ilk film) — kesfet.html onlari
     // kullaniyor ve degistirmek zorunda kalmasin.
     const kapakIdler = kapaklar.get(l.id) || [];
-    const kapakFilmler = kapakIdler
-      .map(function (id) { return filmler.bul(id); })
-      .filter(Boolean);
+    const kapakFilmler = (await Promise.all(
+      kapakIdler.map(function (id) { return filmler.bulAsync(id); })
+    )).filter(Boolean);
 
     const ilk = kapakFilmler[0] || null;
 
@@ -455,7 +455,7 @@ async function kartlariKur(rows) {
       kapak_afis: ilk ? ilk.afis : null,
       kapak_ad: ilk ? ilk.ad : null,
     };
-  });
+  }));
 }
 
 // Her liste icin ilk N filmi bulur -> Map<liste_id, [film_id, ...]>

@@ -251,12 +251,84 @@ function sozlukAl() {
   return sozluk;
 }
 
+const DINAMIK_ID_RX = /^(steam-\d+|mc-[a-z0-9-]{2,100})$/i;
+
+function dinamikAd(id) {
+  return String(id || '')
+    .replace(/^(mc-|steam-)/i, '')
+    .split('-')
+    .filter(Boolean)
+    .map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); })
+    .join(' ') || id;
+}
+
+function vizyonModulu() {
+  try { return require('./vizyon'); } catch (_) { return null; }
+}
+
 function bul(id) {
-  return sozlukAl().get(id) || null;
+  const sabit = sozlukAl().get(id);
+  if (sabit) return sabit;
+  if (DINAMIK_ID_RX.test(String(id || ''))) {
+    const v = vizyonModulu();
+    const d = v && v.hizliBul ? v.hizliBul(id) : null;
+    if (d) {
+      return {
+        id: d.id || id,
+        ad: d.ad || dinamikAd(id),
+        yil: d.yil || null,
+        imdb: d.imdb || null,
+        imdb_oy: d.imdb_oy || null,
+        afis: d.afis || '',
+        yonetmen_adi: d.yonetmen_adi || '',
+        turler: d.turler || [],
+        temalar: d.temalar || [],
+      };
+    }
+    return {
+      id: id,
+      ad: dinamikAd(id),
+      yil: null,
+      imdb: null,
+      imdb_oy: null,
+      afis: '',
+      yonetmen_adi: '',
+      turler: [],
+      temalar: [],
+    };
+  }
+  return null;
+}
+
+async function bulAsync(id) {
+  const sabit = sozlukAl().get(id);
+  if (sabit) return sabit;
+  if (DINAMIK_ID_RX.test(String(id || ''))) {
+    const v = vizyonModulu();
+    if (v && v.dinamikBul) {
+      const d = await v.dinamikBul(id);
+      if (d) {
+        return {
+          id: d.id || id,
+          ad: d.ad || dinamikAd(id),
+          yil: d.yil || null,
+          imdb: d.imdb || null,
+          imdb_oy: d.imdb_oy || null,
+          afis: d.afis || '',
+          yonetmen_adi: d.yonetmen_adi || '',
+          turler: d.turler || [],
+          temalar: d.temalar || [],
+        };
+      }
+    }
+    return bul(id);
+  }
+  return null;
 }
 
 function varMi(id) {
-  return sozlukAl().has(id);
+  if (!id || typeof id !== 'string') return false;
+  return sozlukAl().has(id) || DINAMIK_ID_RX.test(id);
 }
 
 // ── Arama (robot icin) ───────────────────────────────────────────────────
@@ -433,6 +505,7 @@ function ara(sorguMetni, enCok) {
 module.exports = {
   hepsi: hepsi,
   bul: bul,
+  bulAsync: bulAsync,
   varMi: varMi,
   sozlukAl: sozlukAl,
   sade: sade,

@@ -35,8 +35,8 @@ async function izlediklerim(req, res) {
     sorgu('SELECT film_id, olusturma FROM izlenenler WHERE kullanici_id = $1 ORDER BY olusturma DESC', [kulId]),
     sorgu('SELECT avatar FROM kullanicilar WHERE id = $1', [kulId]),
   ]);
-  const kayitlar = listeR.rows.map((r) => {
-    const f = filmler.bul(r.film_id);
+  const kayitlar = await Promise.all(listeR.rows.map(async (r) => {
+    const f = await filmler.bulAsync(r.film_id);
     if (f) {
       return {
         film_id: f.id, ad: f.ad, yil: f.yil, imdb: f.imdb, imdb_oy: f.imdb_oy,
@@ -44,7 +44,7 @@ async function izlediklerim(req, res) {
       };
     }
     return { film_id: r.film_id, ad: r.film_id, olusturma: r.olusturma };
-  });
+  }));
   const ids = kayitlar.map((r) => r.film_id);
   const avatar = (kulR.rows[0] && kulR.rows[0].avatar) || 'otomatik';
   res.json({ ids: ids, kayitlar: kayitlar, adet: ids.length, avatar: avatar });

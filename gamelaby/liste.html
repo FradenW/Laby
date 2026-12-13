@@ -9,6 +9,7 @@
     <script src="pro-tema.js"></script>
     <script src="pro-uygula.js"></script>
     <script src="rozet.js"></script>
+    <script src="avatar.js"></script>
     <link rel="stylesheet" href="index.css">
     <style>
         body { background-color: var(--zemin, #061310); color: #f0f3f6; margin: 0; padding: 0; }
@@ -257,7 +258,7 @@ document.addEventListener('DOMContentLoaded', function () {
         CM.api('/api/listeler/' + encodeURIComponent(listeId))
             .then(function (sonuc) {
                 liste = sonuc.liste;
-                oyunlar = sonuc.oyunlar || [];
+                oyunlar = sonuc.filmler || sonuc.oyunlar || [];
                 benim = !!liste.benim;
                 ciz();
             })
@@ -350,8 +351,8 @@ document.addEventListener('DOMContentLoaded', function () {
             var bos = document.createElement('div');
             bos.className = 'bos';
             bos.textContent = benim
-                ? 'Bu liste boş. Aşağıdan film ekleyebilirsin.'
-                : 'Bu listede henüz film yok.';
+                ? 'Bu liste boş. Aşağıdan oyun ekleyebilirsin.'
+                : 'Bu listede henüz oyun yok.';
             icerik.appendChild(bos);
         } else {
             // SARMALAYICI ŞART: oyunlar iki sütunlu ızgaraya girer.
@@ -488,7 +489,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ── Film çıkarma ────────────────────────────────────────────────
     function filmCikar(f, satir) {
         satir.style.opacity = '0.4';
-        CM.api('/api/listeler/' + liste.id + '/oyunlar/' + encodeURIComponent(f.id), {
+        CM.api('/api/listeler/' + liste.id + '/filmler/' + encodeURIComponent(f.id), {
             yontem: 'DELETE',
         }).then(function () {
             CM.bildir('"' + f.ad + '" listeden çıkarıldı', 'basari');
@@ -547,7 +548,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Film listesini bir kez yukle
         if (!tumFilmler && typeof FILM_KUTUPHANESI !== 'undefined') {
-            tumFilmler = FILM_KUTUPHANESI;
+            tumFilmler = FILM_KUTUPHANESI.slice();
+            fetch('/api/vizyon').then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+                if (!v) return;
+                var mevcut = {};
+                tumFilmler.forEach(function (x) { mevcut[x.id] = true; });
+                [].concat(v.vizyonda || [], v.yeni || [], v.arsiv || []).forEach(function (x) {
+                    if (x && x.id && x.ad && !mevcut[x.id]) { mevcut[x.id] = true; tumFilmler.push(x); }
+                });
+            }).catch(function () {});
         }
 
         function guncelle() {
@@ -608,7 +617,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function ekle(f, dugme) {
         dugme.disabled = true;
-        CM.api('/api/listeler/' + liste.id + '/oyunlar', {
+        CM.api('/api/listeler/' + liste.id + '/filmler', {
             yontem: 'POST',
             govde: { film_id: f.id },
         }).then(function () {

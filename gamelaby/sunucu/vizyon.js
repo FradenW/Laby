@@ -1013,7 +1013,55 @@ async function mcOyunDetay(slug) {
   return oyun;
 }
 
+function hizliBul(id) {
+  if (!id) return null;
+  const cached = detayOnbellek.get(id);
+  if (cached && cached.veri) return cached.veri;
+  const arsiv = arsivOku();
+  const a = arsiv.find((x) => x && x.id === id);
+  if (a) return a;
+  const statik = statikYedekOku();
+  if (statik) {
+    const havuz = [
+      ...(statik.vizyonda || []),
+      ...(statik.yeni || []),
+      ...(statik.vizyondaTarih || []),
+      ...(statik.yeniTarih || []),
+    ];
+    const s = havuz.find((x) => x && x.id === id);
+    if (s) return s;
+  }
+  if (onbellek) {
+    const havuz = [
+      ...(onbellek.vizyonda || []),
+      ...(onbellek.yeni || []),
+      ...(onbellek.vizyondaTarih || []),
+      ...(onbellek.yeniTarih || []),
+    ];
+    const o = havuz.find((x) => x && x.id === id);
+    if (o) return o;
+  }
+  return null;
+}
+
+async function dinamikBul(id) {
+  const h = hizliBul(id);
+  if (h && h.ad && h.afis) return h;
+  try {
+    if (/^steam-(\d+)$/i.test(id)) {
+      const m = id.match(/^steam-(\d+)$/i);
+      const d = await steamOyunDetay(m[1]);
+      if (d) return d;
+    } else if (/^mc-([a-z0-9-]+)$/i.test(id)) {
+      const m = id.match(/^mc-([a-z0-9-]+)$/i);
+      const d = await mcOyunDetay(m[1]);
+      if (d) return d;
+    }
+  } catch (_) {}
+  return h || null;
+}
+
 setTimeout(() => { guncelAl(true); }, 2500).unref();
 setInterval(() => { guncelAl(true); }, ONBELLEK_MS).unref();
 
-module.exports = { getir, guncelAl, canliCek, steamOyunDetay, mcOyunDetay, arsivGetir, arsivListesi, PENCERE_GUN, ozetiTurkcelestir };
+module.exports = { getir, guncelAl, canliCek, steamOyunDetay, mcOyunDetay, arsivGetir, arsivListesi, hizliBul, dinamikBul, PENCERE_GUN, ozetiTurkcelestir };

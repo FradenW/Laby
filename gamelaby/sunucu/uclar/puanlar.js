@@ -225,7 +225,7 @@ async function puanladiklarim(req, res) {
   // ön yüz `undefined.ad` okumaya çalışıp çökerdi.
   const puanlar = [];
   for (const s of r.rows) {
-    const f = filmler.bul(s.film_id);
+    const f = await filmler.bulAsync(s.film_id);
     if (!f) continue;
     puanlar.push({
       film_id: f.id, ad: f.ad, yil: f.yil, imdb: f.imdb, imdb_oy: f.imdb_oy,
@@ -250,7 +250,7 @@ async function yorumlarim(req, res) {
 
   const yorumlar = [];
   for (const s of r.rows) {
-    const f = filmler.bul(s.film_id);
+    const f = await filmler.bulAsync(s.film_id);
     if (!f) continue;
     yorumlar.push({
       film_id: f.id, ad: f.ad, yil: f.yil, imdb: f.imdb, imdb_oy: f.imdb_oy,
