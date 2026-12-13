@@ -268,9 +268,9 @@
         if (altEl) altEl.textContent = '';
 
         var bildiri = document.getElementById('yf-bildiri');
-        if (bildiri && VIZYON_VERISI.bildiri) {
-            bildiri.textContent = VIZYON_VERISI.bildiri;
-            bildiri.hidden = false;
+        if (bildiri) {
+            bildiri.textContent = '';
+            bildiri.hidden = true;
         }
 
         // Kapak yedek zinciri + tembel yükleme.

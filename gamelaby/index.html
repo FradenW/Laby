@@ -666,6 +666,31 @@
             gap: 8px;
         }
 
+        /* ── Laby ana sayfa düğmesi (PC + Mobil) ── */
+        .cm-header-laby {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-decoration: none;
+            color: var(--aksan-2);
+            background: rgba(var(--aksan-rgb), 0.1);
+            border: 1px solid rgba(var(--aksan-rgb), 0.35);
+            border-radius: 20px;
+            white-space: nowrap;
+            transition: transform .15s ease, background .2s ease, border-color .2s ease;
+        }
+        .cm-header-laby:hover {
+            transform: translateY(-1px);
+            background: rgba(var(--aksan-rgb), 0.2);
+            border-color: var(--aksan-2);
+        }
+        .cm-header-laby svg { display: block; flex-shrink: 0; }
+
         /* ── PC Pro düğmesi (hesap ikonunun solunda) ── */
         .cm-header-pro {
             display: inline-flex;
@@ -1322,6 +1347,14 @@
              SOLUNDA durur. Hesap seridini kullanici.js buraya taşıyor
              (`.cm-header-hesap` boş kap). -->
         <div class="cm-header-son">
+            <a class="cm-header-laby" href="https://laby-portal.onrender.com/" aria-label="Laby ana sayfasına dön" title="Laby Ana Sayfa">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
+                     stroke="currentColor" stroke-width="2.2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6"/>
+                </svg>
+                <span>Laby</span>
+            </a>
             <a class="cm-header-pro" href="pro.html" aria-label="GameLaby Pro">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none"
                      stroke="currentColor" stroke-width="2"
@@ -1431,7 +1464,6 @@
                     </div>
                 </div>
                 <div class="yf-serit" id="yf-serit"></div>
-                <p class="yf-bildiri" id="yf-bildiri" hidden></p>
             </section>
 
         <!-- ── Alt Navigasyon ────────────────────────────────────────── -->
@@ -1526,7 +1558,7 @@
 
         <section class="listeler-bolumu" id="kurator-bolumu">
             <div class="listeler-bas">
-                <h2><span class="cm-ikonli"><span data-ikon="kitaplik"></span>Küratörlü Listeler</span></h2>
+                <h2><span class="cm-ikonli"><span data-ikon="kitaplik"></span>Popüler Listeler</span></h2>
                 <a class="listeler-tumu" href="listeler.html">
                     Tümü <span data-ikon="ileri" data-ikon-boyut="14"></span>
                 </a>
@@ -1539,7 +1571,7 @@
 
         <section class="listeler-bolumu" id="kullanici-bolumu">
             <div class="listeler-bas">
-                <h2><span class="cm-ikonli"><span data-ikon="kullanicilar"></span>Yayıncıların Listeleri</span></h2>
+                <h2><span class="cm-ikonli"><span data-ikon="kullanicilar"></span>Kullanıcı Listeleri</span></h2>
                 <a class="listeler-tumu" href="kesfet.html">
                     Tümü <span data-ikon="ileri" data-ikon-boyut="14"></span>
                 </a>
