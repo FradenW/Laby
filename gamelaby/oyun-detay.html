@@ -1912,22 +1912,18 @@
              gerekmiyor. Alan adlari (`fragman-alani`, `film-fragman`)
              KORUNDU: mevcut CSS ve testler bunlara bagli. -->
         <div id="fragman-alani" class="fragman-konteyner" style="display: none;">
-            <h3><span class="cm-ikonli"><span data-ikon="klaket"></span>Oynanış Fragman</span></h3>
+            <h3><span class="cm-ikonli"><span data-ikon="klaket"></span>Oynanış Fragmanı</span></h3>
             <div class="video-wrapper">
-                <!-- ⚠️ preload="none" DEĞİL "metadata" (10 Kasım 2026).
-                     "none" iken tarayıcı süre/çözünürlük için HİÇ istek
-                     atmaz; oynatıcı süre çubuğu boş ve kara kutu olarak
-                     açılıyor, kullanıcı "video gelmemiş" sanıyordu.
-                     "metadata" yalnızca dosyanın başını (birkaç KB) çeker —
-                     poster ve süre görünür, tam video yine oynatılınca iner. -->
-                <video id="film-fragman" controls preload="metadata" playsinline
-                       style="width:100%; height:100%; display:block; background:#000;">
-                    Tarayıcınız video etiketini desteklemiyor.
-                </video>
+                <iframe
+                    id="film-fragman"
+                    src=""
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    allowfullscreen>
+                </iframe>
             </div>
             <div class="youtube-buton-alani">
-                <p><span class="cm-ikon-metin cm-ikon-uyari" data-ikon="uyari"></span> Video oynatılamıyorsa Steam sayfasından izleyebilirsiniz.</p>
-                <a id="youtube-link" href="#" target="_blank" class="btn-youtube">Fragmanı Steam'de İzle</a>
+                <p><span class="cm-ikon-metin cm-ikon-uyari" data-ikon="uyari"></span> Video kısıtlamalar nedeniyle oynatılamıyorsa YouTube üzerinden izleyebilirsiniz.</p>
+                <a id="youtube-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-youtube">Fragmanı YouTube'da İzle</a>
             </div>
         </div>
 
@@ -1974,7 +1970,7 @@
              Spoiler korumalı: metin gizli başlar, butonla açılır
              (oyun-detay.js kurar). -->
         <div class="analiz-konsepti">
-            <h2>Derin Oynanış Analiz</h2>
+            <h2>Derin Oynanış Analizi</h2>
             <div class="spoiler-uyari" id="spoiler-uyari">
                 <p><span class="cm-ikon-metin cm-ikon-uyari" data-ikon="uyari"></span> Bu analiz oyunun sürprizlerini açık edebilir. Devam etmek istiyor musunuz?</p>
                 <button class="spoiler-buton" id="spoiler-buton">Analizi Göster</button>

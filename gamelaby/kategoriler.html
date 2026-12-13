@@ -559,7 +559,7 @@
     const dünyaData = [
         { id: "hikaye-odakli",   title: "Hikâye Odaklı",    img: "resimler/turler/hikaye.svg",          renk: "#2c240c,#0a0803" },
         { id: "co-op",           title: "Co-op",            img: "resimler/turler/co-op.svg",           renk: "#0c2830,#02090c" },
-        { id: "soulsbenzeri",    title: "Soulsbenzeri",     img: "resimler/turler/soulsbenzeri.svg",    renk: "#2d1c0a,#0a0602" },
+        { id: "souls",           title: "Souls",            img: "resimler/turler/souls.svg",           renk: "#2d1c0a,#0a0602" },
         { id: "roguelike",       title: "Roguelike",        img: "resimler/turler/roguelike.svg",       renk: "#231233,#07030d" },
         { id: "sira-tabanli",    title: "Sıra Tabanlı",     img: "resimler/turler/sira-tabanli.svg",    renk: "#101d35,#04070f" },
         { id: "distopya",        title: "Distopya",         img: "resimler/turler/dystopia.svg",        renk: "#211626,#08040a" },
@@ -579,7 +579,8 @@
         'oynamasi-ucretsiz': 'ucretsiz',
         'hikaye': 'hikaye-odakli',
         'anlati': 'hikaye-odakli',
-        'postapokaliptik': 'post-apokaliptik'
+        'postapokaliptik': 'post-apokaliptik',
+        'soulsbenzeri': 'souls'
     };
 
     const TUR_IDler = turData.map(g => g.id);
@@ -835,7 +836,7 @@
             // Liste dolduğunda bölüm kendiliğinden geri gelir.
             (dünyaData.length
                 ? bolumBasligi(etiketHtml('parilti', 20) + ' Oynanış Tarzları &amp; Dünyalar',
-                    'Soulsbenzeri, Roguelike, Co-op, Siberpunk, Hikâye Odaklı — oynanış ruhuna göre keşfet.') +
+                    'Souls, Roguelike, Co-op, Siberpunk, Hikâye Odaklı — oynanış ruhuna göre keşfet.') +
                   '<div class="kart-izgara">' +
                       dünyaData.map(g => kartHtml(g, moviesByGenre)).join('') +
                   '</div>'

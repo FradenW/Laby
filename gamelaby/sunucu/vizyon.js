@@ -842,6 +842,38 @@ async function getir(req, res) {
 // ── Dinamik Steam oyun detayi (/api/film/steam-<appid>) ──────────────────
 const detayOnbellek = new Map();
 
+const ytFragmanOnbellek = new Map();
+async function ytFragmanBul(ad) {
+  const temiz = String(ad || '').replace(/[™®©]/g, '').trim();
+  if (!temiz) return null;
+  const key = temiz.toLowerCase();
+  if (ytFragmanOnbellek.has(key)) return ytFragmanOnbellek.get(key);
+  try {
+    const q = encodeURIComponent(temiz + ' official trailer');
+    const r = await fetch('https://www.youtube.com/results?search_query=' + q, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9' },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!r.ok) return null;
+    const html = await r.text();
+    const ids = [...new Set([...html.matchAll(/"videoId":"([a-zA-Z0-9_-]{11})"/g)].map((m) => m[1]))].slice(0, 5);
+    for (const id of ids) {
+      try {
+        const oe = await fetch('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=' + id + '&format=json', {
+          signal: AbortSignal.timeout(3000),
+        });
+        if (oe.ok) {
+          ytFragmanOnbellek.set(key, id);
+          if (ytFragmanOnbellek.size > 400) ytFragmanOnbellek.clear();
+          return id;
+        }
+      } catch (_) {}
+    }
+  } catch (_) {}
+  ytFragmanOnbellek.set(key, null);
+  return null;
+}
+
 async function steamOyunDetay(appid) {
   const sid = parseInt(appid, 10);
   if (!Number.isFinite(sid) || sid <= 0) return null;
@@ -875,10 +907,10 @@ async function steamOyunDetay(appid) {
   const ym = String(relMetin).match(/\b(\d{4})\b/);
   const yil = relTarih ? relTarih.getFullYear() : (ym ? parseInt(ym[1], 10) : null);
 
-  const fragmanObj = Array.isArray(d.movies) && d.movies[0];
-  const fragman = fragmanObj && ((fragmanObj.mp4 && (fragmanObj.mp4.max || fragmanObj.mp4['480'])) || null);
-  const fragmanHls = fragmanObj && (fragmanObj.hls_h264 || null);
-  const ozet = await ozetiTurkcelestir(d.short_description || '', anahtar);
+  const [ozet, ytId] = await Promise.all([
+    ozetiTurkcelestir(d.short_description || '', anahtar),
+    ytFragmanBul(d.name || ''),
+  ]);
 
   const oyun = {
     id: anahtar,
@@ -895,8 +927,7 @@ async function steamOyunDetay(appid) {
     temalar: [],
     afis: kapak,
     izle: [{ ad: 'Steam', url: 'https://store.steampowered.com/app/' + sid + '/', tip: 'magaza' }],
-    fragman: fragman,
-    fragmanHls: fragmanHls,
+    fragman: ytId || null,
     kareler: (d.screenshots || []).slice(0, 4).map((s) => s.path_full).filter(Boolean),
     analiz: '',
   };
@@ -953,7 +984,10 @@ async function mcOyunDetay(slug) {
   const relDate = d.releaseDate ? new Date(d.releaseDate) : null;
   const yil = relDate && !isNaN(relDate.getTime()) ? relDate.getFullYear() : (d.premiereYear || null);
   const score = d.criticScoreSummary && d.criticScoreSummary.score;
-  const ozet = await ozetiTurkcelestir(d.description || '', anahtar);
+  const [ozet, ytId] = await Promise.all([
+    ozetiTurkcelestir(d.description || '', anahtar),
+    ytFragmanBul(d.title || ''),
+  ]);
 
   const oyun = {
     id: anahtar,
@@ -970,6 +1004,7 @@ async function mcOyunDetay(slug) {
     temalar: [],
     afis: kapak,
     izle: izle,
+    fragman: ytId || null,
     kareler: kareler,
     analiz: '',
   };

@@ -77,7 +77,8 @@ document.addEventListener("film-detay-hazir", () => {
         'oynamasi-ucretsiz': 'ucretsiz',
         'hikaye': 'hikaye-odakli',
         'anlati': 'hikaye-odakli',
-        'postapokaliptik': 'post-apokaliptik'
+        'postapokaliptik': 'post-apokaliptik',
+        'soulsbenzeri': 'souls'
     };
     function slugify(text) {
         const trMapping = {
@@ -403,86 +404,28 @@ document.addEventListener("film-detay-hazir", () => {
         elAfis.src = afisYolu;
     }
 
-    // ── Fragman ─────────────────────────────────────────────────────────
-    // ONEMLI: Fragman ve kareler BAGIMSIZ calisir. Fragman ID'si olu cikarsa
-    // kareler bolumu yine de denenir; kareler varsa gosterilir.
+    // ── Fragman (Resmi HD YouTube Embed) ────────────────────────────────
     (function fragmaniKur() {
         var fragKutu = document.getElementById('fragman-alani');
-        var video    = document.getElementById('film-fragman');
+        var iframe   = document.getElementById('film-fragman');
         var link     = document.getElementById('youtube-link');
-        // ⚠️ İKİ KAYNAK: `fragman` (mp4) veya `fragmanHls` (HLS akışı).
-        // 14 oyunun mp4'ü yok; onlarda Steam sadece HLS veriyor. HLS'i
-        // <video src> OYNATAMAZ — hls.js gerekir (aşağıda koşullu yüklenir).
-        if (!fragKutu || !video) return;
-        if (!film.fragman && !film.fragmanHls) return;
+        if (!fragKutu || !iframe) return;
 
-        // ── NATIVE <video> (29 Ekim 2026) ───────────────────────────────
-        // CineLaby YouTube iframe'i kullanir cunku filmlerin elinde bir
-        // YouTube kimligi var. Steam'de fragman kendi CDN'inde PARCALANMIS
-        // dosya olarak duruyor (DASH/HLS) ve YouTube kimligi YOK. Ama eski
-        // medya CDN'inde parcalanmamis `movie_max.mp4` calisiyor (olculdu:
-        // 33/38 fragman HTTP 200; kalan 5'i _veri_uret.js'te elendi).
-        // <video src> bunu dogrudan oynatir; hls.js gibi ~200 KB'lik bir
-        // kutuphane gerekmez.
-        // Kapak: video yüklenene kadar kara kutu yerine oyunun ilk karesi
-        // görünsün. Kare yoksa poster atanmaz (kara kutu kalır).
-        if (film.kareler && film.kareler.length) {
-            video.poster = film.kareler[0];
+        var ham = String(film.fragman || '').trim();
+        var ytId = '';
+        if (/^[a-zA-Z0-9_-]{11}$/.test(ham)) {
+            ytId = ham;
+        } else {
+            var m = ham.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            if (m) ytId = m[1];
         }
+        if (!ytId) return;
 
-        if (film.fragman) {
-            video.src = film.fragman;
-        } else if (film.fragmanHls) {
-            // ── HLS YOLU (11 Kasım 2026) ────────────────────────────────
-            // hls.js YALNIZCA gerektiğinde yüklenir (~151 KB). Her oyun
-            // sayfasına önden koymak, fragmanı olan 96 oyunu boşuna
-            // yavaşlatırdı.
-            // Safari/iOS HLS'i yerleşik oynatır — orada kütüphane GEREKMEZ.
-            if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                video.src = film.fragmanHls;
-            } else {
-                var hs = document.createElement('script');
-                hs.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
-                hs.onload = function () {
-                    if (!window.Hls || !window.Hls.isSupported()) {
-                        fragKutu.style.display = 'none';
-                        return;
-                    }
-                    var hls = new window.Hls({ maxBufferLength: 20 });
-                    hls.loadSource(film.fragmanHls);
-                    hls.attachMedia(video);
-                    hls.on(window.Hls.Events.ERROR, function (e, veri) {
-                        if (veri && veri.fatal) fragKutu.style.display = 'none';
-                    });
-                };
-                hs.onerror = function () { fragKutu.style.display = 'none'; };
-                document.head.appendChild(hs);
-            }
+        iframe.src = 'https://www.youtube.com/embed/' + ytId + '?rel=0&modestbranding=1';
+        iframe.title = (film.ad || 'Oyun') + ' — Resmi Fragman';
+        if (link) {
+            link.href = 'https://www.youtube.com/watch?v=' + ytId;
         }
-
-        // Steam sayfasi: videonun kendi kimliginden degil, oyunun
-        // magaza sayfasindan ulasilir (orada fragmanlar listelenir).
-        if (link && film.steamId) {
-            link.href = 'https://store.steampowered.com/app/' + film.steamId + '/';
-        }
-
-        // ── BOLUM HEMEN GORUNUR (29 Ekim 2026 — OLCULDU, duzeltildi) ────
-        // ONCEKI DENEME: bolum yalnizca `loadedmetadata` geldikten sonra
-        // aciliyordu. OLCUM: bu olay 9 saniyede bile gelmiyordu (readyState
-        // 0) — cunku `preload` metadata olsa da tarayici medyayi ONCELIKLI
-        // indirmiyor ve CDN yaniti agir. Sonuc: video VAR ama bolum HIC
-        // gorunmuyor. Yani "kirik oynatici gosterme" korumasi, calisan
-        // videolari da gizliyordu.
-        //
-        // DOGRU DENGE: adresler _veri_uret.js'te zaten HEAD ile dogrulanmis
-        // (404'ler uretimde elendi). Yani burada "var mi" sorusu tekrar
-        // sorulmaz. Bolum ACILIR; video gercekten cozulemezse `error`
-        // olayi bolumu kapatir. Kirik oynatici riski yalnizca CDN'in
-        // sonradan o dosyayi kaldirmasi durumunda kalir ve o zaman da
-        // kullanici alttaki Steam baglantisini gorur.
-        video.addEventListener('error', function () {
-            fragKutu.style.display = 'none';
-        }, { once: true });
         fragKutu.style.display = 'block';
     })();
 

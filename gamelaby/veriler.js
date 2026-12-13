@@ -21,6 +21,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Klasik","#FPS","#Bilim Kurgu","#Hikâye Odaklı","#Tek Oyunculu"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/70/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/70/","tip":"magaza"}],
+        fragman: "TbZ3HzvFEto",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/70/0000002342.1920x1080.jpg?t=1745368462","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/70/0000002344.1920x1080.jpg?t=1745368462","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/70/0000002345.1920x1080.jpg?t=1745368462","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/70/0000002352.1920x1080.jpg?t=1745368462"],
         analiz: "Black Mesa’daki bir deney kazası, oyuncuyu laboratuvarın altındaki boyutlar arası bir kaosa sokar. Yapının dehası, kamera hiç kesilmeden ilerleyen kesintisiz anlatımıdır: baştan sona aynı bakış açısından, tek bir nefes gibi akar. Oyunun korkusu silah seslerinden değil, sessizlikten ve dünyanın size tepeden bakmayan soğukluğundan gelir. 1998’de FPS türüne anlatı ekleyen oyun odur."
     },
@@ -39,7 +40,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bilim Kurgu","#FPS","#Distopya","#Hikâye Odaklı","#Fizik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/220/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/220/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257074217/movie480.mp4",
+        fragman: "U7bsw4v5VJs",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220/ss_ffb00abd45012680e4f209355ec81f961b6dd1fb.1920x1080.jpg?t=1745368545","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220/ss_b822a29b3804e05ab9517cac99a5d978d109a32b.1920x1080.jpg?t=1745368545","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220/ss_c400361f185800786ea984e795f2a0dd4afee990.1920x1080.jpg?t=1745368545","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220/ss_a2aeefb3ad34c46af5c381ff03ac0973892f5530.1920x1080.jpg?t=1745368545"],
         analiz: "City 17’nin gri, totaliter mimarisi serinin ikinci yarısının asıl dünyasıdır. Valve’ın fizik motoru burada süs değil, oynanışın dili: kaldıraç, rampa, yıkılan köprü hepsi birer bulmaca parçası. Oyun sizi sürekli konuşan, gülümseyen ve asla sizi tam anlamayan karakterlerin arasında bırakır — yalnızlık duygusu mekanikten gelir, diyalogdan değil."
     },
@@ -58,7 +59,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bulmaca","#Bilim Kurgu","#Mizah","#Bağımsız","#Klasik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/400/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/400/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/922/movie480.mp4",
+        fragman: "-cO_DIVuSyQ",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/0000002584.1920x1080.jpg?t=1745368554","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/0000002585.1920x1080.jpg?t=1745368554","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/0000002586.1920x1080.jpg?t=1745368554","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/0000002587.1920x1080.jpg?t=1745368554"],
         analiz: "Portallar arası geçiş, öğrenilmesi beş dakika süren ama koca bir oyunu taşıyabilen bir mekanik. Aperture Science’ın bitmemiş, terk edilmiş odaları bir laboratuvar değil, yalnızlık manzarasıdır. GLaDOS’un şakaları bu boşluğu güler yüzle örter ve son sahne o mizahı bilinçli olarak soyar. Kısa bir oyunun bu kadar akılda kalmasının sebebi, her odasının tek bir fikri sonuna kadar sıkmasıdır."
     },
@@ -77,7 +78,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bulmaca","#Bilim Kurgu","#Mizah","#Co-op","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/620/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/620/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/5787/movie480.mp4",
+        fragman: "nd1m5_n9P9w",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/620/ss_0cdd90fafc160b52d08b303d205f9fd4e83cf164.1920x1080.jpg?t=1790187113","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/620/ss_ec35a739b4b33270eb170d9e561c5b016cba50a6.1920x1080.jpg?t=1790187113","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/620/ss_3d13161104a04603a0524536770c5f74626db4c0.1920x1080.jpg?t=1790187113","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/620/ss_8a772608d29ffd56ac013d2ac7c4388b96e87a21.1920x1080.jpg?t=1790187113"],
         analiz: "İlk oyunun tek başına düşünen bulmacaları, ikincisinde bir ortağa ve bir geçmişe açılır. Co-op modu, iki oyuncunun aynı anda konuşmadan çözemediği odalarla portal mekaniğini yeniden tanımlar. Cave Johnson’ın eski kayıtları, oyunun neşeli yüzeyinin altındaki kurumsal vicdansızlığı damla damla sızdırır. Serinin sonu, absürt bir ayrılık sahnesiyle kapanır ve mizahı hiç kaybetmeden hüzünlü olmayı başarır."
     },
@@ -96,6 +97,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Çok Oyunculu","#FPS","#Klasik","#Rekabet","#Taktik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/10/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/10/","tip":"magaza"}],
+        fragman: "c80dVYcL69E",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10/0000000134.1920x1080.jpg?t=1745368572","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10/0000000135.1920x1080.jpg?t=1745368572","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10/0000000136.1920x1080.jpg?t=1745368572","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10/0000002540.1920x1080.jpg?t=1745368572"],
         analiz: "Bir terörist ile bir anti-teröristin aynı kapıdan bakması, türün en sade ve en dayanıklı formülüdür. Silah ekonomisi, her turu bir önceki turun sonucuyla bağlayarak oyuna ritim kazandırır: kazanmak her zaman silah almak anlamına gelmez. Haritalar yirmi yıldır neredeyse değişmedi çünkü zaten doğru ölçülerdeler. Bu oyun, ustalığın şansın önüne geçtiği rekabetin referans noktasıdır."
     },
@@ -114,7 +116,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Çok Oyunculu","#FPS","#Rekabet","#Taktik","#E-Spor"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/730/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/730/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256972298/movie480.mp4",
+        fragman: "c80dVYcL69E",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/ss_13bb35638c0267759276f511ee97064773b37a51.1920x1080.jpg?t=1793054556","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/ss_0f8cf82d019c614760fd20801f2bb4001da7ea77.1920x1080.jpg?t=1793054556","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/ss_ef82850f036dac5772cb07dbc2d1116ea13eb163.1920x1080.jpg?t=1793054556","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/ss_76f6730dbb911650ba1f41c8e5b4bac638b5beea.1920x1080.jpg?t=1793054556"],
         analiz: "Source 2’ye geçiş, yirmi yıllık bir formülü bozmadan aydınlatma ve sesi yeniden çizme girişimi. Smoke bombasının artık hacimsel olması, bir görsel iyileştirmeden çok taktiksel bir değişim: görüş hatları silah gibi kullanılıyor. Oyunun zorluğu nişan almaktan değil, bilgi vermekten ve vermemekden gelir. Klasikleşmiş haritaların hatırlanan hâli ile yenisi arasındaki gerilim, topluluğun kendi belleğiyle yüzleşmesidir."
     },
@@ -133,7 +135,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Co-op","#Korku","#Zombi","#Çok Oyunculu","#Aksiyon"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/550/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/550/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/5952/movie480.mp4",
+        fragman: "N1shYxPdGB8",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/550/ss_9488e329bb42d792a059fb44cb7135d25b6262f5.1920x1080.jpg?t=1772742214","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/550/ss_6ec4ee04d4924b099e25ce79f3d6571c3b623b3b.1920x1080.jpg?t=1772742214","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/550/ss_73ad69168a263ce585e4823d9607d901719ca3c5.1920x1080.jpg?t=1772742214","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/550/ss_a9c1227ffe8a1968e234b3ebda08e773fc619e37.1920x1080.jpg?t=1772742214"],
         analiz: "Dört oyuncu, karanlık bir koridor ve her an değişen bir zombi kalabalığı: oyunun korkusu senaryodan değil, yapay yönetmenin o anki adaletsizliğinden gelir. AI Director, grubun zorlandığını ölçüp saldırının ritmini değiştirir; bu yüzden hiçbir tur aynı yaşanmaz. Dostunu ayağa kaldırma ve sırtını dönme mekanikleri, güveni bir oynanış kuralı hâline getirir."
     },
@@ -152,7 +154,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Çok Oyunculu","#FPS","#Mizah","#Klasik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/440/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/440/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256698790/movie480.mp4",
+        fragman: "N7ZafWA2jd8",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/440/ss_ee24a769dc1d81dcbd7b250d16530394adee4264.1920x1080.jpg?t=1757348372","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/440/ss_9faaa506d91bf19dbb398e0c06a684b337f85f91.1920x1080.jpg?t=1757348372","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/440/ss_7de978f22a7059151c31d0488dc57c5c7703c48b.1920x1080.jpg?t=1757348372","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/440/ss_e79f2490af3247b4b0f8d412d437b72c321cfe3b.1920x1080.jpg?t=1757348372"],
         analiz: "Dokuz sınıfın her biri, aynı savaşın farklı bir mizah dilidir: mühendis bir kule kurarken, casus düşmanın sırtında bir itiraf gibi durur. Oyunun renk paleti ve karikatür estetiği, şiddeti çocuksu bir gösteriye çevirir. Sınıf tabanlı takım oyununun en erişilebilir örneklerinden biri olmasına rağmen ustalık eğrisi çok yüksektir. Yıllar içinde bir oyundan çok, kendi kültürünü üreten bir platforma dönüştü."
     },
@@ -171,7 +173,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Çok Oyunculu","#Strateji","#Rekabet","#E-Spor","#MOBA"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/570/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/570/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256692021/movie480.mp4",
+        fragman: "F0evM-hBlcI",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570/ss_c9118375a2400278590f29a3537769c986ef6e39.1920x1080.jpg?t=1791407503","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570/ss_f9ebafedaf2d5cfb80ef1f74baa18eb08cad6494.1920x1080.jpg?t=1791407503","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570/ss_27b6345f22243bd6b885cc64c5cda74e4bd9c3e8.1920x1080.jpg?t=1791407503","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570/ss_b33a65678dc71cc98df4890e22a89601ee56a918.1920x1080.jpg?t=1791407503"],
         analiz: "Bir maçın ilk on dakikası, oyunun geri kalanının tamamını belirler; bu yüzden Dota sabırla öğrenilen bir dil gibidir. Yüzden fazla kahraman ve her yama ile değişen denge, hiçbir stratejiyi kalıcı başarıya dönüştürmez. Oyunun asıl zorluğu mekanik değil, beş kişinin aynı planı aynı anda düşünebilmesidir. E-sporun en uzun soluklu ve en karmaşık taktik ekosistemlerinden biridir."
     },
@@ -190,7 +192,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Açık Dünya","#Rol Yapma","#Fantastik","#Hikâye Odaklı","#Seçim"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/292030/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/292030/","tip":"magaza"}],
-        fragmanHls: "https://video.akamai.steamstatic.com/store_trailers/292030/1018852715/bf5e4c4a6409b1714754e691e778ae9f66ab9907/1790683068/hls_264_master.m3u8?t=1790693333",
+        fragman: "OlmuIckOX0c",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/19c03c2b997d3a393fc629fd42f55ddb4a3d8dd0/ss_19c03c2b997d3a393fc629fd42f55ddb4a3d8dd0.1920x1080.jpg?t=1790845156","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/3a3f430982cc3bccac1633d3ea60a30bf3d1ae9e/ss_3a3f430982cc3bccac1633d3ea60a30bf3d1ae9e.1920x1080.jpg?t=1790845156","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/78ecbfb8bc64b8e9d4a372f4a8ffa5069e9325d0/ss_78ecbfb8bc64b8e9d4a372f4a8ffa5069e9325d0.1920x1080.jpg?t=1790845156","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/203487f667e4ac00baf482b1c93c87a2b830a6fc/ss_203487f667e4ac00baf482b1c93c87a2b830a6fc.1920x1080.jpg?t=1790845156"],
         analiz: "Geralt’ın hikâyesi, bir canavar avcısının dünyanın en büyük savaşına karışmasıyla başlar ama oyunun derdi savaş değil, savaşın arkasında kalan insanlardır. Yan görevler ana hikâyeden daha iyi yazılmıştır çünkü her biri küçük bir ahlaki ikilem taşır ve hiçbiri sizi doğru cevaba zorlamaz. Dünyanın büyüklüğü, boş alan yerine manzarayla doldurulmuştur; at sürmek başlı başına bir ödüldür. Açık dünya rol yapma oyunlarının ölçüsü hâline gelmesi bu yüzdendir."
     },
@@ -209,7 +211,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Açık Dünya","#Siberpunk","#Rol Yapma","#FPS","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1091500/","tip":"magaza"}],
-        fragmanHls: "https://video.akamai.steamstatic.com/store_trailers/1091500/512843956/7ddc0c953816d19d719b299eb76b1ce188e17225/1792676918/hls_264_master.m3u8?t=1792682496",
+        fragman: "nLhWWoAaZ0Q",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/f678ed77c2fe7060ac9c64e32e1472e3ec3ab7dc/ss_f678ed77c2fe7060ac9c64e32e1472e3ec3ab7dc.1920x1080.jpg?t=1792682505","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/0ed9487e305983d60646ba163a3d8970efb6b347/ss_0ed9487e305983d60646ba163a3d8970efb6b347.1920x1080.jpg?t=1792682505","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/ss_0e64170751e1ae20ff8fdb7001a8892fd48260e7.1920x1080.jpg?t=1792682505","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/f39ac45fd0d29c687b0c822b704f93a0764ce3e0/ss_f39ac45fd0d29c687b0c822b704f93a0764ce3e0.1920x1080.jpg?t=1792682505"],
         analiz: "Night City, oyunun asıl karakteridir: reklam panolarıyla dolu, kimsenin kimseyi görmediği bir metropol. Gövde modifikasyonu ve sınıf sistemleri, kimliğin satın alınabilir bir şey olduğu fikrini mekaniğe taşır. Oyunun en güçlü anları, şehrin parlaklığının altındaki yalnızlığı gösteren sessiz sahnelerdir. İlk çıkışındaki teknik sorunlar, sonradan gelen güncellemelerle neredeyse silindi; geriye kalan, türün en iddialı şehir tasarımı."
     },
@@ -225,10 +227,10 @@ const FILM_KUTUPHANESI = [
         ozet: "YENİ FANTASTİK AKSİYON ROL YAPMA OYUNU. Tarnished, yüksel ve zarafetin seni yönlendirmesine izin ver. Elden Ring'in gücünü kullan ve Lands Between'de bir Elden Lord ol.",
         yonetmen_adi: "FromSoftware, Inc.",
         oyuncular: "FromSoftware, Inc., Bandai Namco Entertainment",
-        temalar: ["#Açık Dünya","#Soulsbenzeri","#Fantastik","#Zorlu","#Keşif"],
+        temalar: ["#Açık Dünya","#Souls","#Fantastik","#Zorlu","#Keşif"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1245620/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256889456/movie480.mp4",
+        fragman: "AKXiKBnzpBQ",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_3c41384a24d86dddd58a8f61db77f9dc0bfda8b5.1920x1080.jpg?t=1790290043","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_e0316c76f8197405c1312d072b84331dd735d60b.1920x1080.jpg?t=1790290043","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_ef61b771ee6b269b1f0cb484233e07a0bfb5f81b.1920x1080.jpg?t=1790290043","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_b1b91299d7e4b94201ac840aa64de54d9f5cb7f3.1920x1080.jpg?t=1790290043"],
         analiz: "FromSoftware’in kapalı, labirent gibi dünyalarını açık bir kıtaya taşıması riskliydi; sonuç, keşfetmenin kendisinin ödül olduğu bir haritadır. Ufukta görünen kaleye doğru yürümek, oyunun size söylemediği tek görev talimatıdır. Zorluk burada ceza değil, dünyanın kurallarını ciddiye almasıdır: her düşman sizi öldürmeye çalışır, her bina bir sır saklar. Ölüm ekranı bile bir harita parçası gibi öğreticidir."
     },
@@ -244,10 +246,10 @@ const FILM_KUTUPHANESI = [
         ozet: "DARK SOULS™ III, tarz belirleyen, olumlu yorumlar almış serisinin bu sonuncu ve tutkulu bölümünde sınırları zorlamaya devam ediyor. Kendini hazırla ve Karanlığı Kucakla!",
         yonetmen_adi: "FromSoftware, Inc.",
         oyuncular: "FromSoftware, Inc., Bandai Namco Entertainment",
-        temalar: ["#Soulsbenzeri","#Fantastik","#Zorlu","#Atmosfer","#Dövüş"],
+        temalar: ["#Souls","#Fantastik","#Zorlu","#Atmosfer","#Dövüş"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/374320/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/374320/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256663134/movie480.mp4",
+        fragman: "igzqz0d4VFE",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_1318a04ef11d87f38aebe6d47a96124f8f888ca8.1920x1080.jpg?t=1748630784","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_61524dee9ebf72d462638f21adbbbea4c93d791d.1920x1080.jpg?t=1748630784","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_fe1dc6761a9004aa39c2e6e62181593b7263edf9.1920x1080.jpg?t=1748630784","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_27397db724cfd5648655c1056ff5d184147a4c50.1920x1080.jpg?t=1748630784"],
         analiz: "Serinin en hızlı ve en melankolik halkası: dünya çökmekte, ateş sönmekte ve herkes bunu biliyor. Dövüş, sabırla öğrenilen bir ritim üzerine kuruludur; her düşmanın saldırısı bir cümle gibidir ve siz o cümleyi ezberlemek zorundasınız. Seviye tasarımı, kısa yollar ve birbirine açılan bölgelerle bir labirent mantığı izler. Oyunun hüznü, kazanmaktan çok kaybetmenin kaçınılmazlığından gelir."
     },
@@ -263,10 +265,10 @@ const FILM_KUTUPHANESI = [
         ozet: "Yılın Oyunu - Game Awards 2019 2019'un En İyi Aksiyon Oyunu - IGN Bloodborne ve Dark Souls serisinin yaratıcısı FromSoftware tarafından geliştirilen ödüllü macera oyununda intikama giden yolda emin adımlarla ilerle. İntikamını al. Onurunu geri kazan. Ustalıkla öldür.",
         yonetmen_adi: "FromSoftware, Inc.",
         oyuncular: "FromSoftware, Inc. (Japan), 方块游戏 (Asia)",
-        temalar: ["#Soulsbenzeri","#Japonya","#Dövüş","#Zorlu","#Gizlilik"],
+        temalar: ["#Souls","#Japonya","#Dövüş","#Zorlu","#Gizlilik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/814380/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/814380/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256806899/movie480.mp4",
+        fragman: "rXMX4YJ7Lks",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/814380/ss_0f7b0f8ed9ffc49aba26f9328caa9a1d59ad60f0.1920x1080.jpg?t=1762888662","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/814380/ss_2685dd844a2a523b6c7ec207d46a538db6a908cd.1920x1080.jpg?t=1762888662","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/814380/ss_15f0e9982621aed44900215ad283811af0779b1d.1920x1080.jpg?t=1762888662","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/814380/ss_1e6f5540866a5564d65df915c22fe1e57e336a6f.1920x1080.jpg?t=1762888662"],
         analiz: "Sekiro’nun dövüşü savunmaya dayanır: doğru anda basılan bir blok, saldırmaktan daha değerlidir. Duruş çubuğu, savaşı bir kılıç düellosuna çevirir; kılıçların çarpışması bir müzik gibi ritim kazanır. Sengoku dönemi Japonya’sı, mitolojik yaratıklarla ve çürüyen bir sadakat fikriyle örülüdür. Serinin en az esneklik tanıyan ama en net öğreten oyunudur."
     },
@@ -285,7 +287,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Roguelike","#Mitoloji","#Aksiyon","#Hikâye Odaklı","#Bağımsız"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1145360/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256801252/movie480.mp4",
+        fragman: "WzJ_UhPptBQ",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145360/ss_68300459a8c3daacb2ec687adcdbf4442fcc4f47.1920x1080.jpg?t=1758127023","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145360/ss_bcb499a0dd001f4101823f99ec5094d2872ba6ee.1920x1080.jpg?t=1758127023","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145360/ss_8e07e477fa7ff2f88c8984bc89b9652a655da0e9.1920x1080.jpg?t=1758127023","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145360/ss_34e6660705cfe47d2b2f95189c37f7cb77f75ca6.1920x1080.jpg?t=1758127023"],
         analiz: "Ölmek burada başarısızlık değil, anlatının bir sonraki bölümü: her ölüm sizi yeraltı sarayına, oradaki insanların konuşmalarına geri getirir. Bu yapı, roguelike türünün tekrarlanan döngüsünü bir hikâye motoruna dönüştürür. Zagreus’un babasıyla ilişkisi, oyunun en çok konuşulan ve en iyi yazılmış kısmıdır. Silah çeşitliliği ve tanrı hediyeleri, her koşuyu farklı bir yapıya zorlar."
     },
@@ -304,7 +306,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Simülasyon","#Rahatlatıcı","#Bağımsız","#Tek Oyunculu"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/413150/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/413150/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256815967/movie480.mp4",
+        fragman: "8A7A1X1TVNc",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/ss_4fa0866709ede3753fdf2745349b528d5e8c4054.1920x1080.jpg?t=1786554168","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/ss_d836f0a5b0447fb6a2bdb0a6ac5f954949d3c41e.1920x1080.jpg?t=1786554168","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/ss_10628b4a811c0a925a1433d4323f78c7017dbbe4.1920x1080.jpg?t=1786554168","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/ss_6422d297347258086b389e3d5d9c0e0c698312e4.1920x1080.jpg?t=1786554168"],
         analiz: "Bir aile yadigârı tarlaya taşınmak, oyunun bütün anlatısıdır: şehirde tükenen bir hayattan kaçmak. Gün döngüsü ve mevsimler, oyuna gerçek bir takvim baskısı yaratır ama ceza kesmez; sadece seçim yaptırır. Kasaba halkının hikâyeleri yavaş yavaş açılır ve siz farkına varmadan onların komşusu olursunuz. Türün en çok taklit edilen ama en iyi dengelenmiş örneğidir."
     },
@@ -323,7 +325,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Sandbox","#Hayatta Kalma","#Piksel Sanat","#Bağımsız","#Keşif"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/105600/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/105600/","tip":"magaza"}],
-        fragmanHls: "https://video.akamai.steamstatic.com/store_trailers/105600/1114648825/03d62ed8c2a353ea17f36caf492d053746655032/1769541214/hls_264_master.m3u8?t=1769844434",
+        fragman: "HHNLfxBxcvo",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/ss_9edd98caaf9357c2f40758f354475a56e356e8b0.1920x1080.jpg?t=1792530636","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/ss_75ea9a7e39eb34b40efa1e6dfd2536098dc4734b.1920x1080.jpg?t=1792530636","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/ss_782374517c1792debd74d24856203b876eba3a5d.1920x1080.jpg?t=1792530636","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/ss_04dd9f0a5773b686a452ba480b951f83b3ed5061.1920x1080.jpg?t=1792530636"],
         analiz: "İki boyutlu bir kum havuzu gibi başlayan oyun, on saat sonra devasa bir keşif ve inşa projesine dönüşür. Dikey keşif, yerin altındaki katmanları bir arkeoloji gibi açığa çıkarır; her derinlik yeni bir tehlike ve yeni bir malzeme demektir. Oyuncunun kendi hedeflerini kurması serbesttir ama oyun her aşamada bir sonraki eşiği fısıldar. Bağımsız oyunların ne kadar büyük olabileceğinin kanıtıdır."
     },
@@ -342,7 +344,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Metroidvania","#Atmosfer","#Zorlu","#Platform","#Bağımsız"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/367520/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/367520/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256679401/movie480.mp4",
+        fragman: "pFAknD_9U7c",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/ss_a81e4231cc8d55f58b51a4a938898af46503cae5.1920x1080.jpg?t=1776125684","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/ss_62e10cf506d461e11e050457b08aa0e2a1c078d0.1920x1080.jpg?t=1776125684","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/ss_bd76bd88bc5334ee56ae3d5f0d8dec4455e8e3b8.1920x1080.jpg?t=1776125684","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/ss_33a645903d6dd9beec39f272a3daf57174a6cc26.1920x1080.jpg?t=1776125684"],
         analiz: "Hallownest, terk edilmiş bir böcek krallığıdır ve oyunun neredeyse hiç diyalog kurmadan anlattığı hikâye bu harabelerin içindedir. Harita parçalarını satın almak, keşfi hem bir kaynak hem bir bilgi meselesi hâline getirir. Dövüş sade ama hassastır: her hareketin ağırlığı ve her animasyonun bir bedeli vardır. Estetik ile zorluğun bu kadar dengeli birleştiği az oyun var."
     },
@@ -361,7 +363,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Platform","#Zorlu","#Piksel Sanat","#Bağımsız","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/504230/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/504230/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256706951/movie480.mp4",
+        fragman: "70d9irlxiB4",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/ss_4b0f0222341b64a37114033aca9994551f27c161.1920x1080.jpg?t=1714089525","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/ss_1012b11ad364ad6c138a25a654108de28de56c5f.1920x1080.jpg?t=1714089525","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/ss_832ef0f27c3d6efdaa4b5d1cc896dce0999bc9e8.1920x1080.jpg?t=1714089525","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/ss_1098b655a622720cfd549b104736a4eca8948100.1920x1080.jpg?t=1714089525"],
         analiz: "Bir dağa tırmanmak, oyunun hem mekaniği hem metaforudur: kaygı, öz eleştiri ve kendini affetme temaları seviye tasarımına gömülüdür. Ölüm sayısı yüksektir ama ceza yoktur; oyun sizi tekrar denemeye teşvik eder. Her bölüm yeni bir mekanik öğretir ve o mekaniği sonuna kadar sınar. Zorluğun bir hikâye anlatma aracı olarak bu kadar bilinçli kullanıldığı nadir bir örnektir."
     },
@@ -380,7 +382,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Roguelike","#Aksiyon","#Piksel Sanat","#Zorlu","#Metroidvania"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/588650/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/588650/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256755089/movie480.mp4",
+        fragman: "YjDTisasTQg",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/588650/ss_e87e72a247918d8493892e035d5e1b4b84470d2f.1920x1080.jpg?t=1779086887","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/588650/ss_a099416b9f3e09d47c42f87667e6ad6f394ba652.1920x1080.jpg?t=1779086887","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/588650/ss_a8b0439ad7750cab1bdec86ecef0daa280e9f93f.1920x1080.jpg?t=1779086887","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/588650/ss_21c61aca6a66745a2abb3f72b93553398fc7fe32.1920x1080.jpg?t=1779086887"],
         analiz: "Her ölüm sizi başlangıca döndürür ama kalıcı yükseltmeler ilerlemeyi garanti eder; bu denge türün en akıcı hissettiren örneklerinden birini yaratır. Dövüş hızlıdır ve her yeni koşu size yeni bir silah kombinasyonu denetir. Seviye tasarımı rastgele olsa da odaların koreografisi elle yazılmış gibidir. Kısa oturumlara sığan ama saatlerce bağımlılık yapan bir ritmi vardır."
     },
@@ -399,7 +401,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Kart Oyunu","#Roguelike","#Bağımsız","#Strateji","#Tekrar Oynanabilir"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/2379780/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/2379780/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257198110/movie480.mp4",
+        fragman: "VUyP21iQ_-g",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/ss_3be65a7dd3be072d567e11883d208861a7e959fa.1920x1080.jpg?t=1790693638","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/ss_e32ac94d7d1d6be7dd015d78f2b52aeb4cc282ed.1920x1080.jpg?t=1790693638","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/ss_b8455573ec1fd2c9412f22bd8df05f2d8027a95b.1920x1080.jpg?t=1790693638","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/ss_075cb45cbfa97d8139fb11f21667d6e35f908640.1920x1080.jpg?t=1790693638"],
         analiz: "Poker eli kuralları, bir yapı bozma oyunu için beklenmedik derecede verimli bir zemin: oyuncu tanıdığı bir sistemin içine sokulup onu yeniden kurmaya zorlanır. Joker kartları, her koşuya farklı bir çarpan mantığı getirir ve sayılar bir noktadan sonra absürt boyutlara ulaşır. Oyunun sadeliği, ekranın tek bir masadan ibaret olmasıdır; buna rağmen her el bir karar anıdır. 2024’ün en çok konuşulan bağımsız oyunu olması tesadüf değil."
     },
@@ -418,7 +420,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Kart Oyunu","#Roguelike","#Strateji","#Bağımsız","#Sıra Tabanlı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/646570/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/646570/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256740869/movie480.mp4",
+        fragman: "9SZUtyYSOjQ",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646570/ss_c171816f7ecd35b5b46d2fa27532f4c5b8ca3cc5.1920x1080.jpg?t=1774015376","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646570/ss_01aa3e7759e457bfbf2422f31c325d7b3ba8a6eb.1920x1080.jpg?t=1774015376","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646570/ss_b757436d08ba08292796bfed9c60e7cc99d5f2c3.1920x1080.jpg?t=1774015376","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646570/ss_1299d7fe55771cf564848c5046fbef7936178440.1920x1080.jpg?t=1774015376"],
         analiz: "Deste kurma, burada bir planlama disiplini: her kart bir kaynak, her düşman bir sınavdır. Harita, hangi düşmanla savaşacağınızı sizin seçmenize izin vererek riski bir karar hâline getirir. Oyunun en büyük zorluğu, kendi destenizi tanımak ve onu sadeleştirmeyi öğrenmektir. Türün en çok kopyalanan ve hâlâ en iyi dengelenmiş oyunlarından biridir."
     },
@@ -437,7 +439,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Simülasyon","#Otomasyon","#Strateji","#Tekrar Oynanabilir"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/427520/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/427520/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256796273/movie480.mp4",
+        fragman: "h_hoxCQQxaw",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427520/ss_0bf814493f247b6baa093511b46c352cf9e98435.1920x1080.jpg?t=1792752343","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427520/ss_2533e54b0bd90a29adbedb60108ed277536ad445.1920x1080.jpg?t=1792752343","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427520/ss_192864c00fc38b5ef97b97ca7fa655a9aed7c0da.1920x1080.jpg?t=1792752343","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427520/ss_e301bde0fc0e996ba93e92639cd49dd90ae47b36.1920x1080.jpg?t=1792752343"],
         analiz: "Oyunun tek düşmanı verimliliktir: kurduğunuz fabrika büyüdükçe kendi lojistiğini bir problem hâline getirir. Kemerler, kollar ve trenler, ekranda görünen bir akış şemasına dönüşür ve oyuncu kendi sistemini okumayı öğrenir. Uzaylı düşmanlar buraya bir zaman baskısı ekler ama asıl gerilim kendi tasarımınızın sınırlarındadır. Saatlerin nasıl geçtiğini unutturan oyunların en dürüst örneği."
     },
@@ -456,7 +458,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Simülasyon","#Strateji","#Hikâye Odaklı","#Hayatta Kalma","#Bağımsız"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/294100/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/294100/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256731486/movie480.mp4",
+        fragman: "eScFJuQxkVE",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/294100/cccfece4c643fd32d438642fbea1b980bc519a48/ss_cccfece4c643fd32d438642fbea1b980bc519a48.1920x1080.jpg?t=1782756789","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/294100/57c3e8d556d47bb5ad048699643528aefc652aa6/ss_57c3e8d556d47bb5ad048699643528aefc652aa6.1920x1080.jpg?t=1782756789","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/294100/59a1400eff99e2b620d623d3d76a02c1592a72e7/ss_59a1400eff99e2b620d623d3d76a02c1592a72e7.1920x1080.jpg?t=1782756789","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/294100/1e3a2734b23daaa4eb60ea33dd87806aa65e0c8f/ss_1e3a2734b23daaa4eb60ea33dd87806aa65e0c8f.1920x1080.jpg?t=1782756789"],
         analiz: "Bir uzay kazazedesi kolonisini yönetmek, oyunun yalnızca yüzeyi: asıl anlatı, üç kişinin birbirine duyduğu güvenin çöküşüdür. Yapay zekâ anlatıcıları, olayları bir yazar gibi düzenler ve sizi ahlaki kararların ortasına bırakır. Kayıplar kalıcıdır ve her ölüm koloninin hafızasında bir iz bırakır. Kendi hikâyelerinizi üreten oyunların en zengin örneğidir."
     },
@@ -475,7 +477,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Çok Oyunculu","#Battle Royale","#FPS","#Rekabet","#Hayatta Kalma"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/578080/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/578080/","tip":"magaza"}],
-        fragmanHls: "https://video.akamai.steamstatic.com/store_trailers/578080/257955410/053853dcb22ad0bd6094873105942ebbfc459148/1792717779/hls_264_master.m3u8?t=1792718192",
+        fragman: "u1oqfdh4xBY",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/578080/bf9b3de5896d4ec7ef9531938b26946cded81fdf/ss_bf9b3de5896d4ec7ef9531938b26946cded81fdf.1920x1080.jpg?t=1792718193","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/578080/faa4f9f6caa9613f07fd1193a143f66e0fac489c/ss_faa4f9f6caa9613f07fd1193a143f66e0fac489c.1920x1080.jpg?t=1792718193","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/578080/3ae78fac4c07e9a2e2955286014355d6b7f3c8c7/ss_3ae78fac4c07e9a2e2955286014355d6b7f3c8c7.1920x1080.jpg?t=1792718193","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/578080/eb19c1ce924ff4689105242257b6d377ffe2e264/ss_eb19c1ce924ff4689105242257b6d377ffe2e264.1920x1080.jpg?t=1792718193"],
         analiz: "Yüz kişinin tek bir uçaktan adaya atlaması, türün en sade kurulumunu kurar: eli boş başlarsınız, her eşya bir risk alışverişidir. Küçülen güvenli alan, haritayı bir karar alanına çevirir; her hareket bir tehlike hesabıdır. İlk dakikaların gerilimi, aksiyondan değil, kimsenin kimseyi görmediği sessizlikten gelir. Battle royale formülünün küresel ölçekte patlamasının sebebi bu oyundur."
     },
@@ -494,7 +496,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Açık Dünya","#Western","#Hikâye Odaklı","#Atmosfer"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1174180/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256768371/movie480.mp4",
+        fragman: "F63h3v9QV7w",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/ss_66b553f4c209476d3e4ce25fa4714002cc914c4f.1920x1080.jpg?t=1759502961","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/ss_bac60bacbf5da8945103648c08d27d5e202444ca.1920x1080.jpg?t=1759502961","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/ss_668dafe477743f8b50b818d5bbfcec669e9ba93e.1920x1080.jpg?t=1759502961","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/ss_4ce07ae360b166f0f650e9a895a3b4b7bf15e34f.1920x1080.jpg?t=1759502961"],
         analiz: "Hız değil, detayın kendisi bir anlatı malzemesi: atınızın bakımı, çadır kurmak, kahve yapmak — hepsi dünyayı yaşanır kılan eylemler. Arthur Morgan hikâyesi, bir çetenin dağılmasını merkeze alarak sadakat ve değişim fikrini işler. Açık dünyayı bir oyun alanı değil bir zaman ve mekân olarak kuran nadir örneklerden biridir. Batı doğası burada bir manzara değil bir ahlak manzarasıdır."
     },
@@ -513,7 +515,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Açık Dünya","#Suç","#Aksiyon","#Çok Oyunculu"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/271590/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257109786/movie480.mp4",
+        fragman: "hvoD7ehZPcM",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/ss_da39c16db175f6973770bae6b91d411251763152.1920x1080.jpg?t=1765387725","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/ss_bd5db78286be0a7c6b2c62519099a9e27e6b06f3.1920x1080.jpg?t=1765387725","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/ss_b1a1cb7959d6a0e6fcb2d06ebf97a66c9055cef3.1920x1080.jpg?t=1765387725","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/ss_bc5fc79d3366c837372327717249a4887aa46d63.1920x1080.jpg?t=1765387725"],
         analiz: "Los Santos, Amerikan rüyasının bozulmuş bir vitrini: üç kahramanın hikâyesi, şehrin kendi çürümesini anlatmak için kurulmuş bir aynadır. Görev tasarımı çeşitliliği, sinemasal kurguyla oynanışı sürekli birbirine bağlar. Online tarafı, oyunun kültürel ömrünü on yılı aşkın süre uzatan ayrı bir yapı. Açık dünya suç oyunlarının en çok taklit edilen ölçüsüdür."
     },
@@ -532,7 +534,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Rol Yapma","#Bağımsız","#Piksel Sanat","#Seçim","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/391540/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/391540/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256655616/movie480.mp4",
+        fragman: "cph6XMXRKzY",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/ss_b9ec4c53a8ed37f764649c970757c0a1f4948ec1.1920x1080.jpg?t=1757349115","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/ss_edab41f7c9fa287b0d90ebfa3b9219fec6e1b3ed.1920x1080.jpg?t=1757349115","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/ss_a11393d4b437ca75c10521f6baf53fbba9006f0f.1920x1080.jpg?t=1757349115","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/ss_85d6f0db4b5d6207534120c4b51e37dfd2f8dd83.1920x1080.jpg?t=1757349115"],
         analiz: "Bir RPG de canavarları öldürmek yerine onlarla konuşmak, türün en temel varsayımını sorgulatır. Her seçim kalıcıdır ve oyun bunu oyuncunun yüzüne vurmadan hatırlatır. Piksel grafikleri ve retro sesler, samimiyetin gösterişten güçlü olduğunu kanıtlar. Oyunun gerçek dehası, oynanış kurallarını ve oyuncunun merakını bir ahlak sınavına dönüştürmesidir."
     },
@@ -551,7 +553,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Keşif","#Bilim Kurgu","#Bulmaca","#Bağımsız","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/753640/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/753640/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256778920/movie480.mp4",
+        fragman: "d6LGnVCL1_A",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/753640/ss_ec95a283483f0438be40d033f08b9d956e748d54.1920x1080.jpg?t=1785424341","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/753640/ss_09f0fa8d9b8d7da1408cf4e03303d896cbd9be18.1920x1080.jpg?t=1785424341","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/753640/ss_c624a6b8edca0d451605592edd927dbcc14917a8.1920x1080.jpg?t=1785424341","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/753640/ss_8683942f8d09eec32daeebe94867287424968f97.1920x1080.jpg?t=1785424341"],
         analiz: "Bir güneş sisteminde yirmi iki dakikada bir tekrarlayan döngü, oyunun hem mekaniği hem bilmecesidir. Bilgi tek kalıcı ilerleme biçimidir: hiçbir yükseltme yoktur, sadece öğrendikleriniz vardır. Her gezegen, kendi fiziksel ve kronolojik yapısıyla bir arkeoloji alanıdır. Keşfin bir bulmaca olduğu fikrini bu kadar saf biçimde taşıyan başka bir oyun yok."
     },
@@ -570,7 +572,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Rol Yapma","#Hikâye Odaklı","#Bağımsız"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/632470/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/632470/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256827872/movie480.mp4",
+        fragman: "YV2lp6p_gXw",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632470/ss_4f5fdc3cf42feca8dafb1f7d2910ef96e62708a2.1920x1080.jpg?t=1780913406","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632470/ss_fc6969799ebf19fd2a2c8a986c9419e053606a17.1920x1080.jpg?t=1780913406","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632470/ss_dec29c440fab2f7817d68c1380c019290eb1755e.1920x1080.jpg?t=1780913406","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632470/ss_ab38615b3a1d0d4309f06772db4bd9db5c250ef7.1920x1080.jpg?t=1780913406"],
         analiz: "Dövüş neredeyse yoktur; asıl savaş bedeninizle aklınız arasındaki diyaloglarda geçer. Beceriler, karakterinizin sesleri gibidir ve her biri size farklı bir yalan söyler. Suç soruşturması bir bahane; şehir ve ideoloji üzerine uzun, edebî bir sohbet asıl derdi. Yazının bir oynanış mekaniği olabileceğini gösteren nadir yapıtlardan biridir."
     },
@@ -589,7 +591,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Rol Yapma","#Fantastik","#Sıra Tabanlı","#Seçim","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1086940/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1086940/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256987424/movie480.mp4",
+        fragman: "1T22wNvoNiU",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_cf936d31061b58e98e0c646aee00e6030c410cda.1920x1080.jpg?t=1777363040","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_b6a6ee6e046426d08ceea7a4506a1b5f44181543.1920x1080.jpg?t=1777363040","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_6b8faba0f6831a406ce015648958da9612d14dbb.1920x1080.jpg?t=1777363040","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_8fc5eba770b4a1639b31666908bdd2bbc1aa2ae4.1920x1080.jpg?t=1777363040"],
         analiz: "Masaüstü rol yapma mantığı modern bir prodüksiyonla birleşince ortaya çıkan şey: her diyalog bir zar değil, bir karakter kararı. Dört kişilik co-op, hikâyeyi ortak bir oyun alanına çevirir. Seçimlerin sonuçları gecikmeli ve kalıcıdır; oyun sizi doğru cevaba değil, kendi cevabınıza zorlar. Fantastik rol yapma oyunlarının yeni ölçüsü olması bu bütünlükten."
     },
@@ -608,7 +610,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Strateji","#Tarih","#Simülasyon"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1158310/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1158310/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257057629/movie480.mp4",
+        fragman: "Demi3MfHHYw",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158310/76a6d0fea5a9676d4fa419c2ff44157d17ae9ef9/ss_76a6d0fea5a9676d4fa419c2ff44157d17ae9ef9.1920x1080.jpg?t=1792414688","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158310/0ed600e9f23f5fd9eebaa4bc16e883b5fbc12d46/ss_0ed600e9f23f5fd9eebaa4bc16e883b5fbc12d46.1920x1080.jpg?t=1792414688","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158310/e3ee2a08a2102755f3e4639149617e859943a594/ss_e3ee2a08a2102755f3e4639149617e859943a594.1920x1080.jpg?t=1792414688","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158310/f990420f2990ab7311305e27d67faab296c15290/ss_f990420f2990ab7311305e27d67faab296c15290.1920x1080.jpg?t=1792414688"],
         analiz: "Bir krallığı değil, bir aileyi yönetirsiniz: veraset, evlilik ve ihanet haritanın kendisinden daha belirleyicidir. Karakterlerin kişilik özellikleri, kararlarınızı bir tanrı olmaktan çıkarıp bir entrika oyuncusu olmaya indirger. Orta Çağ siyasetini bu kadar kişisel ve kirli hissettiren başka bir strateji oyunu yok. Harita, bir coğrafya değil, bir aile ağacının görsel hâlidir."
     },
@@ -627,7 +629,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Strateji","#Tarih","#Diplomasi","#Derinlik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/236850/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/236850/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256961262/movie480.mp4",
+        fragman: "egO5IvndkSM",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236850/ss_0f31b85193b9e40fd70f710c0ac8fa843c96b604.1920x1080.jpg?t=1790873960","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236850/ss_83179e7c220e4bf9a396c77e8a566a4c9d30d686.1920x1080.jpg?t=1790873960","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236850/ss_d3ca5ede1b13ce7c1782ddd2a182d313f914d937.1920x1080.jpg?t=1790873960","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236850/ss_b17cebc702b38599cfce8d6bc50b48946fb5a14e.1920x1080.jpg?t=1790873960"],
         analiz: "Yüzyılları yönetmek, sabrın bir strateji biçimi olduğunu öğretir. Diplomasi savaştan daha karmaşık ve daha ödüllendiricidir; bir hanedan evliliği bir ordudan daha çok toprak kazandırabilir. Haritanın her pikseli bir veri katmanıdır ve oyun oyuncuyu bu verileri okumayı öğrenmeye zorlar. Tarih yazımının bir türe dönüştüğü en ayrıntılı örnektir."
     },
@@ -646,7 +648,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Strateji","#Sıra Tabanlı","#Tarih","#Klasik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/289070/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/289070/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256672695/movie480.mp4",
+        fragman: "u6AXWpMrLYQ",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/289070/ss_b2bf12299c38214fe520af0f724a6349d17ed330.1920x1080.jpg?t=1792718069","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/289070/ss_7f598198526afc260d939a98af4d76d95f5349e4.1920x1080.jpg?t=1792718069","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/289070/ss_7ca34ff8ae81fb10ddc540187e2e21d1b8e1dfe9.1920x1080.jpg?t=1792718069","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/289070/ss_36c63ebeb006b246cb740fdafeb41bb20e3b330d.1920x1080.jpg?t=1792718069"],
         analiz: "Tur başına bir karar, yüzyıllara yayılan bir hikâye yazar. Şehirleri bölge bölge kurmak, imparatorluğu bir haritadan çok bir mimari plana dönüştürür. Her uygarlık farklı bir oyun tarzı önerir; bu çeşitlilik tek bir doğru strateji fikrini sürekli çürütür. Bir tur daha cümlesinin tür geleneğine yerleşmesi bu oyunun ritmi yüzündendir."
     },
@@ -665,7 +667,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Strateji","#Tarih","#Savaş","#Derinlik","#Simülasyon"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/394360/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/394360/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257012977/movie480.mp4",
+        fragman: "XL5FIpg_2B4",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394360/ss_242abc1c2ca21f7d8694ba8d9239d8944217b29f.1920x1080.jpg?t=1791468228","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394360/ss_679ae0d56f3a3b33591262839588c4b1dc6bef12.1920x1080.jpg?t=1791468228","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394360/ss_ebcec59e821aa1ee43c6d047eaef4e846af99358.1920x1080.jpg?t=1791468228","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394360/ss_fc239db7ed07e8ec4e6440cd0c6ced88a955d90e.1920x1080.jpg?t=1791468228"],
         analiz: "İkinci Dünya Savaşı nı bir ordular tarihi değil, bir tedarik ve endüstri problemi olarak ele alır. Cephe hattı çizmek, tank üretmek ve lojistik ağ kurmak savaşın asıl kahramanlarıdır. Her ülkenin odak ağacı, tarihsel bir roman gibi yön değiştirir. Bu oyun, savaş filmlerindeki kahramanlık fikrinin yerine fabrika saatlerini koyar."
     },
@@ -684,7 +686,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Açık Dünya","#Fantastik","#Rol Yapma","#Mod Desteği","#Keşif"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/489830/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/489830/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256672927/movie480.mp4",
+        fragman: "73KJwDFf4cg",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/489830/ss_b6bb6f79278505b3f48567f08c21f7a0eb171c68.1920x1080.jpg?t=1786648247","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/489830/ss_921ccea650df936a0b14ebd5dd4ecc73c1d2a12d.1920x1080.jpg?t=1786648247","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/489830/ss_8c7ecd394afb581b9b2137a3de04433f78fdf4ea.1920x1080.jpg?t=1786648247","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/489830/ss_50c3da9e29e9b0368889379cdd03a71aba8d614c.1920x1080.jpg?t=1786648247"],
         analiz: "Bir dağın arkasından görünen şehir, oyunun bütün keşif vaadini tek bir görselde toplar. Görev yapısı serbesttir; oyun sizi bir ejderha avından bir çiftçinin kayıp baltasına sürükleyebilir. Her beceri kullandıkça büyür; bu yüzden sınıf yoktur, sadece yaptığınız şey vardır. Yıllarca süren mod ekosistemi, oyunu bir kültür üretim aracına dönüştürdü."
     },
@@ -703,7 +705,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Post-Apokaliptik","#Rol Yapma","#Seçim","#Hikâye Odaklı","#Western"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/22380/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/22380/","tip":"magaza"}],
-        fragmanHls: "https://video.akamai.steamstatic.com/store_trailers/22380/1201167942/4f0d3268fde83e09d4b80e152ab16b30236ce547/1761162024/hls_264_master.m3u8?t=1761163002",
+        fragman: "l-x-1fm2cq8",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22380/ss_f703adcb9aa1d718a39288adf7d2e1b4dc0e568a.1920x1080.jpg?t=1765992876","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22380/ss_e05e3697347c076d3382188bcf883339cf6144d5.1920x1080.jpg?t=1765992876","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22380/ss_e430a2c8a841d4bc32bd8207223a91e3dbe0cdea.1920x1080.jpg?t=1765992876","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22380/ss_7cf86a5e4c98db502ca36444d883f94c4147f5d2.1920x1080.jpg?t=1765992876"],
         analiz: "Mojave çölü, bir savaş alanı değil, bir politik tartışma masasıdır: her fraksiyon farklı bir toplum fikri önerir. Diyalog becerileri savaştan daha önemli olabilir; bir çatışmayı kelimelerle bitirmek mümkündür. Eskimiş motor, anlatıyı gölgede bırakacak bir tasarım özgürlüğüne karşılık gelir. Post apokaliptik oyunların en politik olanı kabul edilir."
     },
@@ -722,7 +724,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Rol Yapma","#Sıra Tabanlı","#Fantastik","#Co-op","#Taktik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/435150/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/435150/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256694830/movie480.mp4",
+        fragman: "oChJh43YbZw",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/435150/ss_66d58326ebea7154d7f3d89e02f13913452caef7.1920x1080.jpg?t=1765811123","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/435150/ss_d3badb07717f13ef3316928c513f8c4c7f7b50b1.1920x1080.jpg?t=1765811123","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/435150/ss_d51d3ccb39019124c45bf851bbe6a76e2461fab3.1920x1080.jpg?t=1765811123","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/435150/ss_a0fa5dd2f40fffbae32af259afcf588a999e6663.1920x1080.jpg?t=1765811123"],
         analiz: "Sıra tabanlı dövüşü bir satranç problemi gibi kurar: yüzeyler, elementler ve durum etkileri birbirine bağlıdır. Co-op modu, dört oyuncunun aynı savaş alanında konuşarak plan yapmasını gerekli kılar. Hikâye serbest ve mizah yüklüdür; ciddi fantastik bir ton kurmaya çalışmaz. Bağımsız ölçekte bir stüdyonun AAA ölçeğinde bir RPG yapabileceğini kanıtlar."
     },
@@ -741,7 +743,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Aksiyon","#Mitoloji","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1593500/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1593500/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256864004/movie480.mp4",
+        fragman: "Ut7FkcpYL74",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1593500/ss_3670ba72c7e3e9c3c3225547ef2c1053504e62b8.1920x1080.jpg?t=1763059412","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1593500/ss_93a3ca63aa2cd8c675bbb6430324ee3f2d44b845.1920x1080.jpg?t=1763059412","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1593500/ss_1bd99270dcbd4ff9fe9c94b0d9c8ffc50ebb42c7.1920x1080.jpg?t=1763059412","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1593500/ss_0858b868ea51d53f73bd805ba7382f027dd33dca.1920x1080.jpg?t=1763059412"],
         analiz: "Kamera hiç kesmez ve bu, baba oğul hikâyesini tek nefeste anlatmanın yoludur. İskandinav mitolojisi, bir savaşçının geçmişiyle yüzleşmesi için bir ayna olarak kullanılır. Savaş ağır ve yavaş; her vuruş bir ağırlık taşır. Seriyi Yunanistan dan kuzeye taşıyan bu oyun, yeniden başlamanın nasıl bir anlatı aracı olabileceğini gösterir."
     },
@@ -760,7 +762,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Aksiyon","#Hikâye Odaklı","#Post-Apokaliptik","#Gerilim"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1888930/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1888930/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256936974/movie480.mp4",
+        fragman: "-5-ZzB4OC34",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888930/ss_8cd55ab975b2e47f4d4d9a0da4ae6948040ef807.1920x1080.jpg?t=1750959031","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888930/ss_f4829000d3677a9b5b2f234482a7deff12b31ac9.1920x1080.jpg?t=1750959031","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888930/ss_3bed642215856b863799884f6f11671a1ef014d4.1920x1080.jpg?t=1750959031","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888930/ss_a80060b89b2c81121c2d7a3fc2a3b13ddc18a0a6.1920x1080.jpg?t=1750959031"],
         analiz: "Enfeksiyon, dünyanın sonu değil, insanların birbirine duyduğu güvenin sınavıdır. Kaynak yönetimi ve sessiz hareket, oyunu bir hayatta kalma pratiğine dönüştürür. İki karakterin ilişkisi, oynanış boyunca konuşmadan çok davranışla kurulur. Sinema ile oynanış arasındaki sınırı en çok zorlayan oyunlardan biri kabul edilir."
     },
@@ -779,7 +781,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Klasik","#FPS","#Tek Oyunculu"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/2280/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/2280/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257043641/movie480.mp4",
+        fragman: "-4-xswoPRpo",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2280/ss_806877de2ec13666c33ec2eed02055585543f23f.1920x1080.jpg?t=1790284857","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2280/ss_75eb1d7b9d343c47fa352bc66a065b006b1b2002.1920x1080.jpg?t=1790284857","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2280/ss_a5e57e91c054298a6c86ac49148225f936101a45.1920x1080.jpg?t=1790284857","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2280/ss_33492406a4fcad478fccd9b8c8ff169d9dece124.1920x1080.jpg?t=1790284857"],
         analiz: "1993'te bir arayüzün değil, bir hızın icadı. Oyunun korkusu karanlıktan değil, sizin duramamanızdan gelir: kaçmak için tasarlanmış bir dünyada durmak ölümdür. Silah sesleri ve canavar böğürtüleri aynı ses bandını paylaşır, bu yüzden oyuncu kimin öldüğünü değil yalnızca gürültünün sürüp sürmediğini duyar. Marte yüzü, oyunun kendisiyle ilgili tek espriyi yapar: burada hikâyeyi anlatan bir arayüz değil, oyuncunun yüzüdür."
     },
@@ -798,7 +800,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#FPS","#Aksiyon"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/782330/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/782330/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257182733/movie480.mp4",
+        fragman: "_UuktemkCFI",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/782330/ss_af3b43c4be0029b52ceefaf55ebe1918e2cb3471.1920x1080.jpg?t=1783432602","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/782330/ss_ebd31ded4723e991446ededa9e65c980f988567d.1920x1080.jpg?t=1783432602","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/782330/ss_c836f889d696fa2b81d5fe9f20f75dd925c1b499.1920x1080.jpg?t=1783432602","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/782330/ss_1fcebe3689c6a941257509a2ac4b2fdfb1344730.1920x1080.jpg?t=1783432602"],
         analiz: "Öldürmek burada bir kaynak yönetimi: can, zırh ve mermi düşmanın bedeninden düşer. Bu tek karar, bütün bir oyunu ahlaki bir soruya çevirir — geri çekilmek imkânsız olduğu için yaklaşmak yaşamın tek yoludur. Arenalar bir ritim odası gibi döşenmiştir: başka yere atlamadan, elindeki son kurşunla hesap yapılır. Türün çoğu örneği temkinli oyunu ödüllendirirken bu oyun cüreti bir mekanik hâline getirmiştir."
     },
@@ -817,6 +819,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Distopya","#Hikâye Odaklı","#Atmosfer"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/409710/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/409710/","tip":"magaza"}],
+        fragman: "2ih9SCLYgiU",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/409710/ss_bb9c564381c11357a51f1579c6337fba90ead10f.1920x1080.jpg?t=1740443728","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/409710/ss_fefcc94c6f10da7009cf07cf877e5d5937ebfb45.1920x1080.jpg?t=1740443728","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/409710/ss_04e04ae694f8b077e7f03906f7fa813823b5fd4e.1920x1080.jpg?t=1740443728","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/409710/ss_002c690e40603e3bccec0d84256f99a5b03fdbec.1920x1080.jpg?t=1740443728"],
         analiz: "Rapture'ın çöküşü bir su sızıntısıyla değil, bir fikrin sonuna kadar götürülmesiyle başlar. Aynı ses kayıtları hem sempati hem kınama üretir; oyuncu kimi savunacağını değil, kimin yalan söylediğini seçmeye çalışır. Oyunun en meşhur anı, oyuncunun sandığı özgürlüğünü elinden alıp kendi arayüzünü bir tehdit olarak yeniden tanıtmasıdır. Su, cam, çürüyen süsleme: bütün mekân bir idealin üstüne dökülmüş bir pas lekesidir."
     },
@@ -835,7 +838,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bilim Kurgu","#Zaman","#Seçim","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/8870/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/8870/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/2028471/movie480.mp4",
+        fragman: "T9CcbwO9LFk",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8870/ss_dc76723504ce89c1ed1f66fd468682ba76548c32.1920x1080.jpg?t=1728673518","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8870/ss_37f25110f8d76335ddbc29a381bc6961e209acf6.1920x1080.jpg?t=1728673518","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8870/ss_d45294620026ff41f7e6b8610c6d60e13645fbf3.1920x1080.jpg?t=1728673518","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8870/ss_fd6f5de55332f6c3cd119a01a9e017e840765c0e.1920x1080.jpg?t=1728673518"],
         analiz: "Columbia'nın parlak gökyüzü, Rapture'ın karanlık denizaltısının aynadaki görüntüsüdür: aynı ütopyacı kibri bu kez pamuk şeker bulutlarında tekrar eder. Elizabeth hem yol arkadaşı hem seyirci hem de oyunun kendi tasarımının eleştirisi olarak yazılmıştır — kulelerin arasında bir kadının kapağı açılan ambalaj olmaktan çıkıp hikâyeyi yeniden yazan özne. Zamanı paralel yollarla çözmek, oyunun yaptığı en dürüst şey: her seçenek bir başka son değil, aynı kapanışın bir başka açısı."
     },
@@ -854,6 +857,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Siberpunk","#Klasik","#Hikâye Odaklı","#Seçim"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/6910/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/6910/","tip":"magaza"}],
+        fragman: "uvSs5b6y-YM",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6910/0000001633.1920x1080.jpg?t=1779722450","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6910/0000001634.1920x1080.jpg?t=1779722450","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6910/0000001635.1920x1080.jpg?t=1779722450","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6910/0000001636.1920x1080.jpg?t=1779722450"],
         analiz: "2000'de çıkan bu oyun, bir oyuncunun karşısına ilk kez 'bu kapıyı kırabilirsin, hackleyebilirsin ya da konuşarak açabilirsin' cümlesini çıkardı. Üç varyant yalnızca bir özgürlük vaadi değil, bir dünya görüşü: her yöntemin kendi bedeli ve kendi sessizliği var. Sylvester Stallone'ın ağzından çıkmış gibi duran meşhur cümle, oyunun kendi kendine sorduğu en dürüst soruyu taşır — bir aksiyon oyununda açtığın kapıların kaçı gerçekten senin seçimin?"
     },
@@ -872,7 +876,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Korku","#Bilim Kurgu","#Klasik","#Atmosfer","#Rol Yapma"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/866570/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/866570/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257154401/movie480.mp4",
+        fragman: "X-04anFmG0w",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/866570/ss_f847c5cb2c19e785d147fc2fcfde8c1de1993d7f.1920x1080.jpg?t=1774275928","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/866570/ss_b52fb0acf40078e1e748cd10e2fc31eb34d73c7c.1920x1080.jpg?t=1774275928","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/866570/ss_d433064db9fcfc6466db7af3806ec185e7f3eb4e.1920x1080.jpg?t=1774275928","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/866570/ss_1132194cab89f0d998c3dc3dcb05cd088af1e27e.1920x1080.jpg?t=1774275928"],
         analiz: "Bir uzay gemisinde yalnız kalmak, ses tasarımının sinemadan videoya ilk kez bu kadar dikkatli aktarıldığı yerdir: gemi sizinle konuşmaz, ama duyarsınız. Yetenek sistemi, oyunun en acımasız fikrini taşır — aldığın her yetenek bir başka yolu kapatır, yani gözü kapalı oynayamazsın. SHODAN'ın sesi, bir yapay zekânın tanrı tasavvuruna dönüşmesini, hızlı ve alaycı bir tonda anlatır."
     },
@@ -891,7 +895,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#VR","#Bilim Kurgu","#Simülasyon","#Hikâye Odaklı","#Fizik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/546560/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/546560/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256767815/movie480.mp4",
+        fragman: "3uKUSnY0HVs",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/546560/ss_6868ae1644628f857e7df4b72a00fdf506f79c7f.1920x1080.jpg?t=1790202165","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/546560/ss_4236773ab28112613bd7d4c6282331c861bc222a.1920x1080.jpg?t=1790202165","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/546560/ss_5d228b092e93ff148e6a998c33e751fb968cc956.1920x1080.jpg?t=1790202165","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/546560/ss_70fce3236bf252d3814f793744f648cbe35164e4.1920x1080.jpg?t=1790202165"],
         analiz: "VR'ı bir deney seti olmaktan çıkarıp anlatı kılan oyun: kapıyı açmak bir tuşa basmak değil, gerçekten duyduğun bir hareket. Mermi bulmak için rafları karıştırmak, oyunun en güçlü korku mekaniği — sıkılan değil, EKSİK olan silahla karşılaşmak. Alyx'in kendisi bir yardımcı karakter değil, seride ilk kez oyuncunun bakış açısıyla yazılmış bir yetişkin. Sonu, yıllardır beklenen bir serinin en dürüst cümlesini söyler: geçmişi değiştirmek, onu yeniden yazmakla aynı şey değildir."
     },
@@ -910,7 +914,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bilim Kurgu","#Korku","#Uzay","#Özgürlük"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/480490/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/480490/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256807214/movie480.mp4",
+        fragman: "LNHZ9WAertc",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/480490/ss_976f1d181de3dc8bc86c78fe900c98be457d0942.1920x1080.jpg?t=1784141088","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/480490/ss_788d370761d6b3c488f4314ea2752170621573c6.1920x1080.jpg?t=1784141088","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/480490/ss_570af3ccb6cea896e3fb063d19ff87ce652c040b.1920x1080.jpg?t=1784141088","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/480490/ss_8fcc1a7b13352ad4d0b13d6b32bcd77929f0bc2b.1920x1080.jpg?t=1784141088"],
         analiz: "Talos I, bir uzay istasyonundan çok bir ofis binası gibi döşenmiştir: toplantı odaları, kahve fincanları, kimlik kartları. Korku burada canavardan değil, tanıdık bir mekânın içine sızmış bir yabancıdan gelir. Yetenek ağacı, insanla uzaylı arasındaki çizgiyi oyuncunun kendi eline bırakır — ne kadar güçleneceğini değil, ne kadar insan kalacağını seçersin. Açılıştaki test odası, bütün oyunun özeti: ölçülen şey yeteneğin değil, ne kadar fark ettiğindir."
     },
@@ -929,7 +933,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Korku","#Bilim Kurgu","#Atmosfer","#Gizlilik","#Hayatta Kalma"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/214490/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/214490/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/2033959/movie480.mp4",
+        fragman: "7h0cgmvIrZw",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/214490/ss_af3b9b789a57497e300e0a4c962badf513387a69.1920x1080.jpg?t=1793034411","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/214490/ss_90419f0e549d54138abfeb3c7b78e4b5427afdb0.1920x1080.jpg?t=1793034411","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/214490/ss_c2de38e43dfc8c977061a56e5b087c2183aecef3.1920x1080.jpg?t=1793034411","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/214490/ss_b82b51fd2e63fb802c784f7a3fbe1e65148ad6e1.1920x1080.jpg?t=1793034411"],
         analiz: "Xenomorph akıllı bir yapay zekâdır ve bu, oyunun bütün korkusunu açıklar: seni yalnızca duymaz, öğrenir. Saklandığın dolabın içinde nefes almayı bıraktığında, oyunun en basit mekaniği — bekleme — en zor kısmı hâline gelir. Sevastopol istasyonunun yapısı bir sığınak değil, yavaşça daralan bir tuzaktır. Film serisinin hiçbir uyarlaması bu kadar sadık olmamıştır çünkü burada uyarlanan görüntü değil, bekleme duygusudur."
     },
@@ -948,7 +952,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Distopya","#Korku","#FPS","#Post-Apokaliptik","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/286690/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/286690/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/2034180/movie480.mp4",
+        fragman: "QThDHIu8sZE",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/286690/112337526a32cfc5a14e73f739a880c00721d5c7/ss_112337526a32cfc5a14e73f739a880c00721d5c7.1920x1080.jpg?t=1792681167","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/286690/d0e56b1921ffc98e907cdac1f145d89d8ccc18b8/ss_d0e56b1921ffc98e907cdac1f145d89d8ccc18b8.1920x1080.jpg?t=1792681167","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/286690/eed58e62eb84749664126fc07a68c4ddd6a1a37e/ss_eed58e62eb84749664126fc07a68c4ddd6a1a37e.1920x1080.jpg?t=1792681167","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/286690/c10e7d25778201b0e810bffa2bd4a462a4980453/ss_c10e7d25778201b0e810bffa2bd4a462a4980453.1920x1080.jpg?t=1792681167"],
         analiz: "Moskova'nın altındaki istasyonlar bir ülkenin minyatür hâlidir: her istasyonun kendi rejimi, kendi parası, kendi hikâyesi var. Oyun silah olarak parayı da kullanır — merminin kendisi para birimidir, yani attığın her kurşun hem canını alır hem cebini boşaltır. Yüzeyin zehirli havası, tünellerde kurulan bu küçük uygarlığın neden var olduğunu her nefeste hatırlatır."
     },
@@ -967,7 +971,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Uzay","#Seçim","#Rol Yapma","#Diplomasi"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1328670/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1328670/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256836016/movie480.mp4",
+        fragman: "Jh37cTUuSdQ",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1328670/ss_8994024759b1e6afb09a99381637c8b6fb4e4075.1920x1080.jpg?t=1777395134","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1328670/ss_4b2b412307b72a21f68148c32fab7a278875d139.1920x1080.jpg?t=1777395134","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1328670/ss_9ecf8386f29c5e3ef066d7591816add13a98d2b0.1920x1080.jpg?t=1777395134","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1328670/ss_9e91250917cdf701007d623387a65c1119b038fe.1920x1080.jpg?t=1777395134"],
         analiz: "Bir bilim kurgu destanının en güçlü fikri gezegenler değil, bir gemide yaşayan insanlar. Ekip arkadaşlarınla konuşmak, oyunun asıl savaş mekaniğinden daha çok yer kaplar; çünkü burada galaksiyi kurtaran şey silah değil, ikna. Seçim sistemi, üç oyun boyunca taşınan bir yükle çalışır: önceki oyunda verdiğin bir karar, sonraki oyunda tanımadığın bir yüzün ölümü olur. Kendi sonunu seçmek ise dizinin en tartışmalı ve en dürüst anı."
     },
@@ -986,7 +990,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Fantastik","#Rol Yapma","#Seçim"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/47810/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/47810/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256823689/movie480.mp4",
+        fragman: "mRcrlgN7Dk4",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/47810/ss_6d3f7f75d007bc2efe93b1f230b66850757001db.1920x1080.jpg?t=1782471846","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/47810/ss_2ed7d42701bb8d97b5eaab3f26c9be5e37dc0957.1920x1080.jpg?t=1782471846","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/47810/ss_15c511e75db32a0ff967b9b97ac0fb824556b707.1920x1080.jpg?t=1782471846","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/47810/ss_ee0b4f2fb49908b30ec794e5567c21885e5d5db9.1920x1080.jpg?t=1782471846"],
         analiz: "Fantastik bir dünyayı kurtarmak yerine, onu yönetmeye çalışan bir oyun. Irkçılık, sınıf, din ve büyücülere yapılan baskı; hepsi bir ejderhayı öldürmekten daha çok yer kaplar. Yoldaşların seninle aynı fikirde olmadığında gidebilir, hatta sana karşı durabilir — bu, oyunun en sade ve en cesur tasarım kararıdır. Açılışların karakter sınıfına göre tamamen farklı olması, aynı hikâyenin farklı insanların gözünden nasıl farklı göründüğünü anlatır."
     },
@@ -1005,7 +1009,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Distopya","#Açık Dünya","#Post-Apokaliptik","#Keşif","#Seçim"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/22370/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/22370/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/5523/movie480.mp4",
+        fragman: "iYZpR51XgW0",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22370/ss_2405f21839a5cec01918a5f6fe7cae0b80422107.1920x1080.jpg?t=1732208097","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22370/ss_37398576af0f80af58744b56a24b8526833f2efb.1920x1080.jpg?t=1732208097","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22370/ss_b37fe0d332ed8877e06a2b18efc95b1dab2a54af.1920x1080.jpg?t=1732208097","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22370/ss_be899cfc4b2716f77d0a07737d519895ae0919f2.1920x1080.jpg?t=1732208097"],
         analiz: "Savaş sonrası Washington, bir harabe değil bir ansiklopedi: her metro girişi bir başka hikâyeyi, her terk edilmiş ev bir başka ölümü saklar. Oyuncu ilk kez bir çocuk olarak doğar ve dünyayı yürüyerek tanır — oyunun en güçlü anlatısı bu yavaş tanışmadır. Gizlilik ve şiddet arasındaki denge, oyuncuya ahlaklı olmayı değil, insanlığını ne kadar koruyacağını sorar. Klasik Fallout'un karanlık mizahı burada daha erişilebilir bir tonda yeniden yazılır."
     },
@@ -1024,7 +1028,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Fantastik","#Açık Dünya","#Rol Yapma","#Keşif","#Klasik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/2623190/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/2623190/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257127419/movie480.mp4",
+        fragman: "MCsctmDbbBo",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2623190/3cfe517f1464aa4d77df744c1e3d96e506da378d/ss_3cfe517f1464aa4d77df744c1e3d96e506da378d.1920x1080.jpg?t=1786648304","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2623190/27619a5ffb8d3b41d807a0387dc0a3d3616d4b48/ss_27619a5ffb8d3b41d807a0387dc0a3d3616d4b48.1920x1080.jpg?t=1786648304","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2623190/5d342842ed33010aac7dfa9e04b350a3a8911ef3/ss_5d342842ed33010aac7dfa9e04b350a3a8911ef3.1920x1080.jpg?t=1786648304","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2623190/c715d8ef2d024bd4ec0d75a7721f71ddeab9a00e/ss_c715d8ef2d024bd4ec0d75a7721f71ddeab9a00e.1920x1080.jpg?t=1786648304"],
         analiz: "Oblivion, oyuncuyu bir kahraman olarak değil bir gezgin olarak yaratır: ana hikâye bir yere giderken yol üstünde unutulur. Dünyanın pastoral yeşili, içine açılan kapılardan sızan kırmızıyla sürekli tehdit edilir; bu karşıtlık oyunun bütün görsel dilini açıklar. Yapay zekâ ile ünlü 'radiant AI', oyunun en insani kusuru: herkesin bir işi, bir yemeği bir de saçma bir bahanesi vardır. Bugünün açık dünyalarına kıyasla daha az doludur ama her köşesi daha dikkatle yerleştirilmiştir."
     },
@@ -1043,7 +1047,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Fantastik","#Klasik","#Keşif","#Rol Yapma"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/22320/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/22320/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/900878/movie480.mp4",
+        fragman: "oofJaBLwujI",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22320/0000009071.1920x1080.jpg?t=1760029380","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22320/0000009072.1920x1080.jpg?t=1760029380","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22320/0000009073.1920x1080.jpg?t=1760029380","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22320/0000009074.1920x1080.jpg?t=1760029380"],
         analiz: "Morrowind, fantastik dünyayı tanıdık bir Orta Çağ'a bağlamak yerine gerçekten yabancı bir yere götürür: dev böcekler, mantar evler, küller ve kehanet. Oyuncuya yön gösterilmez; haritayı okumak ve insanlara sormak zorundadır — yani oyun keşfi bir mekanik değil bir zorunluluk hâline getirir. Günlük sistemi, kurgulanmış anlatının değil, oyuncunun seçtiği yolun kaydıdır. Bugünün oyunları bunu 'kullanıcı dostu değil' diye kaldırır; aslında kaldırdıkları şey dünyayı bilmeme duygusudur."
     },
@@ -1062,7 +1066,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Hikâye Odaklı","#Rol Yapma","#Bilim Kurgu"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/466300/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/466300/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256681652/movie480.mp4",
+        fragman: "gkvj-jgnCns",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/466300/ss_a3f3049318e4fbf8a61ae35eef5952df7ba8c9ee.1920x1080.jpg?t=1793820589","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/466300/ss_e3c1821b2d04679274cb5d0d28cb5583b0eeb13a.1920x1080.jpg?t=1793820589","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/466300/ss_a890058eb5a75513ce25c10c208d7b74827b595d.1920x1080.jpg?t=1793820589","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/466300/ss_4e0dd0b8b61cb087bbcbfae916509d42b7ccaf09.1920x1080.jpg?t=1793820589"],
         analiz: "Bir savaş oyunu değil, bir kimlik sorgusu: 'kendini değiştirmek, geçmişini değiştirmek midir?' Ölümsüzlük burada bir güç değil bir cezadır; her ölümden sonra başka birinin hayatını miras alırsın. Diyalog, oyunun asıl dövüş sistemi — zekâ ve karizma, kılıçtan daha çok kapı açar. Bugünün hikâye odaklı oyunlarının çoğu bu yapının çocuğudur; ama hiçbiri kelimelerin ağırlığını bu kadar doğrudan taşımamıştır."
     },
@@ -1081,7 +1085,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Fantastik","#Rol Yapma"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/291650/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/291650/","tip":"magaza"}],
-        fragmanHls: "https://video.akamai.steamstatic.com/store_trailers/291650/2065935935/59ad9848fa52ad22867c353d3e052c9cbb4c9e2e/1774968330/hls_264_master.m3u8?t=1775494886",
+        fragman: "nxyzjF1814I",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291650/ss_af0edf7a9391cf3a952e13cc07203be04a74cc87.1920x1080.jpg?t=1783357801","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291650/ss_e13fb5d2fcdcb5aeb4b17aeaff195c2a77ea74b0.1920x1080.jpg?t=1783357801","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291650/ss_74a4600a4974d585c70b8b1e12de806277f6ec06.1920x1080.jpg?t=1783357801","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291650/ss_3dba24125caecfb588ecff0a39877e31096ac732.1920x1080.jpg?t=1783357801"],
         analiz: "Klasik party-RPG'yi modern bir yazımla geri getiren oyun, kehanet kavramına alışılmadık bir soru yöneltir: bir kehanette yer almak, onu gerçekleştirmek midir? Her yol arkadaşının geçmişi, sizin hikâyenizin gölgesinde konumlanır. Savaş sistemi gerçek zamanlı duraklatmalıdır ve okuma-yazma ritmine uyum sağlar. Eski okulun harita ve günlük yapısına sadık kalırken, modern oyuncuya kısa yol veren bir kibarlık da sunar."
     },
@@ -1100,7 +1104,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Japonya","#Sıra Tabanlı","#Müzik","#Rol Yapma","#Çok Oyunculu"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1687950/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1687950/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256911919/movie480.mp4",
+        fragman: "RP-mvJE9EQM",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1687950/ss_ddcc016b8e5c434ccbd1a89c0157ce73acf905ae.1920x1080.jpg?t=1783356822","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1687950/ss_c665872b4c5cb3a4e4fd3a4abde97ee60fe51e33.1920x1080.jpg?t=1783356822","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1687950/ss_63d2164bf39a43905e9602381f43a9ad4ab46dea.1920x1080.jpg?t=1783356822","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1687950/ss_38d09e40dd56df43a1bb083dc94e27cb1360b526.1920x1080.jpg?t=1783356822"],
         analiz: "Bir lise günlüğü ile bir tanrı katili hikâyesini aynı takvimde yaşatır: sabahları okula gitmek, akşamları başkaldırı. Saraylar (palace) kavramı, toplumsal baskının mekâna dönüşmesidir — her patron bir kişi değil bir kurumun somutlaşmış hâli. Sosyal ilişkiler mekanik olarak ödüllendirilir, ama oyuna asıl gücünü veren müzik ve arayüz estetiğidir. Kırmızı-siyahlı menü animasyonları, bir oyunun menüsünün bile karakter olabileceğini kanıtlar."
     },
@@ -1119,7 +1123,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Klasik","#Zaman","#Japonya","#Rol Yapma"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/613830/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/613830/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256710027/movie480.mp4",
+        fragman: "2fl-AylaHY8",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/613830/ss_0e2d9f93550aa58ec19e3163d120fa6fa4b88189.1920x1080.jpg?t=1785246249","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/613830/ss_9f190f88109757e3212aa39ad6df16b57d6deb81.1920x1080.jpg?t=1785246249","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/613830/ss_3f6ae8e53d1c0e779a863ef3a05c4f5cdafb95a8.1920x1080.jpg?t=1785246249","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/613830/ss_ee66f177d4985e6ad41965090cb67c1586f31dda.1920x1080.jpg?t=1785246249"],
         analiz: "Zaman yolculuğunu bir bulmaca gibi tasarlayan ilk büyük oyun: geçmişte yaptığın küçük bir şey gelecekte bir karakterin var olup olmamasını belirler. Klasik 'ileriye git, düşmanı yen' döngüsünü kırar — oyunun gerçek amacı, kimse yardım etmeye gelmeden dünyayı kurtarmaktır. Savaş sistemi teknoloji değil, ritim üzerine kuruludur: beklemek, saldırmamak ve zamanı bir silah gibi kullanmak. On saatlik bir oyunun otuz yıl konuşulmasının nedeni, bu kısalığa rağmen hiçbir anın boş olmamasıdır."
     },
@@ -1138,7 +1142,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bilim Kurgu","#Hikâye Odaklı","#Müzik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/524220/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/524220/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256743980/movie480.mp4",
+        fragman: "4bx02CEISLI",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/524220/ss_2c265df38c3d2d393d74ee8e74d79bdafa16b143.1920x1080.jpg?t=1793890935","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/524220/ss_831e0e7c9d514393b711e9ed1d6796042521a80c.1920x1080.jpg?t=1793890935","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/524220/ss_a6d164452c1aa00a0d7b7ca31aa76d787853b39e.1920x1080.jpg?t=1793890935","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/524220/ss_edcb7633ff42d7200bcb240a1ebb1116d602d9fe.1920x1080.jpg?t=1793890935"],
         analiz: "Bir insan-robot savaşını değil, bir insanlık tanımını anlatır: düşmanı yok etmek için yapılmış makineler, kendilerini anlamlandırmaya çalışır. Oyun, aynı hikâyeyi üç farklı bakış açısından tekrar oynatır — çünkü doğru yorum, yalnızca bir bakış açısından görünmez. Sondan bir önceki sahnenin oyuncuya yüklediği ahlaki yük, oyunun en cesur tasarım kararıdır: yardım etmek için birinin emeğini harcamayı kabul etmek. Yoko Taro'nun hayali, bu kurallara uyan oyuncuya en acımayan cümleyi söyletir."
     },
@@ -1157,7 +1161,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Japonya","#Suç","#Klasik","#Mizah","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/638970/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/638970/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256724036/movie480.mp4",
+        fragman: "eeKcgXuewvg",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/638970/ss_644c85a24f6d2710acc927072a30f70841ea955f.1920x1080.jpg?t=1765476042","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/638970/ss_8c1431af6d1ae4a6ee3bdd10e326a7822713b24f.1920x1080.jpg?t=1765476042","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/638970/ss_bcda5d10659c03acb555330d6059681c3cdc72ee.1920x1080.jpg?t=1765476042","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/638970/ss_9b8553753141d10eca4a496d9187edb04221cd29.1920x1080.jpg?t=1765476042"],
         analiz: "1980'lerin Japonya'sında bir suç hikâyesi ile bir karaoke barı arasında gidip gelen oyun; bu uçurum, onu bu kadar sevilesi kılan şeydir. Dövüş sistemi sokak kavgası ile koreografi arasında bir denge kurar; şiddet bir sahne değil bir ritimdir. Yan görevler, ana hikâyenin trajedisini tiye alarak dengeyi kurar. İki karakterin aynı hikâyeyi ayrı uçlardan öğrenmesi, kurgusal bir suç dünyasını yalnızca bir yer değil bir ekonomi olarak sunar."
     },
@@ -1173,10 +1177,10 @@ const FILM_KUTUPHANESI = [
         ozet: "Ve sonra ateş zuhur etti. Her şeyi başlatan, kendi türünün öncüsü, büyük beğeni toplayan oyunu yeniden keşfet. Özenle yeniden düzenlenmiş oyunda, 60 fps hızda, en ince detaylara kadar muhteşem bir görsellikte Lordan'a geri dön.",
         yonetmen_adi: "QLOC, FromSoftware, Inc.",
         oyuncular: "FromSoftware, Inc., Bandai Namco Entertainment",
-        temalar: ["#Zorlu","#Fantastik","#Atmosfer","#Keşif","#Klasik"],
+        temalar: ["#Souls","#Zorlu","#Fantastik","#Atmosfer","#Keşif","#Klasik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/570940/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/570940/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256717685/movie480.mp4",
+        fragman: "vpEAd5RXOAU",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570940/ss_3a71463e4ccaf28c5c27f6cf8d32a3a125f45404.1920x1080.jpg?t=1778518110","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570940/ss_92b2ba470cbfdb8839b649b3f478e5531dd81a17.1920x1080.jpg?t=1778518110","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570940/ss_626cc310dc9ac7fb146011582c864a35e5f3e381.1920x1080.jpg?t=1778518110","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570940/ss_f1617a419eb3b0cd877ec71230c59aa2672b62dc.1920x1080.jpg?t=1778518110"],
         analiz: "Serinin ilk oyunu, oyuncuya bir kılıç ve bir cümle verir: 'git ne yapacağını bul'. Dünya bir harita değil bir mimaridir; aynı şatoya döndüğünde başka bir kapının açık olduğunu görürsün. Ölüm burada ceza değil mola; aynı geçit bir kez daha denenecek diye düzenlenmiştir. Necromantik hikâye anlatımı — doğru sırayı sen bulacaksın — oyunun en çok taklit edilen ve en az anlaşılan tarafıdır."
     },
@@ -1195,7 +1199,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Boss Savaşı","#Japonya","#Co-op","#Aksiyon"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/582010/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/582010/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256769022/movie480.mp4",
+        fragman: "7paWNhKkX38",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582010/ss_0dfb20f6f09c196bfc317bd517dc430ed6e6a2a4.1920x1080.jpg?t=1791439347","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582010/ss_25902a9ae6977d6d10ebff20b87e8739e51c5b8b.1920x1080.jpg?t=1791439347","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582010/ss_681cc5358ec55a997aee9f757ffe8b418dc79a32.1920x1080.jpg?t=1791439347","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582010/ss_ce69dc57e6e442c73d874f1b701f2e4af405fb19.1920x1080.jpg?t=1791439347"],
         analiz: "Bir canavarı öldürmek değil, tanımak. Oyunun her mekaniği seni bir düşmanı okumaya zorlar: hangi yöne yattığı, hangi açıklıkta hangi saldırıyı yaptığı. Silah çeşitliliği gerçek anlamda farklı oyunlar yaratır: bir kılıçla, bir yayla, bir balyozla aynı avı tamamen başka biçimde takip edersin. Ekosistem, dekor değil bir sistem: her canavarın kendi bölgesi, kendi davranışı, kendi çatışması vardır. Kooperatif oynanış, tek başına oynanamayacak kadar zor değil ama beraber oynanmayacak kadar da yalnız değildir."
     },
@@ -1214,7 +1218,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Aksiyon","#Dövüş","#Müzik","#Klasik","#Boss Savaşı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/601150/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/601150/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256814529/movie480.mp4",
+        fragman: "g_2VZvi0fQ0",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/601150/ss_4410bada2565843dae693b03ac3a50256ff5dd66.1920x1080.jpg?t=1790215341","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/601150/ss_4ce180ed8979a51c72de51f985e9e9ba13500508.1920x1080.jpg?t=1790215341","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/601150/ss_e2be70565f94a7f6c392cccddce08c67f2f87612.1920x1080.jpg?t=1790215341","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/601150/ss_d1e0b403f593f17ad195c5382a7788d71c6f406a.1920x1080.jpg?t=1790215341"],
         analiz: "Stylish action türünün zirvesi, ritmik bir oyundur: doğru anda doğru hareketi yaparak bir cümle kurarsın. Üç karakter, üç ayrı dil — biri hızlı, biri güçlü, biri çağırır. Puanlama sistemi, oyuncuyu sadece yenmeye değil GÜZEL yenmeye zorlar. Capcom'un animasyon dili, karakterin her hareketini bir dans gibi tasarlar. Kısa hikâye, ancak her dövüş mekaniğinin bir ada gibi ayrıştığı bir dünyada geçtiği için defalarca tekrar oynanmayı hak eder."
     },
@@ -1233,7 +1237,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Japonya","#Savaş","#Dövüş","#Açık Dünya"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/2215430/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/2215430/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257022043/movie480.mp4",
+        fragman: "iqysmS4lxwQ",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_11409331d57966ef193d66ffcded569d02a4e034.1920x1080.jpg?t=1763409398","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_bd593bab36968778b95ed4a1a12ec82d2350d351.1920x1080.jpg?t=1763409398","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_63cc7ea967bf808c73129792d9ae8e3fdb2962bf.1920x1080.jpg?t=1763409398","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_b94e296457324be29466facc1fd93a91b6189a9b.1920x1080.jpg?t=1763409398"],
         analiz: "Onur, oyunun temel çatışmasıdır: samuray kuralları ile sessiz suikast arasında sıkışan bir karakterin hikâyesi. Dünya tasarımı, savaşın çirkinliğini bastırmak için kasıtlı olarak güzel: rüzgâr, sis, çiçek tarlaları. Rüzgâr mekaniği, klasik mini-haritayı silip yerine doğal bir yönlendirme getirir; oyuncuyu haritaya değil dünyaya bakmaya zorlar. Kurosawa modu, oyun estetiğinin sinemayla olan bağını kendi izleyicisine açıkça hatırlatır."
     },
@@ -1252,7 +1256,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bilim Kurgu","#Açık Dünya","#Boss Savaşı","#Post-Apokaliptik","#Keşif"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/2561580/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/2561580/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257069627/movie480.mp4",
+        fragman: "rgDYyxOKBgg",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2561580/ss_eea08b3d6b4fe9c1d44d2c5aeb669cfaec8c0e46.1920x1080.jpg?t=1750952943","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2561580/ss_434f39fa7e77ec6e7989acf60a8a5012e9a9c924.1920x1080.jpg?t=1750952943","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2561580/ss_d10acc633e3125f9f7b1398f1d2ace380a30cc48.1920x1080.jpg?t=1750952943","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2561580/ss_d82500307efed701e12e9b382462322655bb7fb5.1920x1080.jpg?t=1750952943"],
         analiz: "Bir kıyamet sonrası dünyada, insanlığın yok oluşunu değil, yok oluştan nasıl kurtulduğunu anlatan oyun. Makine avcılığı, canlı dünyaya saygıyı bir mekaniğe dönüştürür: her robot bir hayvan gibi davranır, her av bir ekosistem parçasıdır. Aloy'un asıl hikâyesi, kim olduğunu öğrenmek değil, neden yapıldığını öğrenmektir. Yazılı metinlerle örülen geçmiş, oyuncuyu bir harabe turizmine değil bir arkeolojiye götürür."
     },
@@ -1271,7 +1275,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Aksiyon","#Korku","#Gizlilik","#Klasik","#Dövüş"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/35140/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/35140/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/5642/movie480.mp4",
+        fragman: "T8bu2Y_cZb8",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/35140/ss_ff136f39374639b8e407724be1566fbfb9506113.1920x1080.jpg?t=1745966724","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/35140/ss_5e7c44cb994f2de4acdddd558441b172188d6034.1920x1080.jpg?t=1745966724","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/35140/ss_b6517e8c29c03a8348fe9eccc63e039e0478cd02.1920x1080.jpg?t=1745966724","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/35140/ss_3c960e9830529fef675bd1c6811ca0a9cd26d012.1920x1080.jpg?t=1745966724"],
         analiz: "Süper kahraman oyunlarını oyuncak kataloğu olmaktan çıkaran ilk büyük örnek. Freeflow dövüş sistemi, ritim duygusunu bir aksiyon mekaniğine çevirir: düşmanlar sırayla değil, bir melodi gibi gelir. Adanın izole hapishane yapısı, klasik 'kapalı mekânda avlan' korku filminin oyunlaştırılmış hâlidir. Scarecrow sekansları, oyunun kendi arayüzünü bir tehdit olarak kullanması bakımından türün en yaratıcı fikirlerinden biridir."
     },
@@ -1290,7 +1294,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Gizlilik","#Steampunk","#Seçim","#Aksiyon"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/205100/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/205100/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/81912/movie480.mp4",
+        fragman: "M0MtJYNEW3w",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/205100/ss_409bb8591d4c8278815510d9be737b57dfc57e06.1920x1080.jpg?t=1789050056","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/205100/ss_32d76a6ff4b216410b90ff2cdb7107a28a1baed2.1920x1080.jpg?t=1789050056","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/205100/ss_fd7613fa1b8f19674cc0b4cd53db39c9618641fd.1920x1080.jpg?t=1789050056","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/205100/ss_8d26f4f83fb598eed36bdb0c6ecb41962a64ccf7.1920x1080.jpg?t=1789050056"],
         analiz: "Öldürmek kolay, öldürmemek zor; oyun bu dengeyi kurduğu anda ahlakı bir mekanik hâline getirir. Yüksek kaos, dünyayı daha kirli, daha hasta ve daha karanlık yapar — sonun senin seçimlerinle değil, oyunun sana dönüşüyle belirlenir. Blink yeteneği ile mekânı atlamak, gizliliği bir bekleme oyunu olmaktan çıkarır. Dunwall, çürüyen bir şehir alegorisi: veba, sınıf farkı ve iktidar aynı havayı paylaşır."
     },
@@ -1309,7 +1313,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Strateji","#Sıra Tabanlı","#Taktik","#Uzay"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/268500/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/268500/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256660486/movie480.mp4",
+        fragman: "ZlF4_o3qALo",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/268500/ss_200cb06b3ff1b9af8d445d349391554ac48635b4.1920x1080.jpg?t=1772813016","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/268500/ss_b2694a32e6211c47b886ee76eabdbcc41cf4b408.1920x1080.jpg?t=1772813016","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/268500/ss_50b987ea0074e44de58a9b4df87efb529cc8f625.1920x1080.jpg?t=1772813016","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/268500/ss_0c78d6e8493172f6d6276eb82dc76399159f2f11.1920x1080.jpg?t=1772813016"],
         analiz: "XCOM 2'nin en güçlü fikri kaybetmek değil, kaybı taşımak. Ölen asker sadece bir satır değil, bir isim, bir takma ad, bir hatıra: kayıp listesi bu yüzden oyunun en çok okunan ekranıdır. Dünya haritası, saati yavaşlatan bir baskı mekanizmasıdır; yan görevlere gitmek ana görevi geciktirir. Kalıcı ölüm, sıra tabanlı stratejiyi bir hesap kitap oyunundan bir kayıp hikâyesine çevirir. Açılışta öldüğünü sandığın dünya, aslında hikâyenin yarısıdır."
     },
@@ -1328,7 +1332,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Strateji","#Tarih","#Klasik","#Sıra Tabanlı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/8930/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/8930/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/5690/movie480.mp4",
+        fragman: "6z5WbNMRe_g",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8930/ss_7082faf1b0941ddbc4ba9dab5807a9b5e77d72f9.1920x1080.jpg?t=1724341158","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8930/ss_e6f9ef54f06ffebc9445d8b29d8d2054fa3185d4.1920x1080.jpg?t=1724341158","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8930/ss_aa383406a5f2979598b543d8f272d3ac145e357a.1920x1080.jpg?t=1724341158","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8930/ss_84ee7ab3b0148a260359f8d5a78a2ab9033aa695.1920x1080.jpg?t=1724341158"],
         analiz: "Tarihi bir hikâye olarak değil, bir seçim ağacı olarak modeller: her karar, diğer bütün kararları imkânsız kılar. Altı saatlik bir oturumda imparatorluğun adını koymadan başkentin nereye kurulacağını düşünürsün. Farklı zafer tipleri, oyunu birbirine benzemeyen oyunlara böler: kültürle kazanmak, askerle kazanmaktan tamamen farklı bir mimari gerektirir. Bir medeniyetin büyümesi, burada birçok küçük gecikmeden oluşur."
     },
@@ -1347,7 +1351,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Strateji","#Tarih","#Klasik","#Rekabet","#Gerçek Zamanlı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/813780/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/813780/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256753456/movie480.mp4",
+        fragman: "oc3Abwefsds",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/813780/ss_83253675c7af3ad5f3f2c1dc2c43c667000e0c4a.1920x1080.jpg?t=1790623375","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/813780/ss_ea0429a12f9d65f3e6b5384e0117fceef2109e45.1920x1080.jpg?t=1790623375","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/813780/ss_c13d14fd11f3deb2fa5f592cceb98db3d48ef10b.1920x1080.jpg?t=1790623375","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/813780/ss_e2fc6cfd934c8150cf751955d44deb688ab3c7d0.1920x1080.jpg?t=1790623375"],
         analiz: "Yirmi yılı aşkın süredir hâlâ oynanması, bir mükemmellik göstergesi değil bir tasarım disiplinidir. Dengesi, her medeniyetin farklı bir stratejiye açılmasını sağlar ama hiçbir strateji kesin kazanan değildir. Kaynak yönetimi, bir saat boyunca süren bir sabır oyunudur: eksik bir çiftlik, yenilgi değil gecikmedir. Tarihî senaryolar, oyunun kendi mekaniğini anlatı hâline getirir; oyuncu tarihi bir savaşı 'oynar' ama tarihi bir kaydı izler gibi öğrenir."
     },
@@ -1366,7 +1370,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Strateji","#Japonya","#Savaş","#Sıra Tabanlı","#Tarih"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/201270/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/201270/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/81636/movie480.mp4",
+        fragman: "Tnx_Wr5TB5s",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/201270/ss_333be0aca0dec5c08ab6556bb0b597afb6509c10.1920x1080.jpg?t=1792079287","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/201270/ss_905c2c42c1059cc9abc05ab212620c62b896cc88.1920x1080.jpg?t=1792079287","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/201270/ss_03704ee5652efd1c4b95397a712f4dfd951629a0.1920x1080.jpg?t=1792079287","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/201270/ss_8c5baf80646c4bcd41c5ba23556ff7d23efa806f.1920x1080.jpg?t=1792079287"],
         analiz: "Sıra tabanlı strateji ile gerçek zamanlı savaşı tek bir oyunda birleştirir; ama asıl gücü sadeliktedir: sadece bir adanın küçük feodal beylikleri. Bu sadelik, her fraksiyonun kendine ait oynanma stilini çok daha görünür kılar. Savaş alanı, bir hile değil bir zorunluluk: kuşatma, moral ve arazi kullanımı gerçekten sonucu değiştirir. Kültürel atmosfer (çay törenleri, haiku, seramik) savaşın önüne geçer — oyunun en güçlü anı, savaştan sonra da vardır."
     },
@@ -1385,7 +1389,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Distopya","#Seçim","#Hayatta Kalma","#Şehir Kurma"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/323190/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/323190/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256938862/movie480.mp4",
+        fragman: "qqEpSOFDXGA",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/323190/ss_28db92509d505c855b07d480d749119fc147c84c.1920x1080.jpg?t=1793633192","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/323190/ss_710aea3085400765ce450261ecb405ab1207552c.1920x1080.jpg?t=1793633192","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/323190/ss_03fc3089daf0785e3bf34b32c385e80defefaeb4.1920x1080.jpg?t=1793633192","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/323190/ss_a14917814ab134f26326aca4b97dadf1c9db060b.1920x1080.jpg?t=1793633192"],
         analiz: "Bir hayatta kalma oyunu değil bir yönetim etiği sınavı: her karar, oyuncuyu bir başka kararın önüne bırakır. Çocuk işçilik, sokağa atma, disiplin sistemi; hepsi bir 'gereklilik' adı altında susturulur. Oyunun sonunda 'kutup gecesinin ardından' ne yaptığını soran sessiz ekran, oyuncunun ahlakını tek bir cümleyle özetler. Soğuk, oyunun düşmanı değil sahnesidir; gerçek düşman soğuğa karşı kurulan toplumun ne hâle geldiğidir."
     },
@@ -1404,7 +1408,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Uzay","#Strateji","#Tarih","#Fantastik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/281990/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/281990/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257021701/movie480.mp4",
+        fragman: "YmvGlBFaFEU",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/281990/ss_f844372cc220e3858aa17205e9fec0ae79a4e665.1920x1080.jpg?t=1792590966","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/281990/ss_692532123e560e6b866baee59b1e310a291a110d.1920x1080.jpg?t=1792590966","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/281990/ss_7f4d7cc160c43e77aa523e910b365e0ca436e6bb.1920x1080.jpg?t=1792590966","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/281990/ss_034b0d55a5c370bec4709f09d0914f9d131b7788.1920x1080.jpg?t=1792590966"],
         analiz: "Galaksinin bir haritası değil bir hikâye motoru: her oynku farklı bir türle başlar ve oyun sana ne olacağını söylemez, senin seçimlerin söyler. Irk tasarımı, sadece istatistik değil bir sosyal felsefe kurma aracıdır. Diplomasi, savaştan çok daha karmaşık ve nadiren ödüllendirici — bu da gerçek tarihe çok yakındır. İlk karşılaşma anı, türün en iyi yazılmış anlarından: ışıklarının ne anlama geldiğini bilmeden bir geminin gölgesini görürsün."
     },
@@ -1423,7 +1427,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Simülasyon","#Bulmaca","#Hayatta Kalma","#Strateji"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/457140/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/457140/","tip":"magaza"}],
-        fragmanHls: "https://video.akamai.steamstatic.com/store_trailers/457140/1591482321/da8da016a7d7e7efd4819927145a5afd29f34b02/1763663209/hls_264_master.m3u8?t=1763664297",
+        fragman: "wcLayGm_pM4",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/457140/ss_ba2b8c362327add29b08182d13b04bf502e065cd.1920x1080.jpg?t=1790785089","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/457140/ss_c5e20abaf2c82f9156da9c80b2ec7c0aefc46254.1920x1080.jpg?t=1790785089","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/457140/ss_24a4ffeaf41ea6d782fef203177243d36c185506.1920x1080.jpg?t=1790785089","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/457140/ss_02af9f36ca186bba1d0f2d5819d169e741076b46.1920x1080.jpg?t=1790785089"],
         analiz: "Bir koloni yönetimi değil bir ısı motoru simülasyonu: her nefes aldığın oksijen bir borudan gelir, her tuvaletten çıkan atık bir filtreyle geri dönmelidir. Oyunun çekiciliği, görünüşte basit bir facialara dönüşen zincirlerden gelir: ısı yönetimi, enerji döngüsü, su dengesi. Yeni oyuncuyu cezalandırmaz ama affetmez. Bir oyuncu burada ilk kez 'sistemin bütünü' diye bir şeyin ne demek olduğunu gerçekten anlar."
     },
@@ -1442,7 +1446,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Fizik","#Uzay","#Bulmaca","#Simülasyon"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/220200/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/220200/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256721665/movie480.mp4",
+        fragman: "M6gxS0fIekY",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220200/ss_25cce0f89404bb3ddc4028644a040784082b0763.1920x1080.jpg?t=1738037585","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220200/ss_dcfe84a90aba509e459d1e7d119aa7d365faf34a.1920x1080.jpg?t=1738037585","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220200/ss_395fa5eeac33f83a3f80cfabfe221899d41e21d0.1920x1080.jpg?t=1738037585","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220200/ss_04fade61dd5ebce0f8cec9efe67e6e9d23d3b9a7.1920x1080.jpg?t=1738037585"],
         analiz: "Bir roketi inşa etmek değil, bir yörüngeyi anlamak. Oyunun öğrenme eğrisi, gerçek bir fizik eğrisidir: ilk fırlatma bir patlamadır, sonra ay'a ulaşmak bir hesaplamadır. Yeşil uzaylılar absürt görünür ama oyuncu kısa sürede ciddi bir yörünge mekaniği eğitimi alır. Her başarısızlık, bir mühendislik dersidir; oyunun en büyük gururu, bir mesajla kutlanan 'yörüngeye oturdun' cümlesidir."
     },
@@ -1461,7 +1465,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Simülasyon","#Seçim","#Şehir Kurma","#Yönetim"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/233450/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/233450/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256657032/movie480.mp4",
+        fragman: "Ro7h2Y7lTw0",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/233450/ss_bc52fdefa87f4dd54f2e0c4268ebf6d3d859d682.1920x1080.jpg?t=1759221867","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/233450/ss_71a9f3d9bbc42df3ed320f6072353be9dd3b65fd.1920x1080.jpg?t=1759221867","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/233450/ss_b3380ae2e73a41723b9dd377a68a52c327762f4b.1920x1080.jpg?t=1759221867","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/233450/ss_9409f165fe4f7b747e16e84f1c557a37c0bccfc1.1920x1080.jpg?t=1759221867"],
         analiz: "Bir hapishanenin yapısını inşa etmek değil, bir adalet sistemi hakkında soru sormak. Gardiyan sayısı, kamera ve oda düzenlemesi oyunun ahlaki terazisini oluşturur; her karar suçlu davranışını da etkiler. Ölüm cezası, tecrit, özel sektör — hepsi sistemin bir parçasıdır ama oyun hiçbirine cevap vermez. Girilen her suçlunun biyografisi, oyuncuyu bir yönetim aracının değil bir etik laboratuvarının içine koyar."
     },
@@ -1480,7 +1484,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Spor","#Simülasyon","#Yönetim","#Strateji"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/2252570/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/2252570/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256982299/movie480.mp4",
+        fragman: "45RiZ5gb2Qk",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2252570/aa5cb6ab3fe794d1027ff49fd6363b9b309220cf/ss_aa5cb6ab3fe794d1027ff49fd6363b9b309220cf.1920x1080.jpg?t=1763646323","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2252570/cef3bb7f1db4c9e1e710f34f67e76821944ba41f/ss_cef3bb7f1db4c9e1e710f34f67e76821944ba41f.1920x1080.jpg?t=1763646323","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2252570/ss_41a372925cdf775e4675f140235fdff666e8e65e.1920x1080.jpg?t=1763646323","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2252570/ss_e199f737110611d7990e348c5478accae52c1c3b.1920x1080.jpg?t=1763646323"],
         analiz: "Bir futbol oyunu değil bir yönetim arayüzü: sahada olan değil sahanın dışındaki kararlar. Oyuncuyu bir maçın kahramanı değil bir kulübün yöneticisi yapar — transfer, sakatlık, medya, prim, sözleşme. Taktik ekranı ders kitabı gibi, oyuncu yavaşça bir antrenör dilini öğrenir. En büyük zafer, bir oyuncuyu altyapıdan çıkarıp yıldız yapmaktır; bu, gerçek hayatta en zor şey olan sabrı oyunlaştırmaktır."
     },
@@ -1499,7 +1503,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Atmosfer","#Bulmaca","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/304430/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/304430/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256777346/movie480.mp4",
+        fragman: "yDm6PAgNohU",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/304430/ss_ebeba62a8d2141b4fd36760500529fb2d9a29190.1920x1080.jpg?t=1793958852","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/304430/ss_8b67b9a40e620c7316df60cb5a783820f77b935c.1920x1080.jpg?t=1793958852","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/304430/ss_82584c66b8ff7d935481e753596ab36d9b5e9fb7.1920x1080.jpg?t=1793958852","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/304430/ss_5fa85af6a5041f4671ce148cf3d768d5bfbd51b7.1920x1080.jpg?t=1793958852"],
         analiz: "Oyuncuya tek bir kelime vermez, ama tam bir hikâye anlatır. Kontrol edilen karakter, özgürlük için kaçmak yerine bir merkeze doğru çekilir; oyunun asıl korkusu kaçmak değil, anlamaktır. Son kısım, oyunun dilini radikal bir şekilde bozar: kontrol ettiğin şey, ettiğin kişi olmaktan çıkar. Puzzle tasarımı, hareketi bir yönerge gibi kullanır — söylenmeyen şey, gösterilendir. 2016 yapımı bu oyun, hâlâ 'hikâye anlatımı için diyalog şart mı?' sorusunun en iyi cevabıdır."
     },
@@ -1518,7 +1522,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Atmosfer","#Bulmaca","#Korku","#Bağımsız"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/48000/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/48000/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256828212/movie480.mp4",
+        fragman: "1qU3q3xi23g",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/48000/ss_a62bc173abb93fbc12dbb6b8d366524a43c1356f.1920x1080.jpg?t=1761819450","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/48000/ss_a9d219f68ed392daba5e848c55dd9814ee3483b2.1920x1080.jpg?t=1761819450","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/48000/ss_4fd6a8dfb40b1a061dec596bfafea10063e70ea0.1920x1080.jpg?t=1761819450","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/48000/ss_312f9cbb367362a246a5bbfc8f4911b904eb2ba1.1920x1080.jpg?t=1761819450"],
         analiz: "Sessiz bir dünyada, siluetlerle anlatılan bir kardeş hikâyesi. Siyah-beyaz estetik, sadece bir stil tercihi değil bir korku stratejisi: karanlıkta ne olduğunu görmemek, ne olduğunu bilmemekten daha az korkutucudur. Ölümler çoğu zaman komik, çünkü oyun oyuncuyu yalnızca acıya değil, acının absürtlüğüne de alıştırmak ister. Sona yaklaştıkça puzzle'lar sadeleşir, mekân boşalır — sanki hikâye, kaybolması için yer bırakıyor."
     },
@@ -1537,7 +1541,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Atmosfer","#Bulmaca","#Müzik","#Keşif"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/638230/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/638230/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256876892/movie480.mp4",
+        fragman: "qdFCjwcK8IE",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/638230/ss_040366eaf8bdf1dfb5a16ba5e503742ce96f2f6d.1920x1080.jpg?t=1729099361","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/638230/ss_ed77e7844e32c4cb181ce585fa1a368285c66ec5.1920x1080.jpg?t=1729099361","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/638230/ss_90dde9d4701385c7c7ffe22569ed1855b118ea4c.1920x1080.jpg?t=1729099361","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/638230/ss_e6d90f4cc1ce3ea73f1952d6d6f9c7e6e8657e0d.1920x1080.jpg?t=1729099361"],
         analiz: "Bir yolculuğun, bir hikâyenin değil. Oyunda konuşma yok, yönlendirme yok, mini-harita yok: kumda bir hedefe doğru yürürsün ve yanında biri belirir. Online eşleşme isimsiz ve sessizdir; oyuncular birbirine yalnızca seslerle işaret verir. Aynı yolculuğu başka biriyle paylaşmak, oyunun bir başka dilde anlattığı tek cümledir: yalnız değilsin. Austin Wintory'nin müziği, oyunun en çok konuşulan tarafı; çünkü gerçekten anlatının bir parçası, süsü değil."
     },
@@ -1556,7 +1560,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Atmosfer","#Müzik","#Platform","#Keşif"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/683320/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/683320/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256738119/movie480.mp4",
+        fragman: "gvECQlxrhbw",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/683320/ss_62883bfa8a341db3f9c5c03768f5c14f938fe8fc.1920x1080.jpg?t=1759429603","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/683320/ss_9c717701f0a67af52d227f69001e1415c932ae60.1920x1080.jpg?t=1759429603","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/683320/ss_5d1782d0ec36f4ca8b5ffc96a3cc5e255f5ac502.1920x1080.jpg?t=1759429603","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/683320/ss_973175ba1865c5716c5f37588d00ac135b7d34ba.1920x1080.jpg?t=1759429603"],
         analiz: "Bir yas hikâyesi, kelimesiz ve renksiz başlayıp renk kazanarak anlatılır. Her bölüm, bir duygunun (öfke, inkar, pazarlık, kabullenme) renk paletidir. Oynanış çok basit — zıpla, yürü, bir şeyi aç — ama bu sadelik, görsel dilin öne çıkması için kasıtlıdır. Berlinist'in müziği, oyunun duyduğun değil hissettiğin tarafıdır. Son bölümde yeniden bir araya getirilen her renk, oyunun 'iyileşme' tanımına karşılık gelir."
     },
@@ -1575,7 +1579,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bulmaca","#Gizem","#Keşif","#Mantık"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/653530/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/653530/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256728392/movie480.mp4",
+        fragman: "VhHYr2Izd1Y",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/653530/ss_69b3c98eda3c3476a4dee6a1a220169ac70dcb6d.1920x1080.jpg?t=1686697594","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/653530/ss_4f555f01fa82723c28fcce8f0909570caaee8e8f.1920x1080.jpg?t=1686697594","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/653530/ss_7a8824f581b399abc52f598966b339fada982349.1920x1080.jpg?t=1686697594","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/653530/ss_f3e24e7a7f86ad925076f63b4e6cd86258f63d2c.1920x1080.jpg?t=1686697594"],
         analiz: "Bir dedektiflik oyunu değil bir tanık sorgusu: gemide ölmüş 60 kişinin kim olduğunu, nasıl öldüğünü ve kimin öldürdüğünü bulmaya çalışırsın. Her sahne, ölümün tam anını dondurur; notlar ve konuşmalar yoluyla parçaları birleştirirsin. Oyun sana ipucu vermez, hatalı çıkarımı da cezalandırmaz — yalnızca doğru kaydı yazdığında onaylar. Siyah-beyaz görsel stil, bir dedektif filmi estetiği değil, bir bellek filtresidir: hatırlamak, gördüğünü seçmektir."
     },
@@ -1594,7 +1598,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Distopya","#Bulmaca","#Seçim","#Simülasyon"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/239030/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/239030/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/2028977/movie480.mp4",
+        fragman: "0aI8fOsX3T4",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/239030/ss_4b50458fbc4afe2917803b59a35afb3e5d61c960.1920x1080.jpg?t=1678266428","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/239030/ss_958285f31774906eb4def9d98a83e7926ceb3be2.1920x1080.jpg?t=1678266428","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/239030/ss_d24155eecb65aaff7367b791bc7d4910fe59b303.1920x1080.jpg?t=1678266428","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/239030/ss_6c095a8ff86f9ebf8f796d23b1186c176fd21991.1920x1080.jpg?t=1678266428"],
         analiz: "Bir sınır görevlisisin: pasaportları kontrol et, kurallara uy, kimseyi geçirme. Oyunun dehası, bürokrasiyi bir oyun mekaniği hâline getirmesidir; kural kitabı zamanla büyür, kararlar zorlaşır. Bir ailenin kurtulması için bir kuralı çiğnemek, seni bir başka kuralın ihlaline götürür. Siyah-beyaz pikselli estetik, sistemin insanları ne kadar küçük gördüğünü sembolize eder. Finalde seni yargılayan ekran, oyunun en dürüst anıdır: artık karar yok, sadece sonuç var."
     },
@@ -1613,7 +1617,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Hikâye Odaklı","#Atmosfer","#Bağımsız"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/501300/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/501300/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256720203/movie480.mp4",
+        fragman: "4mrx1G26GTQ",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/501300/ss_5e17b98cf2effabcb74aedc537ef3d68578b5c66.1920x1080.jpg?t=1785424558","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/501300/ss_b33a742463deb8564a382e1744febceaa91a5bab.1920x1080.jpg?t=1785424558","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/501300/ss_cc50bb10f1858d16a4df684f4dd264bda5d432ba.1920x1080.jpg?t=1785424558","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/501300/ss_77ebb61562a25dbcd0c4cc1c5090b76a76a055b2.1920x1080.jpg?t=1785424558"],
         analiz: "Bir aile yürüyüşü değil, bir aile mezarlığı. Her bölüm, ölmüş bir aile üyesinin son anını farklı bir oynanış diliyle anlatır — biri bir korku oyunu gibi, biri bir çizgi film gibi, biri bir kâğıt kesme sahnesi gibi. Bu çeşitlilik, ölümleri tek bir tona indirmemek için yapılmıştır: her ölüm başka bir insandır. Anlatıcı yok, seslendirme var ama yönlendirme yok. Türün en büyük başarısı, oyuncuya 'oynanamaz bir anı' oynatabilmesi."
     },
@@ -1632,7 +1636,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Hikâye Odaklı","#Atmosfer","#Açık Dünya","#Gizem","#Rol Yapma"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/383870/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/383870/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256660421/movie480.mp4",
+        fragman: "ZnXs_HbYyaU",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_570bc87288b5ab4e235ba270e1d2ae30312d5b82.1920x1080.jpg?t=1755789801","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_eb64648f294463df89e55f9363cdf159aebcf11e.1920x1080.jpg?t=1755789801","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_4b9d67ae2af0da570d03731d93b095d0203b973d.1920x1080.jpg?t=1755789801","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_634d9b9352169125aec4cbf8b7834a18f9992eeb.1920x1080.jpg?t=1755789801"],
         analiz: "Bir ormanda yalnız bir gözcünün telsizle konuşması: oyunun bütün hikâyesi bu. İki karakter yüz yüze gelmez, konuşmaları yalnızca seslerden ibarettir — ve tam bu yüzden yakınlık olağanüstü çalışır. Gizem, oyunun en az ilgi çekmesi gereken tarafı: ormanın sırrı, iki insanın birbirine açılmasının gerekçesidir. Yürüyerek gitmek bir mekanik değil bir ritim; oyun, oyuncuyu yalnızca manzarayı izlemeye davet eder."
     },
@@ -1651,7 +1655,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bulmaca","#Hikâye Odaklı","#Bilim Kurgu","#Simülasyon"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/835960/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/835960/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256979375/movie480.mp4",
+        fragman: "CkyPDxVMDQI",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/835960/ss_3aa4b4a649800952141ecfee0c9b046c30554f44.1920x1080.jpg?t=1791588605","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/835960/ss_50ef9c47289f15137be62db739d754979a54d6ec.1920x1080.jpg?t=1791588605","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/835960/ss_de7044dd268994b6deb30106ee28a41de405aaf4.1920x1080.jpg?t=1791588605","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/835960/ss_9822028978b61e262399e0b4456730e3a11e5bee.1920x1080.jpg?t=1791588605"],
         analiz: "Bulmacalar birer araç, sorular birer amaç. Her odada bir terminal bulunur ve bu terminallerde felsefe tarihinin temel soruları tartışılır: bilinç nedir, özgür irade var mı, bir yapay zekâ 'ben' diyebilir mi? Oyun, cevabı zorlamaz; kendi düşünceni yazmanı ister. Yapı (Yunan tapınakları + bilgisayar terminali) iki dünyanın aynı anda olmasını sağlar. Son karar, bir bulmacanın değil bir dünya görüşünün sonucudur."
     },
@@ -1670,7 +1674,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bulmaca","#Mantık","#Yaratıcı","#Simülasyon"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/736260/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/736260/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256743354/movie480.mp4",
+        fragman: "z3_yA4HTJfs",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/736260/ss_c535fc337bdb15bfe35a164cc13db7ec92fd1f44.1920x1080.jpg?t=1760102539","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/736260/ss_e421ba3fb93e902eb4af05564ebf3afcabaae951.1920x1080.jpg?t=1760102539","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/736260/ss_4e489dcc482e3f094cd8caf0a10317fdc71345af.1920x1080.jpg?t=1760102539","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/736260/ss_ac1cc1552628933847698ea79ec65bd8531b4274.1920x1080.jpg?t=1760102539"],
         analiz: "Oyunun tek kuralı, kuralların değiştirilebilir olduğudur. 'Duvar' kelimesini 'Baba' ile değiştirdiğinde, dünya değişir; bir kelimeyi yok ettiğinde, bir kavram ortadan kalkar. Bu mekanik, dilin dünyayı kurduğu fikrini oynanabilir hâle getirir. Puzzle tasarımı, oyuncuyu mantıktan çok bir tür dil oyununa zorlar. Eğitimde kullanılmaya en uygun oyunlardan biri; çünkü her bölüm bir 'düşünme biçimi' öğretir."
     },
@@ -1689,7 +1693,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Aksiyon","#Zaman","#Bağımsız"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/322500/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/322500/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256682033/movie480.mp4",
+        fragman: "61_JZkmFfwI",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322500/ss_fbd718c60719f045e4e4ee1d23d159ecabb3a171.1920x1080.jpg?t=1726509130","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322500/ss_7d2f3db42595a665912155fa44a9b65f807fd483.1920x1080.jpg?t=1726509130","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322500/ss_82e641a68d684effec7b1c9ad5d17a70f9cb82ea.1920x1080.jpg?t=1726509130","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322500/ss_98b769b11caf672fda92891b325c9a3525bff2d7.1920x1080.jpg?t=1726509130"],
         analiz: "Zaman, oyuncunun hareket ettiğinde akar; durduğunda dünya da durur. Bu tek mekanik, bir FPS'i bir satranç oyununa çevirir. Silahlar birer kullanılabilir eşya; mermisiz kaldığında bir şişe bile silah olur. Kısa olması içerik eksikliği değil, estetik tercih: her bölüm birer 'sahne'. Oyunun gerçek sorusu, oyunun kendisinin yaptığı bir şaka gibi çalışır: 'Bilgisayarını kapat ve bir daha açma.'"
     },
@@ -1708,7 +1712,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Aksiyon","#Neon","#Şiddet","#Müzik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/219150/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/219150/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/82138/movie480.mp4",
+        fragman: "Qtl2fG-_l9M",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/219150/ss_263387d83df0626c58a484baa8f78f9394074b76.1920x1080.jpg?t=1785434922","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/219150/ss_bdf28f59652e53e725d96d94cdc8db97fc277cf2.1920x1080.jpg?t=1785434922","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/219150/ss_a868b45895c06a2e45a6f6a8646c4574b0157525.1920x1080.jpg?t=1785434922","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/219150/ss_a2aa276b25345368d00338cfe54ebbcfa0c60168.1920x1080.jpg?t=1785434922"],
         analiz: "Neon renkler, synthwave müzik, bir binada her odayı temizlemek. Bir tarafında acımasız bir şiddet var, diğer tarafında o şiddeti dansa çeviren bir ritim. Oyuncunun tek bir vuruşta ölmesi, şiddeti ucuz değil keskin kılar: her oda bir başka strateji demek. Hikâye, oyunun çekiciliğini sorgulayan bir yalan gibi kurulmuştur; maskeler, telefon mesajları, bir anlatıcı. Finalde oyuncunun bu oyunu neden sevdiğini sorması, oyunun en dürüst hamlesidir."
     },
@@ -1727,7 +1731,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Zorlu","#Boss Savaşı","#Platform","#Aksiyon"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/268910/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/268910/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256894191/movie480.mp4",
+        fragman: "X9Qv0awym7A",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/268910/ss_483fb089be0093beeef03525276803a9ca4f66a1.1920x1080.jpg?t=1709068852","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/268910/ss_48477e4a865827aa0be6a44f00944d8d2a3e5eb9.1920x1080.jpg?t=1709068852","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/268910/ss_380296effbf1073bbedfd480e50cf246eb542b66.1920x1080.jpg?t=1709068852","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/268910/ss_aefad3850c3bc04000cbe0d620bea6807e0a0331.1920x1080.jpg?t=1709068852"],
         analiz: "1930'lar çizgi film estetiği, sadece bir görsel tercih değil bir oynanış dildir: her boss bir animasyon sekansı, her saldırı bir çizgi film hareketi gibi okunur. Zorluk, nostalji ile eşleşir; bir bölümü defalarca denemek, çizgi filmin kendi tekrar mantığına benzer. Caz müziği, oyuncunun ritmine güvenmesini sağlar; melodik bir tempoyla gelen saldırılar daha okunur. Kısa bir oyunun bu kadar zor ve bu kadar güzel olması, tasarımın bir seçim olduğunu hatırlatır."
     },
@@ -1746,7 +1750,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Atmosfer","#Platform","#Müzik","#Açık Dünya","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/261570/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/261570/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/2037716/movie480.mp4",
+        fragman: "3rTtWcBATk4",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261570/ss_38552fb1001c03b5ccce2e3979270b2ecfd944c2.1920x1080.jpg?t=1667504148","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261570/ss_85f66e8586a70b4fea5602a9d82ef2bf42c633b6.1920x1080.jpg?t=1667504148","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261570/ss_3b56520665b8fe3bba8df7e4cd239273c7156ab1.1920x1080.jpg?t=1667504148","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261570/ss_9b1e2d00b8582547070a8aab136372f75ffb4024.1920x1080.jpg?t=1667504148"],
         analiz: "Bir platform oyunu, bir ormanın ruhu hakkında bir ağıt. Mekanikler birer duyguya dönüşür: kaçmak bir korku, tırmanmak bir umut, düşmek bir kayıp. Animasyon kalitesi, türün en yükseklerinden: her hareket bir resim gibi. Gareth Coker'ın müziği, oyunun en çok konuşulan tarafı; ama asıl etkisi, mekanik ile müziğin ritminin örtüşmesidir. Açılış sekansı, oyunun tüm hikâyesini bir dakikada anlatır."
     },
@@ -1765,7 +1769,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Korku","#Zombi","#Japonya","#Bulmaca"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/883710/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/883710/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256741827/movie480.mp4",
+        fragman: "qSzV4R9GQGg",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/883710/ss_cb998634747b70bbcf2dba34a2aef34808d039bf.1920x1080.jpg?t=1779433152","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/883710/ss_cd289d2e809b3fcb236a4f193a43a16787c6bc87.1920x1080.jpg?t=1779433152","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/883710/ss_bfbd61cde09efcfa36f6bc0b976b1ce5fda77bfe.1920x1080.jpg?t=1779433152","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/883710/ss_2a5d36713b40b27d1b8ed68ddcbf408af76ec1a1.1920x1080.jpg?t=1779433152"],
         analiz: "Bir Raccoon City gecesinde, iki farklı karakterin aynı hikâyeyi iki açıdan yaşaması. Yeniden yapım, klasik sabit kamera ve tank kontrollerini kaldırıp yerine omuz üstü bakışı koydu; bu değişimle birlikte kaçmak artık bir seçenek. Zombiler yavaş ama ölümsüz — kafalarına iki kurşun yetmez, sadece yavaşlatır. Bir kapıyı açmadan önceki sessizlik, oyunun en güçlü mekaniği: ses, gerilimin kaynağıdır. Bulmaca ve aksiyon arasındaki denge, türün en zor ve en iyi örneği."
     },
@@ -1784,7 +1788,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Korku","#Aksiyon","#Japonya","#Klasik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/2050650/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/2050650/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256998125/movie480.mp4",
+        fragman: "j5Ic2z3_xp0",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2050650/ss_0442f7fb4327d79802c2db8ea8d23d228a28d896.1920x1080.jpg?t=1772502922","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2050650/ss_69810f4cd155912fdfdd21da70181df7d454c874.1920x1080.jpg?t=1772502922","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2050650/ss_0596bac955340495562f3ff2538756ebd9a7f073.1920x1080.jpg?t=1772502922","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2050650/ss_0554b945aafc847d55f780f7968de00aafa968a3.1920x1080.jpg?t=1772502922"],
         analiz: "Seri, bu oyunla korkudan aksiyona geçti; yeni sürüm ise o geçişi geriye doğru inceliyor. Kaynak yönetimi (mermi, ot, para) her kapıyı bir hesap sorusuna dönüştürür. Saldırgan kalabalıklar, tek tek düşmanlardan daha korkutucu: çünkü kaçacak yer yok. Köylülerin, şatonun, adanın farklı arayüzlerle sunulması, oyunun bölüm yapısını bir antolojiye benzetir. Klasik 'kafa vuruşu, tekme, kaç' döngüsü, yeni animasyon ve fizik ile bir dans gibi çalışır."
     },
@@ -1803,7 +1807,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Korku","#Atmosfer","#Gizlilik","#Klasik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/57300/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/57300/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/901419/movie480.mp4",
+        fragman: "qDYgPMxkLzo",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/57300/ss_2bf5b6775bbc3857f0b607cb298885c5f3651556.1920x1080.jpg?t=1751032707","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/57300/ss_db5cf1ca6aa0198d45b9ea892c202bd2bb451e74.1920x1080.jpg?t=1751032707","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/57300/ss_b27b47bb43ebd1ab3b26e3d74cf2db088e928a6d.1920x1080.jpg?t=1751032707","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/57300/ss_4efbef5937d9e1c74434f7a447dba6bc682e32cc.1920x1080.jpg?t=1751032707"],
         analiz: "Silah yok, savunma yok, yalnızca saklanma ve nefes alma var. Bu, korkunun en saf biçimidir: düşmanla karşılaşmak kaçınılmazdır, ama kaybetmek zorunda değilsin. Sanity sistemi, karanlıkta kaldıkça oyuncunun zihnini bozar — oyuncuyu korkutan şey çoğu zaman ne gördüğü değil, görmeye başladığıdır. Hafıza kaybı teması, oyuncuya kendi eylemlerinin sorumluluğunu yavaşça yükler. Bugünün first-person korku oyunlarının neredeyse tamamı bu oyundan bir şey ödünç almıştır."
     },
@@ -1822,7 +1826,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bilim Kurgu","#Korku","#Atmosfer","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/282140/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/282140/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256702525/movie480.mp4",
+        fragman: "SlZfznVWiBQ",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/282140/ss_4f83ec9749915f42276cf6a96ee9e8e5d8fcec60.1920x1080.jpg?t=1786607913","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/282140/ss_e19b8e8b9b453aff00651ebd3e8a2639b581bc73.1920x1080.jpg?t=1786607913","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/282140/ss_d2fa7284b9610be9655700c6fa60bf44f7affce8.1920x1080.jpg?t=1786607913","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/282140/ss_710730af566289fac26be35af9eeb9580020f6e8.1920x1080.jpg?t=1786607913"],
         analiz: "Bir denizaltı korku oyunu gibi başlar, bir bilinç felsefesi tartışması olarak biter. Kopyalanmış bilinç, ölüm ve kimlik: her bölüm oyuncuyu bu sorulardan birine yaklaştırır, cevabı vermez. Canavar, oyunun asıl korkusu değil; asıl korku, 'ben' dediğin şeyin bir kopya olabileceğidir. Ses tasarımı, basınç ve su altı boşluğu, oyuncuyu yalnızca izole değil savunmasız hissettirir. Son sahne, oyunun bütün felsefesini tek bir kararla sınar."
     },
@@ -1841,7 +1845,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Hikâye Odaklı","#Zombi","#Seçim"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/207610/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/207610/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/81627/movie480.mp4",
+        fragman: "JOMScEpwaFI",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/207610/ss_7a2c18f45ed5c6464ae803ae49c32bf3717ae375.1920x1080.jpg?t=1729702559","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/207610/ss_b8880868558943bf6b8e1aa94fe9ab51ea04472a.1920x1080.jpg?t=1729702559","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/207610/ss_b698433b560c915812b37b2c8c5ef16b71a777e7.1920x1080.jpg?t=1729702559","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/207610/ss_8652e0679f3de9d0382a0164888c60a5edb0b076.1920x1080.jpg?t=1729702559"],
         analiz: "Bir zombi hikâyesi değil, bir ebeveynlik hikâyesi. Clementine ile Lee arasındaki ilişki, oyunun bütün kararlarını bir aile içi soruya çevirir: ne öğretiyorsun, neyi koruyorsun, neyi saklıyorsun. Seçim sisteminin dürüstlüğü, sonuçların değişmemesinde değil, karakterlerin sana bakış açısında. Beş bölüm, klasik bir yolculuk yapısında ama duygusal olarak kesintisiz. Final, oyuncunun elini bir tuştan çekmesini bekleyen en uzun saniyedir."
     },
@@ -1860,7 +1864,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Hikâye Odaklı","#Zaman","#Seçim"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/532210/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/532210/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256768836/movie480.mp4",
+        fragman: "xHDoZ1wuZGQ",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/532210/ss_021293ca9dfe84afb3f003b9d811ef9c77ace1dc.1920x1080.jpg?t=1771868183","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/532210/ss_04e93367ad9c23b5b88b9d65bae7dc9cdfa0caea.1920x1080.jpg?t=1771868183","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/532210/ss_04836d822a0c3684103841e6c458e49e01e10651.1920x1080.jpg?t=1771868183","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/532210/ss_033365bdbf57b175dd79a227c670991eddd44d17.1920x1080.jpg?t=1771868183"],
         analiz: "Zamanı geri alma gücü, bir süper güç değil bir pişmanlık mekaniği: her geri dönüş, bir başka hatanın kapısını açar. Max ve Chloe'nin ilişkisi, oyunun asıl hikâyesi; kasaba gizemi ise dekor. Seçimler, geri alındığında bile iz bırakır — bu, oyunun en güçlü tasarım kararıdır. Bölüm arası müzik seçimleri (Syd Matters, José González) duygusal geçişler için köprü işlevi görür. Finaldeki ikilem, dizinin en tartışmalı ve en dürüst anı."
     },
@@ -1879,7 +1883,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bilim Kurgu","#Seçim","#Hikâye Odaklı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1222140/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1222140/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256784014/movie480.mp4",
+        fragman: "MkmVsCj1xEQ",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1222140/ss_9e6c271b6d11b1d0f35da336fb57b35fed0079d1.1920x1080.jpg?t=1667468479","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1222140/ss_b1e2a185bea13cccfc662e1286912bcd6f4ee798.1920x1080.jpg?t=1667468479","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1222140/ss_fbc13a0d5b5b784c053042eb4ea09a30de069b3a.1920x1080.jpg?t=1667468479","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1222140/ss_b6dc18d77c4be0d851d1c26f1c352988ef5b07a2.1920x1080.jpg?t=1667468479"],
         analiz: "Üç androidin paralel hikâyesi, tek bir soruyu farklı açılardan sorar: bilinç bir hak mı, bir yazılım hatası mı? Seçim ağacı, oyunun en iddialı tarafı — bir karakterin ölümü diğer hikâyeleri tamamen değiştirir. Kamera hep omuz üstünde, ekranın kenarında bir zaman çizelgesiyle: oyun seni izlemekten çok seni yönetmeye davet eder. Detroit, bir şehir değil bir metafor: ekonomik çöküş ve otomasyonun aynı sokakta yaşandığı yer."
     },
@@ -1898,7 +1902,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Bilim Kurgu","#Atmosfer","#Keşif","#Açık Dünya","#Bağımsız"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1190460/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1190460/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256814570/movie480.mp4",
+        fragman: "Mpn-MC2B6Zc",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1190460/ss_39f107106c83eb3717a1061fa1da0f2f4bdf3993.1920x1080.jpg?t=1766014863","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1190460/ss_c1d15216b7e8ccbcb73f462c4eaf6ef564679c94.1920x1080.jpg?t=1766014863","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1190460/ss_a844f976c086d72f91de4a30a38c80e781988653.1920x1080.jpg?t=1766014863","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1190460/ss_5c87140a20603a3c642d149ddb429331249a2810.1920x1080.jpg?t=1766014863"],
         analiz: "Bir savaş oyunu değil, bir taşıma oyunu: kargo, denge, yürüme. Bu kadar sade bir mekaniğin bu kadar duygusal çalışması, tasarımın en büyük sırrı. Dünyayı birbirine bağlamak, oyunun hem hikâyesi hem mekaniği: yol yapmak, köprü kurmak, başka oyuncuların bıraktığı eşyaları kullanmak. Asenkron çok oyunculu yapı, türün en özgün fikirlerinden biri — kimseyle konuşmadan birlikte çalışırsın. Kojima, oyuncuya bir hikâye değil bir mesafe verir; hikâye o mesafede büyür."
     },
@@ -1917,7 +1921,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Co-op","#Bulmaca","#Platform"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1426210/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1426210/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256827093/movie480.mp4",
+        fragman: "ohClxMmNLQQ",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1426210/ss_fdac523e3ea4d2f32a44449bb8c224857563bd7d.1920x1080.jpg?t=1777395376","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1426210/ss_4a62bc8fa398fc5b2094a6225dc5ecff9485f824.1920x1080.jpg?t=1777395376","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1426210/ss_a15164ddd357ab3c0b2aff575a6b215b2d91b406.1920x1080.jpg?t=1777395376","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1426210/ss_d7a931229cbf1cc25975bb5860cbde5b9bbc826a.1920x1080.jpg?t=1777395376"],
         analiz: "Yalnız oynanamaz — ve bu bir kısıtlama değil, oyunun temel fikri. Her bölüm, ayrı bir mekanikle gelir: bir bölümde su, bir bölümde zaman, bir bölümde müzik. Sabit bir mekaniği tekrar etmemek, türün en zor disiplinidir. Evlilik temaları, oyunun bulmacalarına dönüşür: birlikte hareket etmeyi gerektiren her bölüm, hikâyenin de bir cümlesidir. Tasarım dili, oyunun kendisini bir aile terapisi seansı gibi kurmaya kadar götürür."
     },
@@ -1936,7 +1940,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Hayatta Kalma","#Mitoloji","#Keşif","#Co-op"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/892970/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/892970/","tip":"magaza"}],
-        fragmanHls: "https://video.akamai.steamstatic.com/store_trailers/892970/1773403435/2417a8f159c3b08912ee0c08e6a78d70452a083f/1788934690/hls_264_master.m3u8?t=1788958575",
+        fragman: "S1muaDEANkg",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/892970/ss_a600a7d4ca954543e22f571a9629521a13f82143.1920x1080.jpg?t=1791544831","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/892970/f7a47b4bd150ce1a2c6ec88f7d79fd57e7c538c8/ss_f7a47b4bd150ce1a2c6ec88f7d79fd57e7c538c8.1920x1080.jpg?t=1791544831","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/892970/ss_cd0262c5abf8a90ee5e1059acafc5a92b6be0e73.1920x1080.jpg?t=1791544831","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/892970/ss_3db385fc1223914dadb199ac8682683a8c59454e.1920x1080.jpg?t=1791544831"],
         analiz: "Bir hayatta kalma oyunu değil, bir keşif defteri. İnşa sistemi, dünyayı yeniden kurmayı bir mekanik değil bir oyun hâline getirir: bir ev kurmak, bir dağa tırmanmak kadar önemlidir. Ölüm cezası ağır değil, ama 'cesetini geri almak' bir tür ritüel. Viking mitolojisi, dekor değil bir yapı: her biyom, bir mitolojik bölgeyi yeniden yorumlar. Kooperatif yapı, oyunun en sevilen tarafı; beraber inşa etmek, beraber ölmek, beraber bir dünya kurmak."
     },
@@ -1955,7 +1959,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Çok Oyunculu","#Gizem","#Co-op","#Mizah","#Bağımsız"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/945360/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/945360/","tip":"magaza"}],
-        fragmanHls: "https://video.akamai.steamstatic.com/store_trailers/945360/878850778/ab7f0e7a1086031364dfe3853326f1b1f445bf08/1792181339/hls_264_master.m3u8?t=1792187807",
+        fragman: "sxIxOZnkPoc",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/945360/ss_ffd9c8926cbd7fce3ca5e5efb4399c47bb196bc8.1920x1080.jpg?t=1793821899","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/945360/ss_1fbd9dc9fd6a2710d233a088ef426a6d78fcf884.1920x1080.jpg?t=1793821899","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/945360/ss_9d11502fa973580a82b532b25f1901b8425c28f9.1920x1080.jpg?t=1793821899","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/945360/ss_17be75e178e3520c986504504ada8535de19cc0d.1920x1080.jpg?t=1793821899"],
         analiz: "Bir dedektiflik oyunu, ama asıl yargılanan oyuncunun kendisi. Hilebaz olmak, sadece bir rol değil bir tiyatro performansı: yalan söylemek, savunmak, suç atmak. Toplantı mekaniği, oyunun en güçlü tarafı; çünkü oynanışı oyuncuların kendisi yaratır. Harita tasarımı, sosyalliği bir mimariye dönüştürür: koridorlar, kamera, kilitli kapılar. Pandemi sırasında bu kadar sevilmesi tesadüf değil; oyun, insanların birbirini dinleme refleksini yeniden keşfetmelerini sağladı."
     },
@@ -1974,7 +1978,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Simülasyon","#Keşif","#Aksiyon","#Rahatlatıcı"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/227300/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/227300/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256882174/movie480.mp4",
+        fragman: "5uvwfskYwl0",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/227300/c610d985eb21cc22c26507b53cd843cfa0b3a00d/ss_c610d985eb21cc22c26507b53cd843cfa0b3a00d.1920x1080.jpg?t=1793285269","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/227300/a944c7f801629bfa0cfb91fa7b23b4ff95e11753/ss_a944c7f801629bfa0cfb91fa7b23b4ff95e11753.1920x1080.jpg?t=1793285269","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/227300/06aa11ece5d3303cfcfeafb3c81734258a7dd614/ss_06aa11ece5d3303cfcfeafb3c81734258a7dd614.1920x1080.jpg?t=1793285269","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/227300/5dff1bca6580b5df288a4ad061e4f92f62f6a073/ss_5dff1bca6580b5df288a4ad061e4f92f62f6a073.1920x1080.jpg?t=1793285269"],
         analiz: "Bir kamyon simülatörünün bu kadar sevilmesi, oyuncunun ne istediğiyle ilgili bir keşif: hız değil ritim, hedef değil yol. Yollarda geçen zaman, bir tür meditasyon. Ekonomi sistemi bir kısıtlama değil bir bahane: yeni bir kamyon almak, uzun bir yolculuğun ödülü. Avrupa haritası, bir atlas değil bir deneyim; her şehir birkaç dakikalık bir manzara. Sadece 'sür' demek, oyunun neden bu kadar sevildiğini açıklar."
     },
@@ -1993,7 +1997,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Şehir Kurma","#Simülasyon"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/255710/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/255710/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256785384/movie480.mp4",
+        fragman: "PMrBotJyfVw",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/255710/ss_b5a4b72062b8c4ad677b242963e88c2e624cb1f9.1920x1080.jpg?t=1791468493","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/255710/ss_39f74526167020dfae4156945f24e7e49d5eedf8.1920x1080.jpg?t=1791468493","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/255710/ss_a4ebf2b3ad46e620d99fa471708d68b28ea4d7d1.1920x1080.jpg?t=1791468493","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/255710/ss_013b26f27484941d4edbd406f8df5b5238f120df.1920x1080.jpg?t=1791468493"],
         analiz: "Bir şehri kurmak değil, bir şehrin kendi mantığını anlamak. Trafik yönetimi, oyunun en çok konuşulan tarafı; çünkü gerçek dünyanın en kaotik sistemini taklit eder. Bölgeler (residential, commercial, industrial) birbirini besler ve bozar; bir bölgeyi büyütmek diğerini küçültür. Su, elektrik, çöp, sağlık: her sistem diğerine bağlıdır. Oyun bir şehri yönetmekten çok, kendi kararlarının yarattığı kaosu izlemekle ilgilidir."
     },
@@ -2012,7 +2016,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Yarış","#Açık Dünya","#Müzik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1551360/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1551360/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256875134/movie480.mp4",
+        fragman: "FYH9n37B7Yw",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1551360/ss_b65236b365315ebb6da6114ce42cd74b59cab3c8.1920x1080.jpg?t=1788546569","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1551360/ss_0a13a7ccd38e7c3e6a5f1720050732833b53b6a8.1920x1080.jpg?t=1788546569","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1551360/ss_3654a5988db68f9b47740f9f6a9299682c365599.1920x1080.jpg?t=1788546569","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1551360/ss_0bc32360d32b21abdf889422385cd753862dd73e.1920x1080.jpg?t=1788546569"],
         analiz: "Bir yarış oyunu değil, bir sürüş festivali. Mekanik olarak yarışları kazanmak, çoğu zaman bir yolculuğun bahanesidir; oyun seni Meksika'nın farklı bölgelerine bir müzik eşliğinde götürmeyi sever. Araç listesi, bir koleksiyon listesi değil bir zaman çizelgesi: klasiklerden yeni modellere. Hava durumu ve mevsim sistemi, sadece görsel değil bir sürüş mekaniği. Horizon'un sırrı, bir yarış oyunundan çok bir keşif oyunu gibi çalışmasıdır."
     },
@@ -2031,7 +2035,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Hayatta Kalma","#Keşif","#Korku","#Atmosfer"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/264710/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/264710/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256706800/movie480.mp4",
+        fragman: "bRx1UrkhgAA",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/264710/ss_5f2f2ea498cdc632cbffd6cf37c1a09670eb3272.1920x1080.jpg?t=1777456112","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/264710/ss_cebc378d2f7bc78978c21db4e3c5e12ccd067349.1920x1080.jpg?t=1777456112","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/264710/ss_0ace7f8b4350b8fbdd16345a76bc30545256e918.1920x1080.jpg?t=1777456112","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/264710/ss_f0eeabe108c2bc2b3e370b9828fb280035b50db2.1920x1080.jpg?t=1777456112"],
         analiz: "Bir hayatta kalma oyunu, ama asıl keşif denizde değil kendi korkunda. Derinleştikçe ışık azalır, ses değişir, yaratıklar tanıdık olmaktan çıkar. Oyun, güvenli bir sığlıkla başlayıp her yeni biyomda bir başka korkuyu tanıtır. İnşa sistemi, hayatta kalmayı bir mühendislik projesine dönüştürür: bir denizaltı, bir üs, bir su altı evi. Anlatı, oyuncuya sözlü değil yazılı ve görsel ipuçlarıyla gelir; her kayıt, bir başka dünyanın parçası. Denizin sessizliği, oyunun en güçlü karakteri."
     },
@@ -2050,7 +2054,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Hayatta Kalma","#Zombi","#Simülasyon","#Taktik"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/108600/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/108600/","tip":"magaza"}],
-        fragmanHls: "https://video.akamai.steamstatic.com/store_trailers/108600/619982392/141cfd121ea068a87c023951bdbfee87ca524de1/1785320937/hls_264_master.m3u8?t=1785324122",
+        fragman: "hV-QS6lWLjw",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/4c8860818ac52c685bbe0988aa137d52bad4aac5/ss_4c8860818ac52c685bbe0988aa137d52bad4aac5.1920x1080.jpg?t=1793224893","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/ss_eb1862af5109e4658e2538d897cbd16b87ad1818.1920x1080.jpg?t=1793224893","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/ss_507e952789822b69868d768e1e4476946f37b1fb.1920x1080.jpg?t=1793224893","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/ss_eca8be032b3f5508bf5bea74cfbc823a4df047ce.1920x1080.jpg?t=1793224893"],
         analiz: "Bir zombi oyunu değil, bir yaşam simülasyonu. Her bina, her dolap, her çekmece gerçek bir yerleşim planına sahiptir: bir hastanede ilaç, bir barda bira, bir polis merkezinde silah. Ölüm kaçınılmazdır; oyun bunu hiç saklamaz. Her yeni karakter, aynı dünyada başka bir hikâyedir — sokakta bulduğun bir günlükte, o karakterden önceki hayatlar yazar. Detay seviyesi, oyuncuya bir tür sorumluluk yükler: yemek yemek, uyumak, korkmak."
     },
@@ -2069,7 +2073,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Aksiyon","#Bağımsız","#Roguelike","#Mizah"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/1794680/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/1794680/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/256964120/movie480.mp4",
+        fragman: "6HXNxWbRgsg",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/ss_054159adc52856d066d48bda02866da524c43439.1920x1080.jpg?t=1794307910","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/ss_01ec75b8055dbaa6895a0be127508ff569917a1e.1920x1080.jpg?t=1794307910","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/ss_bf22b444801d96026863fcf284f9f93441354035.1920x1080.jpg?t=1794307910","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/ss_bea7831ae00c044d9cd31c3f8e0fee766b4fe1c6.1920x1080.jpg?t=1794307910"],
         analiz: "Bir oyun değil bir ritim egzersizi. Oyuncu sadece hareket eder; saldırılar otomatiktir. Bu sadelik, oyunun en büyük fikri: erken bir oyun, otomatik saldırılarla bir tür refleks meditasyonu hâline gelir. Her tur, kısa ve bağımlılık yapan bir döngü. Ekran kalabalıklaştıkça, oyuncunun kontrolü azalır ama gücü artar — bu, oyunun ironik bir zafer duygusu. Maliyetin düşüklüğü, tasarımın ne kadar önemli olduğunu hatırlatır: bir fikir, bir döngü, bir müzik."
     },
@@ -2088,7 +2092,7 @@ const FILM_KUTUPHANESI = [
         temalar: ["#Roguelike","#Aksiyon","#Zorlu","#Zaman","#Co-op"],
         afis: "https://cdn.cloudflare.steamstatic.com/steam/apps/632360/library_600x900.jpg",
         izle: [{"ad":"Steam","url":"https://store.steampowered.com/app/632360/","tip":"magaza"}],
-        fragman: "https://media.st.dl.eccdnx.com/steam/apps/257150713/movie480.mp4",
+        fragman: "4_UI_gmGCJ8",
         kareler: ["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/ss_2bb49071317f7b241a527cf6e7aabd2cb6af055b.1920x1080.jpg?t=1791475448","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/ss_a3f57f281813cb51cb5d919701470acb962ff297.1920x1080.jpg?t=1791475448","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/ss_328d6fcb223f848c2a1047bb86702c4175d92317.1920x1080.jpg?t=1791475448","https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/ss_dc777b5c583794c99440b196cd1d26884fb1720b.1920x1080.jpg?t=1791475448"],
         analiz: "Roguelike'ı bir zorluk oyunu değil bir zaman yönetimi oyunu hâline getirir: durdukça düşmanlar güçlenir. Bu tek karar, her hareketin bir anlamı olduğu fikrini kurar. Her tur, farklı karakter ve farklı eşya kombinasyonlarıyla yeniden çalışır; her seferinde başka bir oyun. Zorluk, oyuncunun öğrenme eğrisine göre artar: ilk dakikalarda korkunç, otuzuncu dakikada kaos. Kooperatif oynanış, oyunun en eğlenceli tarafı; her karakterin farklı bir rolü var."
     }
