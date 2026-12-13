@@ -575,13 +575,6 @@
            kullanici: "logo net degil, sekme cubuguyla ayni renk").
            Sekmeler --aksan kullanir; logo --aksan-2 (paletin PARLAK ucu)
            + beyaz agirlikli golgeyle her zaman bir ton yukarida durur. */
-        .cm-header-sol {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            justify-self: start;
-            min-width: 0;
-        }
         .cm-header-logo {
             display: flex;
             align-items: center;
@@ -1334,21 +1327,11 @@
          sayfanın içinde ayrı bir blok olarak duruyordu (bkz. aşağıdaki
          eski .header-wrapper). Artık hepsi tek header'da. -->
     <header class="cm-header">
-        <!-- Sol: Laby geri dön + logo -->
-        <div class="cm-header-sol">
-            <a class="cm-header-laby" href="https://laby-portal.onrender.com/" aria-label="Laby ana sayfasına dön" title="Laby Ana Sayfa">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                     stroke="currentColor" stroke-width="2.2"
-                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M15 18l-6-6 6-6"/>
-                </svg>
-                <span>Laby</span>
-            </a>
-            <a class="cm-header-logo" href="index.html" aria-label="GameLaby ana sayfa">
-                <img src="logo.svg?v=5" alt="" width="38" height="38">
-                <span class="cm-header-ad">GameLaby</span>
-            </a>
-        </div>
+        <!-- Sol: logo -->
+        <a class="cm-header-logo" href="index.html" aria-label="GameLaby ana sayfa">
+            <img src="logo.svg?v=5" alt="" width="38" height="38">
+            <span class="cm-header-ad">GameLaby</span>
+        </a>
 
         <!-- Orta: arama -->
         <div class="cm-header-arama">
@@ -1364,6 +1347,14 @@
              SOLUNDA durur. Hesap seridini kullanici.js buraya taşıyor
              (`.cm-header-hesap` boş kap). -->
         <div class="cm-header-son">
+            <a class="cm-header-laby" href="https://laby-portal.onrender.com/" aria-label="Laby ana sayfasına dön" title="Laby Ana Sayfa">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
+                     stroke="currentColor" stroke-width="2.2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6"/>
+                </svg>
+                <span>Laby</span>
+            </a>
             <a class="cm-header-pro" href="pro.html" aria-label="GameLaby Pro">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none"
                      stroke="currentColor" stroke-width="2"
