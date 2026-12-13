@@ -265,11 +265,7 @@
         serit.innerHTML = html;
 
         var altEl = document.getElementById('yf-alt-yazi');
-        if (altEl) {
-            altEl.textContent = aktifSira === 'populer'
-                ? (VIZYON_VERISI.altYaziPopuler || VIZYON_VERISI.altYazi || '')
-                : (VIZYON_VERISI.altYazi || '');
-        }
+        if (altEl) altEl.textContent = '';
 
         var bildiri = document.getElementById('yf-bildiri');
         if (bildiri && VIZYON_VERISI.bildiri) {

@@ -1136,10 +1136,24 @@
         slaytaGit(0);
     }
 
+    var sonGunAnahtar = '';
+    function gunAnahtari() {
+        var d = new Date();
+        return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    }
+
     function basla() {
+        sonGunAnahtar = gunAnahtari();
         anaSayfaKartiCiz();
         ytApiYukle();
     }
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && sonGunAnahtar && gunAnahtari() !== sonGunAnahtar) {
+            sonGunAnahtar = gunAnahtari();
+            anaSayfaKartiCiz();
+        }
+    });
 
     kok.GunlukKesit = {
         basla: basla,
