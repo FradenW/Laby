@@ -552,14 +552,17 @@ document.addEventListener("film-detay-hazir", () => {
             kKutu.appendChild(ust);
             kKutu.appendChild(sahne);
             modal.appendChild(kKutu);
+            var kayitliScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+            document.documentElement.classList.add('klip-acik');
+            document.body.classList.add('klip-acik');
             document.body.appendChild(modal);
-            requestAnimationFrame(function () { modal.classList.add('acik'); });
+            window.scrollTo(0, 0);
 
             function kapatFn() {
-                modal.classList.remove('acik');
-                setTimeout(function () {
-                    if (modal.parentNode) modal.parentNode.removeChild(modal);
-                }, 200);
+                if (modal.parentNode) modal.parentNode.removeChild(modal);
+                document.documentElement.classList.remove('klip-acik');
+                document.body.classList.remove('klip-acik');
+                window.scrollTo(0, kayitliScrollY);
                 document.removeEventListener('keydown', escFn);
             }
             function escFn(e) { if (e.key === 'Escape') kapatFn(); }
