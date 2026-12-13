@@ -226,9 +226,17 @@
         /* ── Analiz Alanı ───────────────────────────────────── */
         .analiz-konsepti {
             margin-top: 40px;
+            background: #161b22;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            box-sizing: border-box;
             line-height: 1.8;
             font-size: 1.05rem;
             color: #c9d1d9;
+        }
+        .analiz-konsepti > :last-child {
+            margin-bottom: 0;
         }
 
         .analiz-konsepti h2 {
@@ -1002,6 +1010,8 @@
             padding: 20px;
             border-radius: 8px;
             border: 1px solid #30363d;
+            box-sizing: border-box;
+            max-width: 100%;
         }
         .klipler-ust {
             display: flex;
@@ -1035,7 +1045,7 @@
 
         .klip-kart {
             flex: 0 0 auto;
-            width: 175px;
+            width: 160px;
             background: #0d1117;
             border: 1px solid #262c36;
             border-radius: 10px;
@@ -1245,7 +1255,7 @@
             cursor: pointer;
         }
         @media (max-width: 600px) {
-            .klip-kart { width: 152px; }
+            .klip-kart { width: 136px; }
         }
 
         /* ══════════════════════════════════════════════════════════════

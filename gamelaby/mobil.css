@@ -1878,6 +1878,7 @@ h1, h2, h3, h4, p, a, span, div {
        DUSULUR, kutu kapsayicisina sigar. */
     .benzer-konteyner,
     .kareler-konteyner,
+    .klipler-konteyner,
     .fragman-konteyner,
     .izle-konteyner,
     .analiz-konsepti {
@@ -1915,6 +1916,7 @@ h1, h2, h3, h4, p, a, span, div {
     /* Kare ve benzer seritleri: tam genislikte masaustu olculerine don.
        Dar sutun icin verilen 200px/108px degerleri burada gecersiz. */
     .kareler-serit .kare-kutu { width: 260px !important; }
+    .klipler-serit .klip-kart { width: 136px !important; }
     .benzer-serit .benzer-kart { width: 118px !important; }
 
     /* Sag sutun 118px: dolgular daraltilir yoksa icerik icin yer kalmaz.
