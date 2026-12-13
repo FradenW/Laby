@@ -1669,8 +1669,8 @@
         // ═══════════════════════════════════════════════════════════
 
         function slugify(text) {
-            const m = {'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u',' ':'-'};
-            return text.replace('#','').trim().toLowerCase().split('').map(function(l){return m[l]||l;}).join('');
+            const m = {'ç':'c','Ç':'c','ğ':'g','Ğ':'g','ı':'i','İ':'i','ö':'o','Ö':'o','ş':'s','Ş':'s','ü':'u','Ü':'u','â':'a','Â':'a','î':'i','Î':'i','û':'u','Û':'u'};
+            return String(text || '').replace(/^#+/,'').trim().split('').map(function(l){return m[l]||l;}).join('').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
         }
 
         // Arama sonuclari HTML dizesi olarak uretiliyor; oraya <span data-ikon>

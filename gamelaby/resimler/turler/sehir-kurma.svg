@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.25" y2="1">
+<stop offset="0" stop-color="#0c2928"/><stop offset="1" stop-color="#020a0a"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.48" r="0.62">
+<stop offset="0" stop-color="#2dd4bf" stop-opacity="0.32"/>
+<stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.76">
+<stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+</radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#z)"/>
+<rect width="600" height="800" fill="url(#h)"/>
+
+<rect x="148" y="384" width="72" height="156" rx="6" fill="#2dd4bf" opacity="0.72"/>
+<rect x="236" y="254" width="96" height="286" rx="6" fill="#2dd4bf" opacity="0.94"/>
+<rect x="348" y="328" width="104" height="212" rx="6" fill="#2dd4bf" opacity="0.82"/>
+<g fill="#041010">
+<rect x="256" y="284" width="20" height="24" rx="3"/><rect x="292" y="284" width="20" height="24" rx="3"/>
+<rect x="256" y="328" width="20" height="24" rx="3"/><rect x="292" y="328" width="20" height="24" rx="3"/>
+<rect x="256" y="372" width="20" height="24" rx="3"/><rect x="292" y="372" width="20" height="24" rx="3"/>
+<rect x="370" y="356" width="22" height="24" rx="3"/><rect x="408" y="356" width="22" height="24" rx="3"/>
+<rect x="370" y="400" width="22" height="24" rx="3"/><rect x="408" y="400" width="22" height="24" rx="3"/>
+</g>
+<rect width="600" height="800" fill="url(#v)"/>
+</svg>

@@ -68,11 +68,27 @@ function filmDetayBaslat() {
 
 document.addEventListener("film-detay-hazir", () => {
 
-    // ── Türkçe karakter destekli slug üretici ──────────────────────────
+    // ── Türkçe karakter destekli slug üretici (kategoriler.html ile birebir) ──
+    const TUR_ESLE = {
+        'ryo': 'rol-yapma',
+        'rpg': 'rol-yapma',
+        'bagimsiz-yapimci': 'bagimsiz',
+        'devasa-cok-oyunculu': 'cok-oyunculu',
+        'oynamasi-ucretsiz': 'ucretsiz',
+        'hikaye': 'hikaye-odakli',
+        'anlati': 'hikaye-odakli',
+        'postapokaliptik': 'post-apokaliptik'
+    };
     function slugify(text) {
-        const trMapping = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', ' ': '-' };
-        return text.replace("#", "").trim().toLowerCase()
-                   .split('').map(l => trMapping[l] || l).join('');
+        const trMapping = {
+            'ç': 'c', 'Ç': 'c', 'ğ': 'g', 'Ğ': 'g', 'ı': 'i', 'İ': 'i',
+            'ö': 'o', 'Ö': 'o', 'ş': 's', 'Ş': 's', 'ü': 'u', 'Ü': 'u',
+            'â': 'a', 'Â': 'a', 'î': 'i', 'Î': 'i', 'û': 'u', 'Û': 'u'
+        };
+        const s = String(text || '').replace(/^#+/, '').trim()
+            .split('').map(l => trMapping[l] || l).join('')
+            .toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+        return TUR_ESLE[s] || s;
     }
 
     // ── URL'den film ID'sini oku ────────────────────────────────────────
@@ -878,16 +894,38 @@ document.addEventListener("film-detay-hazir", () => {
         alan.style.display = 'block';
     })();
 
-    // ── Tema Etiketleri ─────────────────────────────────────────────────
-    // DÜZELTME 2: kategoriler.html?tur=... formatı (index.html ile aynı)
+    // ── Oyun Türleri & Oynanış Etiketleri ───────────────────────────────
+    // Önce oyunun ana türleri (`turler`, vurgulu rozet), ardından çakışmayan
+    // oyun etiketleri (`temalar`) gösterilir; tümü kategoriler.html?tur=... açar.
     const temalarDiv = document.getElementById("film-temalar");
-    if (temalarDiv && film.temalar) {
+    if (temalarDiv) {
         temalarDiv.innerHTML = "";
-        film.temalar.forEach(tema => {
-            const a     = document.createElement("a");
+        const gorulen = new Set();
+        const TUR_AD_DUZELT = {
+            'RYO': 'Rol Yapma',
+            'Bağımsız Yapımcı': 'Bağımsız',
+            'Devasa Çok Oyunculu': 'Çok Oyunculu',
+            'Oynaması Ücretsiz': 'Ücretsiz'
+        };
+        (film.turler || []).forEach(tur => {
+            const temizAd = TUR_AD_DUZELT[tur] || String(tur || '').trim();
+            const sl = slugify(temizAd);
+            if (!sl || sl === 'erken-erisim' || gorulen.has(sl)) return;
+            gorulen.add(sl);
+            const a = document.createElement("a");
+            a.className = "tag tag-tur";
+            a.innerText = temizAd;
+            a.href = `kategoriler.html?tur=${sl}`;
+            temalarDiv.appendChild(a);
+        });
+        (film.temalar || []).forEach(tema => {
+            const sl = slugify(tema);
+            if (!sl || gorulen.has(sl)) return;
+            gorulen.add(sl);
+            const a = document.createElement("a");
             a.className = "tag";
-            a.innerText = tema;
-            a.href      = `kategoriler.html?tur=${slugify(tema)}`;
+            a.innerText = String(tema).startsWith('#') ? tema : ('#' + tema);
+            a.href = `kategoriler.html?tur=${sl}`;
             temalarDiv.appendChild(a);
         });
     }

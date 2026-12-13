@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.25" y2="1">
+<stop offset="0" stop-color="#231233"/><stop offset="1" stop-color="#07030d"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.48" r="0.62">
+<stop offset="0" stop-color="#c084fc" stop-opacity="0.32"/>
+<stop offset="1" stop-color="#c084fc" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.76">
+<stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+</radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#z)"/>
+<rect width="600" height="800" fill="url(#h)"/>
+
+<polygon points="300,210 444,296 444,468 300,554 156,468 156,296" fill="#c084fc" opacity="0.22" stroke="#c084fc" stroke-width="11" stroke-linejoin="round"/>
+<polygon points="300,264 398,434 202,434" fill="#c084fc" opacity="0.92"/>
+<g stroke="#c084fc" stroke-width="6" opacity="0.65">
+<line x1="300" y1="210" x2="300" y2="264"/>
+<line x1="444" y1="296" x2="398" y2="434"/>
+<line x1="156" y1="296" x2="202" y2="434"/>
+<line x1="300" y1="554" x2="398" y2="434"/>
+<line x1="300" y1="554" x2="202" y2="434"/>
+</g>
+<circle cx="300" cy="378" r="24" fill="#090411"/>
+<rect width="600" height="800" fill="url(#v)"/>
+</svg>
