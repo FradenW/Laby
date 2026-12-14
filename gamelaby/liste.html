@@ -67,10 +67,10 @@
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 12px;
-            align-items: start;
+            align-items: stretch;
         }
 
-        .film-satir { position: relative; display: flex; flex-direction: column;
+        .film-satir { position: relative; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;
                       align-items: stretch; gap: 0; padding: 0; overflow: hidden;
                       background: #161b22; border: 1px solid #21262d;
                       border-radius: 10px; transition: border-color .2s, transform .18s; }
@@ -103,14 +103,17 @@
            isimleri her yerde tam olmalı"). line-clamp: 2 kaldırıldı; ad
            kaç satır sürüyorsa görünür. */
         .film-ad { font-size: 0.86rem; font-weight: 700; color: #f0f3f6;
-                   text-decoration: none; display: block; margin-bottom: 3px;
+                   text-decoration: none; margin-bottom: 3px;
                    line-height: 1.25;
+                   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+                   overflow: hidden; min-height: 2.5em; max-height: 2.5em;
                    white-space: normal; overflow-wrap: break-word; word-break: normal; }
         .film-ad:hover { color: var(--aksan); }
-        .film-yan { font-size: 0.72rem; color: #8b949e; }
+        .film-yan { font-size: 0.72rem; color: #8b949e;
+                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em; }
 
         /* ── Sıralama ve çıkarma butonları ────────────────────────── */
-        .film-islem { display: flex; gap: 4px; padding: 0 7px 8px; flex-shrink: 0; }
+        .film-islem { display: flex; gap: 4px; padding: 0 7px 8px; margin-top: auto; flex-shrink: 0; }
 
         .ok { flex: 1; height: 32px; display: flex; align-items: center;
               justify-content: center; font-size: 1rem; color: #c9d1d9;

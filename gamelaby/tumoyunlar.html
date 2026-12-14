@@ -261,8 +261,11 @@
     // Arama icin onceden kucuk harfe cevrilmis adlar (her tus vurusunda
     // 206 kez toLowerCase cagirmamak icin). ORİJİNAL + TÜRKÇE ad birleşik
     // ("esaretin bedeli" da "the shawshank redemption"ı bulur).
+    function aramaHazirla(s) {
+        return String(s || '').trim().toLocaleLowerCase('tr-TR');
+    }
     var aramaAdlari = siraliVeri.map(function(m) {
-        return ((m.name || '') + ' ' + (m.nameTr || '')).toLowerCase();
+        return { ad: aramaHazirla(m.name), tr: aramaHazirla(m.nameTr) };
     });
 
     // ══════════════════════════════════════════════════════════════════════
@@ -365,11 +368,15 @@
 
     // Listeyi bastan cizer (ilk yukleme ve her arama degisikligi).
     function renderMovies(filterQuery) {
-        var filtre = (filterQuery || '').toLowerCase();
+        var filtre = aramaHazirla(filterQuery);
 
         suAnkiListe = [];
         for (var i = 0; i < siraliVeri.length; i++) {
-            if (filtre && aramaAdlari[i].indexOf(filtre) === -1) continue;
+            if (filtre) {
+                var kayit = aramaAdlari[i];
+                var baslar = kayit.ad.indexOf(filtre) === 0 || (filtre.length >= 3 && kayit.tr && kayit.tr.indexOf(filtre) === 0);
+                if (!baslar) continue;
+            }
             suAnkiListe.push(siraliVeri[i]);
         }
         suAnkiIndeks = 0;
@@ -447,7 +454,7 @@
                     return a.name.localeCompare(b.name, 'tr');
                 });
                 aramaAdlari = siraliVeri.map(function (m) {
-                    return ((m.name || '') + ' ' + (m.nameTr || '')).toLowerCase();
+                    return { ad: aramaHazirla(m.name), tr: aramaHazirla(m.nameTr) };
                 });
                 renderMovies(searchBox ? searchBox.value : '');
             })

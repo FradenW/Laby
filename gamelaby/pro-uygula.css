@@ -189,7 +189,7 @@ html[data-pro-izgara] .movie-grid:has(> :nth-child(4)) > .movie-card {
    "The Lord of the Rings: The…" 2 satırda kesiliyordu.
    ÇÖZÜM: numarayı satır içinden çıkarıp kapakin köşesine rozet olarak al;
    metne tüm genişlik kalsın ve ad 3 satıra kadar sarabilsin. */
-html[data-pro-yogun] .film-satir {
+html[data-pro-yogun] .grid-ikili .film-satir {
     gap: 9px;
     padding: 8px 9px;
 }
@@ -214,7 +214,7 @@ html[data-pro-yogun] .film-satir { position: relative; }
    o düzeni eziyordu ve 390px'te başlığa yalnız 74px kalıyordu (ölçüldü).
    `pro-uygula.css` en son yüklendiği için özgüllük kazanıyordu. */
 @media (min-width: 701px) {
-    html[data-pro-yogun] .film-satir .film-afis { width: 38px; height: 56px; }
+    html[data-pro-yogun] .grid-ikili .film-satir .film-afis { width: 38px; height: 56px; }
 }
 /* ⚠️ SATIR SINIRI YOK (23 Ekim 2026 — kullanıcı: "film isimleri her yerde
    tam olmalı"). line-clamp: 3 kaldırıldı. Yoğun düzende sütun daralıyor
@@ -266,7 +266,7 @@ html[data-pro-yogun] .grid-ikili .film-yan { display: none; }
 @media (max-width: 560px) {
     html[data-pro-izgara] .oyunlar,
     html[data-pro-izgara] .oyunlar-izgara {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(var(--pro-sutun, 4), minmax(0, 1fr)) !important;
     }
     /* 3 sütunda punto bir tık küçülür — en uzun kelime rahat sığsın. */
     html[data-pro-izgara] .oyunlar .satir-ad,

@@ -111,10 +111,10 @@
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 12px;
-            align-items: start;
+            align-items: stretch;
         }
 
-        .satir { position: relative; display: flex; flex-direction: column;
+        .satir { position: relative; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;
                  align-items: stretch; gap: 0; padding: 0; overflow: hidden;
                  background: #161b22; border: 1px solid #21262d; border-radius: 9px;
                  text-decoration: none; color: inherit;
@@ -143,10 +143,13 @@
            + line-clamp kaldırıldı; yalnız satır kırma kuralları kaldı.
            Hiza bozulmaz: `.oyunlar` ızgarası `align-items: start` ve her
            kart kendi yüksekliğini alır (bkz. aşağıdaki `align-self`). */
-        .satir-ad { font-size: .9rem; font-weight: 700; color: #f0f3f6;
+        .satir-ad { font-size: .86rem; font-weight: 700; color: #f0f3f6;
                     line-height: 1.25;
+                    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+                    overflow: hidden; min-height: 2.5em; max-height: 2.5em;
                     white-space: normal; overflow-wrap: break-word; word-break: normal; }
-        .satir-meta { font-size: .78rem; color: #8b949e; margin-top: 3px; }
+        .satir-meta { font-size: .74rem; color: #8b949e; margin-top: 4px;
+                      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em; }
         .puan { color: #f5c518; font-weight: 700; }
 
         /* ══ DİKEY POSTER KARTI (18 Ekim 2026 — kullanıcı) ═════════════════
@@ -168,7 +171,7 @@
             width: 100%;
             height: auto;
             aspect-ratio: 2 / 3;
-            object-fit: contain;
+            object-fit: cover;
             border-radius: 0;
             background: #0d1117;
         }
