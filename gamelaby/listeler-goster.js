@@ -17,7 +17,7 @@
 
     // Ana sayfada her gruptan kaç kart gösterilsin.
     // Kullanıcı: "listelerden ana sayfada 2-3 tane örnek verelim."
-    var KURATOR_EN_COK = 3;
+    var KURATOR_EN_COK = 6;
     var KULLANICI_EN_COK = 3;
 
     function el(etiket, sinif, metin) {
