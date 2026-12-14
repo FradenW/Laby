@@ -109,24 +109,28 @@
            bildirdiği sorun buydu. `minmax(0, 1fr)` alt sınırı 0 yapar. */
         .oyunlar {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: 10px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            align-items: start;
         }
 
-        .satir { display: flex; align-items: center; gap: 14px; padding: 10px 14px;
+        .satir { position: relative; display: flex; flex-direction: column;
+                 align-items: stretch; gap: 0; padding: 0; overflow: hidden;
                  background: #161b22; border: 1px solid #21262d; border-radius: 9px;
                  text-decoration: none; color: inherit;
-                 transition: border-color .2s, background .2s; }
-        .satir:hover { border-color: var(--aksan); background: #1a2129; }
+                 transition: border-color .2s, background .2s, transform .18s; }
+        .satir:hover { border-color: var(--aksan); background: #1a2129; transform: translateY(-2px); }
 
-        .sira { min-width: 30px; font-size: 1.05rem; font-weight: 800;
-                color: #6e7681; text-align: right; flex-shrink: 0; }
+        .sira { position: absolute; top: 7px; left: 7px; min-width: 0;
+                padding: 2px 8px; border-radius: 20px; font-size: .76rem; font-weight: 800;
+                color: #e6edf3; background: rgba(12, 17, 22, .84); text-align: center;
+                backdrop-filter: blur(4px); z-index: 2; }
         .satir:hover .sira { color: var(--aksan); }
 
-        .mini-afis { width: 46px; height: 68px; object-fit: cover;
-                     border-radius: 5px; background: #21262d; flex-shrink: 0; }
+        .mini-afis { width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover;
+                     border-radius: 0; background: #0d1117; display: block; flex-shrink: 0; }
 
-        .satir-bilgi { min-width: 0; flex: 1; }
+        .satir-bilgi { min-width: 0; flex: 1; padding: 8px 9px 10px; }
         /* ⚠️ BAŞLIK ARTIK SARAR (18 Ekim 2026 — kullanıcı: "listeler dörtlü
            olmuş ama isimleri tam değil, 'Lord of the...' olmuş; tüm
            dehlizlerdeki kapakler gibi olsun, sığsın"). ÖNCEKİ: `nowrap` +
@@ -206,7 +210,7 @@
             .liste-bas h1 { font-size: 1.5rem; }
             .izgara { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 
-            .oyunlar { gap: 8px; }
+            .oyunlar { gap: 6px; }
             .satir { position: relative; flex-direction: column;
                      align-items: stretch; gap: 0; padding: 0;
                      overflow: hidden; }
@@ -216,8 +220,8 @@
                     padding: 2px 7px; border-radius: 20px;
                     font-size: .74rem; text-align: center;
                     background: rgba(12,17,22,.82); color: #c9d1d9; }
-            .satir-bilgi { padding: 8px 9px 10px; }
-            .satir-ad { font-size: .8rem; }
+            .satir-bilgi { padding: 6px 5px 8px; }
+            .satir-ad { font-size: .74rem; }
             .satir-meta { font-size: .68rem; margin-top: 3px; }
 
             /* ⚠️ MOBİLDE META GİZLENİR (17 Ekim 2026 — kullanıcı kararı:

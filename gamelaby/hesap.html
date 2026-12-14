@@ -284,7 +284,8 @@
         .avatar-kart-durum { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid #30363d; color: #c9d1d9; }
         .avatar-kart.secili .avatar-kart-durum { background: rgba(52, 211, 153, 0.16); border-color: #34d399; color: #34d399; }
         .avatar-kart.kilitli .avatar-kart-durum { background: rgba(139, 148, 158, 0.1); color: #8b949e; }
-        .izle-cikar { flex-shrink: 0; width: 32px; height: 32px; border-radius: 7px; border: 1px solid #30363d; background: transparent; color: #8b949e; cursor: pointer; font-size: 1rem; line-height: 1; }
+        .izle-durum-rozet { flex-shrink: 0; padding: 5px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; color: #34d399; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); white-space: nowrap; }
+        .izle-cikar { flex-shrink: 0; width: 34px; height: 34px; border-radius: 8px; border: 1px solid #30363d; background: transparent; color: #8b949e; cursor: pointer; font-size: 1rem; line-height: 1; }
         .izle-cikar:hover { border-color: #ff7b72; color: #ff7b72; }
 
         @media (max-width: 560px) {
@@ -881,7 +882,8 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             var liste = sonuc.kayitlar || [];
             if (!liste.length) return bosDurum(kap, 'Henüz hiçbir oyunu Oynadım olarak işaretlemedin. Oyun detay sayfalarından ekleyebilirsin!');
-            gridKur(kap);
+            kap.className = '';
+            kap.innerHTML = '';
             liste.forEach(function (f) {
                 var satir = document.createElement('div');
                 satir.className = 'film-satir';
@@ -894,6 +896,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 yan.textContent = filmYani(f);
                 bilgi.appendChild(yan);
                 satir.appendChild(bilgi);
+                var durum = document.createElement('span');
+                durum.className = 'izle-durum-rozet';
+                durum.textContent = '✓ Oynandı';
+                satir.appendChild(durum);
                 var silBtn = document.createElement('button');
                 silBtn.type = 'button';
                 silBtn.className = 'izle-cikar';
@@ -928,7 +934,7 @@ document.addEventListener('DOMContentLoaded', function () {
         yukleniyorYaz(kap);
         CM.api('/api/puanladiklarim').then(function (sonuc) {
             var liste = sonuc.puanlar || [];
-            if (!liste.length) return bosDurum(kap, 'Henüz film puanlamadın.');
+            if (!liste.length) return bosDurum(kap, 'Henüz oyun puanlamadın.');
             kap.innerHTML = '';
             liste.forEach(function (f) {
                 var satir = document.createElement('div');
