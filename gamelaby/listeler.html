@@ -109,7 +109,7 @@
            bildirdiği sorun buydu. `minmax(0, 1fr)` alt sınırı 0 yapar. */
         .oyunlar {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 12px;
             align-items: stretch;
         }
@@ -145,8 +145,8 @@
            kart kendi yüksekliğini alır (bkz. aşağıdaki `align-self`). */
         .satir-ad { font-size: .86rem; font-weight: 700; color: #f0f3f6;
                     line-height: 1.25;
-                    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-                    overflow: hidden; min-height: 2.5em; max-height: 2.5em;
+                    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+                    overflow: hidden; min-height: 3.75em; max-height: 3.75em;
                     white-space: normal; overflow-wrap: break-word; word-break: normal; }
         .satir-meta { font-size: .74rem; color: #8b949e; margin-top: 4px;
                       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em; }
@@ -223,8 +223,8 @@
                     padding: 2px 7px; border-radius: 20px;
                     font-size: .74rem; text-align: center;
                     background: rgba(12,17,22,.82); color: #c9d1d9; }
-            .satir-bilgi { padding: 6px 5px 8px; }
-            .satir-ad { font-size: .74rem; }
+            .satir-bilgi { padding: 7px 6px 9px; }
+            .satir-ad { font-size: .78rem; }
             .satir-meta { font-size: .68rem; margin-top: 3px; }
 
             /* ⚠️ MOBİLDE META GİZLENİR (17 Ekim 2026 — kullanıcı kararı:

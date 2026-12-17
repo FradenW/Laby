@@ -518,6 +518,50 @@
         });
         menu.appendChild(ekle);
 
+        var izleOge = cmEleman('button', 'cm-menu-oge cm-menu-izledim', '✓  Oynadım');
+        izleOge.type = 'button';
+        izleOge.setAttribute('role', 'menuitem');
+        izleOge.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (!kullanici) {
+                menuKapat();
+                bildir('Oynadım olarak işaretlemek için giriş yapmalısın', 'uyari');
+                return;
+            }
+            izleOge.disabled = true;
+            api('/api/filmler/' + encodeURIComponent(filmId) + '/izledim', { yontem: 'POST' })
+                .then(function (r) {
+                    if (kullanici) {
+                        kullanici.izlenenSayi = Number(r.adet) || 0;
+                        if (r.avatar) kullanici.avatar = r.avatar;
+                        seritGuncelle();
+                        kullaniciDegistiBildir();
+                    }
+                    if (r.yeniAcilan && window.CMAvatar && window.CMAvatar.HARITA[r.yeniAcilan]) {
+                        bildir('Yeni karakter avatarı açıldı: ' + window.CMAvatar.HARITA[r.yeniAcilan].ad + '!', 'basari');
+                    } else if (r.izlendi) {
+                        bildir('Oynadıklarına eklendi (' + (r.adet || 0) + ' oyun)', 'basari');
+                    } else {
+                        bildir('Oynadıklarından çıkarıldı', 'uyari');
+                    }
+                    menuKapat();
+                })
+                .catch(function (err) {
+                    bildir((err && err.message) || 'Oynadım işlemi başarısız', 'hata');
+                    izleOge.disabled = false;
+                });
+        });
+        menu.appendChild(izleOge);
+
+        if (kullanici) {
+            api('/api/filmler/' + encodeURIComponent(filmId) + '/izledim').then(function (r) {
+                if (acikMenu === menu && r && r.izlendi) {
+                    izleOge.textContent = '✓  Oynandı (Çıkar)';
+                    izleOge.style.color = '#34d399';
+                }
+            }).catch(function () {});
+        }
+
         var detay = cmEleman('a', 'cm-menu-oge', '▶  Oyunu aç');
         detay.href = 'oyun-detay.html?id=' + encodeURIComponent(filmId);
         detay.setAttribute('role', 'menuitem');

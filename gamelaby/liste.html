@@ -65,7 +65,7 @@
            uzun metin ellipsis ile kırpılır. İki sütun da böylece sığar. */
         .oyunlar-izgara {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 12px;
             align-items: stretch;
         }
@@ -105,8 +105,8 @@
         .film-ad { font-size: 0.86rem; font-weight: 700; color: #f0f3f6;
                    text-decoration: none; margin-bottom: 3px;
                    line-height: 1.25;
-                   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-                   overflow: hidden; min-height: 2.5em; max-height: 2.5em;
+                   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+                   overflow: hidden; min-height: 3.75em; max-height: 3.75em;
                    white-space: normal; overflow-wrap: break-word; word-break: normal; }
         .film-ad:hover { color: var(--aksan); }
         .film-yan { font-size: 0.72rem; color: #8b949e;
@@ -184,8 +184,8 @@
                        font-size: 0.68rem; background: rgba(12,17,22,.82); }
             /* 2px yatay dolgu (20 Ekim 2026): 390px'te Pro=4 sütunu 88px;
                6px dolgu adı 74px'e sıkıştırıyordu. */
-            .film-bilgi { padding: 6px 4px 5px; }
-            .film-ad { font-size: 0.73rem; }
+            .film-bilgi { padding: 7px 6px 6px; }
+            .film-ad { font-size: 0.78rem; }
             .film-yan { display: none; }
 
             /* İşlem düğmeleri: tam genişlik alt şerit, eşit paylaşımlı */
