@@ -130,6 +130,7 @@
     <!-- SENKRON: asagidaki script parse sirasinda CMIkon.html() kullaniyor.
          defer olsaydi ikonlar bos kalirdi. -->
     <script src="ikonlar.js"></script>
+    <script src="harf-filtre.js"></script>
     <script>
     function slugify(t) {
         const m = {'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u',' ':'-'};
@@ -221,11 +222,18 @@
         }, { rootMargin: '350px' })
         : null;
 
+    var harfSecici = (window.CMHarfFiltre && searchBox)
+        ? CMHarfFiltre.bagla(searchBox, function () { renderDirectors(searchBox.value); })
+        : null;
+
     function renderDirectors(q = "") {
         grid.innerHTML = "";
         const kucuk = q.toLowerCase();
-        const liste = buildDirectorsData()
+        let liste = buildDirectorsData()
             .filter(d => !kucuk || d.nameKucuk.includes(kucuk));
+        if (harfSecici && harfSecici.deger()) {
+            liste = harfSecici.uygula(liste, d => d.name);
+        }
 
         if (!liste.length) {
             grid.innerHTML = `<p class="empty-msg">Aradığınız kriterde geliştirici bulunamadı.</p>`;

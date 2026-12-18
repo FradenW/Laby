@@ -182,6 +182,7 @@
     <script src="veriler-studyo.js"></script>
     <script src="veriler-liste.js"></script>
     <script src="ikonlar.js"></script>
+    <script src="harf-filtre.js"></script>
     <script>
     (function () {
         var ESER_TEKIL = 'dizi';
@@ -192,6 +193,12 @@
         var sayYon    = document.getElementById('sayYonetmen');
         var sayStu    = document.getElementById('sayStudyo');
 
+        var harfSecici = (window.CMHarfFiltre && searchBox)
+            ? CMHarfFiltre.bagla(searchBox, function () {
+                if (aktifSekme === 'studyolar') renderStudios(searchBox.value);
+                else renderDirectors(searchBox.value);
+            })
+            : null;
         var params = new URLSearchParams(location.search);
         var aktifSekme = params.get('sekme') === 'studyolar' ? 'studyolar' : 'yonetmenler';
 
@@ -232,12 +239,18 @@
         function buildDirectorsData() {
             if (yonetmenVerisi) return yonetmenVerisi;
             var yonetmenFilmleri = new Map();
+            var splitIsim = /,(?!\s*(?:Jr\.?|Sr\.?|II|III|IV)\b)/i;
             for (var i = 0; i < FILM_KUTUPHANESI.length; i++) {
                 var f = FILM_KUTUPHANESI[i];
                 if (!f.yonetmen_adi) continue;
-                var l = yonetmenFilmleri.get(f.yonetmen_adi);
-                if (!l) { l = []; yonetmenFilmleri.set(f.yonetmen_adi, l); }
-                l.push(f);
+                var parcalar = String(f.yonetmen_adi).split(splitIsim);
+                for (var p = 0; p < parcalar.length; p++) {
+                    var yAd = parcalar[p].trim();
+                    if (!yAd) continue;
+                    var l = yonetmenFilmleri.get(yAd);
+                    if (!l) { l = []; yonetmenFilmleri.set(yAd, l); }
+                    l.push(f);
+                }
             }
             var trKars = new Intl.Collator('tr').compare;
             var kaynak = (typeof YONETMEN_KUTUPHANESI !== 'undefined' && Array.isArray(YONETMEN_KUTUPHANESI)) ? YONETMEN_KUTUPHANESI : [];
@@ -297,6 +310,9 @@
             var liste = buildDirectorsData().filter(function (d) {
                 return !kucuk || d.nameKucuk.includes(kucuk);
             });
+            if (harfSecici && harfSecici.deger()) {
+                liste = harfSecici.uygula(liste, function (d) { return d.name; });
+            }
             if (!liste.length) {
                 grid.innerHTML = '<p class="empty-msg">Aradığınız kriterde yönetmen bulunamadı.</p>';
                 return;
@@ -307,7 +323,7 @@
                 var imgId = 'dimg' + i;
                 var adetYazi = dir.filmSayisi > 0 ? '<p class="director-sub">' + dir.filmSayisi + ' ' + ESER_TEKIL + '</p>' : '';
                 kartlar +=
-                    '<a href="profil.html?isim=' + encodeURIComponent(dir.name) + '" class="director-card">' +
+                    '<a href="profil.html?isim=' + encodeURIComponent(dir.name) + '&rol=yonetmen" class="director-card">' +
                         '<div class="director-img-wrapper">' +
                             '<div class="director-fallback" id="' + fbId + '">' + kacis(dir.name.charAt(0)) + '</div>' +
                             '<img id="' + imgId + '" data-src="' + kacis(dir.img) + '" alt="' + kacis(dir.name) + '" class="director-img">' +
@@ -350,6 +366,9 @@
             var liste = buildStudiosData().filter(function (s) {
                 return !kucuk || s.adKucuk.includes(kucuk) || (s.ulke && s.ulke.toLowerCase().includes(kucuk));
             });
+            if (harfSecici && harfSecici.deger()) {
+                liste = harfSecici.uygula(liste, function (s) { return s.ad; });
+            }
             if (!liste.length) {
                 grid.innerHTML = '<p class="empty-msg">Aradığınız kriterde stüdyo bulunamadı.</p>';
                 return;

@@ -15,7 +15,7 @@
 //   Her guncellemede SURUM artirilir -> activate eski KABUK onbellegini siler
 //   ve register('sw.js', { updateViaCache: 'none' }) taze surumu hemen devreye alir.
 
-const SURUM = 'tvlaby-v4';
+const SURUM = 'tvlaby-v5';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 
@@ -57,6 +57,7 @@ const KABUK_DOSYALAR = [
   '/gunluk-bilgi.js',
   '/veriler-kesit.js',
   '/veriler-studyo.js',
+  '/harf-filtre.js',
   '/gunluk-kesit.js',
   '/tembel-veri.js',
 ];

@@ -221,6 +221,7 @@
     <script src="veriler-vitrin.js"></script>
     <script src="kartlar.js"></script>
     <script src="afis-kuyruk.js"></script>
+    <script src="harf-filtre.js"></script>
 
     <script>
     // Dinamik olarak veriler.js içindeki FILM_KUTUPHANESI'ni çekiyoruz
@@ -366,6 +367,10 @@
         nobet.observe(nobetKap);
     }
 
+    var harfSecici = (window.CMHarfFiltre && searchBox)
+        ? CMHarfFiltre.bagla(searchBox, function () { renderMovies(searchBox.value); })
+        : null;
+
     // Listeyi bastan cizer (ilk yukleme ve her arama degisikligi).
     function renderMovies(filterQuery) {
         var filtre = aramaHazirla(filterQuery);
@@ -378,6 +383,9 @@
                 if (!baslar) continue;
             }
             suAnkiListe.push(siraliVeri[i]);
+        }
+        if (harfSecici && harfSecici.deger()) {
+            suAnkiListe = harfSecici.uygula(suAnkiListe, function (m) { return m.name; });
         }
         suAnkiIndeks = 0;
 

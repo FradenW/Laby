@@ -175,10 +175,14 @@ document.addEventListener("film-detay-hazir", () => {
             (film.sure ? ' • ' + (/^\d+$/.test(String(film.sure).trim()) ? film.sure + ' dk' : film.sure) : '') + ' • Yaratıcı: '
         ));
         if (film.yonetmen_adi && film.yonetmen_adi !== 'Bilinmiyor') {
-            var a = document.createElement('a');
-            a.textContent = film.yonetmen_adi;
-            a.href = 'profil.html?isim=' + encodeURIComponent(film.yonetmen_adi);
-            el.appendChild(a);
+            var isimler = String(film.yonetmen_adi).split(/,(?!\s*(?:Jr\.?|Sr\.?|II|III|IV)\b)/i).map(function (s) { return s.trim(); }).filter(Boolean);
+            isimler.forEach(function (ad, idx) {
+                if (idx > 0) el.appendChild(document.createTextNode(', '));
+                var a = document.createElement('a');
+                a.textContent = ad;
+                a.href = 'profil.html?isim=' + encodeURIComponent(ad) + '&rol=yonetmen';
+                el.appendChild(a);
+            });
         } else {
             el.appendChild(document.createTextNode('Bilinmiyor'));
         }
@@ -251,7 +255,7 @@ document.addEventListener("film-detay-hazir", () => {
 
             var a = document.createElement('a');
             a.className = 'ekip-kart';
-            a.href = 'profil.html?isim=' + encodeURIComponent(ad);
+            a.href = 'profil.html?isim=' + encodeURIComponent(ad) + '&rol=oyuncu';
 
             if (foto) {
                 var img = document.createElement('img');

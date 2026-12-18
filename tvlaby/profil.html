@@ -115,6 +115,31 @@
             color: #0a1017;
         }
 
+        /* ── Çift Rol Sekmeleri (Yönetmen + Oyuncu) ───────────── */
+        .rol-sekmeler {
+            display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap;
+            gap: 8px; margin-top: 18px; padding: 5px; border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(var(--aksan-rgb), 0.28);
+        }
+        .rol-sekmeler[hidden] { display: none !important; }
+        .rol-sekme-btn {
+            display: inline-flex; align-items: center; gap: 7px; padding: 8px 18px;
+            border-radius: 999px; border: 1px solid transparent; background: transparent;
+            color: #c9d1d9; font-family: inherit; font-size: 0.88rem; font-weight: 700;
+            cursor: pointer; transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .rol-sekme-btn:hover { color: #ffffff; background: rgba(var(--aksan-rgb), 0.14); }
+        .rol-sekme-btn.aktif {
+            background: var(--aksan); color: #0a1017; border-color: var(--aksan);
+            box-shadow: 0 4px 16px rgba(var(--aksan-rgb), 0.35);
+        }
+        .rol-sekme-sayi {
+            font-size: 0.76rem; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12); color: inherit;
+        }
+        .rol-sekme-btn.aktif .rol-sekme-sayi { background: rgba(0, 0, 0, 0.2); }
+
         /* ── Gizli Açılır Biyografi Paneli ────────────────────── */
         .bio-panel {
             max-width: 860px;
@@ -395,6 +420,10 @@
                     <span>Bio</span>
                 </button>
             </div>
+            <div class="rol-sekmeler" id="rolSekmeler" role="tablist" aria-label="Sanatçı rolleri" hidden>
+                <button type="button" class="rol-sekme-btn" id="rolYonetmenBtn" role="tab" aria-selected="false"><span>Yaratıcı / Yönetmen</span><span class="rol-sekme-sayi" id="rolYonetmenSayi">0</span></button>
+                <button type="button" class="rol-sekme-btn" id="rolOyuncuBtn" role="tab" aria-selected="false"><span>Oyuncu</span><span class="rol-sekme-sayi" id="rolOyuncuSayi">0</span></button>
+            </div>
         </div>
 
         <section class="bio-panel" id="bioPanel" aria-label="Sanatçı Biyografisi" hidden></section>
@@ -644,56 +673,85 @@
         }
 
         // ── FILM_KUTUPHANESI'nde sanatçıyı ara ─────────────────────
-        // Hem yonetmen_adi hem oyuncular alanında arar.
-        // Oyuncular string: "Willem Dafoe, Robert Pattinson"
-        const eslesenFilmler = FILM_KUTUPHANESI.filter(film => {
-            const yonetmenEsles = film.yonetmen_adi &&
-                film.yonetmen_adi.toLowerCase().includes(aranan);
-
-            const oyuncuEsles = film.oyuncular &&
-                film.oyuncular.toLowerCase().includes(aranan);
-
-            return yonetmenEsles || oyuncuEsles;
-        });
-
-        // ── Sayaç ───────────────────────────────────────────────────
-        if (eslesenFilmler.length > 0) {
-            sayac.innerText = `${eslesenFilmler.length} dizi bulundu`;
-        } else {
-            sayac.style.display = 'none';
+        // Yönetmen/yaratıcı ve oyuncu kayıtlarını ayrı ayrı toplar; kişi her iki rolde
+        // de yer alıyorsa profilde 2 butonla geçiş imkânı sunar.
+        const SPLIT_ISIM = /,(?!\s*(?:Jr\.?|Sr\.?|II|III|IV)\b)/i;
+        function isimListesi(str) {
+            return String(str || '').split(SPLIT_ISIM).map(s => s.trim().toLowerCase()).filter(Boolean);
+        }
+        function puanSirala(a, b) {
+            return (parseFloat(b.imdb) || 0) - (parseFloat(a.imdb) || 0) || (b.imdb_oy || 0) - (a.imdb_oy || 0);
         }
 
-        // ── Kartlari ciz ────────────────────────────────────────────
-        // Kart uretimi artik kartlar.js'te: afis yedek zinciri ve
-        // "listeye ekle" butonu ortak yerden gelir.
-        if (eslesenFilmler.length > 0) {
-            grid.innerHTML = eslesenFilmler.map(function (film) {
-                return CMKart.html(
-                    { id: film.id, ad: film.ad, afis: film.afis || '', yil: film.yil },
-                    {
-                        gorselSinif: 'movie-poster',
-                        etiketler: false,   // bu sayfada tema etiketi yok
-                        // ⚠️ YIL + IMDb ROZETİ KALDIRILDI (24 Ekim 2026 —
-                        // kullanıcı: "oyuncular and yönetmenler film posters
-                        // have imdb and vote and year info still, delete all
-                        // of that just poster and the film name").
-                        // ÖNCEKİ: başlığın altında "1990  [IMDb 8.2 · 27,5B oy]"
-                        // satırı. Bu sayfa bir KİŞİ filmografisi; kart yalnız
-                        // afiş + ad taşır. Künye dizi-detay.html'de duruyor.
-                        icerikHtml:
-                            '<div class="movie-info">' +
-                                '<h3 class="movie-title">' + CMKart.kacis(film.ad) + '</h3>' +
-                            '</div>',
-                    }
-                );
-            }).join('');
+        const yonetmenEserleri = FILM_KUTUPHANESI.filter(film => isimListesi(film.yonetmen_adi).includes(aranan)).sort(puanSirala);
+        const oyuncuEserleri   = FILM_KUTUPHANESI.filter(film => isimListesi(film.oyuncular).includes(aranan)).sort(puanSirala);
 
-            CMKart.bagla(grid);
+        function kartlariCiz(liste, bosMesaj) {
+            if (liste.length > 0) {
+                grid.innerHTML = liste.map(function (film) {
+                    return CMKart.html(
+                        { id: film.id, ad: film.ad, afis: film.afis || '', yil: film.yil },
+                        {
+                            gorselSinif: 'movie-poster',
+                            etiketler: false,
+                            icerikHtml:
+                                '<div class="movie-info">' +
+                                    '<h3 class="movie-title">' + CMKart.kacis(film.ad) + '</h3>' +
+                                '</div>',
+                        }
+                    );
+                }).join('');
+                CMKart.bagla(grid);
+            } else {
+                grid.innerHTML = '<p class="empty-msg">' + bosMesaj + '</p>';
+            }
+        }
+
+        const rolSekmeler = document.getElementById('rolSekmeler');
+        const rolYonBtn   = document.getElementById('rolYonetmenBtn');
+        const rolOyuBtn   = document.getElementById('rolOyuncuBtn');
+        const rolYonSayi  = document.getElementById('rolYonetmenSayi');
+        const rolOyuSayi  = document.getElementById('rolOyuncuSayi');
+        const altBaslik   = document.querySelector('.profile-subtitle');
+        const istenenRol  = (params.get('rol') || '').toLowerCase();
+
+        if (yonetmenEserleri.length > 0 && oyuncuEserleri.length > 0) {
+            if (altBaslik) altBaslik.textContent = 'TVLaby arşivinde hem yaratıcı/yönetmen hem oyuncu olarak yer alıyor';
+            if (rolSekmeler) rolSekmeler.hidden = false;
+            if (rolYonSayi) rolYonSayi.textContent = String(yonetmenEserleri.length);
+            if (rolOyuSayi) rolOyuSayi.textContent = String(oyuncuEserleri.length);
+
+            function rolSec(rol) {
+                const yonAktif = rol === 'yonetmen';
+                rolYonBtn.classList.toggle('aktif', yonAktif);
+                rolYonBtn.setAttribute('aria-selected', yonAktif ? 'true' : 'false');
+                rolOyuBtn.classList.toggle('aktif', !yonAktif);
+                rolOyuBtn.setAttribute('aria-selected', !yonAktif ? 'true' : 'false');
+                const aktifListe = yonAktif ? yonetmenEserleri : oyuncuEserleri;
+                sayac.style.display = '';
+                sayac.innerText = yonAktif
+                    ? aktifListe.length + ' yaratıcı/yönetmen dizisi'
+                    : aktifListe.length + ' oyuncu dizisi';
+                kartlariCiz(aktifListe, '"' + CMKart.kacis(sanatciIsmi) + '" için bu rolde dizi bulunamadı.');
+            }
+            rolYonBtn.addEventListener('click', () => rolSec('yonetmen'));
+            rolOyuBtn.addEventListener('click', () => rolSec('oyuncu'));
+
+            const ilkRol = istenenRol === 'oyuncu' ? 'oyuncu'
+                : istenenRol === 'yonetmen' ? 'yonetmen'
+                : (yonetmenEserleri.length >= oyuncuEserleri.length ? 'yonetmen' : 'oyuncu');
+            rolSec(ilkRol);
+        } else if (yonetmenEserleri.length > 0) {
+            if (altBaslik) altBaslik.textContent = 'Yaratıcı / Yönetmen · TVLaby arşivi';
+            sayac.innerText = yonetmenEserleri.length + ' dizi bulundu';
+            kartlariCiz(yonetmenEserleri, '');
+        } else if (oyuncuEserleri.length > 0) {
+            if (altBaslik) altBaslik.textContent = 'Oyuncu · TVLaby arşivi';
+            sayac.innerText = oyuncuEserleri.length + ' dizi bulundu';
+            kartlariCiz(oyuncuEserleri, '');
         } else {
-            grid.innerHTML = `
-                <p class="empty-msg">
-                    "${sanatciIsmi}" için arşivde kayıtlı bir dizi bulunamadı.
-                </p>`;
+            sayac.style.display = 'none';
+            kartlariCiz([], '"' + CMKart.kacis(sanatciIsmi) + '" için arşivde kayıtlı bir dizi bulunamadı.');
         }
     });
     </script>

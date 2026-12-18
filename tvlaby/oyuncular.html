@@ -146,6 +146,7 @@
          Tam veriler.js 151 KB brotli; bu ikisi toplam ~105 KB. -->
     <script src="veriler-oyuncu.js"></script>
     <script src="veriler-liste.js"></script>
+    <script src="harf-filtre.js"></script>
     <script>
     // ── Wikipedia'dan otomatik fotoğraf çekme ─────────────────────
     // Yerel dosya bulunamazsa Wikipedia API'sinden çeker (API key yok)
@@ -279,7 +280,7 @@
             // kendi sayfasında (profil.html) duruyor.
             // id'ler parti icinde degil, GLOBAL sirayla uretilir (cakisma olmasin)
             parcalar += `
-                <a href="${actor.url}" class="actor-card">
+                <a href="${actor.url}${actor.url.includes('?') ? '&' : '?'}rol=oyuncu" class="actor-card">
                     <div class="actor-avatar-wrapper">
                         <div class="avatar-fallback" id="afb${i}">${actor.name.charAt(0)}</div>
                         <img id="aimg${i}" data-src="${actor.img}" alt="${actor.name}" class="actor-img">
@@ -355,10 +356,17 @@
         akNobet.observe(akNobetKap);
     }
 
+    var harfSecici = (window.CMHarfFiltre && searchBox)
+        ? CMHarfFiltre.bagla(searchBox, function () { renderActors(searchBox.value); })
+        : null;
+
     function renderActors(q = "") {
         grid.innerHTML = "";
         const kucuk = q.toLowerCase();
         akKokListe = buildActorsData().filter(a => !kucuk || a.nameKucuk.includes(kucuk));
+        if (harfSecici && harfSecici.deger()) {
+            akKokListe = harfSecici.uygula(akKokListe, a => a.name);
+        }
         akIndeks = 0;
 
         if (!akKokListe.length) {

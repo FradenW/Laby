@@ -184,6 +184,7 @@
 <script src="veriler-fiyat.js" defer></script>
 <script src="veriler-vizyon.js" defer></script>
 <script src="afis-kuyruk.js" defer></script>
+<script src="harf-filtre.js" defer></script>
 <script src="kullanici.js" defer></script>
 <script src="ikonlar.js" defer></script>
 <script src="dehliz-robot.js" defer></script>
@@ -277,6 +278,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     var siraModu = params.get('indirim') === '1' ? 'indirim' : 'yeni';
+    var plAraEl = document.getElementById('pl-ara');
+    var harfSecici = (window.CMHarfFiltre && plAraEl)
+        ? CMHarfFiltre.bagla(plAraEl, function () { yenidenCiz(); }, { platformModu: true })
+        : null;
     var aramaMetni = '';
     var suAnki = [];
     var indeks = 0;
@@ -449,7 +454,11 @@ document.addEventListener('DOMContentLoaded', function () {
             if (q.length <= 2) return ad.indexOf(q) === 0;
             return ad.indexOf(q) === 0 || ad.indexOf(q) >= 0 || (tr && tr.indexOf(q) >= 0);
         });
-        suAnki = sirala(suzulen);
+        if (harfSecici && harfSecici.deger()) {
+            suAnki = harfSecici.uygula(suzulen, function (f) { return f.ad || ''; });
+        } else {
+            suAnki = sirala(suzulen);
+        }
         indeks = 0;
         izgara.innerHTML = '';
         heroCiz(tumKayitlar.length);

@@ -96,16 +96,22 @@
       ad: 'Televizyon Efsanesi',
       esik: 250,
       renk: '#f5c84c',
-      isik: 'rgba(245, 200, 76, 0.90)',
-      aciklama: '250 dizi izlendi · Altın yayın tacı ve sonsuz ekran halesi!',
+      isik: 'rgba(245, 200, 76, 0.92)',
+      aciklama: '250 dizi izlendi · Altın ekran başlığı, çift yayın anteni ve sonsuz sinyal halesi!',
       svg:
-        '<path d="M6.8 6.4L8.6 3.4l3.4 2.1 3.4-2.1 1.8 3" fill="currentColor" fill-opacity="0.4" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>' +
-        '<circle cx="12" cy="9.8" r="3.4" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.5"/>' +
-        '<circle cx="10.7" cy="9.6" r="0.7" fill="#fffbeb"/>' +
-        '<circle cx="13.3" cy="9.6" r="0.7" fill="#fffbeb"/>' +
-        '<path d="M4.4 13.5c-1.5-2.4-1.3-5.4.8-7.4M19.6 13.5c1.5-2.4 1.3-5.4-.8-7.4" fill="none" stroke="#c084fc" stroke-width="1.4" stroke-linecap="round"/>' +
-        '<path d="M5.2 21c0-3.5 3-5.9 6.8-5.9s6.8 2.4 6.8 5.9" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
-        '<path d="M12 16.3l.7 1.4 1.5.2-1.1 1.1.3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1.1 1.5-.2z" fill="#fffbeb"/>'
+        '<path d="M9.5 6.2L6.6 2.8M14.5 6.2L17.4 2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<circle cx="6.2" cy="2.5" r="1" fill="#ff3b6b"/>' +
+        '<circle cx="17.8" cy="2.5" r="1" fill="#38bdf8"/>' +
+        '<path d="M9.6 3.7a3.6 3.6 0 0 1 4.8 0" stroke="#fffbeb" stroke-width="1.2" stroke-linecap="round"/>' +
+        '<path d="M3.7 8.2a3.8 3.8 0 0 0 0 4.4M20.3 8.2a3.8 3.8 0 0 1 0 4.4" stroke="#ff4fa3" stroke-width="1.35" stroke-linecap="round"/>' +
+        '<rect x="5.8" y="6.2" width="12.4" height="8.4" rx="2.3" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.5"/>' +
+        '<rect x="7.4" y="7.6" width="9.2" height="5.6" rx="1.1" fill="#17091e" stroke="#fde68a" stroke-width="0.7"/>' +
+        '<path d="M12 8.2l.65 1.55 1.55.65-1.55.65L12 12.6l-.65-1.55-1.55-.65 1.55-.65z" fill="#fffbeb"/>' +
+        '<circle cx="8.9" cy="10.4" r="0.55" fill="#38bdf8"/>' +
+        '<circle cx="15.1" cy="10.4" r="0.55" fill="#ff3b6b"/>' +
+        '<path d="M5 21.2c.3-3.4 3.1-5.4 7-5.4s6.7 2 7 5.4" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M9.4 16.2L12 18.7l2.6-2.5" stroke="#fffbeb" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="12" cy="19.6" r="0.85" fill="#ff3b6b"/>'
     }
   ];
 

@@ -148,6 +148,7 @@
 <script src="veriler-platform.js" defer></script>
 <script src="veriler-vizyon.js" defer></script>
 <script src="afis-kuyruk.js" defer></script>
+<script src="harf-filtre.js" defer></script>
 <script src="kullanici.js" defer></script>
 <script src="ikonlar.js" defer></script>
 <script src="dehliz-robot.js" defer></script>
@@ -205,12 +206,16 @@ document.addEventListener('DOMContentLoaded', function () {
         var h1 = document.createElement('h1'); h1.textContent = platform.ad;
         var p = document.createElement('p'); p.textContent = platform.aciklama || '';
         var adet = document.createElement('span'); adet.className = 'pl-hero-adet';
-        adet.textContent = toplam + ' film';
+        adet.textContent = toplam + ' dizi';
         bilgi.appendChild(h1); bilgi.appendChild(p); bilgi.appendChild(adet);
         hero.appendChild(img); hero.appendChild(bilgi);
     }
 
     var siraModu = 'yeni';
+    var plAraEl = document.getElementById('pl-ara');
+    var harfSecici = (window.CMHarfFiltre && plAraEl)
+        ? CMHarfFiltre.bagla(plAraEl, function () { yenidenCiz(); }, { platformModu: true })
+        : null;
     var aramaMetni = '';
     var suAnki = [];
     var indeks = 0;
@@ -333,7 +338,11 @@ document.addEventListener('DOMContentLoaded', function () {
             if (q.length <= 2) return ad.indexOf(q) === 0;
             return ad.indexOf(q) === 0 || ad.indexOf(q) >= 0 || (tr && tr.indexOf(q) >= 0);
         });
-        suAnki = sirala(suzulen);
+        if (harfSecici && harfSecici.deger()) {
+            suAnki = harfSecici.uygula(suzulen, function (f) { return f.ad || ''; });
+        } else {
+            suAnki = sirala(suzulen);
+        }
         indeks = 0;
         izgara.innerHTML = '';
         heroCiz(tumKayitlar.length);
