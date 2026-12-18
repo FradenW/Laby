@@ -351,7 +351,7 @@ app.use(function (req, res, next) {
 
   var durum;
   try { durum = fs.statSync(dosyaYolu); } catch (e) { return next(); }
-  if (!durum.isFile()) return next();
+  if (!durum.isFile() || durum.size > 4 * 1024 * 1024) return next();
 
   // Kabul edilen kodlamayi sec (brotli > gzip)
   var kabul = req.headers['accept-encoding'] || '';
@@ -610,7 +610,7 @@ process.on('unhandledRejection', function (sebep) {
 });
 
 // ── Baslat ───────────────────────────────────────────────────────────────
-app.listen(PORT, function () {
+app.listen(PORT, '0.0.0.0', function () {
   console.log('GameLaby sunucusu calisiyor: http://localhost:' + PORT);
   console.log('  statik kok : ' + KOK);
 

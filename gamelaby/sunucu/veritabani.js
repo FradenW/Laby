@@ -75,9 +75,9 @@ function gercekHavuz() {
   const havuz = new Pool({
     connectionString: baglanti,
     ssl: yerelMi ? false : { rejectUnauthorized: false },
-    max: 10,                       // es zamanli baglanti ust siniri
-    idleTimeoutMillis: 30000,      // bos baglantiyi 30 sn sonra kapat
-    connectionTimeoutMillis: 10000, // baglanamazsa 10 sn'de hata ver
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 25000,
   });
 
   havuz.on('error', function (hata) {
@@ -110,13 +110,14 @@ function baslat() {
     console.log('  NOT: DATABASE_URL yok veya GAMELABY_TEST=1 -> bellek-ici test veritabani.');
     soz = testHavuzu().catch(function (hata) {
       console.error('Test veritabani kurulamadi:', hata.message);
-      process.exit(1);
+      soz = null;
+      throw hata;
     });
   } else {
     soz = gercekHavuz().catch(function (hata) {
-      console.error('Veritabanina baglanilamadi:', hata.message);
-      console.error('  DATABASE_URL dogru mu? (.env)');
-      process.exit(1);
+      console.error('Veritabanina baglanilamadi (sonraki istekte yeniden denenecek):', hata.message);
+      soz = null;
+      throw hata;
     });
   }
   return soz;
