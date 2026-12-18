@@ -111,6 +111,8 @@ app.use(function (req, res, next) {
 });
 
 // ── API uclari ───────────────────────────────────────────────────────────
+const veritabani = require('./veritabani');
+
 // Sunucu ayakta mi? (Render gibi servislerde "soguk baslangic" ping'i icin.)
 app.get('/api/saglik', function (req, res) {
   res.json({ tamam: true, veritabani: veritabani.mod(), zaman: new Date().toISOString() });
