@@ -1,42 +1,36 @@
 // veriler-vizyon.js - GameLaby (OTOMATIK URETILDI)
-//
-// BU DOSYA ELLE DUZENLENMEZ. Uretmek icin: node _vizyon_uret.js
-// Kaynak: Steam Store (son 30 gun)
-// 2026-12-10 | 16 yeni + 4 erken erisim
+// 2026-12-18 | canli /api/vizyon ile otomatik tazelenir
 
 var VIZYON_VERISI = {
-    "uretim": "2026-12-10",
+    "uretim": "2026-12-18",
     "bolge": "TR",
     "pencereGun": 90,
     "vizyonda": [
+        {
+            "id": "path-of-exile-2",
+            "tarih": "2026-12-11",
+            "gun": 7,
+            "steamId": 2694490,
+            "imdb": null,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 751
+        },
         {
             "id": "mc-grand-theft-auto-vi",
             "mcSlug": "grand-theft-auto-vi",
             "ad": "Grand Theft Auto VI",
             "yil": 2026,
-            "imdb": "99",
+            "imdb": "98",
             "afis": "https://www.metacritic.com/a/img/catalog/provider/7/2/7-1781823122.jpg",
             "turler": [
                 "Open-World Action"
             ],
             "tarih": "2026-11-19",
-            "gun": 21,
+            "gun": 29,
             "maxGun": 30,
             "populer": true,
-            "skor": 736
-        },
-        {
-            "id": "steam-4150720",
-            "steamId": 4150720,
-            "ad": "PUKEY GODDESS SHOT TRICK",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/2115f81764d926edd8bf36ad837495c2adce1f10/library_capsule_2x.jpg?t=1796777147",
-            "tarih": "2026-12-08",
-            "gun": 2,
-            "maxGun": 30,
-            "populer": true,
-            "skor": 676
+            "skor": 738
         },
         {
             "id": "mc-the-legend-of-zelda-ocarina-of-time-2026",
@@ -49,126 +43,93 @@ var VIZYON_VERISI = {
                 "Open-World Action"
             ],
             "tarih": "2026-11-05",
-            "gun": 35,
-            "maxGun": 60,
-            "populer": true,
-            "skor": 670
-        },
-        {
-            "id": "steam-2272360",
-            "steamId": 2272360,
-            "ad": "Warhammer 40,000: Dawn of War IV",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2272360/c7dfb77d135e6da1b8a392af39b4272c59b1162a/library_capsule_2x.jpg?t=1796830479",
-            "tarih": "2026-12-03",
-            "gun": 7,
-            "maxGun": 30,
-            "populer": true,
-            "skor": 599
-        },
-        {
-            "id": "steam-4115450",
-            "steamId": 4115450,
-            "ad": "Phantom Blade Zero",
-            "yil": 2026,
-            "imdb": "88",
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4115450/471e77854910665c03eb9a53ad06f2ac12903acd/library_capsule_2x.jpg?t=1793261976",
-            "tarih": "2026-10-29",
-            "gun": 42,
-            "maxGun": 60,
-            "populer": true,
-            "skor": 579
-        },
-        {
-            "id": "mc-fire-emblem-fortunes-weave",
-            "mcSlug": "fire-emblem-fortunes-weave",
-            "ad": "Fire Emblem: Fortune's Weave",
-            "yil": 2026,
-            "imdb": "89",
-            "afis": "https://www.metacritic.com/a/img/catalog/provider/7/2/7-1781630867.jpg",
-            "turler": [
-                "Turn-Based Tactics"
-            ],
-            "tarih": "2026-09-17",
-            "gun": 84,
-            "maxGun": 90,
-            "populer": true,
-            "skor": 499
-        },
-        {
-            "id": "steam-4530370",
-            "steamId": 4530370,
-            "ad": "Football Manager 27",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4530370/7ed4ea902189db0f278ae069ff5bfde4f601de93/library_capsule_2x.jpg?t=1796173149",
-            "tarih": "2026-11-10",
-            "gun": 30,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 454
-        },
-        {
-            "id": "mc-star-wars-galactic-racer",
-            "mcSlug": "star-wars-galactic-racer",
-            "ad": "Star Wars: Galactic Racer",
-            "yil": 2026,
-            "imdb": "88",
-            "afis": "https://www.metacritic.com/a/img/catalog/provider/7/2/7-1782239544.jpg",
-            "turler": [
-                "Future Racing"
-            ],
-            "tarih": "2026-10-06",
-            "gun": 65,
-            "maxGun": 90,
-            "populer": true,
-            "skor": 446
-        },
-        {
-            "id": "mc-gears-of-war-e-day",
-            "mcSlug": "gears-of-war-e-day",
-            "ad": "Gears of War: E-Day",
-            "yil": 2026,
-            "imdb": "87",
-            "afis": "https://www.metacritic.com/a/img/catalog/provider/7/2/7-1788246859.jpg",
-            "turler": [
-                "Third Person Shooter"
-            ],
-            "tarih": "2026-10-06",
-            "gun": 65,
-            "maxGun": 90,
-            "populer": true,
-            "skor": 441
-        },
-        {
-            "id": "mc-ace-combat-8-wings-of-theve",
-            "mcSlug": "ace-combat-8-wings-of-theve",
-            "ad": "Ace Combat 8: Wings of Theve",
-            "yil": 2026,
-            "imdb": "87",
-            "afis": "https://www.metacritic.com/a/img/catalog/provider/7/2/7-1788987138.jpg",
-            "turler": [
-                "Aircraft Combat Sim"
-            ],
-            "tarih": "2026-10-02",
-            "gun": 69,
-            "maxGun": 90,
-            "populer": true,
-            "skor": 408
-        },
-        {
-            "id": "steam-4348910",
-            "steamId": 4348910,
-            "ad": "Probably Stolen - Cyberpunk Shopkeeper Sim",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4348910/5cb0a6457762778c2c3bcaaa06768bb77cc791a8/library_capsule_2x.jpg?t=1796807780",
-            "tarih": "2026-10-28",
             "gun": 43,
             "maxGun": 60,
             "populer": true,
-            "skor": 378
+            "skor": 658
+        },
+        {
+            "id": "steam-4150720",
+            "steamId": 4150720,
+            "ad": "PUKEY GODDESS SHOT TRICK",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/2115f81764d926edd8bf36ad837495c2adce1f10/library_capsule_2x.jpg?t=1797536596",
+            "tarih": "2026-12-08",
+            "gun": 10,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 594
+        },
+        {
+            "id": "phantom-blade-zero",
+            "tarih": "2026-10-29",
+            "gun": 50,
+            "steamId": 4115450,
+            "imdb": "95",
+            "maxGun": 60,
+            "populer": true,
+            "skor": 582
+        },
+        {
+            "id": "warhammer-40-000-dawn-of-war-iv",
+            "tarih": "2026-12-03",
+            "gun": 15,
+            "steamId": 2272360,
+            "imdb": "78",
+            "maxGun": 30,
+            "populer": true,
+            "skor": 460
+        },
+        {
+            "id": "football-manager-27",
+            "tarih": "2026-11-10",
+            "gun": 38,
+            "steamId": 4530370,
+            "imdb": "82",
+            "maxGun": 60,
+            "populer": true,
+            "skor": 443
+        },
+        {
+            "id": "star-wars-galactic-racer",
+            "tarih": "2026-10-06",
+            "gun": 73,
+            "mcSlug": "star-wars-galactic-racer",
+            "imdb": "87",
+            "maxGun": 90,
+            "populer": true,
+            "skor": 434
+        },
+        {
+            "id": "gears-of-war-e-day",
+            "tarih": "2026-10-06",
+            "gun": 73,
+            "mcSlug": "gears-of-war-e-day",
+            "imdb": "72",
+            "maxGun": 90,
+            "populer": true,
+            "skor": 429
+        },
+        {
+            "id": "ace-combat-8-wings-of-theve",
+            "tarih": "2026-10-02",
+            "gun": 77,
+            "mcSlug": "ace-combat-8-wings-of-theve",
+            "imdb": "88",
+            "maxGun": 90,
+            "populer": true,
+            "skor": 396
+        },
+        {
+            "id": "probably-stolen-cyberpunk-shopkeeper-sim",
+            "tarih": "2026-10-28",
+            "gun": 51,
+            "steamId": 4348910,
+            "imdb": "95",
+            "maxGun": 60,
+            "populer": true,
+            "skor": 374
         },
         {
             "id": "mc-the-binding-of-isaac-repentance-plus-online",
@@ -181,62 +142,53 @@ var VIZYON_VERISI = {
                 "Top-Down Shoot-'Em-Up"
             ],
             "tarih": "2026-11-19",
-            "gun": 21,
+            "gun": 29,
             "maxGun": 30,
             "populer": true,
             "skor": 333
         },
         {
-            "id": "steam-2916700",
-            "steamId": 2916700,
-            "ad": "Attack on Titan 3 / A.O.T. 3",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2916700/b7fac268df18e16d8281f6abf487657451c6cb8b/library_capsule_2x.jpg?t=1796867515",
-            "tarih": "2026-12-10",
-            "gun": 0,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 280
-        },
-        {
-            "id": "steam-4435490",
-            "steamId": 4435490,
-            "ad": "Call of Duty®: Modern Warfare® 4",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4435490/c71bc2cb60e440d1a0d2435d0c06c4d4a4050edf/library_capsule_2x.jpg?t=1794873974",
+            "id": "call-of-duty-modern-warfare-4",
             "tarih": "2026-10-23",
-            "gun": 48,
+            "gun": 56,
+            "steamId": 4435490,
+            "imdb": "67",
             "maxGun": 60,
             "populer": true,
-            "skor": 270
+            "skor": 293
         },
         {
-            "id": "steam-3384600",
-            "steamId": 3384600,
-            "ad": "Professor Layton and the New World of Steam",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3384600/474fb0b4fb782980e793c758b409ace325b86428/library_capsule_2x.jpg?t=1796829310",
-            "tarih": "2026-12-09",
-            "gun": 1,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 226
+            "id": "queens-domain",
+            "tarih": "2026-10-30",
+            "gun": 49,
+            "steamId": 1799840,
+            "imdb": "96",
+            "maxGun": 60,
+            "populer": true,
+            "skor": 185
         },
         {
-            "id": "steam-2870790",
-            "steamId": 2870790,
-            "ad": "Dumpster Gang",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2870790/e369314d4800a6210b766c6ff60c5d53fb232df9/library_capsule_2x.jpg?t=1796397053",
-            "tarih": "2026-12-03",
-            "gun": 7,
+            "id": "abyssal-lapidary",
+            "tarih": "2026-12-10",
+            "gun": 8,
+            "steamId": 3797790,
+            "imdb": "82",
             "maxGun": 30,
             "populer": false,
-            "skor": 190
+            "skor": 171
+        },
+        {
+            "id": "steam-3585490",
+            "steamId": 3585490,
+            "ad": "Standard Procedures",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3585490/c8d2acbe5fff9d4d8aae1b60f8789ea2f9b6fdab/library_capsule_2x.jpg?t=1797271228",
+            "tarih": "2026-12-14",
+            "gun": 4,
+            "maxGun": 30,
+            "populer": false,
+            "skor": 157
         }
     ],
     "yeni": [
@@ -248,90 +200,68 @@ var VIZYON_VERISI = {
             "imdb": null,
             "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/69a7d94807fcdea67f649ecfa3da0aab369bd767/library_capsule_2x.jpg?t=1795595062",
             "tarih": "2026-11-04",
-            "gun": 36,
+            "gun": 44,
             "maxGun": 60,
             "populer": true,
-            "skor": 681
+            "skor": 679
         },
         {
-            "id": "steam-5275590",
-            "steamId": 5275590,
-            "ad": "Dirt Town",
+            "id": "steam-5246700",
+            "steamId": 5246700,
+            "ad": "Defilade",
             "yil": 2026,
             "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/6ce1124c96cfa948c053162ce696a2e89cb3a71d/library_capsule_2x.jpg?t=1796392453",
-            "tarih": "2026-12-04",
-            "gun": 6,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 313
-        },
-        {
-            "id": "steam-1752080",
-            "steamId": 1752080,
-            "ad": "HUNGER",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1752080/library_600x900_2x.jpg?t=1796336786",
-            "tarih": "2026-12-03",
-            "gun": 7,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 248
-        },
-        {
-            "id": "steam-4139890",
-            "steamId": 4139890,
-            "ad": "TROLLHEIM: GNOMES",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4139890/c2f49795291fa9cba44cff89b09d2ce6a66f584c/library_capsule_2x.jpg?t=1796685418",
-            "tarih": "2026-12-07",
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5246700/97e21636c08765a32f7e97479aaab92393251d79/library_capsule_2x.jpg?t=1797346593",
+            "tarih": "2026-12-15",
             "gun": 3,
             "maxGun": 30,
             "populer": false,
-            "skor": 150
+            "skor": 516
+        },
+        {
+            "id": "dirt-town",
+            "tarih": "2026-12-04",
+            "gun": 14,
+            "steamId": 5275590,
+            "imdb": "95",
+            "maxGun": 30,
+            "populer": false,
+            "skor": 254
         }
     ],
     "vizyondaTarih": [
         {
-            "id": "steam-2916700",
-            "steamId": 2916700,
-            "ad": "Attack on Titan 3 / A.O.T. 3",
+            "id": "steam-3585490",
+            "steamId": 3585490,
+            "ad": "Standard Procedures",
             "yil": 2026,
             "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2916700/b7fac268df18e16d8281f6abf487657451c6cb8b/library_capsule_2x.jpg?t=1796867515",
-            "tarih": "2026-12-10",
-            "gun": 0,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3585490/c8d2acbe5fff9d4d8aae1b60f8789ea2f9b6fdab/library_capsule_2x.jpg?t=1797271228",
+            "tarih": "2026-12-14",
+            "gun": 4,
             "maxGun": 30,
             "populer": false,
-            "skor": 280
+            "skor": 157
         },
         {
-            "id": "steam-4452700",
-            "steamId": 4452700,
-            "ad": "STAGE TOUR",
-            "yil": 2026,
+            "id": "path-of-exile-2",
+            "tarih": "2026-12-11",
+            "gun": 7,
+            "steamId": 2694490,
             "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4452700/d686edbf103454c0766095b31aee9c93c98d3d44/library_capsule_2x.jpg?t=1796740266",
-            "tarih": "2026-12-10",
-            "gun": 0,
             "maxGun": 30,
-            "populer": false,
-            "skor": 144
+            "populer": true,
+            "skor": 751
         },
         {
-            "id": "steam-3384600",
-            "steamId": 3384600,
-            "ad": "Professor Layton and the New World of Steam",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3384600/474fb0b4fb782980e793c758b409ace325b86428/library_capsule_2x.jpg?t=1796829310",
-            "tarih": "2026-12-09",
-            "gun": 1,
+            "id": "abyssal-lapidary",
+            "tarih": "2026-12-10",
+            "gun": 8,
+            "steamId": 3797790,
+            "imdb": "82",
             "maxGun": 30,
             "populer": false,
-            "skor": 226
+            "skor": 171
         },
         {
             "id": "steam-5484940",
@@ -341,10 +271,10 @@ var VIZYON_VERISI = {
             "imdb": null,
             "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5484940/85d07d46f2185fabe9017a5f04fd9608f945d6b9/library_capsule_2x.jpg?t=1796835500",
             "tarih": "2026-12-09",
-            "gun": 1,
+            "gun": 9,
             "maxGun": 30,
             "populer": false,
-            "skor": 148
+            "skor": 111
         },
         {
             "id": "steam-4150720",
@@ -352,132 +282,38 @@ var VIZYON_VERISI = {
             "ad": "PUKEY GODDESS SHOT TRICK",
             "yil": 2026,
             "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/2115f81764d926edd8bf36ad837495c2adce1f10/library_capsule_2x.jpg?t=1796777147",
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/2115f81764d926edd8bf36ad837495c2adce1f10/library_capsule_2x.jpg?t=1797536596",
             "tarih": "2026-12-08",
-            "gun": 2,
+            "gun": 10,
             "maxGun": 30,
             "populer": true,
-            "skor": 676
+            "skor": 594
         },
         {
-            "id": "steam-3734220",
-            "steamId": 3734220,
-            "ad": "Guns of Eschaton",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3734220/e2af117fbe358809b6c01677796c3e2ddc870912/library_capsule_2x.jpg?t=1796852535",
-            "tarih": "2026-12-08",
-            "gun": 2,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 184
-        },
-        {
-            "id": "steam-5427110",
-            "steamId": 5427110,
-            "ad": "Lost Bitcoin",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5427110/63b968be0558414cd1816d52467fe74957b57c13/library_capsule_2x.jpg?t=1796594132",
-            "tarih": "2026-12-04",
-            "gun": 6,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 158
-        },
-        {
-            "id": "steam-2272360",
+            "id": "warhammer-40-000-dawn-of-war-iv",
+            "tarih": "2026-12-03",
+            "gun": 15,
             "steamId": 2272360,
-            "ad": "Warhammer 40,000: Dawn of War IV",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2272360/c7dfb77d135e6da1b8a392af39b4272c59b1162a/library_capsule_2x.jpg?t=1796830479",
-            "tarih": "2026-12-03",
-            "gun": 7,
+            "imdb": "78",
             "maxGun": 30,
             "populer": true,
-            "skor": 599
-        },
-        {
-            "id": "steam-2870790",
-            "steamId": 2870790,
-            "ad": "Dumpster Gang",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2870790/e369314d4800a6210b766c6ff60c5d53fb232df9/library_capsule_2x.jpg?t=1796397053",
-            "tarih": "2026-12-03",
-            "gun": 7,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 190
-        },
-        {
-            "id": "steam-3681610",
-            "steamId": 3681610,
-            "ad": "DRAGON QUEST MONSTERS: The Withered World",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3681610/d0f5e0517afa8452bf58113ffca8cdebc16fd58c/library_capsule_2x.jpg?t=1796736542",
-            "tarih": "2026-12-03",
-            "gun": 7,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 156
-        },
-        {
-            "id": "steam-4084710",
-            "steamId": 4084710,
-            "ad": "Rayman Legends Retold",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4084710/442a7a88ce56547b328c32a66b24f511f166f01e/library_capsule_2x.jpg?t=1796401127",
-            "tarih": "2026-12-03",
-            "gun": 7,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 151
-        },
-        {
-            "id": "steam-5152560",
-            "steamId": 5152560,
-            "ad": "Quadrillion Carrots",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5152560/6c6a816a96e243898e1ed50af35edd166ad5f7a3/library_capsule_2x.jpg?t=1796726054",
-            "tarih": "2026-12-03",
-            "gun": 7,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 137
-        },
-        {
-            "id": "steam-5279840",
-            "steamId": 5279840,
-            "ad": "SCRAPSCRAP",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5279840/7737cdbdf672c1fc14dbe7407c38e4439deecce2/library_capsule_2x.jpg?t=1796824070",
-            "tarih": "2026-12-01",
-            "gun": 9,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 173
+            "skor": 460
         },
         {
             "id": "mc-grand-theft-auto-vi",
             "mcSlug": "grand-theft-auto-vi",
             "ad": "Grand Theft Auto VI",
             "yil": 2026,
-            "imdb": "99",
+            "imdb": "98",
             "afis": "https://www.metacritic.com/a/img/catalog/provider/7/2/7-1781823122.jpg",
             "turler": [
                 "Open-World Action"
             ],
             "tarih": "2026-11-19",
-            "gun": 21,
+            "gun": 29,
             "maxGun": 30,
             "populer": true,
-            "skor": 736
+            "skor": 738
         },
         {
             "id": "mc-the-binding-of-isaac-repentance-plus-online",
@@ -490,64 +326,121 @@ var VIZYON_VERISI = {
                 "Top-Down Shoot-'Em-Up"
             ],
             "tarih": "2026-11-19",
-            "gun": 21,
+            "gun": 29,
             "maxGun": 30,
             "populer": true,
             "skor": 333
         },
         {
-            "id": "steam-4530370",
-            "steamId": 4530370,
-            "ad": "Football Manager 27",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4530370/7ed4ea902189db0f278ae069ff5bfde4f601de93/library_capsule_2x.jpg?t=1796173149",
+            "id": "football-manager-27",
             "tarih": "2026-11-10",
-            "gun": 30,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 454
+            "gun": 38,
+            "steamId": 4530370,
+            "imdb": "82",
+            "maxGun": 60,
+            "populer": true,
+            "skor": 443
+        },
+        {
+            "id": "mc-the-legend-of-zelda-ocarina-of-time-2026",
+            "mcSlug": "the-legend-of-zelda-ocarina-of-time-2026",
+            "ad": "The Legend of Zelda: Ocarina of Time",
+            "yil": 2026,
+            "imdb": "95",
+            "afis": "https://www.metacritic.com/a/img/catalog/provider/7/2/7-1788926816.jpg",
+            "turler": [
+                "Open-World Action"
+            ],
+            "tarih": "2026-11-05",
+            "gun": 43,
+            "maxGun": 60,
+            "populer": true,
+            "skor": 658
+        },
+        {
+            "id": "queens-domain",
+            "tarih": "2026-10-30",
+            "gun": 49,
+            "steamId": 1799840,
+            "imdb": "96",
+            "maxGun": 60,
+            "populer": true,
+            "skor": 185
+        },
+        {
+            "id": "phantom-blade-zero",
+            "tarih": "2026-10-29",
+            "gun": 50,
+            "steamId": 4115450,
+            "imdb": "95",
+            "maxGun": 60,
+            "populer": true,
+            "skor": 582
+        },
+        {
+            "id": "probably-stolen-cyberpunk-shopkeeper-sim",
+            "tarih": "2026-10-28",
+            "gun": 51,
+            "steamId": 4348910,
+            "imdb": "95",
+            "maxGun": 60,
+            "populer": true,
+            "skor": 374
+        },
+        {
+            "id": "call-of-duty-modern-warfare-4",
+            "tarih": "2026-10-23",
+            "gun": 56,
+            "steamId": 4435490,
+            "imdb": "67",
+            "maxGun": 60,
+            "populer": true,
+            "skor": 293
+        },
+        {
+            "id": "star-wars-galactic-racer",
+            "tarih": "2026-10-06",
+            "gun": 73,
+            "mcSlug": "star-wars-galactic-racer",
+            "imdb": "87",
+            "maxGun": 90,
+            "populer": true,
+            "skor": 434
+        },
+        {
+            "id": "gears-of-war-e-day",
+            "tarih": "2026-10-06",
+            "gun": 73,
+            "mcSlug": "gears-of-war-e-day",
+            "imdb": "72",
+            "maxGun": 90,
+            "populer": true,
+            "skor": 429
         }
     ],
     "yeniTarih": [
         {
-            "id": "steam-4139890",
-            "steamId": 4139890,
-            "ad": "TROLLHEIM: GNOMES",
+            "id": "steam-5246700",
+            "steamId": 5246700,
+            "ad": "Defilade",
             "yil": 2026,
             "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4139890/c2f49795291fa9cba44cff89b09d2ce6a66f584c/library_capsule_2x.jpg?t=1796685418",
-            "tarih": "2026-12-07",
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5246700/97e21636c08765a32f7e97479aaab92393251d79/library_capsule_2x.jpg?t=1797346593",
+            "tarih": "2026-12-15",
             "gun": 3,
             "maxGun": 30,
             "populer": false,
-            "skor": 150
+            "skor": 516
         },
         {
-            "id": "steam-5275590",
-            "steamId": 5275590,
-            "ad": "Dirt Town",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/6ce1124c96cfa948c053162ce696a2e89cb3a71d/library_capsule_2x.jpg?t=1796392453",
+            "id": "dirt-town",
             "tarih": "2026-12-04",
-            "gun": 6,
+            "gun": 14,
+            "steamId": 5275590,
+            "imdb": "95",
             "maxGun": 30,
             "populer": false,
-            "skor": 313
-        },
-        {
-            "id": "steam-1752080",
-            "steamId": 1752080,
-            "ad": "HUNGER",
-            "yil": 2026,
-            "imdb": null,
-            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1752080/library_600x900_2x.jpg?t=1796336786",
-            "tarih": "2026-12-03",
-            "gun": 7,
-            "maxGun": 30,
-            "populer": false,
-            "skor": 248
+            "skor": 254
         },
         {
             "id": "steam-4262460",
@@ -557,10 +450,246 @@ var VIZYON_VERISI = {
             "imdb": null,
             "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/69a7d94807fcdea67f649ecfa3da0aab369bd767/library_capsule_2x.jpg?t=1795595062",
             "tarih": "2026-11-04",
-            "gun": 36,
+            "gun": 44,
             "maxGun": 60,
             "populer": true,
-            "skor": 681
+            "skor": 679
+        }
+    ],
+    "yakinda": [
+        {
+            "id": "steam-4935330",
+            "steamId": 4935330,
+            "ad": "The Backrooms : Threshold",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4935330/f5125582a37b69bd9dce984164fba1559464d0b9/library_capsule_2x.jpg?t=1797141584",
+            "tarih": "2026-12-19",
+            "gun": -1,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 96
+        },
+        {
+            "id": "steam-4828800",
+            "steamId": 4828800,
+            "ad": "Alice's Desktop Adventure",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4828800/d1ba721e5f94a6a555bac1fb47dde4bdd7ebf704/library_capsule_2x.jpg?t=1797384474",
+            "tarih": "2026-12-21",
+            "gun": -3,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 91
+        },
+        {
+            "id": "steam-4502660",
+            "steamId": 4502660,
+            "ad": "Homeguard",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4502660/2171e452c1f992569289a1a7d0b7d925d779e712/library_capsule_2x.jpg?t=1797224379",
+            "tarih": "2026-12-21",
+            "gun": -3,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 81
+        },
+        {
+            "id": "steam-5497210",
+            "steamId": 5497210,
+            "ad": "Leaf Sorter Revolution",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5497210/d895b0db65c0f413e751533eea9faad5a71bbefc/library_capsule_2x.jpg?t=1797504092",
+            "tarih": "2026-12-21",
+            "gun": -3,
+            "maxGun": 30,
+            "populer": false,
+            "skor": 66
+        },
+        {
+            "id": "steam-5128700",
+            "steamId": 5128700,
+            "ad": "JUST SHOVEL IT!",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5128700/de752f2d4e49d94fcbcda5b968b3e735b6b43bf6/library_capsule_2x.jpg?t=1797445839",
+            "tarih": "2026-12-21",
+            "gun": -3,
+            "maxGun": 30,
+            "populer": false,
+            "skor": 57
+        },
+        {
+            "id": "steam-4733080",
+            "steamId": 4733080,
+            "ad": "Simulacre",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4733080/e79ff2914b173efa8649eca57d85da7194971159/library_capsule_2x.jpg?t=1797463134",
+            "tarih": "2026-12-21",
+            "gun": -3,
+            "maxGun": 30,
+            "populer": false,
+            "skor": 54
+        },
+        {
+            "id": "steam-5522040",
+            "steamId": 5522040,
+            "ad": "Song of Ashes",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5522040/3de5043a6f89b69979a332badf17316e55a9bfbb/library_capsule_2x.jpg?t=1797330284",
+            "tarih": "2026-12-21",
+            "gun": -3,
+            "maxGun": 30,
+            "populer": false,
+            "skor": 53
+        },
+        {
+            "id": "steam-5628110",
+            "steamId": 5628110,
+            "ad": "OneShot: The Pancake Episode",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5628110/4e1e16137cd82630ab4643bc4a22bce96ac0f1a3/library_capsule_2x.jpg?t=1796986186",
+            "tarih": "2026-12-22",
+            "gun": -4,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 97
+        },
+        {
+            "id": "steam-4914960",
+            "steamId": 4914960,
+            "ad": "ORION",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4914960/ac29a52a1d63f21b74a3a8dcbb0d161961e69a4a/library_capsule_2x.jpg?t=1797315749",
+            "tarih": "2026-12-22",
+            "gun": -4,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 80
+        },
+        {
+            "id": "steam-5183520",
+            "steamId": 5183520,
+            "ad": "Wish Impossible",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5183520/6454be667d2ac6f8947b01df1659be0ce9968ad2/library_capsule_2x.jpg?t=1796623234",
+            "tarih": "2026-12-22",
+            "gun": -4,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 78
+        },
+        {
+            "id": "steam-4239590",
+            "steamId": 4239590,
+            "ad": "Sword Master Story",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4239590/0888928ca019239032757af191160e93cb462b74/library_capsule_2x.jpg?t=1796720973",
+            "tarih": "2026-12-23",
+            "gun": -5,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 84
+        },
+        {
+            "id": "steam-3907570",
+            "steamId": 3907570,
+            "ad": "Silent Authority: Blood & Bourbon",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3907570/be5072bffd5df3c2a70e874745e6bb2159d0e284/library_capsule_2x.jpg?t=1797410528",
+            "tarih": "2026-12-23",
+            "gun": -5,
+            "maxGun": 30,
+            "populer": false,
+            "skor": 74
+        },
+        {
+            "id": "steam-5099520",
+            "steamId": 5099520,
+            "ad": "TASK BAR & DRAGONS",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5099520/144232300998972f18a99647a889a3885f28ed50/library_capsule_2x.jpg?t=1796876489",
+            "tarih": "2026-12-23",
+            "gun": -5,
+            "maxGun": 30,
+            "populer": false,
+            "skor": 67
+        },
+        {
+            "id": "steam-4466430",
+            "steamId": 4466430,
+            "ad": "Caspian's Quest",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4466430/49ed4435bc60f9cb6a5f45caa79e28eea442fb24/library_capsule_2x.jpg?t=1797309567",
+            "tarih": "2026-12-24",
+            "gun": -6,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 89
+        },
+        {
+            "id": "steam-5672650",
+            "steamId": 5672650,
+            "ad": "Summit's Wrong",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5672650/ea7215d1cceda07f9a28963f3ed08caa55d0dc84/library_capsule_2x.jpg?t=1797496421",
+            "tarih": "2026-12-24",
+            "gun": -6,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 79
+        },
+        {
+            "id": "steam-5184500",
+            "steamId": 5184500,
+            "ad": "F-2 MISSIONS: CASE ONE",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5184500/b5e1a4daa256740f8cac27ace07b425ef69f5641/library_capsule_2x.jpg?t=1797472308",
+            "tarih": "2026-12-24",
+            "gun": -6,
+            "maxGun": 30,
+            "populer": false,
+            "skor": 59
+        },
+        {
+            "id": "steam-5288740",
+            "steamId": 5288740,
+            "ad": "Lumi: A Cat in the Mist",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5288740/dc3734fde36e3a9ae6982cf1afbbc39bd03d1e84/library_capsule_2x.jpg?t=1795798833",
+            "tarih": "2026-12-25",
+            "gun": -7,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 87
+        },
+        {
+            "id": "steam-4172060",
+            "steamId": 4172060,
+            "ad": "DRAMAtical Murder re:code NITRO ARCHIVE",
+            "yil": 2026,
+            "imdb": null,
+            "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4172060/7aede1512fc8e77854e3ffce6a9f8fcd38d8f18d/library_capsule_2x.jpg?t=1796881264",
+            "tarih": "2026-12-25",
+            "gun": -7,
+            "maxGun": 30,
+            "populer": true,
+            "skor": 77
         }
     ],
     "baslik": "Yeni Oyunlar",

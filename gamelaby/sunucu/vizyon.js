@@ -791,6 +791,76 @@ async function canliCek() {
   const secilenYeniTarih = temizle(tarihYeniSirali, 16);
   const secilenErkenTarih = temizle(tarihErkenSirali, 8);
 
+  // ── Yakinda Cikacak Oyunlar (gelecek 1-30 gun: Steam + Metacritic) ──────
+  async function yakindaOyunlariCek() {
+    const [popYak, yakTarih] = await Promise.all([
+      alJson('https://store.steampowered.com/search/results/?query&start=0&count=50&dynamic_data=&sort_by=_ASC&filter=popularcomingsoon&category1=998&infinite=1'),
+      alJson('https://store.steampowered.com/search/results/?query&start=0&count=50&dynamic_data=&sort_by=Released_ASC&filter=comingsoon&category1=998&infinite=1'),
+    ]);
+    const popIds = htmlAppIdleri(popYak && popYak.results_html);
+    const tarIds = htmlAppIdleri(yakTarih && yakTarih.results_html);
+    const popSira = new Map(popIds.map((id, i) => [id, i]));
+    const birlesik = [...new Set([...popIds, ...tarIds])].slice(0, 60);
+    if (!birlesik.length) return [];
+
+    const inp = encodeURIComponent(JSON.stringify({
+      ids: birlesik.map((appid) => ({ appid })),
+      context: { country_code: 'TR', language: 'english' },
+      data_request: { include_assets: true, include_release: true, include_basic_info: true },
+    }));
+    const br = await alJson('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=' + inp);
+    const items = (br && br.response && br.response.store_items) || [];
+    const sonuc = [];
+    const gor = new Set();
+
+    for (const item of items) {
+      if (!item || !item.visible || item.type !== 0) continue;
+      if (item.content_descriptorids && item.content_descriptorids.includes(3)) continue;
+      const relTs = item.release && item.release.steam_release_date;
+      if (!relTs) continue;
+      const tarih = new Date(relTs * 1000);
+      const gun = yereldeGunFarki(tarih); // negatif = gelecek (orn. -5 = 5 gun sonra)
+      if (gun >= 0 || gun < -30) continue;
+      const afis = steamGorselUrl(item.assets);
+      if (!afis) continue;
+      const normAd = adNorm(item.name);
+      if (!normAd || gor.has(normAd)) continue;
+      gor.add(normAd);
+
+      const sid = Number(item.appid);
+      const yerel = steamHarita.get(sid) || adHarita.get(normAd);
+      const ps = popSira.has(sid) ? (100 - popSira.get(sid)) : 10;
+      sonuc.push(yerel ? {
+        id: yerel.id,
+        tarih: isoYerel(tarih),
+        gun: gun,
+        steamId: sid,
+        imdb: yerel.imdb || null,
+        maxGun: 30,
+        populer: popSira.has(sid) && popSira.get(sid) < 25,
+        skor: ps,
+      } : {
+        id: 'steam-' + sid,
+        steamId: sid,
+        ad: item.name,
+        yil: tarih.getFullYear(),
+        imdb: null,
+        afis: afis,
+        tarih: isoYerel(tarih),
+        gun: gun,
+        maxGun: 30,
+        populer: popSira.has(sid) && popSira.get(sid) < 25,
+        skor: ps,
+      });
+    }
+
+    // En yakindan en uzaga (ayni gunde populer olan once): gun -1, -2, ..., -30
+    sonuc.sort((a, b) => (b.gun - a.gun) || ((b.skor || 0) - (a.skor || 0)));
+    return sonuc.slice(0, 18);
+  }
+
+  const yakindaOyunlar = await yakindaOyunlariCek();
+
   arsivGuncelle(secilenYeniPop.concat(secilenErkenPop, secilenYeniTarih, secilenErkenTarih));
 
   return {
@@ -802,6 +872,7 @@ async function canliCek() {
     yeni: secilenErkenPop,
     vizyondaTarih: secilenYeniTarih,
     yeniTarih: secilenErkenTarih,
+    yakinda: yakindaOyunlar,
     baslik: 'Yeni Oyunlar',
     altYazi: 'En yakın tarihte çıkan önemli oyunlar — yeniden eskiye.',
     altYaziPopuler: 'Yakın tarihte çıkan en popüler oyunlar — en popülerden aza doğru.',

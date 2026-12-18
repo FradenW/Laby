@@ -27,7 +27,7 @@
     var aktifSira = 'tarih';  // varsayilan: en yakin tarihten en uzaga
     try {
         var kayitli = sessionStorage.getItem(SIRA_ANAHTAR);
-        if (kayitli === 'populer' || kayitli === 'tarih') aktifSira = kayitli;
+        if (kayitli === 'populer' || kayitli === 'tarih' || kayitli === 'yakinda') aktifSira = kayitli;
     } catch (_) {}
 
     function siralaSecenekKur(bolum) {
@@ -53,7 +53,8 @@
             grup.setAttribute('aria-label', 'Sıralama seçimi');
             [
                 { id: 'tarih', ad: 'Tarihe göre' },
-                { id: 'populer', ad: 'Popülerliğe göre' }
+                { id: 'populer', ad: 'Popülerliğe göre' },
+                { id: 'yakinda', ad: 'Yakında' }
             ].forEach(function (s) {
                 var b = document.createElement('button');
                 b.type = 'button';
@@ -170,21 +171,42 @@
         return 'Erken Erişim';
     }
 
+    var KISA_AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+    function kisaTarih(t) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(t || ''));
+        if (!m) return '';
+        return parseInt(m[3], 10) + ' ' + (KISA_AYLAR[parseInt(m[2], 10) - 1] || '');
+    }
+
+    function yakindaAltMetni(gun, kayit) {
+        var kt = kisaTarih(kayit && kayit.tarih);
+        var kalan = (typeof gun === 'number' && gun < 0) ? -gun : null;
+        var sure = kalan === 1 ? 'Yarın çıkıyor' : (kalan ? kalan + ' gün sonra çıkıyor' : 'Yakında çıkıyor');
+        return kt ? (kt + ' · ' + sure) : sure;
+    }
+
     function kartHtml(film, kayit, tur) {
         var vizyon = tur === 'vizyon';
+        var yakinda = tur === 'yakinda';
         var gun = gunHesapla(kayit);
-        var gelecek = vizyon && typeof gun === 'number' && gun < 0;
-        var rozet = vizyon
-            ? (gelecek ? null : (kayit && kayit.populer && typeof gun === 'number' && gun > 30 ? 'POPÜLER' : 'YENİ'))
-            : 'ERKEN ERİŞİM';
+        var gelecek = yakinda || (vizyon && typeof gun === 'number' && gun < 0);
+        var rozet = yakinda
+            ? 'YAKINDA'
+            : (vizyon
+                ? (gelecek ? null : (kayit && kayit.populer && typeof gun === 'number' && gun > 30 ? 'POPÜLER' : 'YENİ'))
+                : 'ERKEN ERİŞİM');
+
+        var rozetSinif = 'yf-rozet' +
+            (vizyon ? ' yf-rozet-vizyon' : '') +
+            (yakinda ? ' yf-rozet-yakinda' : '');
 
         return CMKart.html(film, {
-            sinif: 'yf-kart ' + (vizyon ? 'yf-kart-vizyon' : 'yf-kart-yeni') +
+            sinif: 'yf-kart ' + (vizyon || yakinda ? 'yf-kart-vizyon' : 'yf-kart-yeni') +
                    (gelecek ? ' yf-kart-gelecek' : ''),
             etiketler: false,          // şeritte tema etiketi yok (dar kart)
             icerikHtml:
                 (rozet
-                    ? '<span class="yf-rozet' + (vizyon ? ' yf-rozet-vizyon' : '') + '">' +
+                    ? '<span class="' + rozetSinif + '">' +
                         CMKart.kacis(rozet) + '</span>'
                     : '') +
                 '<div class="movie-info">' +
@@ -214,8 +236,12 @@
             (liste || []).slice(0, EN_COK).forEach(function (k) {
                 if (!k || !k.id || eklenen[k.id]) return;   // tekrar
                 var gun = gunHesapla(k);
-                var ustSinir = Math.min(Number(k.maxGun) || (k.populer ? 60 : PENCERE_SINIR), pencere);
-                if (typeof gun === 'number' && (gun > ustSinir || gun < 0)) return;
+                if (tur === 'yakinda') {
+                    if (typeof gun === 'number' && (gun >= 0 || gun < -30)) return;
+                } else {
+                    var ustSinir = Math.min(Number(k.maxGun) || (k.populer ? 60 : PENCERE_SINIR), pencere);
+                    if (typeof gun === 'number' && (gun > ustSinir || gun < 0)) return;
+                }
                 var film = filmBul(k.id, k);
                 if (!film) return;                          // kütüphanede yok — atla
                 eklenen[k.id] = 1;
@@ -231,14 +257,14 @@
                             '</div>';
                 }
 
-                var alt = tur === 'vizyon'
-                    ? gunMetni(gun, k)
-                    : platformMetni(k);
+                var alt = tur === 'yakinda'
+                    ? yakindaAltMetni(gun, k)
+                    : (tur === 'vizyon' ? gunMetni(gun, k) : platformMetni(k));
 
                 html += '<div class="yf-hucre">' + kartHtml(film, k, tur) +
                         '<p class="yf-hucre-alt">' + CMKart.kacis(alt) + '</p></div>';
                 n++;
-                if (tur === 'vizyon') vSayi++;
+                if (tur === 'vizyon' || tur === 'yakinda') vSayi++;
                 else ySayi++;
             });
             return n;
@@ -246,21 +272,30 @@
 
         siralaSecenekKur(bolum);
 
-        var anaListe = aktifSira === 'tarih'
-            ? (Array.isArray(VIZYON_VERISI.vizyondaTarih) && VIZYON_VERISI.vizyondaTarih.length
-                ? VIZYON_VERISI.vizyondaTarih
-                : tariheGoreSirala(VIZYON_VERISI.vizyonda))
-            : (VIZYON_VERISI.vizyonda || []);
-        var ekListe = aktifSira === 'tarih'
-            ? (Array.isArray(VIZYON_VERISI.yeniTarih) && VIZYON_VERISI.yeniTarih.length
-                ? VIZYON_VERISI.yeniTarih
-                : tariheGoreSirala(VIZYON_VERISI.yeni))
-            : (VIZYON_VERISI.yeni || []);
+        if (aktifSira === 'yakinda') {
+            var yakListe = (VIZYON_VERISI.yakinda || []).slice().sort(function (a, b) {
+                return (gunHesapla(b) - gunHesapla(a)) || ((Number(b.skor) || 0) - (Number(a.skor) || 0));
+            });
+            grup(yakListe, 'yakinda');
+            if (!vSayi) {
+                html = '<div class="yf-bos">Önümüzdeki 30 gün içinde planlanan yeni oyun çıkışı bulunmuyor.</div>';
+            }
+        } else {
+            var anaListe = aktifSira === 'tarih'
+                ? (Array.isArray(VIZYON_VERISI.vizyondaTarih) && VIZYON_VERISI.vizyondaTarih.length
+                    ? VIZYON_VERISI.vizyondaTarih
+                    : tariheGoreSirala(VIZYON_VERISI.vizyonda))
+                : (VIZYON_VERISI.vizyonda || []);
+            var ekListe = aktifSira === 'tarih'
+                ? (Array.isArray(VIZYON_VERISI.yeniTarih) && VIZYON_VERISI.yeniTarih.length
+                    ? VIZYON_VERISI.yeniTarih
+                    : tariheGoreSirala(VIZYON_VERISI.yeni))
+                : (VIZYON_VERISI.yeni || []);
 
-        grup(anaListe, 'vizyon');
-        grup(ekListe, 'akis');
-
-        if (!vSayi && !ySayi) { bolum.hidden = true; return; }
+            grup(anaListe, 'vizyon');
+            grup(ekListe, 'akis');
+            if (!vSayi && !ySayi) { bolum.hidden = true; return; }
+        }
 
         serit.innerHTML = html;
 

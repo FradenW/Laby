@@ -268,6 +268,18 @@
     box-shadow: 0 2px 10px rgba(212, 175, 55, 0.45);
 }
 
+.yf-rozet-yakinda {
+    background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+    color: #04140e;
+    box-shadow: 0 2px 10px rgba(16, 185, 129, 0.45);
+}
+
+.yf-bos {
+    padding: 24px 16px;
+    color: #8b949e;
+    font-size: 0.84rem;
+}
+
 /* ── ARA AYRAÇ: iki grubun sınırı ──────────────────────────────────── */
 /* Dikey gradyan çubuk — `.listeler-duzen::before` dili. */
 .yf-ara {
@@ -328,6 +340,7 @@
 }
 
 @media screen and (max-width: 430px) {
+    .yf-sirala-btn { font-size: 0.7rem; padding: 5px 9px; }
     .yf-hucre { width: 104px; }
     .yf-ara { width: 78px; }
     .yf-hucre .movie-card { contain-intrinsic-size: auto 180px; }
