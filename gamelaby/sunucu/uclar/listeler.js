@@ -108,7 +108,24 @@ async function listelerim(req, res) {
     'SELECT id, ad, aciklama, gizli, olusturma FROM listeler WHERE kullanici_id = $1 ORDER BY olusturma DESC',
     [req.kullanici.alt]
   );
-  const listeler = await sayilariEkle(r.rows);
+  const rows = r.rows || [];
+  if (!rows.length) return res.json({ listeler: [] });
+
+  const idler = rows.map(function (l) { return l.id; });
+  const yerTutucu = idler.map(function (_, i) { return '$' + (i + 1); }).join(',');
+  const fr = await sorgu(
+    'SELECT liste_id, film_id FROM liste_filmler WHERE liste_id IN (' + yerTutucu + ')',
+    idler
+  );
+  const idHarita = new Map();
+  for (const s of (fr.rows || [])) {
+    if (!idHarita.has(s.liste_id)) idHarita.set(s.liste_id, []);
+    idHarita.get(s.liste_id).push(s.film_id);
+  }
+  const listeler = rows.map(function (l) {
+    const fIdler = idHarita.get(l.id) || [];
+    return Object.assign({}, l, { film_sayisi: fIdler.length, film_idleri: fIdler });
+  });
   res.json({ listeler: listeler });
 }
 

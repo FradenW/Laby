@@ -334,6 +334,31 @@
         listeleriYukle(listeKap, filmId);
     }
 
+    var listelerIstek = null;
+    function listelerimiAl() {
+        if (!kullanici) return Promise.resolve([]);
+        if (listelerOnbellek) return Promise.resolve(listelerOnbellek);
+        if (!listelerIstek) {
+            listelerIstek = api('/api/listelerim')
+                .then(function (sonuc) {
+                    listelerOnbellek = (sonuc.listeler || []).filter(function (l) { return l; });
+                    listelerIstek = null;
+                    return listelerOnbellek;
+                })
+                .catch(function (err) {
+                    listelerIstek = null;
+                    throw err;
+                });
+        }
+        return listelerIstek;
+    }
+
+    function ekliListeleriBul(listeler, filmId) {
+        return (listeler || []).filter(function (l) {
+            return l && Array.isArray(l.film_idleri) && l.film_idleri.indexOf(filmId) >= 0;
+        });
+    }
+
     function listeleriYukle(kap, filmId) {
         kap.innerHTML = '';
 
@@ -351,21 +376,32 @@
             }
 
             listeler.forEach(function (l) {
-                var satir = cmEleman('button', 'cm-liste-satir');
+                var zatenEkli = Array.isArray(l.film_idleri) && l.film_idleri.indexOf(filmId) >= 0;
+                var satir = cmEleman('button', 'cm-liste-satir' + (zatenEkli ? ' cm-liste-ekli' : ''));
                 satir.type = 'button';
 
                 var ad = cmEleman('span', 'cm-liste-ad', l.ad);
                 satir.appendChild(ad);
 
                 var sag = cmEleman('span', 'cm-liste-sag');
-                if (l.gizli) sag.appendChild(cmEleman('span', 'cm-rozet', 'gizli'));
+                if (zatenEkli) {
+                    sag.appendChild(cmEleman('span', 'cm-liste-ekli-rozet', '✓ Eklendi'));
+                } else if (l.gizli) {
+                    sag.appendChild(cmEleman('span', 'cm-rozet', 'gizli'));
+                }
                 sag.appendChild(cmFilmSayisi(l.film_sayisi));
                 satir.appendChild(sag);
 
-                satir.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    filmeEkle(l.id, filmId, satir);
-                });
+                if (zatenEkli) {
+                    satir.disabled = true;
+                    satir.setAttribute('aria-disabled', 'true');
+                    satir.title = 'Bu oyun zaten bu listede';
+                } else {
+                    satir.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        filmeEkle(l.id, filmId, satir);
+                    });
+                }
 
                 kap.appendChild(satir);
             });
@@ -562,6 +598,120 @@
             }).catch(function () {});
         }
 
+        // ── Uzun basma menüsünde eklendiği listeler (giriş yapılmışsa) ──
+        var listelerSatir = cmEleman('div', 'cm-menu-listeler');
+        listelerSatir.style.display = 'none';
+        menu.insertBefore(listelerSatir, ekle);
+
+        function menuKonumla() {
+            var mw = menu.offsetWidth, mh = menu.offsetHeight;
+            var sol = Math.min(x, window.innerWidth - mw - 8);
+            var ust = Math.min(y, window.innerHeight - mh - 8);
+            menu.style.left = Math.max(8, sol) + 'px';
+            menu.style.top = Math.max(8, ust) + 'px';
+        }
+
+        if (kullanici) {
+            listelerimiAl().then(function (tumListeler) {
+                if (acikMenu !== menu) return;
+                var ekli = ekliListeleriBul(tumListeler, filmId);
+                if (!ekli.length) return;
+                listelerSatir.innerHTML = '';
+                listelerSatir.appendChild(cmEleman('span', 'cm-menu-listeler-etiket', 'Listelerinde:'));
+                ekli.forEach(function (l) {
+                    var hap = cmEleman('a', 'cm-menu-liste-hap', '✓ ' + l.ad);
+                    hap.href = 'liste.html?id=' + encodeURIComponent(l.id);
+                    hap.addEventListener('click', function (ev) { ev.stopPropagation(); });
+                    listelerSatir.appendChild(hap);
+                });
+                listelerSatir.style.display = 'flex';
+                menuKonumla();
+            }).catch(function () {});
+        }
+
+        // ── Uzun basma menüsünde hızlı 1–10 puanlama ──
+        var puanKutu = cmEleman('div', 'cm-menu-puan');
+        var puanUst = cmEleman('div', 'cm-menu-puan-ust');
+        var puanBaslik = cmEleman('span', null, '★ Puanla');
+        var puanDurum = cmEleman('span', 'cm-menu-puan-mevcut', '');
+        var puanSilBtn = cmEleman('button', 'cm-menu-puan-sil', 'Kaldır');
+        puanSilBtn.type = 'button';
+        puanSilBtn.style.display = 'none';
+        puanUst.appendChild(puanBaslik);
+        puanUst.appendChild(puanDurum);
+        puanUst.appendChild(puanSilBtn);
+        puanKutu.appendChild(puanUst);
+
+        var puanIzgara = cmEleman('div', 'cm-menu-puan-izgara');
+        var puanButonlar = [];
+        var aktifPuan = null;
+
+        function puanGorunumGuncelle(val) {
+            aktifPuan = val || null;
+            puanDurum.textContent = aktifPuan ? (aktifPuan + '/10') : '';
+            puanSilBtn.style.display = aktifPuan ? 'inline-block' : 'none';
+            puanButonlar.forEach(function (b, idx) {
+                b.classList.toggle('secili', aktifPuan === (idx + 1));
+            });
+        }
+
+        for (var pS = 1; pS <= 10; pS++) {
+            (function (deger) {
+                var pb = cmEleman('button', 'cm-menu-puan-btn', String(deger));
+                pb.type = 'button';
+                pb.title = deger + ' / 10 puan ver';
+                pb.addEventListener('click', function (ev) {
+                    ev.stopPropagation();
+                    if (!kullanici) {
+                        menuKapat();
+                        bildir('Puan vermek için giriş yapmalısın', 'uyari');
+                        return;
+                    }
+                    pb.disabled = true;
+                    api('/api/filmler/' + encodeURIComponent(filmId) + '/puan', {
+                        yontem: 'PUT',
+                        govde: { puan: deger }
+                    }).then(function () {
+                        puanGorunumGuncelle(deger);
+                        bildir('Puanın kaydedildi: ' + deger + '/10', 'basari');
+                        kullaniciDegistiBildir();
+                        setTimeout(menuKapat, 280);
+                    }).catch(function (err) {
+                        bildir((err && err.message) || 'Puan kaydedilemedi', 'hata');
+                        pb.disabled = false;
+                    });
+                });
+                puanButonlar.push(pb);
+                puanIzgara.appendChild(pb);
+            })(pS);
+        }
+        puanKutu.appendChild(puanIzgara);
+
+        puanSilBtn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            if (!kullanici) return;
+            puanSilBtn.disabled = true;
+            api('/api/filmler/' + encodeURIComponent(filmId) + '/puan', { yontem: 'DELETE' })
+                .then(function () {
+                    puanGorunumGuncelle(null);
+                    bildir('Puanın kaldırıldı', 'uyari');
+                    kullaniciDegistiBildir();
+                    puanSilBtn.disabled = false;
+                })
+                .catch(function (err) {
+                    bildir((err && err.message) || 'Puan kaldırılamadı', 'hata');
+                    puanSilBtn.disabled = false;
+                });
+        });
+
+        menu.appendChild(puanKutu);
+
+        if (kullanici) {
+            api('/api/filmler/' + encodeURIComponent(filmId) + '/puan').then(function (r) {
+                if (acikMenu === menu && r && r.benim) puanGorunumGuncelle(Number(r.benim));
+            }).catch(function () {});
+        }
+
         var detay = cmEleman('a', 'cm-menu-oge', '▶  Oyunu aç');
         detay.href = 'oyun-detay.html?id=' + encodeURIComponent(filmId);
         detay.setAttribute('role', 'menuitem');
@@ -569,13 +719,7 @@
 
         document.body.appendChild(menu);
         acikMenu = menu;
-
-        // Konum: dokunulan noktanin yaninda, ekran disina tasmadan
-        var mw = menu.offsetWidth, mh = menu.offsetHeight;
-        var sol = Math.min(x, window.innerWidth - mw - 8);
-        var ust = Math.min(y, window.innerHeight - mh - 8);
-        menu.style.left = Math.max(8, sol) + 'px';
-        menu.style.top = Math.max(8, ust) + 'px';
+        menuKonumla();
     }
 
     // Kartlara uzun basma davranisi baglar. Yalnizca bir kez baglanir
@@ -804,6 +948,24 @@
         // uçtan geldiği için ilk çizimde sayı yok; dehliz-puan.js sayıyı
         // öğrenince bu olayı tetikler (bkz. orada yorumSayisiBildir).
         kap._notlarDugmesi = notlar;
+
+        // ── Detay sayfasında ekli olunan kullanıcı listelerini göster ──
+        if (kullanici) {
+            listelerimiAl().then(function (tumListeler) {
+                var ekli = ekliListeleriBul(tumListeler, filmId);
+                if (!ekli.length) return;
+                var mevcutSatir = kap.querySelector('.cm-ekli-listeler');
+                if (mevcutSatir) mevcutSatir.remove();
+                var satir = cmEleman('div', 'cm-ekli-listeler');
+                satir.appendChild(cmEleman('span', 'cm-ekli-listeler-baslik', 'Listelerinde:'));
+                ekli.forEach(function (l) {
+                    var a = cmEleman('a', 'cm-ekli-liste-hap', '✓ ' + l.ad);
+                    a.href = 'liste.html?id=' + encodeURIComponent(l.id);
+                    satir.appendChild(a);
+                });
+                kap.appendChild(satir);
+            }).catch(function () {});
+        }
     }
 
     // ══════════════════════════════════════════════════════════════════════

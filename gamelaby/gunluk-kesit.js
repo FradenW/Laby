@@ -34,59 +34,99 @@
         return window.innerWidth <= 768;
     }
 
-    function ebBol(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+    function tohumluRastgele(tohum) {
+        var t = (tohum >>> 0) + 0x6D2B79F5;
+        return function () {
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
 
-    function gunlukKesitleriSec(havuz, adet) {
-        if (!havuz || !havuz.length) return [];
-        var trOlan = [];
-        var diger = [];
-        for (var j = 0; j < havuz.length; j++) {
-            if (havuz[j].tr) trOlan.push(havuz[j]);
-            else diger.push(havuz[j]);
+    function diziKaristir(dizi, tohum) {
+        var kopya = dizi.slice();
+        var rnd = tohumluRastgele(tohum);
+        for (var i = kopya.length - 1; i > 0; i--) {
+            var j = Math.floor(rnd() * (i + 1));
+            var tmp = kopya[i];
+            kopya[i] = kopya[j];
+            kopya[j] = tmp;
         }
-        var simdi = new Date();
-        var yilBasi = new Date(simdi.getFullYear(), 0, 0);
-        var gunSayisi = Math.floor((simdi - yilBasi) / 86400000);
-        var n = havuz.length;
-        var trSayi = trOlan.length;
+        return kopya;
+    }
+
+    function turSirasiUret(temizHavuz, turNo, max) {
+        var n = temizHavuz.length;
+        // n >= 2*max ise iki ayrık yarıya böl.
+        // Her tur [karışık(Yarı0), karışık(Yarı1)] sıralandığından, bir turun sonu (Yarı1)
+        // ile sonraki turun başı (Yarı0) tamamen ayrıktır -> ardışık iki gün %0 çakışır!
+        if (n >= max * 2) {
+            var yari0 = [];
+            var yari1 = [];
+            for (var i = 0; i < n; i++) {
+                if (i % 2 === 0) yari0.push(temizHavuz[i]);
+                else yari1.push(temizHavuz[i]);
+            }
+            var t0 = (((turNo + 1) * 2654435761) ^ (n * 1597334677)) >>> 0;
+            var t1 = (((turNo + 1) * 2246822519) ^ (n * 3266489917)) >>> 0;
+            return diziKaristir(yari0, t0).concat(diziKaristir(yari1, t1));
+        }
+        return diziKaristir(temizHavuz, (((turNo + 1) * 2654435761) ^ (n * 1597334677)) >>> 0);
+    }
+
+    function gunlukKesitleriSec(havuz, adet, tarihOps) {
+        if (!havuz || !havuz.length) return [];
+        var temizHavuz = [];
+        var gorulen = {};
+        for (var i = 0; i < havuz.length; i++) {
+            var k = havuz[i];
+            if (k && k.yt && !gorulen[k.yt]) {
+                gorulen[k.yt] = 1;
+                temizHavuz.push(k);
+            }
+        }
+        var n = temizHavuz.length;
+        if (!n) return [];
+        var max = Math.min(adet || PRO_GUNLUK_ADET, n);
+
+        // Yerel takvim gününe göre kesintisiz gün numarası (her gün tamamen ayrı 10'lu blok)
+        var simdi = tarihOps instanceof Date ? tarihOps : new Date();
+        var gunNo = Math.floor(Date.UTC(simdi.getFullYear(), simdi.getMonth(), simdi.getDate()) / 86400000);
+        var mutlakBas = gunNo * max;
+        var turNo = Math.floor(mutlakBas / n);
+        var ofset = mutlakBas % n;
+
+        var turA = turSirasiUret(temizHavuz, turNo, max);
+        var turB = (ofset + max > n) ? turSirasiUret(temizHavuz, turNo + 1, max) : null;
+
         var sonuc = [];
         var kullanilan = {};
-        var max = Math.min(adet, n);
-
-        if (trSayi > 0) {
-            var trAdim = Math.min(max, Math.max(1, trSayi - 1));
-            while (trSayi > 1 && ebBol(trAdim, trSayi) !== 1) trAdim++;
-            var trTaban = (((gunSayisi * trAdim) % trSayi) + trSayi) % trSayi;
-            var trAl = Math.min(max, trSayi);
-            for (var a = 0; a < trAl; a++) {
-                var item = trOlan[(trTaban + a) % trSayi];
-                if (!kullanilan[item.yt]) {
-                    kullanilan[item.yt] = 1;
-                    sonuc.push(item);
+        for (var a = ofset; a < n && sonuc.length < max; a++) {
+            var itemA = turA[a];
+            if (!kullanilan[itemA.yt]) {
+                kullanilan[itemA.yt] = 1;
+                sonuc.push(itemA);
+            }
+        }
+        if (sonuc.length < max && turB) {
+            for (var b = 0; b < turB.length && sonuc.length < max; b++) {
+                var itemB = turB[b];
+                if (!kullanilan[itemB.yt]) {
+                    kullanilan[itemB.yt] = 1;
+                    sonuc.push(itemB);
                 }
             }
         }
-        if (sonuc.length < max && diger.length > 0) {
-            var dn = diger.length;
-            var dAdim = Math.min(max, Math.max(1, dn - 1));
-            while (dn > 1 && ebBol(dAdim, dn) !== 1) dAdim++;
-            var dTaban = (((gunSayisi * dAdim) % dn) + dn) % dn;
-            for (var b = 0; b < dn && sonuc.length < max; b++) {
-                var dItem = diger[(dTaban + b) % dn];
-                if (!kullanilan[dItem.yt]) {
-                    kullanilan[dItem.yt] = 1;
-                    sonuc.push(dItem);
-                }
-            }
-        }
-        // İlk açılışta spoiler duvarı çıkmasın: spoilersız kesitler daima önce gelsin
-        var temiz = [];
-        var spoilerli = [];
-        for (var c = 0; c < sonuc.length; c++) {
-            if (sonuc[c].s) spoilerli.push(sonuc[c]);
-            else temiz.push(sonuc[c]);
-        }
-        return temiz.concat(spoilerli);
+        // Bugünün 10 klibi içinde: önce spoilersız (TR öncelikli), sonra spoilerlılar
+        sonuc.sort(function (x, y) {
+            var sx = x.s ? 1 : 0;
+            var sy = y.s ? 1 : 0;
+            if (sx !== sy) return sx - sy;
+            var tx = x.tr ? 1 : 0;
+            var ty = y.tr ? 1 : 0;
+            return ty - tx;
+        });
+        return sonuc;
     }
 
     function eserBul(id) {
@@ -1210,11 +1250,33 @@
         return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
     }
 
+    var proDinleyiciBaglandi = false;
+    function proDurumuBagla(deneme) {
+        if (proDinleyiciBaglandi) return;
+        if (window.CM && typeof window.CM.kullaniciDinle === 'function') {
+            proDinleyiciBaglandi = true;
+            window.CM.kullaniciDinle(function () {
+                anaSayfaKartiCiz();
+            });
+            return;
+        }
+        if ((deneme || 0) < 20) {
+            setTimeout(function () { proDurumuBagla((deneme || 0) + 1); }, 150);
+        }
+    }
+
     function basla() {
         sonGunAnahtar = gunAnahtari();
         anaSayfaKartiCiz();
+        proDurumuBagla(0);
         ytApiYukle();
     }
+
+    window.addEventListener('storage', function (e) {
+        if (!e || !e.key || e.key === PRO_ANAHTAR) {
+            anaSayfaKartiCiz();
+        }
+    });
 
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible' && sonGunAnahtar && gunAnahtari() !== sonGunAnahtar) {
@@ -1226,7 +1288,8 @@
     kok.GunlukKesit = {
         basla: basla,
         ac: reelsAc,
-        kapat: reelsKapat
+        kapat: reelsKapat,
+        gunlukSec: gunlukKesitleriSec
     };
 
     if (document.readyState === 'loading') {
