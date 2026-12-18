@@ -178,7 +178,7 @@
             var kaynakKutu = el('div', 'cm-robot-kaynaklar');
             kaynaklar.forEach(function (f) {
                 var a = el('a', 'cm-robot-kaynak');
-                a.href = 'film-detay.html?id=' + encodeURIComponent(f.id);
+                a.href = 'dizi-detay.html?id=' + encodeURIComponent(f.id);
                 a.textContent = f.ad + (f.yil ? ' (' + f.yil + ')' : '');
                 kaynakKutu.appendChild(a);
             });

@@ -127,58 +127,45 @@
         return html;
     }
 
-    // ── Televizyon / Yayin kimligi (her zaman acik — yayin sinyali dalgasi + studyo isigi + TV monitor cercevesi) ──
+    // ── Televizyon / Yayin kimligi (her zaman acik — Smart-TV Ambilight + Broadcast Audio Spektrum + TV Cerceve) ──
     function tvKimligiKur() {
-        if (!document.querySelector('.tv-dalga')) {
-            var dalga = document.createElement('div');
-            dalga.className = 'tv-dalga';
-            dalga.setAttribute('aria-hidden', 'true');
-            dalga.innerHTML = '<span></span><span></span><span></span>';
-            document.body.insertBefore(dalga, document.body.firstChild);
+        if (!document.querySelector('.tv-ambilight')) {
+            var ambi = document.createElement('div');
+            ambi.className = 'tv-ambilight';
+            ambi.setAttribute('aria-hidden', 'true');
+            ambi.innerHTML = '<span></span><span></span><span></span>';
+            document.body.insertBefore(ambi, document.body.firstChild);
         }
-        katmanEkle('tv-studyo-isik', '<span></span><span></span>');
-        katmanEkle('tv-tarama-crt');
+        if (!document.querySelector('.tv-spektrum')) {
+            var sp = document.createElement('div');
+            sp.className = 'tv-spektrum';
+            sp.setAttribute('aria-hidden', 'true');
+            var bars = '';
+            var heights = [26, 48, 34, 68, 52, 82, 44, 92, 60, 76, 38, 86, 56, 72, 42, 90, 50, 64, 36, 54, 30, 42];
+            for (var i = 0; i < heights.length; i++) {
+                var del = ((i * 0.23) % 3.2).toFixed(2);
+                var dur = (2.8 + (i % 5) * 0.55).toFixed(2);
+                bars += '<i style="--bar-h:' + heights[i] + '%;animation-delay:-' + del + 's;animation-duration:' + dur + 's"></i>';
+            }
+            sp.innerHTML = bars;
+            document.body.appendChild(sp);
+        }
+        katmanEkle('tv-yayin-dalga', '<span></span><span></span>');
         ['sol-ust', 'sag-ust', 'sol-alt', 'sag-alt'].forEach(function (k) {
-            katmanEkle('tv-onair-kose ' + k);
+            katmanEkle('tv-ekran-kose ' + k);
         });
     }
 
-    // ── Tum arka plan katmanlarini kur ────────────────────────────────────
-    // Sirali olarak onden arkaya:
-    //   aurora (en arka) -> doku -> isik huzmeleri -> isik lekeleri
-    //   -> film seridi -> parcaciklar -> tarama cizgisi
+    // ── Pro arka plan katmanlari (film seridi ve capraz lazer KALDIRILDI!) ──
     function arkaPlaniKur() {
         if (efektlerKapali) return;
-        // Aurora: 6 renkli dalga
-        // (turkuaz / mor / amber / pembe / yesil / indigo)
         katmanEkle('aurora',
             '<span></span><span></span><span></span><span></span><span></span><span></span>');
-        // Izgara + capraz doku + isik gecisi
         katmanEkle('arka-plan-doku');
-        // Egik isik huzmeleri — 5 huzme, her biri farkli renk
-        katmanEkle('isik-huzmesi',
-            '<span></span><span></span><span></span><span></span><span></span>');
-        // Buyuk isik lekeleri
         katmanEkle('arka-plan-isik', '<span></span><span></span><span></span>');
-        // Kenarlarda film seridi
-        katmanEkle('film-seridi sol');
-        katmanEkle('film-seridi sag');
-        // Yukselen isik noktalari — YALNIZCA MASAUSTU.
-        // ⚠️ DOKUNMATIKTE HIC OLUSTURULMAZ (1 Ekim 2026, mobil hız).
-        // ESKI: dokunmatikte sayi 45 -> 14 dusuruluyordu. Oysa olcum,
-        // 14 parcacigin da SONSUZ `parcacikYuksel` (translateY+scale)
-        // calistirdigini ve her elemanda CIFT box-shadow tasidigini
-        // gosterdi — kucuk GPU'da kaydirma sirasinda her karede repaint.
-        // Sayiyi dusurmek maliyeti azaltiyor ama SIFIRLAMIYOR.
-        // KULLANICI: "efektleri kis ama cok hizli olsun."
-        // DOM'a hic eklememek, CSS ile gizlemekten de iyidir: eleman
-        // kurulmaz, animasyon hic baslamaz.
         if (!dokunmatikMi) {
-            katmanEkle('parcacik-kap', parcacikHtml(45));
+            katmanEkle('parcacik-kap', parcacikHtml(32));
         }
-        // Asagi inen tarama cizgisi
-        katmanEkle('tarama-cizgisi');
-        // Renk dengesi perdesi
         katmanEkle('renk-perdesi');
     }
 

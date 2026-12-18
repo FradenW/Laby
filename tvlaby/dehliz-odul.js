@@ -206,7 +206,7 @@
     }
 
     // ⚠️ TEMBEL YÜKLEME (1 Ekim 2026, mobil hız çalışması).
-    // `veriler-odul.js` (67 KB brotli) artık film-detay.html'de script
+    // `veriler-odul.js` (67 KB brotli) artık dizi-detay.html'de script
     // etiketi olarak YOK — sayfa açılışında indirilmiyordu çünkü kutu
     // `display:none` başlıyor ve ilk ekranda görünmüyor.
     //

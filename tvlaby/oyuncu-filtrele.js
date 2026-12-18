@@ -5,7 +5,7 @@
 //  DÜZELTME 2: film.oyuncular.some(...)       →  film.oyuncular.includes()  ✓
 //              (veriler.js'de oyuncular bir string, dizi değil)
 //              Örn: "Willem Dafoe, Robert Pattinson"
-//  DÜZELTME 3: href="../${film.id}.html"      →  "film-detay.html?id=${film.id}" ✓
+//  DÜZELTME 3: href="../${film.id}.html"      →  "dizi-detay.html?id=${film.id}" ✓
 //  DÜZELTME 4: Sayfa data-oyuncu-id yerine   URL'deki isim parametresini okuyor ✓
 // ═══════════════════════════════════════════════════════════════════
 
@@ -57,13 +57,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ⚠️ ALT KLASÖR YOLU (17 Ekim 2026 — afişler 404 veriyordu).
     // Bu sayfalar `oyuncular/<ad>.html` altında çalışır; `resimler/x.jpg`
-    // ve `film-detay.html` buradan göreli çözülünce `/oyuncular/resimler/...`
+    // ve `dizi-detay.html` buradan göreli çözülünce `/oyuncular/resimler/...`
     // olur → 404 (ölçüldü). Kök klasöre çıkmak için `../` öneki eklenir.
     const kok = '../';
 
     filmler.forEach(film => {
         html += `
-            <a href="${kok}film-detay.html?id=${film.id}" style="
+            <a href="${kok}dizi-detay.html?id=${film.id}" style="
                 display: flex;
                 flex-direction: column;
                 background-color: #161b22;

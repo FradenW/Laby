@@ -21,22 +21,23 @@
    1) TEMEL DEGISKENLER
    -------------------------------------------------------------------------- */
 :root {
-    --neon-mavi: var(--aksan, #c06cff);
-    --neon-turkuaz: var(--aksan-2, #ff77c8);
+    --neon-mavi: var(--aksan, #ff4769);
+    --neon-turkuaz: var(--aksan-2, #ff9a62);
     --neon-amber: #f5c451;
-    --neon-kirmizi: #ff4fa3;
-    --film-siyah: #07030c;
-    --aksan: #c06cff;
-    --aksan-2: #ff77c8;
-    --aksan-rgb: 192, 108, 255;
-    --aksan2-rgb: 255, 119, 200;
-    --isik-1: rgba(var(--aksan-rgb), 0.13);
-    --isik-2: rgba(var(--aksan2-rgb), 0.09);
-    --isik-3: rgba(34, 211, 238, 0.07);
+    --neon-kirmizi: #ff4769;
+    --film-siyah: #080205;
+    --aksan: #ff4769;
+    --aksan-2: #ff9a62;
+    --aksan-rgb: 255, 71, 105;
+    --aksan2-rgb: 255, 154, 98;
+    --isik-1: rgba(var(--aksan-rgb), 0.14);
+    --isik-2: rgba(var(--aksan2-rgb), 0.10);
+    --isik-3: rgba(var(--aksan-rgb), 0.06);
 }
 
 html {
-    background-color: var(--zemin, #0d0716);
+    background-color: var(--zemin, #12060a);
+    transition: background-color 0.35s ease;
 }
 
 body {
@@ -940,165 +941,208 @@ body {
    -------------------------------------------------------------------------- */
 
 /* --------------------------------------------------------------------------
-   15) TVLABY YAYIN KIMLIGI KATMANI — Canli televizyon studyosu atmosferi
-   --------------------------------------------------------------------------
-   CineLaby (3D sinema koridoru) ve GameLaby (arcade piksel izgara) yerine:
-     - .tv-dalga        : Alt merkezden yayilan radyo/TV sinyal halkalari
-     - .tv-studyo-isik  : Mor/pembe ve camgobegi ikili studyo spot isigi
-     - .tv-tarama-crt   : Cok hafif yatay yayin tarama dokusu
-     - .tv-onair-kose   : 4 kosede yuvarlatilmis yayin monitor cercevesi
+   15) TVLABY OZEL ATMOSFER — Smart-TV Ambilight + Broadcast Audio Spektrum
    -------------------------------------------------------------------------- */
-.tv-dalga {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: -18vh;
-    height: 48vh;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-    opacity: 0.44;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 55%, #000 100%);
-    mask-image: linear-gradient(180deg, transparent 0%, #000 55%, #000 100%);
-}
-
-.tv-dalga span {
-    position: absolute;
-    left: 50%;
-    bottom: -22vh;
-    width: 66vw;
-    height: 66vw;
-    max-width: 780px;
-    max-height: 780px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(var(--aksan-rgb), 0.35);
-    box-shadow: 0 0 24px rgba(var(--aksan2-rgb), 0.14), inset 0 0 24px rgba(var(--aksan-rgb), 0.10);
-    transform: translateX(-50%) scale(0.45);
-    animation: tvSinyalYay 7.5s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
-}
-
-.tv-dalga span:nth-child(2) {
-    border-color: rgba(var(--aksan2-rgb), 0.30);
-    animation-delay: 2.5s;
-}
-
-.tv-dalga span:nth-child(3) {
-    border-color: rgba(34, 211, 238, 0.24);
-    animation-delay: 5s;
-}
-
-@keyframes tvSinyalYay {
-    0%   { transform: translateX(-50%) scale(0.32); opacity: 0; }
-    18%  { opacity: 0.85; }
-    100% { transform: translateX(-50%) scale(1.25); opacity: 0; }
-}
-
-.tv-tarama-crt {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.14;
-    background: repeating-linear-gradient(
-        180deg,
-        rgba(var(--aksan-rgb), 0.12) 0 1px,
-        transparent 1px 4px
-    );
-}
-
-.tv-studyo-isik {
+.tv-ambilight {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: -2;
     overflow: hidden;
-    opacity: 0.56;
 }
 
-.tv-studyo-isik span {
+.tv-ambilight span {
     position: absolute;
-    top: -12vh;
-    width: 48vw;
-    height: 64vh;
     border-radius: 50%;
-    filter: blur(54px);
+    transition: background 0.45s ease;
 }
 
-.tv-studyo-isik span:nth-child(1) {
-    left: -12vw;
-    background: radial-gradient(circle, rgba(var(--aksan-rgb), 0.28) 0%, rgba(var(--aksan2-rgb), 0.12) 45%, transparent 72%);
-    animation: tvStudyoSol 15s ease-in-out infinite;
+.tv-ambilight span:nth-child(1) {
+    top: 10vh;
+    left: -18vw;
+    width: 38vw;
+    height: 70vh;
+    background: radial-gradient(ellipse at center,
+        rgba(var(--aksan-rgb), 0.30) 0%,
+        rgba(var(--aksan-rgb), 0.10) 48%,
+        transparent 75%);
+    filter: blur(42px);
+    animation: tvAmbiNefes1 11s ease-in-out infinite;
 }
 
-.tv-studyo-isik span:nth-child(2) {
-    right: -12vw;
-    background: radial-gradient(circle, rgba(var(--aksan2-rgb), 0.24) 0%, rgba(34, 211, 238, 0.12) 45%, transparent 72%);
-    animation: tvStudyoSag 18s ease-in-out infinite;
+.tv-ambilight span:nth-child(2) {
+    top: 16vh;
+    right: -18vw;
+    width: 38vw;
+    height: 68vh;
+    background: radial-gradient(ellipse at center,
+        rgba(var(--aksan2-rgb), 0.26) 0%,
+        rgba(var(--aksan-rgb), 0.08) 48%,
+        transparent 75%);
+    filter: blur(44px);
+    animation: tvAmbiNefes2 13s ease-in-out infinite;
 }
 
-@keyframes tvStudyoSol {
-    0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.72; }
-    50%      { transform: translate(6vw, 4vh) scale(1.12); opacity: 1; }
+.tv-ambilight span:nth-child(3) {
+    top: -16vh;
+    left: 20vw;
+    width: 60vw;
+    height: 34vh;
+    background: radial-gradient(ellipse at center,
+        rgba(var(--aksan-rgb), 0.22) 0%,
+        rgba(var(--aksan2-rgb), 0.08) 52%,
+        transparent 78%);
+    filter: blur(36px);
+    animation: tvAmbiNefes1 16s ease-in-out infinite reverse;
 }
 
-@keyframes tvStudyoSag {
-    0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.68; }
-    50%      { transform: translate(-6vw, 5vh) scale(1.1); opacity: 0.98; }
+@keyframes tvAmbiNefes1 {
+    0%, 100% { opacity: 0.72; transform: scale(1); }
+    50%      { opacity: 1;    transform: scale(1.08); }
 }
 
-.tv-onair-kose {
+@keyframes tvAmbiNefes2 {
+    0%, 100% { opacity: 0.65; transform: scale(1.04); }
+    50%      { opacity: 0.96; transform: scale(0.95); }
+}
+
+.tv-spektrum {
     position: fixed;
-    width: 24px;
-    height: 24px;
+    left: 6%;
+    right: 6%;
+    bottom: 0;
+    height: 82px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.30;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+}
+
+.tv-spektrum i {
+    flex: 1;
+    max-width: 14px;
+    height: var(--bar-h, 50%);
+    border-radius: 999px 999px 0 0;
+    background: linear-gradient(180deg,
+        rgba(var(--aksan2-rgb), 0.85) 0%,
+        rgba(var(--aksan-rgb), 0.45) 55%,
+        transparent 100%);
+    transform-origin: 50% 100%;
+    animation: tvSpektrumNefes 3.4s ease-in-out infinite;
+    transition: background 0.4s ease;
+}
+
+@keyframes tvSpektrumNefes {
+    0%, 100% { transform: scaleY(0.32); opacity: 0.55; }
+    50%      { transform: scaleY(1);    opacity: 1; }
+}
+
+.tv-yayin-dalga {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+    opacity: 0.36;
+}
+
+.tv-yayin-dalga span {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    height: 1px;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(var(--aksan-rgb), 0.45) 30%,
+        rgba(var(--aksan2-rgb), 0.65) 50%,
+        rgba(var(--aksan-rgb), 0.45) 70%,
+        transparent 100%);
+    box-shadow: 0 0 18px rgba(var(--aksan-rgb), 0.35);
+}
+
+.tv-yayin-dalga span:nth-child(1) {
+    top: 26%;
+    animation: tvUfukSuzul 14s ease-in-out infinite;
+}
+
+.tv-yayin-dalga span:nth-child(2) {
+    top: 72%;
+    opacity: 0.7;
+    animation: tvUfukSuzul 18s ease-in-out infinite reverse;
+}
+
+@keyframes tvUfukSuzul {
+    0%, 100% { transform: translateY(-14px); opacity: 0.35; }
+    50%      { transform: translateY(14px);  opacity: 0.85; }
+}
+
+.tv-ekran-kose {
+    position: fixed;
+    width: 22px;
+    height: 22px;
     pointer-events: none;
     z-index: 9995;
-    opacity: 0.70;
-    filter: drop-shadow(0 0 8px rgba(var(--aksan2-rgb), 0.65));
+    opacity: 0.60;
+    transition: border-color 0.35s ease;
 }
-.tv-onair-kose.sol-ust {
-    top: 14px; left: 14px;
-    border-top: 2.5px solid var(--aksan);
-    border-left: 2.5px solid var(--aksan);
-    border-top-left-radius: 9px;
+.tv-ekran-kose.sol-ust {
+    top: 12px; left: 12px;
+    border-top: 2px solid var(--aksan);
+    border-left: 2px solid var(--aksan);
+    border-top-left-radius: 10px;
 }
-.tv-onair-kose.sag-ust {
-    top: 14px; right: 14px;
-    border-top: 2.5px solid var(--aksan-2);
-    border-right: 2.5px solid var(--aksan-2);
-    border-top-right-radius: 9px;
+.tv-ekran-kose.sol-ust::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--aksan);
+    box-shadow: 0 0 8px var(--aksan);
+    animation: tvOnAirPip 2.6s ease-in-out infinite;
 }
-.tv-onair-kose.sol-alt {
-    bottom: 14px; left: 14px;
-    border-bottom: 2.5px solid var(--aksan-2);
-    border-left: 2.5px solid var(--aksan-2);
-    border-bottom-left-radius: 9px;
+.tv-ekran-kose.sag-ust {
+    top: 12px; right: 12px;
+    border-top: 2px solid var(--aksan-2);
+    border-right: 2px solid var(--aksan-2);
+    border-top-right-radius: 10px;
 }
-.tv-onair-kose.sag-alt {
-    bottom: 14px; right: 14px;
-    border-bottom: 2.5px solid var(--aksan);
-    border-right: 2.5px solid var(--aksan);
-    border-bottom-right-radius: 9px;
+.tv-ekran-kose.sol-alt {
+    bottom: 12px; left: 12px;
+    border-bottom: 2px solid var(--aksan-2);
+    border-left: 2px solid var(--aksan-2);
+    border-bottom-left-radius: 10px;
+}
+.tv-ekran-kose.sag-alt {
+    bottom: 12px; right: 12px;
+    border-bottom: 2px solid var(--aksan);
+    border-right: 2px solid var(--aksan);
+    border-bottom-right-radius: 10px;
 }
 
+@keyframes tvOnAirPip {
+    0%, 100% { opacity: 0.3; transform: scale(0.85); }
+    50%      { opacity: 1;   transform: scale(1.15); }
+}
+
+.film-seridi, .isik-huzmesi, .tarama-cizgisi { display: none !important; }
+
 @media screen and (max-width: 900px) {
-    .tv-dalga { height: 28vh; opacity: 0.28; }
-    .tv-dalga span { animation: none !important; transform: translateX(-50%) scale(0.85); opacity: 0.4; }
-    .tv-studyo-isik { opacity: 0.42; }
-    .tv-studyo-isik span { filter: none !important; will-change: transform; }
-    .tv-onair-kose { width: 16px; height: 16px; opacity: 0.50; filter: none !important; }
-    .tv-onair-kose.sol-alt, .tv-onair-kose.sag-alt { bottom: 72px; }
-    .isik-huzmesi span { filter: none !important; will-change: transform; }
+    .tv-ambilight span { filter: none !important; opacity: 0.55; }
+    .tv-spektrum { bottom: 60px; height: 48px; opacity: 0.26; gap: 4px; }
+    .tv-ekran-kose { width: 14px; height: 14px; opacity: 0.45; }
+    .tv-ekran-kose.sol-alt, .tv-ekran-kose.sag-alt { bottom: 72px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tv-dalga span, .tv-studyo-isik span { animation: none !important; }
-    .tv-dalga { opacity: 0.22; }
-}
-
-
-/* TVLaby: Film seridi delikleri yerine ince TV yayin frekans/ekolayzer barlari */
-.film-seridi { width: 10px !important; background: none !important; opacity: 0.45 !important; border: none !important; }
-.film-seridi::before, .film-seridi::after {
-  background-image: repeating-linear-gradient(180deg, rgba(var(--aksan-rgb), 0.55) 0 2px, transparent 2px 14px, rgba(var(--aksan2-rgb), 0.45) 14px 16px, transparent 16px 32px) !important;
-  width: 6px !important;
+    .tv-ambilight span, .tv-spektrum i, .tv-yayin-dalga span, .tv-ekran-kose.sol-ust::after {
+        animation: none !important;
+    }
 }

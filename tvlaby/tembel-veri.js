@@ -3,7 +3,7 @@
 // ══════════════════════════════════════════════════════════════════════════
 // NEDEN VAR
 // ══════════════════════════════════════════════════════════════════════════
-// Mobil ölçüm (1 Ekim 2026, yavaş 4G + CPU x4): film-detay.html FCP 4656 ms,
+// Mobil ölçüm (1 Ekim 2026, yavaş 4G + CPU x4): dizi-detay.html FCP 4656 ms,
 // JS ağırlığı 2791 KB. Bunun büyük kısmı İLK EKRANDA GEREKLİ OLMAYAN iki
 // dosyaydı:
 //

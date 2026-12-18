@@ -12,13 +12,13 @@
    ========================================================================== */
 
 /* ── 1) TEMA ZEMİNİ ──────────────────────────────────────────────────────
-   `html` kuralı başka dosyalarda düz renk yazıyor (#0d0716). Bir CSS
+   `html` kuralı başka dosyalarda düz renk yazıyor (#12060a). Bir CSS
    değişkeni o kuralı TEK BAŞINA ezemez; bu yüzden değişkeni burada
    `html[data-tema]` seçicisine bağlarız (özgüllük + son yüklenme).
-   Tema seçilmemişse `--zemin` tanımsızdır ve fallback #0d0716 geçerli olur
+   Tema seçilmemişse `--zemin` tanımsızdır ve fallback #12060a geçerli olur
    — yani ücretsiz görünüm HİÇ değişmez. */
 html[data-tema] {
-    background-color: var(--zemin, #0d0716) !important;
+    background-color: var(--zemin, #12060a) !important;
 }
 
 /* ⚠️ GÖVDEYE ZEMİN VERİLMEZ (12 Ekim 2026 — bu bir HATAYDI).

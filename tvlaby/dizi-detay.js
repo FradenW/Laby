@@ -1242,7 +1242,7 @@ document.addEventListener("film-detay-hazir", () => {
 
             var filmLink = document.createElement('a');
             filmLink.className = 'benzer-baglanti';
-            filmLink.href = 'film-detay.html?id=' + encodeURIComponent(s.film.id);
+            filmLink.href = 'dizi-detay.html?id=' + encodeURIComponent(s.film.id);
             filmLink.title = s.film.ad;
 
             var afisKap = document.createElement('div');

@@ -3,7 +3,7 @@
 // STRATEJI (Stale-While-Revalidate):
 //   - /api/*           -> SADECE AG (kullanici verisi, puan, liste, vizyon her zaman taze)
 //   - HTML sayfalari   -> ONBELLEKTEN ANINDA + arka planda agdan tazele (ignoreSearch)
-//                         Detay sayfalari (/film-detay.html?id=...) tek HTML kabugunu
+//                         Detay sayfalari (/dizi-detay.html?id=...) tek HTML kabugunu
 //                         paylastigi icin sayfa gecisi ag beklemeden (<5ms) acilir.
 //   - CSS/JS/veri      -> ONBELLEKTEN ANINDA + arka planda agdan tazele
 //                         (veriler-vitrin.js / veriler-liste.js gibi buyuk dosyalar
@@ -15,7 +15,7 @@
 //   Her guncellemede SURUM artirilir -> activate eski KABUK onbellegini siler
 //   ve register('sw.js', { updateViaCache: 'none' }) taze surumu hemen devreye alir.
 
-const SURUM = 'tvlaby-v2';
+const SURUM = 'tvlaby-v3';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 
@@ -27,7 +27,7 @@ const KABUK_DOSYALAR = [
   '/yonetmenler.html',
   '/oyuncular.html',
   '/turler.html',
-  '/film-detay.html',
+  '/dizi-detay.html',
   '/listeler.html',
   '/hesap.html',
   '/pro.html',

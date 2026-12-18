@@ -15,7 +15,7 @@
     'use strict';
 
     // ── Bağımlılık kontrolü ──────────────────────────────────────────────
-    // CM yoksa hiçbir şey yapma. film-detay.html kullanici.js'i defer ile
+    // CM yoksa hiçbir şey yapma. dizi-detay.html kullanici.js'i defer ile
     // yüklüyor; bu dosya da defer olduğu için CM hazır olur, ama yine de
     // savunmacı davranıyoruz.
     function cmHazir(fn) {

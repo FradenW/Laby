@@ -12,7 +12,7 @@
     <script src="avatar.js"></script>
     <link rel="stylesheet" href="index.css">
     <style>
-        body { background-color: #0d0716; color: #f0f3f6; margin: 0; padding: 0; }
+        body { background-color: #12060a; color: #f0f3f6; margin: 0; padding: 0; }
 
         .hesap-kap { max-width: 720px; margin: 0 auto; padding: 80px 20px 60px; }
 
@@ -734,7 +734,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function filmBaglantisi(f) {
         var ad = document.createElement('a');
         ad.className = 'film-ad';
-        ad.href = 'film-detay.html?id=' + encodeURIComponent(f.film_id);
+        ad.href = 'dizi-detay.html?id=' + encodeURIComponent(f.film_id);
         ad.textContent = f.ad || f.film_id;
         return ad;
     }
@@ -971,7 +971,7 @@ document.addEventListener('DOMContentLoaded', function () {
             liste.forEach(function (y) {
                 var a = document.createElement('a');
                 a.className = 'yorum-satir';
-                a.href = 'film-detay.html?id=' + encodeURIComponent(y.film_id);
+                a.href = 'dizi-detay.html?id=' + encodeURIComponent(y.film_id);
 
                 var bas = document.createElement('div');
                 bas.className = 'yorum-baslik';

@@ -13,7 +13,7 @@
     <script src="rozet.js"></script>
     <link rel="stylesheet" href="index.css">
     <style>
-        body { background-color: #0d0716; color: #f0f3f6; margin: 0; padding: 0; }
+        body { background-color: #12060a; color: #f0f3f6; margin: 0; padding: 0; }
         .kap { max-width: 1100px; margin: 0 auto; padding: 34px 20px 70px; }
 
         .geri { display: inline-block; margin-bottom: 22px; color: var(--aksan);
@@ -405,7 +405,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         l.filmler.forEach(function (f, i) {
             var a = el('a', 'satir');
-            a.href = 'film-detay.html?id=' + encodeURIComponent(f.id);
+            a.href = 'dizi-detay.html?id=' + encodeURIComponent(f.id);
             // Sağ tık / uzun basma menüsü için (kullanici.js): kart filmi
             // tanıyabilsin diye id + ad taşınır. Diğer kart türleri gibi.
             a.setAttribute('data-film-id', f.id);

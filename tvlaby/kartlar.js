@@ -237,7 +237,7 @@
         return '<div class="movie-card' + (secenekler.sinif ? ' ' + kacis(secenekler.sinif) : '') +
             '" data-film-id="' + kacis(film.id) + '"' +
             ' data-film-ad="' + kacis(film.ad) + '">' +
-            '<a class="movie-card-link" href="film-detay.html?id=' + kacis(film.id) + '">' +
+            '<a class="movie-card-link" href="dizi-detay.html?id=' + kacis(film.id) + '">' +
                 govde +
             '</a>' +
             '</div>';

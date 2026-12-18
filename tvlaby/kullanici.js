@@ -729,7 +729,7 @@
         }
 
         var detay = cmEleman('a', 'cm-menu-oge', '▶  Diziyi aç');
-        detay.href = 'film-detay.html?id=' + encodeURIComponent(filmId);
+        detay.href = 'dizi-detay.html?id=' + encodeURIComponent(filmId);
         detay.setAttribute('role', 'menuitem');
         menu.appendChild(detay);
 
@@ -1236,7 +1236,7 @@
         // Profil sayfasi Hesap sekmesinin altinda sayilir
         if (dosya === 'profil.html') return 'hesap.html';
         // Film detay sayfasi Dehlizler altinda sayilir
-        if (dosya === 'film-detay.html') return 'tumdiziler.html';
+        if (dosya === 'dizi-detay.html') return 'tumdiziler.html';
         // Liste goruntuleme de Dehlizler altinda (paylasilan liste bir dehliz)
         if (dosya === 'liste.html') return 'tumdiziler.html';
         // Kesfet sayfasi bardan kaldirildi ama sayfa duruyor; oraya

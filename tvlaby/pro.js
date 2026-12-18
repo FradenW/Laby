@@ -20,10 +20,12 @@
   // Önizleme renkleri: [zemin, aksan, aksan2, ışık1, ışık2].
   // pro-tema.js'teki TEMALAR ile AYNI değerler olmalı.
   var TEMA_RENK = {
-    'neon-yayin':  ['#060a12', '#4aa8ff', '#82d6ff', 'rgba(74,168,255,0.40)', 'rgba(235,168,72,0.26)'],
-    'kizil-safak':  ['#110608', '#e84c58', '#f2b96d', 'rgba(232,76,88,0.42)', 'rgba(242,185,109,0.28)'],
-    'zumrut-dehliz':['#05100d', '#2ed48c', '#8bf2c4', 'rgba(46,212,140,0.38)', 'rgba(222,178,72,0.26)'],
-    'mor-gece':     ['#0c0716', '#a66eff', '#ed82d0', 'rgba(166,110,255,0.40)', 'rgba(237,130,208,0.28)']
+    'kizil-yayin':  ['#12060a', '#ff4769', '#ff9a62', 'rgba(255,71,105,0.42)',  'rgba(255,154,98,0.28)'],
+    'altin-emmy':   ['#140f06', '#f5c451', '#ffe59e', 'rgba(245,196,81,0.42)',  'rgba(255,229,158,0.28)'],
+    'buz-ekran':    ['#051219', '#22d3ee', '#a5f3fc', 'rgba(34,211,238,0.40)',  'rgba(165,243,252,0.26)'],
+    'bakir-drama':  ['#150b05', '#f97316', '#fdba74', 'rgba(249,115,22,0.42)',  'rgba(253,186,116,0.28)'],
+    'lavanta-gece': ['#0f0718', '#c06cff', '#ff85c8', 'rgba(192,108,255,0.42)', 'rgba(255,133,200,0.28)'],
+    'safir-studyo': ['#070918', '#6366f1', '#a5b4fc', 'rgba(99,102,241,0.42)',  'rgba(165,180,252,0.28)']
   };
 
   // Rozet secenekleri — kullanici adinin yaninda gorunen isaret.
@@ -71,24 +73,21 @@
   function temaKartlariniKur() {
     var izgara = document.getElementById('pro-tema-izgara');
     if (!izgara) return;
-    var secili = (window.CineLabyTema && window.CineLabyTema.oku()) || 'neon-yayin';
+    var temaMod = window.ProTema || window.CineLabyTema;
+    var varsayilan = (temaMod && temaMod.VARSAYILAN) || 'kizil-yayin';
+    var secili = (temaMod && temaMod.oku()) || varsayilan;
 
     izgara.querySelectorAll('.pro-tema').forEach(function (kart) {
       var ad = kart.getAttribute('data-tema');
       var ornek = kart.querySelector('.pro-tema-ornek');
-      var renk = TEMA_RENK[ad] || TEMA_RENK['neon-yayin'];
+      var renk = TEMA_RENK[ad] || TEMA_RENK[varsayilan];
 
-      // Örnek, o temanın sayfada NASIL görüneceğini taklit eder: zemin rengi
-      // + aksan ışıkları + parlayan başlık çubuğu. Renkler satır içi verilir
-      // çünkü her kart FARKLI bir temayı gösterir (:root değişkeni o an
-      // seçili temayı taşır, kart için işe yaramaz).
       if (ornek) {
         ornek.style.background = renk[0];
         ornek.style.setProperty('--o-aksan', renk[1]);
         ornek.style.setProperty('--o-aksan2', renk[2]);
         ornek.style.setProperty('--o-isik1', renk[3]);
         ornek.style.setProperty('--o-isik2', renk[4]);
-        // Alt köşedeki ince aksan çizgisi (::after başlık çubuğu zaten var)
         if (!ornek.querySelector('.pro-tema-cizgi')) {
           var cizgi = document.createElement('span');
           cizgi.className = 'pro-tema-cizgi';
@@ -98,13 +97,12 @@
       if (ad === secili) kart.classList.add('secili');
 
       kart.addEventListener('click', function () {
-        // Pro olmayan kullanici varsayilan disinda tema secemez
-        if (ad !== 'neon-yayin' && !proMu()) {
+        if (ad !== varsayilan && !proMu()) {
           durumYaz('Bu tema Pro üyelere özel. Önce Pro\'ya geçin.');
           return;
         }
         yaz('tvlaby_tema', ad);
-        if (window.CineLabyTema) window.CineLabyTema.uygula(ad);
+        if (temaMod) temaMod.uygula(ad);
         izgara.querySelectorAll('.pro-tema').forEach(function (k) {
           k.classList.toggle('secili', k.getAttribute('data-tema') === ad);
         });

@@ -12,7 +12,7 @@
     'use strict';
 
     var SITE_AD = 'TVLaby';
-    var DETAY_SAYFA = 'film-detay.html';
+    var DETAY_SAYFA = 'dizi-detay.html';
     var PRO_ANAHTAR = 'tvlaby_pro';
     var ESER_TEKIL = 'film';
     var ESER_ETIKET = 'Film';

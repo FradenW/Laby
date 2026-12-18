@@ -97,7 +97,7 @@
                 ? '<img class="gb-etiket-afis" src="' + kacis(film.afis) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
                 : '';
             etiket =
-                '<a class="gb-etiket" href="film-detay.html?id=' + encodeURIComponent(secili.id) + '">' +
+                '<a class="gb-etiket" href="dizi-detay.html?id=' + encodeURIComponent(secili.id) + '">' +
                     afis +
                     '<span class="gb-etiket-metin">' + kacis(filmAdi) + kacis(yil) + '</span>' +
                 '</a>';

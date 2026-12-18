@@ -14,7 +14,7 @@ document.getElementById('ana-arama').addEventListener('input', function(e) {
     // 1. Film Arama
     FILM_KUTUPHANESI.forEach(film => {
         if (film.ad.toLowerCase().includes(sorgu)) {
-            ekleSonuc(sonucAlani, `Film: ${film.ad}`, `film-detay.html?id=${film.id}`);
+            ekleSonuc(sonucAlani, `Film: ${film.ad}`, `dizi-detay.html?id=${film.id}`);
         }
     });
 

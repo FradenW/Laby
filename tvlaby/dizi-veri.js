@@ -1,4 +1,4 @@
-// film-veri.js — film-detay.html icin VERI KATMANI (16 Ekim 2026)
+// film-veri.js — dizi-detay.html icin VERI KATMANI (16 Ekim 2026)
 //
 // NEDEN VAR
 // ---------

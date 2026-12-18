@@ -4,7 +4,7 @@
 //  DÜZELTME 1: FİLM_KÜTÜPHANESİ (Türkçe İ)  →  FILM_KUTUPHANESI  ✓
 //  DÜZELTME 2: film.yonetmen_id               →  film.yonetmen_adi  ✓
 //              (veriler.js'de bu alan yonetmen_adi olarak tanımlı)
-//  DÜZELTME 3: href="${film.id}.html"         →  "film-detay.html?id=${film.id}" ✓
+//  DÜZELTME 3: href="${film.id}.html"         →  "dizi-detay.html?id=${film.id}" ✓
 //  DÜZELTME 4: Sayfa data-yonetmen-id yerine  URL'den id okuyor     ✓
 // ═══════════════════════════════════════════════════════════════════
 
@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     filmler.forEach(film => {
         html += `
-            <a href="film-detay.html?id=${film.id}" style="
+            <a href="dizi-detay.html?id=${film.id}" style="
                 display: flex;
                 flex-direction: column;
                 background-color: #161b22;

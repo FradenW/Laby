@@ -313,7 +313,7 @@
     // açıyordu.
     //
     // ÇÖZÜM: liste bölümü ekrana YAKLAŞINCA yükle (`tembel-veri.js` zaten
-    // film-detay.html'de aynı iş için kullanılıyor). `FilmOdulleri` yokken
+    // dizi-detay.html'de aynı iş için kullanılıyor). `FilmOdulleri` yokken
     // `ListelerKurator` içindeki `odulAl()` boş dizi döner (bkz.
     // listeler-kurator.js), yani bölüm BOZULMAZ — yalnızca ödüle bağlı
     // sıralama geçici olarak boş kalır; veri gelince yeniden çizilir.

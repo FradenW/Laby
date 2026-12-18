@@ -116,6 +116,16 @@ app.get('/api/saglik', function (req, res) {
   res.json({ tamam: true, zaman: new Date().toISOString() });
 });
 
+// Eski film-detay.html veya tumdehlizler.html linkleri gelirse dizi sayfalarina yonlendir
+app.get('/film-detay.html', function (req, res) {
+  const qs = req.originalUrl.indexOf('?') >= 0 ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+  res.redirect(301, '/dizi-detay.html' + qs);
+});
+app.get('/tumdehlizler.html', function (req, res) {
+  const qs = req.originalUrl.indexOf('?') >= 0 ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+  res.redirect(301, '/tumdiziler.html' + qs);
+});
+
 // Kimlik: kayit, giris, oturum dogrulama
 const kimlik = require('./uclar/kimlik');
 const listeler = require('./uclar/listeler');

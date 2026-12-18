@@ -264,11 +264,11 @@
     /* KRITIK (17 Eylul): body SEFFAF olmali. dizi-efekt.css body'yi
        seffaf yapip zemin rengini html'e tasir ki z-index:-1/-2/-3
        katmanlar body'nin ARKASINDAN gorunsun. Buradaki eski
-       `background-color: #0d0716` o kurali ezip tum katmanlari body'nin
+       `background-color: #12060a` o kurali ezip tum katmanlari body'nin
        altinda boguyordu — ust kisim simsiyah, altta yalnizca body'nin
        bitisinden tasan kisim gorunuyordu. Zemin rengi html'de durur. */
     html {
-        background-color: #0d0716 !important;
+        background-color: #12060a !important;
     }
     body {
         background-color: transparent !important;
@@ -681,7 +681,7 @@
     }
 
     /* Afis: keskin kose + ince cerceve ile belirginlestirilir.
-       Cerceve rengi zemin (#0d0716) ile afis arasinda orta tonda secildi;
+       Cerceve rengi zemin (#12060a) ile afis arasinda orta tonda secildi;
        hem koyu hem acik afislerde sinir net gorunuyor. */
     .movie-poster {
         height: auto !important;
@@ -2233,7 +2233,7 @@ textarea:disabled,
 #basa-don-dugme:hover,
 #basa-don-dugme:focus-visible {
     background: var(--aksan, #f5c518);
-    color: #0d0716;
+    color: #12060a;
 }
 /* Sağ altta zaten yüzen öğeler varsa (sohbet robotu) çakışmasın:
    düğmeyi onların BİRAZ üstüne al. */
