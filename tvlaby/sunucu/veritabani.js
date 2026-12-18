@@ -71,9 +71,19 @@ function testHavuzu() {
 }
 
 // ── Gercek mod: pg havuzu ────────────────────────────────────────────────
+let sonHataKodu = null;
+
+function temizBaglanti(ham) {
+  return String(ham || '')
+    .trim()
+    .replace(/^DATABASE_URL\s*=\s*/i, '')
+    .replace(/^['"]|['"]$/g, '')
+    .replace(/\s+/g, '');
+}
+
 function gercekHavuz() {
   const { Pool } = require('pg');
-  const baglanti = process.env.DATABASE_URL;
+  const baglanti = temizBaglanti(process.env.DATABASE_URL);
 
   // Neon ve benzeri bulut servisleri SSL ister. Yerel PostgreSQL istemez.
   const yerelMi = /localhost|127\.0\.0\.1/.test(baglanti);
@@ -97,6 +107,7 @@ function gercekHavuz() {
     .query('SELECT 1')
     .then(function () { return semaUygula(havuz, true); })
     .then(function () {
+      sonHataKodu = null;
       console.log('  veritabani: PostgreSQL (DATABASE_URL, sema=' + SEMA_ADI + ') — sema uygulandi');
       return havuz;
     });
@@ -114,12 +125,14 @@ function baslat() {
   if (testModu) {
     console.log('  NOT: DATABASE_URL yok veya CINEMAZE_TEST=1 -> bellek-ici test veritabani.');
     soz = testHavuzu().catch(function (hata) {
+      sonHataKodu = (hata && (hata.code || hata.name)) || 'test_hata';
       console.error('Test veritabani kurulamadi:', hata.message);
       soz = null;
       throw hata;
     });
   } else {
     soz = gercekHavuz().catch(function (hata) {
+      sonHataKodu = (hata && (hata.code || hata.name)) || 'db_hata';
       console.error('Veritabanina baglanilamadi (sonraki istekte yeniden denenecek):', hata.message);
       soz = null;
       throw hata;
@@ -168,5 +181,6 @@ module.exports = {
   sorgu: sorgu,
   islem: islem,
   mod: function () { return gercekModMu() ? 'postgresql' : 'bellek-ici'; },
+  sonHataKodu: function () { return sonHataKodu; },
   semaAdi: SEMA_ADI,
 };

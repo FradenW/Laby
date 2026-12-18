@@ -115,7 +115,10 @@ const veritabani = require('./veritabani');
 
 // Sunucu ayakta mi? (Render gibi servislerde "soguk baslangic" ping'i icin.)
 app.get('/api/saglik', function (req, res) {
-  res.json({ tamam: true, veritabani: veritabani.mod(), zaman: new Date().toISOString() });
+  const yanit = { tamam: true, veritabani: veritabani.mod(), zaman: new Date().toISOString() };
+  const hk = veritabani.sonHataKodu();
+  if (hk) yanit.hata_kodu = hk;
+  res.json(yanit);
 });
 
 // Eski film-detay.html veya tumdehlizler.html linkleri gelirse dizi sayfalarina yonlendir
