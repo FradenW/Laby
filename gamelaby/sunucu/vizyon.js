@@ -1098,16 +1098,18 @@ function hizliBul(id) {
       ...(statik.yeni || []),
       ...(statik.vizyondaTarih || []),
       ...(statik.yeniTarih || []),
+      ...(statik.yakinda || []),
     ];
     const s = havuz.find((x) => x && x.id === id);
     if (s) return s;
   }
-  if (onbellek) {
+  if (onbellekVeri) {
     const havuz = [
-      ...(onbellek.vizyonda || []),
-      ...(onbellek.yeni || []),
-      ...(onbellek.vizyondaTarih || []),
-      ...(onbellek.yeniTarih || []),
+      ...(onbellekVeri.vizyonda || []),
+      ...(onbellekVeri.yeni || []),
+      ...(onbellekVeri.vizyondaTarih || []),
+      ...(onbellekVeri.yeniTarih || []),
+      ...(onbellekVeri.yakinda || []),
     ];
     const o = havuz.find((x) => x && x.id === id);
     if (o) return o;
@@ -1117,7 +1119,7 @@ function hizliBul(id) {
 
 async function dinamikBul(id) {
   const h = hizliBul(id);
-  if (h && h.ad && h.afis) return h;
+  if (h && h.ad && h.afis && h.ozet) return h;
   try {
     if (/^steam-(\d+)$/i.test(id)) {
       const m = id.match(/^steam-(\d+)$/i);

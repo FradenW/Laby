@@ -275,7 +275,7 @@ app.get('/api/fiyatlar', sarmala(fiyatlar.hepsiniGetir));
 app.get('/api/fiyat/:filmId', sarmala(fiyatlar.tekOyunGetir));
 
 app.get('/api/film/:filmId', sarmala(async function (req, res) {
-  const f = filmler.bul(req.params.filmId);
+  let f = filmler.sabitBul(req.params.filmId);
   if (!f) {
     const m = /^steam-(\d+)$/.exec(req.params.filmId);
     if (m) {
@@ -287,7 +287,8 @@ app.get('/api/film/:filmId', sarmala(async function (req, res) {
       const konsolOyun = await vizyon.mcOyunDetay(mc[1]);
       if (konsolOyun) return res.json({ film: konsolOyun, oyuncuFotolari: {} });
     }
-    return res.status(404).json({ hata: 'film_yok' });
+    f = filmler.bul(req.params.filmId);
+    if (!f) return res.status(404).json({ hata: 'film_yok' });
   }
 
   // ── YALNIZCA BU FILMIN OYUNCU FOTOGRAFLARI ─────────────────────────────

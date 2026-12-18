@@ -325,11 +325,11 @@ document.addEventListener("film-detay-hazir", () => {
             dugme.type = 'button';
             dugme.className = 'ekip-devam';
             var kalan = oyuncuAdlari.length - ILK_SINIR;
-            dugme.textContent = 'Tümünü göster (' + kalan + ' oyuncu daha)';
+            dugme.textContent = 'Tümünü göster (' + kalan + ' yayıncı daha)';
             dugme.addEventListener('click', function () {
                 var kapali = kutu.classList.toggle('ekip-kapali');
                 dugme.textContent = kapali
-                    ? 'Tümünü göster (' + kalan + ' oyuncu daha)'
+                    ? 'Tümünü göster (' + kalan + ' yayıncı daha)'
                     : 'Daha az göster';
             });
             kutu.appendChild(dugme);
@@ -834,6 +834,25 @@ document.addEventListener("film-detay-hazir", () => {
             });
         }
 
+        // film.izle kayitlarindaki platformlari da esle (yeni/dinamik oyunlar dahil)
+        if (Array.isArray(film.izle)) {
+            film.izle.forEach(function (p) {
+                var ad = String((p && p.ad) || '');
+                if (/steam/i.test(ad)) ekle('steam');
+                else if (/epic/i.test(ad)) ekle('epic');
+                else if (/playstation/i.test(ad)) ekle('playstation');
+                else if (/\bpsp\b/i.test(ad)) ekle('psp');
+                else if (/android|google play/i.test(ad)) ekle('android');
+                else if (/xbox/i.test(ad)) ekle('xbox');
+                else if (/\bea\b|ea app/i.test(ad)) ekle('ea');
+                else if (/ubisoft/i.test(ad)) ekle('ubisoft');
+                else if (/\bgog\b/i.test(ad)) ekle('gog');
+                else if (/nintendo|switch/i.test(ad)) ekle('nintendo');
+                else if (/rockstar/i.test(ad)) ekle('rockstar');
+                else if (/battle\.?net/i.test(ad)) ekle('battlenet');
+            });
+        }
+
         // Canlı vizyon / henüz PLATFORM_ICERIK'te olmayan yeni oyunlar için eşleme
         if (!bulunanlar.length) {
             var metin = temizAd + ' ' + String(film.yonetmen_adi || '') + ' ' + String(film.oyuncular || '');
@@ -930,14 +949,15 @@ document.addEventListener("film-detay-hazir", () => {
                 .catch(function () {});
         }
 
-        // Veride ekstra özel mağaza kaydı varsa (ör. bilinen 10 platform dışında) ekle
+        // Veride ekstra özel mağaza kaydı varsa (ör. bilinen 12 platform dışında) ekle
         if (Array.isArray(film.izle)) {
             film.izle.forEach(function (p) {
                 if (!p || !p.ad || !p.url) return;
-                if (/steam|epic|playstation|psp|android|xbox|ea app|ubisoft|gog|nintendo|rockstar|battle\.net/i.test(p.ad)) return;
+                if (p.tip === 'bilgi') return;
+                if (/steam|epic|playstation|psp|android|google play|xbox|ea app|ubisoft|gog|nintendo|rockstar|battle\.?net/i.test(p.ad)) return;
                 var a = document.createElement('a');
                 a.className = 'izle-rozet';
-                a.textContent = p.tip === 'kiralik' ? p.ad + ' (Kirala)' : p.ad + '\'de Aç';
+                a.textContent = /^pc klasik$/i.test(p.ad) ? "PC'de Oyna" : (p.tip === 'kiralik' ? p.ad + ' (Kirala)' : p.ad + "'de Aç");
                 a.href = p.url;
                 a.target = '_blank';
                 a.rel = 'noopener';
@@ -960,7 +980,8 @@ document.addEventListener("film-detay-hazir", () => {
             if (window.CMIkon) a.innerHTML = CMIkon.html(b.ikon, 15) + ' ';
             a.appendChild(document.createTextNode(b.ad));
             a.href = b.url;
-            if (pid !== 'psp') { a.target = '_blank'; a.rel = 'noopener'; }
+            a.target = '_blank';
+            a.rel = 'noopener';
             linkKutu.appendChild(a);
         });
 
@@ -1209,7 +1230,17 @@ document.addEventListener("film-detay-hazir", () => {
         for (var h = 0; h < kayitlar.length; h++) {
             if (kayitlar[h].film.id === film.id) { hedef = kayitlar[h]; break; }
         }
-        if (!hedef) { kutu.style.display = 'none'; return; }
+        // Dinamik yeni oyunlar (steam-* / mc-*) veriler-liste.js'te olmayabilir:
+        // yine de benzer oyunlar onerilebilsin diye mevcut kayittan hedef kur.
+        if (!hedef) {
+            hedef = {
+                film: film,
+                turler: anahtarListesi(film.turler),
+                temalar: anahtarListesi(film.temalar),
+                yonetmen: film.yonetmen_adi ? adAnahtari(film.yonetmen_adi) : '',
+                oyuncular: anahtarListesi(String(film.oyuncular || '').split(','))
+            };
+        }
 
         // ── Puanlama ────────────────────────────────────────────────────
         function kesisim(A, B) {
@@ -1289,7 +1320,7 @@ document.addEventListener("film-detay-hazir", () => {
                 var isim = ortakOyuncuAdi(s.ortakOyuncu[0], adayKayit.film);
                 if (isim) {
                     degerlendir(AGIRLIK.oyuncu * s.ortakOyuncu.length, {
-                        etiket: 'Aynı oyuncu',
+                        etiket: 'Aynı yayıncı',
                         deger: isim,
                         href: 'profil.html?isim=' + encodeURIComponent(isim)
                     });

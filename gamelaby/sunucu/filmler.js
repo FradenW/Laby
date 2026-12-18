@@ -201,6 +201,7 @@ function alanlariOku(blok) {
     // ~birkaç KB çeker (ölçüldü: toplam 3741 KB -> hedef <400 KB).
     youtubeId: metin('youtubeId'),
     tmdbId: sayi('tmdbId'),
+    steamId: sayi('steamId'),
     // ── MEDYA (29 Ekim 2026) ──────────────────────────────────────────
     // `fragman`: dogrudan oynatilabilir mp4 adresi (Steam medya CDN'i).
     // CineLaby'deki `youtubeId` alaninin oyun karsiligi; ayni isi yapar
@@ -264,6 +265,10 @@ function dinamikAd(id) {
 
 function vizyonModulu() {
   try { return require('./vizyon'); } catch (_) { return null; }
+}
+
+function sabitBul(id) {
+  return sozlukAl().get(id) || null;
 }
 
 function bul(id) {
@@ -505,6 +510,7 @@ function ara(sorguMetni, enCok) {
 module.exports = {
   hepsi: hepsi,
   bul: bul,
+  sabitBul: sabitBul,
   bulAsync: bulAsync,
   varMi: varMi,
   sozlukAl: sozlukAl,
