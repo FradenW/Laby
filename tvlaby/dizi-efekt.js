@@ -127,27 +127,62 @@
         return html;
     }
 
-    // ── Televizyon / Streaming kimligi: Yuzen 16:9 Cam Ekranlar + Bokeh Prizma ──
+    // ── Televizyon Yayin Kimligi: Kanal Frekans Raylari + Neon TV Simgeleri + Yayin Sinyali ──
     function tvKimligiKur() {
-        if (!document.querySelector('.tv-cam-ekranlar')) {
-            var cam = document.createElement('div');
-            cam.className = 'tv-cam-ekranlar';
-            cam.setAttribute('aria-hidden', 'true');
-            cam.innerHTML =
-                '<div class="tv-cam-kart k1"><i></i></div>' +
-                '<div class="tv-cam-kart k2"><i></i></div>' +
-                '<div class="tv-cam-kart k3"><i></i></div>' +
-                '<div class="tv-cam-kart k4"><i></i></div>' +
-                '<div class="tv-cam-kart k5"><i></i></div>';
-            document.body.insertBefore(cam, document.body.firstChild);
+        if (azHareket || efektTercihi === 'kapali') return;
+
+        // 1) Sol & Sag TV Kanal / Frekans Kadrani Raylari
+        ['sol', 'sag'].forEach(function (yon) {
+            if (document.querySelector('.tv-yayin-ray.' + yon)) return;
+            var ray = document.createElement('div');
+            ray.className = 'tv-yayin-ray ' + yon;
+            ray.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(ray);
+        });
+
+        // 2) Ust Koselerden Yayilan TV Sinyal Yaylari
+        if (!document.querySelector('.tv-sinyal-katman')) {
+            var sin = document.createElement('div');
+            sin.className = 'tv-sinyal-katman';
+            sin.setAttribute('aria-hidden', 'true');
+            sin.innerHTML =
+                '<div class="tv-sinyal-yay sol"><i></i><i></i><i></i></div>' +
+                '<div class="tv-sinyal-yay sag"><i></i><i></i><i></i></div>';
+            document.body.insertBefore(sin, document.body.firstChild);
         }
-        if (!document.querySelector('.tv-bokeh-prizma')) {
-            var bok = document.createElement('div');
-            bok.className = 'tv-bokeh-prizma';
-            bok.setAttribute('aria-hidden', 'true');
-            bok.innerHTML = '<span></span><span></span><span></span><span></span><span></span><span></span>';
-            document.body.insertBefore(bok, document.body.firstChild);
+
+        // 3) Yuzen Neon Televizyon & Yayin SVG Simgeleri
+        if (!document.querySelector('.tv-ikon-katman')) {
+            var tvSvg = '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 10L8.5 5M23 10L27.5 5"/><rect x="4" y="10" width="28" height="20" rx="4"/><rect x="7.5" y="13.5" width="16" height="13" rx="1.8"/><circle cx="27.5" cy="16.5" r="1.4"/><circle cx="27.5" cy="21" r="1.1"/><path d="M26 24.8h3"/></svg>';
+            var sinyalSvg = '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="18" cy="18" r="2.6"/><path d="M12.5 12.5a7.8 7.8 0 0 0 0 11M23.5 12.5a7.8 7.8 0 0 1 0 11"/><path d="M8.2 8.2a13.8 13.8 0 0 0 0 19.6M27.8 8.2a13.8 13.8 0 0 1 0 19.6"/></svg>';
+            var kumandaSvg = '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="11" y="4" width="14" height="28" rx="4"/><circle cx="15.2" cy="9.2" r="1.1"/><circle cx="20.8" cy="9.2" r="1.1"/><circle cx="18" cy="16" r="2.6"/><path d="M14.5 23h7M14.5 27h7"/></svg>';
+            var ekranPlaySvg = '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="7" width="29" height="19" rx="3"/><path d="M15.5 12.6l7.5 4-7.5 4z"/><path d="M12 30h12M18 26v4"/></svg>';
+            var uyduSvg = '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a11 11 0 0 0 16 15L9 11z"/><path d="M17 18.5l5.5-5.5"/><circle cx="24" cy="11.5" r="1.3"/><path d="M21.5 6.5a8 8 0 0 1 8 8M24.5 3.5a11.5 11.5 0 0 1 8 8"/><path d="M10 29l4.5-4.5M7 29h10"/></svg>';
+            var canliSvg = '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="18" cy="18" r="3.6" fill="currentColor" fill-opacity="0.35"/><circle cx="18" cy="18" r="8.5" stroke-dasharray="5 4"/><circle cx="18" cy="18" r="13.5" stroke-dasharray="3 6"/></svg>';
+
+            var ikonlar = [
+                { c: 'ti1', s: tvSvg },
+                { c: 'ti2', s: sinyalSvg },
+                { c: 'ti3', s: ekranPlaySvg },
+                { c: 'ti4', s: kumandaSvg },
+                { c: 'ti5', s: uyduSvg },
+                { c: 'ti6', s: tvSvg },
+                { c: 'ti7', s: canliSvg },
+                { c: 'ti8', s: ekranPlaySvg },
+                { c: 'ti9', s: sinyalSvg },
+                { c: 'ti10', s: kumandaSvg }
+            ];
+            var kat = document.createElement('div');
+            kat.className = 'tv-ikon-katman';
+            kat.setAttribute('aria-hidden', 'true');
+            kat.innerHTML = ikonlar.map(function (it) {
+                return '<span class="tv-ikon-oge ' + it.c + '">' + it.s + '</span>';
+            }).join('');
+            document.body.insertBefore(kat, document.body.firstChild);
         }
+
+        // 4) Ince TV Tarama Dalgasi & Ust Yayin Pariltisi
+        katmanEkle('tv-tarama-dalga');
         katmanEkle('tv-ust-yansima');
     }
 

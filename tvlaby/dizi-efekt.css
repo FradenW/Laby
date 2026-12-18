@@ -944,207 +944,280 @@ body {
    15) TVLABY OZEL ATMOSFER — Smart-TV Ambilight + Broadcast Audio Spektrum
    -------------------------------------------------------------------------- */
 /* ═══════════════════════════════════════════════════════════════════════════
-   TVLABY YENI ARKA PLAN EFEKTI: Yuzen 16:9 Cam Ekranlar + Sinematik Bokeh Prizma
-   (CineLaby koridor/spot ve GameLaby arcade grid'den tamamen farkli,
-    tum 6 TVLaby Pro temasina --aksan-rgb / --aksan2-rgb ile aninda uyumlu)
+   TVLABY TELEVIZYON YAYIN EFEKTI:
+   1) Sol & sag kenarda isikli TV Kanal/Frekans Kadrani raylari
+   2) Ust koselerden yayilan konsantrik TV yayin sinyali dalgalari
+   3) Arka planda yumusak suzulen neon TV / kumanda / anten / yayin SVG simgeleri
+   4) Ince CRT/OLED tarama cizgisi ve yumusak ekran tazeleme suzmesi
+   (Tum 6 TVLaby Pro temasina --aksan-rgb / --aksan2-rgb ile aninda uyumlu)
    ═══════════════════════════════════════════════════════════════════════════ */
 .tv-ust-yansima {
     position: fixed;
-    top: -18vh;
-    left: -10vw;
-    right: -10vw;
-    height: 44vh;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 36vh;
     pointer-events: none;
     z-index: -2;
-    background: radial-gradient(ellipse 68% 72% at 50% 18%,
-        rgba(var(--aksan-rgb), 0.16) 0%,
-        rgba(var(--aksan2-rgb), 0.07) 44%,
-        transparent 74%);
-    animation: tvUstNefes 14s ease-in-out infinite;
+    background:
+        linear-gradient(90deg,
+            transparent 0%,
+            rgba(var(--aksan-rgb), 0.72) 25%,
+            rgba(var(--aksan2-rgb), 0.85) 50%,
+            rgba(var(--aksan-rgb), 0.72) 75%,
+            transparent 100%) top / 100% 2px no-repeat,
+        radial-gradient(ellipse 68% 65% at 50% 0%,
+            rgba(var(--aksan-rgb), 0.16) 0%,
+            rgba(var(--aksan2-rgb), 0.06) 45%,
+            transparent 75%);
+    animation: tvUstNefes 12s ease-in-out infinite;
     transition: background 0.45s ease;
 }
 
 @keyframes tvUstNefes {
-    0%, 100% { opacity: 0.72; transform: translateY(0) scaleX(1); }
-    50%      { opacity: 1;    transform: translateY(10px) scaleX(1.04); }
+    0%, 100% { opacity: 0.76; }
+    50%      { opacity: 1; }
 }
 
-/* Yuzen 16:9 Yari-Saydam Cam Yayin Ekranlari */
-.tv-cam-ekranlar {
+/* 1) Sol & Sag TV Kanal / Frekans Kadrani Raylari */
+.tv-yayin-ray {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.72;
+    overflow: hidden;
+    background-image:
+        repeating-linear-gradient(
+            180deg,
+            rgba(var(--aksan-rgb), 0.42) 0px,
+            rgba(var(--aksan-rgb), 0.42) 2px,
+            transparent 2px,
+            transparent 14px
+        ),
+        repeating-linear-gradient(
+            180deg,
+            rgba(var(--aksan2-rgb), 0.65) 0px,
+            rgba(var(--aksan2-rgb), 0.65) 2px,
+            transparent 2px,
+            transparent 70px
+        );
+    background-repeat: no-repeat;
+    transition: border-color 0.45s ease;
+}
+
+.tv-yayin-ray.sol {
+    left: 0;
+    border-right: 1px solid rgba(var(--aksan-rgb), 0.22);
+    background-position: left top, left top;
+    background-size: 9px 100%, 17px 100%;
+    box-shadow: inset -6px 0 18px -10px rgba(var(--aksan-rgb), 0.35);
+}
+
+.tv-yayin-ray.sag {
+    right: 0;
+    border-left: 1px solid rgba(var(--aksan-rgb), 0.22);
+    background-position: right top, right top;
+    background-size: 9px 100%, 17px 100%;
+    box-shadow: inset 6px 0 18px -10px rgba(var(--aksan-rgb), 0.35);
+}
+
+/* Frekans kadraninda yukari-asagi kayan isikli kanal ibresi */
+.tv-yayin-ray::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 46px;
+    top: -60px;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(var(--aksan-rgb), 0.28) 42%,
+        rgba(var(--aksan2-rgb), 0.95) 50%,
+        rgba(var(--aksan-rgb), 0.28) 58%,
+        transparent 100%
+    );
+    box-shadow: 0 0 14px rgba(var(--aksan-rgb), 0.55);
+    animation: tvFrekansIbre 9.5s ease-in-out infinite;
+    will-change: transform;
+}
+
+.tv-yayin-ray.sag::after {
+    animation-duration: 12s;
+    animation-delay: -4.2s;
+    animation-direction: reverse;
+}
+
+@keyframes tvFrekansIbre {
+    0%   { transform: translateY(0); opacity: 0.4; }
+    15%  { opacity: 1; }
+    50%  { transform: translateY(102vh); opacity: 0.95; }
+    85%  { opacity: 1; }
+    100% { transform: translateY(0); opacity: 0.4; }
+}
+
+/* 2) Ust Koselerden Yayilan Konsantrik TV Yayin Sinyal Yaylari */
+.tv-sinyal-katman {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    overflow: hidden;
+}
+
+.tv-sinyal-yay {
+    position: absolute;
+    top: -110px;
+    width: 340px;
+    height: 340px;
+}
+
+.tv-sinyal-yay.sol { left: -110px; }
+.tv-sinyal-yay.sag { right: -110px; }
+
+.tv-sinyal-yay i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.8px solid rgba(var(--aksan-rgb), 0.38);
+    box-shadow: 0 0 20px rgba(var(--aksan-rgb), 0.22);
+    transform: scale(0.25);
+    opacity: 0;
+    animation: tvSinyalDalga 7.5s cubic-bezier(0.2, 0.65, 0.35, 1) infinite;
+    will-change: transform, opacity;
+}
+
+.tv-sinyal-yay i:nth-child(2) {
+    animation-delay: 2.5s;
+    border-color: rgba(var(--aksan2-rgb), 0.36);
+}
+
+.tv-sinyal-yay i:nth-child(3) {
+    animation-delay: 5s;
+}
+
+.tv-sinyal-yay.sag i {
+    animation-delay: 1.2s;
+}
+.tv-sinyal-yay.sag i:nth-child(2) { animation-delay: 3.7s; }
+.tv-sinyal-yay.sag i:nth-child(3) { animation-delay: 6.2s; }
+
+@keyframes tvSinyalDalga {
+    0%   { transform: scale(0.22); opacity: 0; }
+    18%  { opacity: 0.55; }
+    100% { transform: scale(1.65); opacity: 0; }
+}
+
+/* 3) Yuzen Neon Televizyon & Yayin SVG Simgeleri */
+.tv-ikon-katman {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: -1;
     overflow: hidden;
-    perspective: 1100px;
 }
 
-.tv-cam-kart {
+.tv-ikon-oge {
     position: absolute;
-    aspect-ratio: 16 / 9;
-    border-radius: 16px;
-    border: 1px solid rgba(var(--aksan-rgb), 0.22);
-    background: linear-gradient(135deg,
-        rgba(var(--aksan-rgb), 0.08) 0%,
-        rgba(255, 255, 255, 0.025) 38%,
-        rgba(var(--aksan2-rgb), 0.04) 100%);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.10),
-        0 18px 46px rgba(0, 0, 0, 0.34),
-        0 0 28px rgba(var(--aksan-rgb), 0.08);
-    overflow: hidden;
-    will-change: transform, opacity;
-    transition: border-color 0.45s ease, background 0.45s ease, box-shadow 0.45s ease;
-}
-
-/* Cam ekran uzerinden suzulen yumusak isik parlamasi */
-.tv-cam-kart::before {
-    content: '';
-    position: absolute;
-    inset: -30%;
-    background: linear-gradient(115deg,
-        transparent 38%,
-        rgba(255, 255, 255, 0.07) 49%,
-        rgba(var(--aksan2-rgb), 0.09) 52%,
-        transparent 62%);
-    transform: translateX(-55%);
-    animation: tvCamParlama 11s ease-in-out infinite;
-}
-
-/* Ust solda zarif canli ekran noktasi */
-.tv-cam-kart i {
-    position: absolute;
-    top: 10px;
-    left: 12px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--aksan);
-    box-shadow: 0 0 10px rgba(var(--aksan-rgb), 0.9),
-                12px 0 0 rgba(var(--aksan2-rgb), 0.45),
-                24px 0 0 rgba(255, 255, 255, 0.18);
-    opacity: 0.72;
-}
-
-.tv-cam-kart.k1 {
-    width: clamp(190px, 24vw, 340px);
-    top: 11vh;
-    left: -4vw;
-    opacity: 0.56;
-    animation: tvCamSuzul1 22s ease-in-out infinite;
-}
-.tv-cam-kart.k2 {
-    width: clamp(170px, 21vw, 300px);
-    top: 22vh;
-    right: -3vw;
-    opacity: 0.48;
-    animation: tvCamSuzul2 26s ease-in-out infinite;
-}
-.tv-cam-kart.k3 {
-    width: clamp(150px, 18vw, 260px);
-    bottom: 18vh;
-    left: 6vw;
-    opacity: 0.36;
-    animation: tvCamSuzul3 29s ease-in-out infinite;
-}
-.tv-cam-kart.k4 {
-    width: clamp(210px, 26vw, 370px);
-    bottom: 8vh;
-    right: -5vw;
-    opacity: 0.44;
-    animation: tvCamSuzul2 24s ease-in-out infinite reverse;
-}
-.tv-cam-kart.k5 {
-    width: clamp(130px, 15vw, 220px);
-    top: 52vh;
-    left: 42vw;
+    display: block;
+    color: var(--aksan);
     opacity: 0.24;
-    animation: tvCamSuzul1 32s ease-in-out infinite reverse;
+    filter: drop-shadow(0 0 10px rgba(var(--aksan-rgb), 0.52));
+    will-change: transform, opacity;
+    transition: color 0.45s ease;
 }
 
-@keyframes tvCamParlama {
-    0%, 100% { transform: translateX(-65%); }
-    50%      { transform: translateX(65%); }
-}
-@keyframes tvCamSuzul1 {
-    0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg); }
-    50%      { transform: translate3d(18px, -22px, 0) rotate(-2deg); }
-}
-@keyframes tvCamSuzul2 {
-    0%, 100% { transform: translate3d(0, 0, 0) rotate(5deg); }
-    50%      { transform: translate3d(-20px, 18px, 0) rotate(2deg); }
-}
-@keyframes tvCamSuzul3 {
-    0%, 100% { transform: translate3d(0, 0, 0) rotate(3deg); }
-    50%      { transform: translate3d(14px, 20px, 0) rotate(-3deg); }
+.tv-ikon-oge:nth-child(even) {
+    color: var(--aksan-2);
+    filter: drop-shadow(0 0 10px rgba(var(--aksan2-rgb), 0.48));
 }
 
-/* Sinematik Bokeh Prizma Halkalari */
-.tv-bokeh-prizma {
+.tv-ikon-oge svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.tv-ikon-oge.ti1  { width: 46px; height: 46px; top: 10%; left: 7%;   animation: tvIkonSuz1 19s ease-in-out infinite; }
+.tv-ikon-oge.ti2  { width: 38px; height: 38px; top: 18%; right: 8%;  animation: tvIkonSuz2 22s ease-in-out infinite; }
+.tv-ikon-oge.ti3  { width: 44px; height: 44px; top: 36%; left: 5%;   animation: tvIkonSuz2 25s ease-in-out infinite reverse; }
+.tv-ikon-oge.ti4  { width: 34px; height: 34px; top: 44%; right: 6%;  animation: tvIkonSuz1 21s ease-in-out infinite reverse; }
+.tv-ikon-oge.ti5  { width: 42px; height: 42px; top: 64%; left: 9%;   animation: tvIkonSuz1 24s ease-in-out infinite; }
+.tv-ikon-oge.ti6  { width: 48px; height: 48px; top: 72%; right: 9%;  animation: tvIkonSuz2 20s ease-in-out infinite; }
+.tv-ikon-oge.ti7  { width: 36px; height: 36px; top: 84%; left: 26%;  animation: tvIkonSuz2 26s ease-in-out infinite; }
+.tv-ikon-oge.ti8  { width: 40px; height: 40px; top: 14%; left: 48%;  opacity: 0.16; animation: tvIkonSuz1 28s ease-in-out infinite; }
+.tv-ikon-oge.ti9  { width: 34px; height: 34px; top: 56%; right: 24%; opacity: 0.17; animation: tvIkonSuz2 23s ease-in-out infinite reverse; }
+.tv-ikon-oge.ti10 { width: 36px; height: 36px; top: 86%; right: 32%; opacity: 0.18; animation: tvIkonSuz1 27s ease-in-out infinite reverse; }
+
+@keyframes tvIkonSuz1 {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg); opacity: 0.28; }
+    50%      { transform: translate3d(14px, -20px, 0) rotate(7deg); opacity: 0.48; }
+}
+
+@keyframes tvIkonSuz2 {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(5deg); opacity: 0.26; }
+    50%      { transform: translate3d(-16px, 18px, 0) rotate(-8deg); opacity: 0.46; }
+}
+
+/* 4) Ince TV Tarama Cizgisi & OLED Tazeleme Dalgasi */
+.tv-tarama-dalga {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: -2;
+    z-index: -1;
     overflow: hidden;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 4px
+    );
 }
 
-.tv-bokeh-prizma span {
+.tv-tarama-dalga::after {
+    content: '';
     position: absolute;
-    border-radius: 50%;
-    border: 1px solid rgba(var(--aksan2-rgb), 0.16);
-    background: radial-gradient(circle at 35% 35%,
-        rgba(var(--aksan-rgb), 0.20) 0%,
-        rgba(var(--aksan2-rgb), 0.08) 45%,
-        transparent 72%);
-    box-shadow: inset 0 0 24px rgba(var(--aksan2-rgb), 0.12);
-    will-change: transform, opacity;
-    transition: background 0.45s ease, border-color 0.45s ease;
+    left: 0;
+    right: 0;
+    height: 110px;
+    top: -120px;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(var(--aksan-rgb), 0.065) 55%,
+        rgba(var(--aksan2-rgb), 0.11) 78%,
+        transparent 100%
+    );
+    animation: tvTaramaGecis 10.5s linear infinite;
+    will-change: transform;
 }
 
-.tv-bokeh-prizma span:nth-child(1) {
-    width: 150px; height: 150px; top: 14%; left: 16%; opacity: 0.55;
-    animation: tvBokeh1 19s ease-in-out infinite;
-}
-.tv-bokeh-prizma span:nth-child(2) {
-    width: 220px; height: 220px; top: 38%; right: 10%; opacity: 0.42;
-    animation: tvBokeh2 25s ease-in-out infinite;
-}
-.tv-bokeh-prizma span:nth-child(3) {
-    width: 96px; height: 96px; top: 68%; left: 24%; opacity: 0.50;
-    animation: tvBokeh1 17s ease-in-out infinite reverse;
-}
-.tv-bokeh-prizma span:nth-child(4) {
-    width: 180px; height: 180px; bottom: 10%; right: 26%; opacity: 0.36;
-    animation: tvBokeh2 28s ease-in-out infinite reverse;
-}
-.tv-bokeh-prizma span:nth-child(5) {
-    width: 72px; height: 72px; top: 24%; left: 56%; opacity: 0.48;
-    animation: tvBokeh1 21s ease-in-out infinite;
-}
-.tv-bokeh-prizma span:nth-child(6) {
-    width: 120px; height: 120px; top: 76%; left: 74%; opacity: 0.38;
-    animation: tvBokeh2 23s ease-in-out infinite;
-}
-
-@keyframes tvBokeh1 {
-    0%, 100% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0.35; }
-    50%      { transform: translate3d(22px, -28px, 0) scale(1.08); opacity: 0.65; }
-}
-@keyframes tvBokeh2 {
-    0%, 100% { transform: translate3d(0, 0, 0) scale(1.04); opacity: 0.32; }
-    50%      { transform: translate3d(-24px, 22px, 0) scale(0.92); opacity: 0.58; }
+@keyframes tvTaramaGecis {
+    0%   { transform: translateY(0); }
+    100% { transform: translateY(125vh); }
 }
 
 .film-seridi, .isik-huzmesi, .tarama-cizgisi { display: none !important; }
 
 @media screen and (max-width: 900px) {
-    .tv-cam-kart.k5 { display: none; }
-    .tv-cam-kart { opacity: 0.34; border-radius: 12px; }
-    .tv-bokeh-prizma span { opacity: 0.34; }
+    .tv-yayin-ray { width: 13px; opacity: 0.62; }
+    .tv-yayin-ray.sol { background-size: 6px 100%, 10px 100%; }
+    .tv-yayin-ray.sag { background-size: 6px 100%, 10px 100%; }
+    .tv-sinyal-yay { width: 230px; height: 230px; top: -80px; }
+    .tv-sinyal-yay.sol { left: -80px; }
+    .tv-sinyal-yay.sag { right: -80px; }
+    .tv-ikon-oge { opacity: 0.20; }
+    .tv-ikon-oge.ti1, .tv-ikon-oge.ti3, .tv-ikon-oge.ti6 { width: 34px; height: 34px; }
+    .tv-ikon-oge.ti2, .tv-ikon-oge.ti4, .tv-ikon-oge.ti5 { width: 30px; height: 30px; }
+    .tv-ikon-oge.ti8, .tv-ikon-oge.ti9, .tv-ikon-oge.ti10 { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tv-ust-yansima, .tv-cam-kart, .tv-cam-kart::before, .tv-bokeh-prizma span {
+    .tv-ust-yansima, .tv-yayin-ray::after, .tv-sinyal-yay i, .tv-ikon-oge, .tv-tarama-dalga::after {
         animation: none !important;
     }
 }

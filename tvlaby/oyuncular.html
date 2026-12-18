@@ -279,8 +279,10 @@
             // sıkıştırıyordu. Kart artık fotoğraf + ad. Film bilgisi kişinin
             // kendi sayfasında (profil.html) duruyor.
             // id'ler parti icinde degil, GLOBAL sirayla uretilir (cakisma olmasin)
+            const baseUrl = actor.url || ('profil.html?isim=' + encodeURIComponent(actor.name));
+            const actorHref = baseUrl + (baseUrl.includes('?') ? '&' : '?') + 'rol=oyuncu';
             parcalar += `
-                <a href="${actor.url}${actor.url.includes('?') ? '&' : '?'}rol=oyuncu" class="actor-card">
+                <a href="${actorHref}" class="actor-card">
                     <div class="actor-avatar-wrapper">
                         <div class="avatar-fallback" id="afb${i}">${actor.name.charAt(0)}</div>
                         <img id="aimg${i}" data-src="${actor.img}" alt="${actor.name}" class="actor-img">
