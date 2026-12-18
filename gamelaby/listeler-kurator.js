@@ -638,6 +638,18 @@
             sirala: puanSirala,
             enCok: 150,
         },
+        {
+            id: 'android-mobil-efsaneleri',
+            ad: 'Android & Mobil Oyun Efsaneleri',
+            aciklama: 'Clash of Clans, Brawl Stars, PUBG Mobile, Subway Surfers, Shadow Fight 2 ve daha fazlası.',
+            ikon: 'yildiz',
+            renk: '#3ddc84',
+            sec: function (f) {
+                return temaVar(f, '#Mobil');
+            },
+            sirala: puanSirala,
+            enCok: 200,
+        },
     ];
 
     function filmleriSec(tanim) {

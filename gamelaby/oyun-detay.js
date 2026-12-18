@@ -807,6 +807,7 @@ document.addEventListener("film-detay-hazir", () => {
             epic:        { etiket: "Epic Games'te Oyna",      logo: 'resimler/platformlar/epic.svg',        url: function () { return 'https://store.epicgames.com/tr/browse?q=' + adSorgu + '&sortBy=relevancy'; } },
             playstation: { etiket: "PlayStation'da Oyna",     logo: 'resimler/platformlar/playstation.svg', url: function () { return 'https://store.playstation.com/tr-tr/search/' + adSorgu; } },
             psp:         { etiket: "PSP Klasik",              logo: 'resimler/platformlar/psp.svg',         url: function () { return 'platform.html?id=psp'; } },
+            android:     { etiket: "Android'de Oyna",         logo: 'resimler/platformlar/android.svg',     url: function () { return 'https://play.google.com/store/search?q=' + adSorgu + '&c=apps'; } },
             xbox:        { etiket: "Xbox'ta Oyna",            logo: 'resimler/platformlar/xbox.svg',        url: function () { return 'https://www.xbox.com/tr-TR/Search/Results?q=' + adSorgu; } },
             ea:          { etiket: "EA App'te Oyna",          logo: 'resimler/platformlar/ea.svg',          url: function () { return 'https://www.ea.com/games/library?search=' + adSorgu; } },
             ubisoft:     { etiket: "Ubisoft Connect'te Oyna", logo: 'resimler/platformlar/ubisoft.svg',     url: function () { return 'https://store.ubisoft.com/tr/search?q=' + adSorgu; } },
@@ -815,7 +816,7 @@ document.addEventListener("film-detay-hazir", () => {
             rockstar:    { etiket: "Rockstar Games'te Oyna",  logo: 'resimler/platformlar/rockstar.svg',    url: function () { return 'https://store.rockstargames.com/search?query=' + adSorgu; } },
             battlenet:   { etiket: "Battle.net'te Oyna",      logo: 'resimler/platformlar/battlenet.svg',   url: function () { return 'https://eu.shop.battle.net/en-us/search?q=' + adSorgu; } }
         };
-        var SIRA = ['steam', 'epic', 'playstation', 'psp', 'xbox', 'ea', 'ubisoft', 'gog', 'nintendo', 'rockstar', 'battlenet'];
+        var SIRA = ['steam', 'epic', 'playstation', 'psp', 'xbox', 'ea', 'ubisoft', 'gog', 'nintendo', 'android', 'rockstar', 'battlenet'];
 
         // 1) Oyunun bulunduğu tüm platformları veriler-platform.js + film.izle'den topla
         var bulunanlar = [];
@@ -933,7 +934,7 @@ document.addEventListener("film-detay-hazir", () => {
         if (Array.isArray(film.izle)) {
             film.izle.forEach(function (p) {
                 if (!p || !p.ad || !p.url) return;
-                if (/steam|epic|playstation|psp|xbox|ea app|ubisoft|gog|nintendo|rockstar|battle\.net/i.test(p.ad)) return;
+                if (/steam|epic|playstation|psp|android|xbox|ea app|ubisoft|gog|nintendo|rockstar|battle\.net/i.test(p.ad)) return;
                 var a = document.createElement('a');
                 a.className = 'izle-rozet';
                 a.textContent = p.tip === 'kiralik' ? p.ad + ' (Kirala)' : p.ad + '\'de Aç';

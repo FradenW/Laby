@@ -251,7 +251,7 @@ textarea:disabled,
 .cm-modal {
     position: fixed;
     inset: 0;
-    z-index: 10003;
+    z-index: 10050;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -850,4 +850,41 @@ html.cm-dokunmatik .tag { padding: 7px 11px !important; }
 .cm-ekli-liste-hap:hover {
     background: rgba(16, 185, 129, 0.28);
     color: #ffffff;
+}
+
+.cm-menu-baslik {
+    display: flex !important;
+    width: 100%;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.cm-menu-baslik-metin {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cm-menu-kapat {
+    flex: 0 0 auto;
+    margin-left: auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid #30363d;
+    background: transparent;
+    color: #8b949e;
+    font-size: 0.78rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s, color .15s;
+}
+.cm-menu-kapat:hover {
+    background: #21262d;
+    color: #f0f3f6;
 }

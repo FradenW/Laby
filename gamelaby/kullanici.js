@@ -450,6 +450,9 @@
             listelerOnbellek = null;   // sayilar degisti
             modalKapat();
             filmAksiyonGuncelle();
+            if (acikMenu && typeof acikMenu._listeleriYenile === 'function') {
+                acikMenu._listeleriYenile();
+            }
         }).catch(function (e) {
             satir.disabled = false;
             if (e.hataKodu === 'film_zaten_listede') {
@@ -541,7 +544,16 @@
         var menu = cmEleman('div', 'cm-menu');
         menu.setAttribute('role', 'menu');
 
-        var baslik = cmEleman('div', 'cm-menu-baslik', filmAd);
+        var baslik = cmEleman('div', 'cm-menu-baslik');
+        baslik.appendChild(cmEleman('span', 'cm-menu-baslik-metin', filmAd));
+        var kapatBtn = cmEleman('button', 'cm-menu-kapat', '✕');
+        kapatBtn.type = 'button';
+        kapatBtn.setAttribute('aria-label', 'Menüyü kapat');
+        kapatBtn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            menuKapat();
+        });
+        baslik.appendChild(kapatBtn);
         menu.appendChild(baslik);
 
         var ekle = cmEleman('button', 'cm-menu-oge', '＋  Listeye ekle');
@@ -549,7 +561,6 @@
         ekle.setAttribute('role', 'menuitem');
         ekle.addEventListener('click', function (e) {
             e.stopPropagation();
-            menuKapat();
             listeSecimAc(filmId, filmAd);
         });
         menu.appendChild(ekle);
@@ -580,7 +591,9 @@
                     } else {
                         bildir('Oynadıklarından çıkarıldı', 'uyari');
                     }
-                    menuKapat();
+                    izleOge.textContent = r.izlendi ? '✓  Oynandı (Çıkar)' : '✓  Oynadım';
+                    izleOge.style.color = r.izlendi ? '#34d399' : '';
+                    izleOge.disabled = false;
                 })
                 .catch(function (err) {
                     bildir((err && err.message) || 'Oynadım işlemi başarısız', 'hata');
@@ -611,11 +624,12 @@
             menu.style.top = Math.max(8, ust) + 'px';
         }
 
-        if (kullanici) {
+        function menuListeleriCiz() {
+            if (!kullanici) return;
             listelerimiAl().then(function (tumListeler) {
                 if (acikMenu !== menu) return;
                 var ekli = ekliListeleriBul(tumListeler, filmId);
-                if (!ekli.length) return;
+                if (!ekli.length) { listelerSatir.style.display = 'none'; return; }
                 listelerSatir.innerHTML = '';
                 listelerSatir.appendChild(cmEleman('span', 'cm-menu-listeler-etiket', 'Listelerinde:'));
                 ekli.forEach(function (l) {
@@ -628,6 +642,8 @@
                 menuKonumla();
             }).catch(function () {});
         }
+        menu._listeleriYenile = menuListeleriCiz;
+        menuListeleriCiz();
 
         // ── Uzun basma menüsünde hızlı 1–10 puanlama ──
         var puanKutu = cmEleman('div', 'cm-menu-puan');
@@ -675,7 +691,7 @@
                         puanGorunumGuncelle(deger);
                         bildir('Puanın kaydedildi: ' + deger + '/10', 'basari');
                         kullaniciDegistiBildir();
-                        setTimeout(menuKapat, 280);
+                        pb.disabled = false;
                     }).catch(function (err) {
                         bildir((err && err.message) || 'Puan kaydedilemedi', 'hata');
                         pb.disabled = false;
@@ -787,17 +803,22 @@
         });
     }
 
-    // Menu disina dokununca / baska yere tiklayinca kapat
+    // Menu disina dokununca / baska yere tiklayinca kapat (modal acikken kapatma)
+    function modalAcikVeyaIcindeMi(hedef) {
+        if (document.querySelector('.cm-modal')) return true;
+        return !!(hedef && hedef.closest && hedef.closest('.cm-modal, .cm-toast'));
+    }
+
     document.addEventListener('touchstart', function (e) {
-        if (acikMenu && !acikMenu.contains(e.target)) menuKapat();
+        if (acikMenu && !acikMenu.contains(e.target) && !modalAcikVeyaIcindeMi(e.target)) menuKapat();
     }, { passive: true });
 
     document.addEventListener('click', function (e) {
-        if (acikMenu && !acikMenu.contains(e.target)) menuKapat();
+        if (acikMenu && !acikMenu.contains(e.target) && !modalAcikVeyaIcindeMi(e.target)) menuKapat();
     });
 
     document.addEventListener('scroll', function () {
-        if (acikMenu) menuKapat();
+        if (acikMenu && !document.querySelector('.cm-modal')) menuKapat();
     }, { passive: true });
 
     // Geriye uyumluluk: eski cagrilar artik uzun basma baglar.
