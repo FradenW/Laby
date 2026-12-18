@@ -1,0 +1,19 @@
+# robots.txt — Arama motoru tarayicilari icin kurallar
+# https://tvlaby.onrender.com/robots.txt
+
+User-agent: *
+Allow: /
+
+# API uclarinin taranmasina gerek yok — icerik dondurmezler, tarama
+# butcesini bosa harcarlar.
+Disallow: /api/
+
+# Arama sonuclarinda gorunmesi anlamsiz sayfalar
+Disallow: /hesap.html
+Disallow: /liste.html
+# Yonetim ve kisisel sayfalar (noindex meta'si da var)
+Disallow: /yonetim-yorum.html
+Disallow: /profil.html
+
+# Site haritasi
+Sitemap: https://tvlaby.onrender.com/sitemap.xml

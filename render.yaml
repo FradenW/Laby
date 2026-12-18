@@ -32,6 +32,27 @@ services:
         sync: false
 
   - type: web
+    name: tvlaby
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: tvlaby
+    buildCommand: npm install
+    startCommand: npm run basla
+    healthCheckPath: /api/saglik
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+  - type: web
     name: laby-portal
     runtime: static
     buildCommand: mkdir -p _portal_dist && cp index.html logo.svg apple-touch-icon.png _portal_dist/

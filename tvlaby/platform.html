@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>TVLaby | Platformlar</title>
+    <meta name="description" content="TVLaby platformlara göre en yeni ve en beğenilen dizi arşivi.">
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <script src="avatar.js"></script>
+    <style>
+        body { background: #0d0716; color: #f0f3f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; }
+        .kap { max-width: 1120px; margin: 0 auto; padding: 34px 20px 80px; }
+        .geri { display: inline-block; margin-bottom: 18px; color: var(--aksan); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+        .geri:hover { text-decoration: underline; }
+
+        /* Platform hizli gecis cubugu */
+        .pl-secici {
+            display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; margin-bottom: 16px;
+            -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+            scrollbar-color: rgba(140, 170, 210, 0.25) transparent;
+        }
+        .pl-secici::-webkit-scrollbar { height: 4px; }
+        .pl-secici::-webkit-scrollbar-track { background: transparent; }
+        .pl-secici::-webkit-scrollbar-thumb { background: rgba(140, 170, 210, 0.28); border-radius: 99px; }
+        .pl-sec-btn {
+            flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px;
+            padding: 6px 12px; border-radius: 99px; text-decoration: none;
+            background: #161b22; border: 1px solid #2a3340; color: #c9d1d9;
+            font-size: 0.82rem; font-weight: 700; transition: all .18s;
+        }
+        .pl-sec-btn:hover { border-color: var(--aksan); color: #f0f3f6; }
+        .pl-sec-btn.aktif { background: rgba(var(--aksan-rgb), 0.18); border-color: var(--aksan); color: #ffffff; }
+        .pl-sec-btn img { width: 24px; height: 15px; border-radius: 3px; object-fit: cover; }
+
+        /* Hero */
+        .pl-hero {
+            display: flex; align-items: center; gap: 18px;
+            padding: 18px 20px; margin-bottom: 20px;
+            background: linear-gradient(135deg, rgba(22, 27, 34, 0.92), rgba(13, 19, 27, 0.96));
+            border: 1px solid #2a3340; border-radius: 14px;
+        }
+        .pl-hero-logo { width: 112px; height: 68px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1); }
+        .pl-hero-bilgi { min-width: 0; flex: 1; }
+        .pl-hero-bilgi h1 { margin: 0 0 4px; font-size: 1.65rem; color: #f0f3f6; }
+        .pl-hero-bilgi p { margin: 0 0 6px; font-size: 0.88rem; color: #8b949e; }
+        .pl-hero-adet { display: inline-block; font-size: 0.78rem; font-weight: 700; color: var(--aksan); background: rgba(var(--aksan-rgb), 0.14); border: 1px solid rgba(var(--aksan-rgb), 0.35); padding: 3px 10px; border-radius: 99px; }
+
+        /* Arac cubugu: arama + siralama */
+        .pl-araclar {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .pl-ara {
+            flex: 1; min-width: 190px; padding: 10px 14px; border-radius: 9px;
+            background: #161b22; border: 1px solid #30363d; color: #f0f3f6;
+            font: inherit; font-size: 0.9rem; outline: none;
+        }
+        .pl-ara:focus { border-color: var(--aksan); }
+        .pl-sirala {
+            display: inline-flex; background: #161b22; border: 1px solid #30363d;
+            border-radius: 9px; padding: 3px; gap: 3px;
+        }
+        .pl-sirala button {
+            border: 0; background: transparent; color: #8b949e; font: inherit;
+            font-size: 0.8rem; font-weight: 700; padding: 7px 12px; border-radius: 6px;
+            cursor: pointer; transition: all .18s;
+        }
+        .pl-sirala button.aktif { background: var(--aksan); color: #0a1017; }
+
+        /* 3'lu simetrik poster izgarasi */
+        .pl-izgara {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            align-items: stretch;
+        }
+        .pl-oge {
+            position: relative; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;
+            background: #161b22; border: 1px solid #21262d; border-radius: 9px;
+            overflow: hidden; text-decoration: none; color: inherit;
+            transition: border-color .2s, transform .18s;
+        }
+        .pl-oge:hover { border-color: var(--aksan); transform: translateY(-2px); }
+        .pl-oge-afis { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; background: #0d1117; }
+        .pl-oge-rozet {
+            position: absolute; top: 7px; left: 7px; padding: 2px 8px; border-radius: 20px;
+            font-size: 0.7rem; font-weight: 800; color: #e6edf3;
+            background: rgba(12, 17, 22, 0.86); backdrop-filter: blur(4px); z-index: 2;
+        }
+        .pl-oge-rozet.yeni { background: #10b981; color: #04140e; }
+        .pl-oge-bilgi { padding: 8px 9px 10px; flex: 1; }
+        .pl-oge-ad {
+            font-size: 0.86rem; font-weight: 700; color: #f0f3f6; line-height: 1.25;
+            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+            overflow: hidden; min-height: 3.75em; max-height: 3.75em;
+            white-space: normal; overflow-wrap: break-word; word-break: normal;
+        }
+        .pl-oge-meta {
+            font-size: 0.72rem; color: #8b949e; margin-top: 4px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em;
+        }
+        .pl-oge-puan { color: #f5c518; font-weight: 700; }
+        .pl-bos { padding: 48px 20px; text-align: center; color: #8b949e; border: 1px dashed #30363d; border-radius: 10px; }
+
+        @media (max-width: 640px) {
+            .kap { padding: 24px 12px 76px; }
+            .pl-hero { padding: 13px 14px; gap: 12px; }
+            .pl-hero-logo { width: 84px; height: 50px; }
+            .pl-hero-bilgi h1 { font-size: 1.3rem; }
+            .pl-hero-bilgi p { font-size: 0.78rem; }
+            .pl-izgara { gap: 7px; }
+            .pl-oge-bilgi { padding: 7px 6px 8px; }
+            .pl-oge-ad { font-size: 0.78rem; }
+            .pl-oge-meta { display: none; }
+            .pl-oge-rozet { top: 4px; left: 4px; padding: 1px 6px; font-size: 0.64rem; }
+        }
+    </style>
+    <link rel="stylesheet" href="dizi-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <link rel="stylesheet" href="ikonlar.css">
+    <link rel="stylesheet" href="dehliz-robot.css">
+    
+</head>
+<body>
+<div class="kap">
+    <a class="geri" href="index.html">← Ana Sayfa</a>
+    <div class="pl-secici" id="pl-secici"></div>
+    <div class="pl-hero" id="pl-hero"></div>
+    <div class="pl-araclar">
+        <input class="pl-ara" id="pl-ara" type="search" placeholder="Bu platformda dizi ara…">
+        <div class="pl-sirala" role="group" aria-label="Sıralama">
+            <button type="button" id="sirala-yeni" class="aktif">En Yeniler</button>
+            <button type="button" id="sirala-puan">En Yüksek Puanlı</button>
+        </div>
+    </div>
+    <div class="pl-izgara" id="pl-izgara"></div>
+    <div id="pl-nobet" aria-hidden="true" style="height:1px"></div>
+</div>
+
+<script src="veriler-liste.js" defer></script>
+<script src="veriler-platform.js" defer></script>
+<script src="veriler-vizyon.js" defer></script>
+<script src="afis-kuyruk.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script src="basa-don.js" defer></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var listeler = (typeof PLATFORM_LISTESI !== 'undefined') ? PLATFORM_LISTESI : [];
+    var icerikMap = (typeof PLATFORM_ICERIK !== 'undefined') ? PLATFORM_ICERIK : {};
+    var kutuphane = (typeof FILM_KUTUPHANESI !== 'undefined') ? FILM_KUTUPHANESI : [];
+
+    var params = new URLSearchParams(location.search);
+    var seciliId = params.get('id') || (listeler[0] && listeler[0].id) || '';
+    var platform = listeler.find(function (p) { return p.id === seciliId; }) || listeler[0];
+    if (!platform) return;
+
+    document.title = 'TVLaby | ' + platform.ad;
+
+    // Platform hizli gecis cubugu
+    var secici = document.getElementById('pl-secici');
+    listeler.forEach(function (p) {
+        var a = document.createElement('a');
+        a.className = 'pl-sec-btn' + (p.id === platform.id ? ' aktif' : '');
+        a.href = 'platform.html?id=' + encodeURIComponent(p.id);
+        var img = document.createElement('img');
+        img.src = p.logo; img.alt = '';
+        a.appendChild(img);
+        a.appendChild(document.createTextNode(p.ad));
+        secici.appendChild(a);
+    });
+
+    // Kutuphaneyi id -> kayit haritasina al
+    var harita = {};
+    kutuphane.forEach(function (f) { harita[f.id] = f; });
+
+    var hamIdler = icerikMap[platform.id] || [];
+    var tumKayitlar = [];
+    var gorulen = {};
+    hamIdler.forEach(function (id) {
+        if (harita[id] && !gorulen[id]) {
+            gorulen[id] = 1;
+            tumKayitlar.push(harita[id]);
+        }
+    });
+
+    // Hero
+    var hero = document.getElementById('pl-hero');
+    function heroCiz(toplam) {
+        hero.innerHTML = '';
+        var img = document.createElement('img');
+        img.className = 'pl-hero-logo'; img.src = platform.logo; img.alt = platform.ad;
+        var bilgi = document.createElement('div');
+        bilgi.className = 'pl-hero-bilgi';
+        var h1 = document.createElement('h1'); h1.textContent = platform.ad;
+        var p = document.createElement('p'); p.textContent = platform.aciklama || '';
+        var adet = document.createElement('span'); adet.className = 'pl-hero-adet';
+        adet.textContent = toplam + ' film';
+        bilgi.appendChild(h1); bilgi.appendChild(p); bilgi.appendChild(adet);
+        hero.appendChild(img); hero.appendChild(bilgi);
+    }
+
+    var siraModu = 'yeni';
+    var aramaMetni = '';
+    var suAnki = [];
+    var indeks = 0;
+    var PARTI = 42;
+    var izgara = document.getElementById('pl-izgara');
+    var nobetKap = document.getElementById('pl-nobet');
+    var nobet = null;
+
+    function puanSayi(v) {
+        var n = parseFloat(v);
+        if (!Number.isFinite(n)) return -1;
+        return n <= 10 ? n * 10 : n;
+    }
+
+    function agirlikliPuan(f) {
+        var p = puanSayi(f && f.imdb);
+        if (p < 0) return -1;
+        var oy = Number(f && f.imdb_oy) || 0;
+        if (oy > 0) return (p * oy + 72 * 25000) / (oy + 25000);
+        return p - 8;
+    }
+
+    function sirala(dizi) {
+        var kopya = dizi.slice();
+        if (siraModu === 'puan') {
+            kopya.sort(function (a, b) {
+                var pa = agirlikliPuan(a), pb = agirlikliPuan(b);
+                if (pb !== pa) return pb - pa;
+                return (b.yil || 0) - (a.yil || 0);
+            });
+        } else {
+            // Oncelik EN YENILER: once yeni/vizyon rozetliler (en yeni tarih en ustte), sonra yil azalan, sonra puan
+            kopya.sort(function (a, b) {
+                var va = a._yeni ? 1 : 0, vb = b._yeni ? 1 : 0;
+                if (vb !== va) return vb - va;
+                if (va && vb && a._tarih !== b._tarih) {
+                    return String(b._tarih || '').localeCompare(String(a._tarih || ''));
+                }
+                var ya = a.yil || 0, yb = b.yil || 0;
+                if (yb !== ya) return yb - ya;
+                return puanSayi(b.imdb) - puanSayi(a.imdb);
+            });
+        }
+        return kopya;
+    }
+
+    function kartOlustur(f) {
+        var a = document.createElement('a');
+        a.className = 'pl-oge satir';
+        a.href = 'film-detay.html?id=' + encodeURIComponent(f.id);
+        a.setAttribute('data-film-id', f.id);
+        a.setAttribute('data-film-ad', f.ad || '');
+
+        var img = document.createElement('img');
+        img.className = 'pl-oge-afis';
+        img.alt = f.ad || '';
+        img.loading = 'lazy';
+        if (window.afisYedekBagla) window.afisYedekBagla(img, f.ad, f.yil);
+        img.src = f.afis || '';
+        a.appendChild(img);
+
+        if (f._yeni || (f.yil && f.yil >= 2025)) {
+            var r = document.createElement('span');
+            r.className = 'pl-oge-rozet' + (f._yeni ? ' yeni' : '');
+            r.textContent = f._yeni ? 'YENİ' : String(f.yil);
+            a.appendChild(r);
+        } else if (f.yil) {
+            var r2 = document.createElement('span');
+            r2.className = 'pl-oge-rozet';
+            r2.textContent = String(f.yil);
+            a.appendChild(r2);
+        }
+
+        var b = document.createElement('div');
+        b.className = 'pl-oge-bilgi';
+        var ad = document.createElement('div');
+        ad.className = 'pl-oge-ad';
+        ad.textContent = f.ad || '';
+        b.appendChild(ad);
+
+        var meta = document.createElement('div');
+        meta.className = 'pl-oge-meta';
+        if (f.yil) meta.appendChild(document.createTextNode(f.yil));
+        if (f.imdb) {
+            if (f.yil) meta.appendChild(document.createTextNode(' · '));
+            var sp = document.createElement('span');
+            sp.className = 'pl-oge-puan';
+            sp.textContent = 'IMDb ' + f.imdb;
+            meta.appendChild(sp);
+        }
+        b.appendChild(meta);
+        a.appendChild(b);
+        return a;
+    }
+
+    function baglaKartlar() {
+        if (window.CM && typeof window.CM.kartButonlariniBagla === 'function') {
+            window.CM.kartButonlariniBagla(izgara);
+        } else {
+            setTimeout(baglaKartlar, 120);
+        }
+    }
+
+    function partiEkle() {
+        if (indeks >= suAnki.length) { if (nobet) { nobet.disconnect(); nobet = null; } return; }
+        var son = Math.min(indeks + PARTI, suAnki.length);
+        var frag = document.createDocumentFragment();
+        for (var i = indeks; i < son; i++) frag.appendChild(kartOlustur(suAnki[i]));
+        izgara.appendChild(frag);
+        indeks = son;
+        baglaKartlar();
+    }
+
+    function yenidenCiz() {
+        var q = aramaMetni.trim().toLocaleLowerCase('tr-TR');
+        var suzulen = tumKayitlar.filter(function (f) {
+            if (!q) return true;
+            var ad = String(f.ad || '').toLocaleLowerCase('tr-TR');
+            var tr = String(f.ad_tr || '').toLocaleLowerCase('tr-TR');
+            if (q.length <= 2) return ad.indexOf(q) === 0;
+            return ad.indexOf(q) === 0 || ad.indexOf(q) >= 0 || (tr && tr.indexOf(q) >= 0);
+        });
+        suAnki = sirala(suzulen);
+        indeks = 0;
+        izgara.innerHTML = '';
+        heroCiz(tumKayitlar.length);
+        if (!suAnki.length) {
+            var bos = document.createElement('div');
+            bos.className = 'pl-bos';
+            bos.textContent = 'Bu aramaya uygun dizi bulunamadı.';
+            izgara.appendChild(bos);
+            return;
+        }
+        partiEkle();
+        if (nobet) nobet.disconnect();
+        if (indeks < suAnki.length && 'IntersectionObserver' in window) {
+            nobet = new IntersectionObserver(function (g) {
+                if (g[0] && g[0].isIntersecting) partiEkle();
+            }, { rootMargin: '500px' });
+            nobet.observe(nobetKap);
+        }
+    }
+
+    // Canli vizyon / yeni gelen platform filmlerini en uste ekle
+    function vizyonDizi(veri) {
+        if (!veri) return [];
+        if (Array.isArray(veri)) return veri;
+        return [].concat(veri.yeni || [], veri.vizyonda || []);
+    }
+    function yeniKat(veri) {
+        var dizi = vizyonDizi(veri);
+        var degisti = false;
+        dizi.forEach(function (v) {
+            if (!v || !v.id || !v.ad || !v.afis || gorulen[v.id]) return;
+            var iz = (v.platform ? String(v.platform) + ' ' : '') +
+                (Array.isArray(v.izle) ? v.izle.map(function (x) { return (x && x.ad) || ''; }).join(' ') : '');
+            var uygun = false;
+            if (platform.id === 'netflix' && /netflix/i.test(iz)) uygun = true;
+            else if (platform.id === 'prime' && /amazon|prime/i.test(iz)) uygun = true;
+            else if (platform.id === 'disney' && /disney/i.test(iz)) uygun = true;
+            else if (platform.id === 'max' && /\b(hbo|max)\b/i.test(iz)) uygun = true;
+            else if (platform.id === 'appletv' && /apple tv/i.test(iz)) uygun = true;
+            else if (platform.id === 'mubi' && /mubi/i.test(iz)) uygun = true;
+            else if (platform.id === 'tvplus' && /tv\+/i.test(iz)) uygun = true;
+            else if (platform.id === 'tod' && /\btod\b/i.test(iz)) uygun = true;
+            else if (platform.id === 'googleplay' && /google play/i.test(iz)) uygun = true;
+            else if (platform.id === 'crunchyroll' && /crunchyroll/i.test(iz)) uygun = true;
+            if (uygun) {
+                gorulen[v.id] = 1;
+                tumKayitlar.unshift({ id: v.id, ad: v.ad, ad_tr: v.ad_tr || null, yil: v.yil || 2026, imdb: v.imdb || null, afis: v.afis, _yeni: true, _tarih: v.tarih || '' });
+                degisti = true;
+            }
+        });
+        if (degisti) yenidenCiz();
+    }
+    if (typeof VIZYON_VERISI !== 'undefined') yeniKat(VIZYON_VERISI);
+    yenidenCiz();
+
+    if (typeof fetch === 'function' && location.protocol !== 'file:') {
+        fetch('/api/vizyon', { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { if (d) yeniKat(d); })
+            .catch(function () {});
+    }
+
+    document.getElementById('sirala-yeni').addEventListener('click', function () {
+        siraModu = 'yeni';
+        this.classList.add('aktif');
+        document.getElementById('sirala-puan').classList.remove('aktif');
+        yenidenCiz();
+    });
+    document.getElementById('sirala-puan').addEventListener('click', function () {
+        siraModu = 'puan';
+        this.classList.add('aktif');
+        document.getElementById('sirala-yeni').classList.remove('aktif');
+        yenidenCiz();
+    });
+    var tAra = null;
+    document.getElementById('pl-ara').addEventListener('input', function (e) {
+        aramaMetni = e.target.value;
+        if (tAra) clearTimeout(tAra);
+        tAra = setTimeout(yenidenCiz, 150);
+    });
+});
+</script>
+</body>
+</html>

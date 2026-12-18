@@ -37,11 +37,13 @@
             --metin: #e8eef6;
             --metin-soluk: #8b98a9;
 
-            /* İki alt sitenin imza renkleri */
+            /* Üç alt sitenin imza renkleri */
             --sinema: #40a9ff;
             --sinema-rgb: 64, 169, 255;
             --oyun: #ffb454;
             --oyun-rgb: 255, 180, 84;
+            --dizi: #c06cff;
+            --dizi-rgb: 192, 108, 255;
 
             --labirent: #7c5cff;
         }
@@ -151,20 +153,15 @@
         /* ── Alt site kartları ───────────────────────────────────────────── */
         .siteler {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
             width: 100%;
-            max-width: 780px;
+            max-width: 1060px;
         }
 
-        /* ── YAKINDA GELENLER ─────────────────────────────────────────────
-           Ağ büyüyecek: kitap, spor, müzik... Bu şerit o vaadi görünür
-           kılar (metinle söylemek yetmiyor, insan karta bakıyor).
-           Kart DEĞİL — tıklanmaz, link değil. Bilerek soluk: gerçek bir
-           alt site gibi görünüp hayal kırıklığı yaratmasın. */
         .yakinda {
             width: 100%;
-            max-width: 780px;
+            max-width: 1060px;
             margin-top: -8px;   /* .kabuk gap=34px veriyor; şerit karta yapışmalı */
             display: flex;
             flex-wrap: wrap;
@@ -274,6 +271,16 @@
             box-shadow: 0 14px 40px -14px rgba(var(--oyun-rgb), 0.45);
         }
 
+        .site-kart.laby-dizi::before { background: linear-gradient(90deg, transparent, var(--dizi), transparent); }
+        .site-kart.laby-dizi::after  {
+            background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(var(--dizi-rgb), 0.18), transparent 70%);
+        }
+        .site-kart.laby-dizi:hover,
+        .site-kart.laby-dizi:focus-visible {
+            border-color: rgba(var(--dizi-rgb), 0.48);
+            box-shadow: 0 14px 40px -14px rgba(var(--dizi-rgb), 0.48);
+        }
+
         .site-ust {
             display: flex;
             align-items: center;
@@ -292,6 +299,7 @@
 
         .laby-sinema .site-ikon { background: rgba(var(--sinema-rgb), 0.10); color: var(--sinema); }
         .laby-oyun   .site-ikon { background: rgba(var(--oyun-rgb), 0.10);   color: var(--oyun); }
+        .laby-dizi   .site-ikon { background: rgba(var(--dizi-rgb), 0.12);   color: var(--dizi); }
 
         .site-ikon svg { width: 30px; height: 30px; }
 
@@ -346,6 +354,7 @@
 
         .laby-sinema .site-gir { color: var(--sinema); }
         .laby-oyun   .site-gir { color: var(--oyun); }
+        .laby-dizi   .site-gir { color: var(--dizi); }
 
         .site-kart:hover .site-gir,
         .site-kart:focus-visible .site-gir { gap: 12px; }
@@ -373,6 +382,9 @@
             .siteler {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 10px;
+            }
+            .site-kart.laby-dizi {
+                grid-column: 1 / -1;
             }
             .site-kart {
                 padding: 15px 12px 13px;
@@ -561,7 +573,67 @@
             </p>
 
             <div class="site-alt">
-                <span class="site-sayi">6.000+ oyun</span>
+                <span class="site-sayi">6.300+ oyun</span>
+                <span class="site-gir">
+                    Arşive gir
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </span>
+            </div>
+        </a>
+
+        <!-- TVLaby -->
+        <a class="site-kart laby-dizi" id="kart-tvlaby"
+           href="https://tvlaby.onrender.com" target="_blank" rel="noopener">
+            <div class="site-ust">
+                <span class="site-ikon" aria-hidden="true">
+                    <!-- TVLaby logosu: 3 kesişen parlak TV yayın ekranı ve anten sinyali -->
+                    <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="tv-p-vio" x1="8" y1="30" x2="62" y2="104" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#e5b8ff"/>
+                                <stop offset="50%" stop-color="#a855f7"/>
+                                <stop offset="100%" stop-color="#5b21b6"/>
+                            </linearGradient>
+                            <linearGradient id="tv-p-mag" x1="36" y1="24" x2="92" y2="106" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#ffd1ec"/>
+                                <stop offset="50%" stop-color="#ff4fa3"/>
+                                <stop offset="100%" stop-color="#be185d"/>
+                            </linearGradient>
+                            <linearGradient id="tv-p-cyn" x1="70" y1="30" x2="122" y2="102" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#b8fbff"/>
+                                <stop offset="50%" stop-color="#22d3ee"/>
+                                <stop offset="100%" stop-color="#0e7490"/>
+                            </linearGradient>
+                            <clipPath id="tv-p-cl"><rect x="8" y="42" width="52" height="58" rx="14"/></clipPath>
+                            <clipPath id="tv-p-cr"><rect x="68" y="42" width="52" height="58" rx="14"/></clipPath>
+                        </defs>
+                        <path d="M46 18 L64 36 L82 18" stroke="#e5b8ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <circle cx="46" cy="18" r="4.5" fill="#ff77c8"/>
+                        <circle cx="82" cy="18" r="4.5" fill="#22d3ee"/>
+                        <rect x="8" y="42" width="52" height="58" rx="14" fill="url(#tv-p-vio)"/>
+                        <rect x="35" y="34" width="58" height="72" rx="16" fill="url(#tv-p-mag)"/>
+                        <rect x="68" y="42" width="52" height="58" rx="14" fill="url(#tv-p-cyn)"/>
+                        <g clip-path="url(#tv-p-cl)"><rect x="35" y="34" width="58" height="72" rx="16" fill="#fbe8ff"/></g>
+                        <g clip-path="url(#tv-p-cr)"><rect x="35" y="34" width="58" height="72" rx="16" fill="#e8fbff"/></g>
+                        <path d="M56 58 L76 70 L56 82 Z" fill="#140721" fill-opacity="0.72"/>
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="site-ad">TVLaby</h2>
+                    <span class="site-tur">Dizi</span>
+                </div>
+            </div>
+
+            <p class="site-aciklama">
+                Dünya ve Türk dizilerini sezonları, yaratıcıları ve oyuncuları üzerinden
+                keşfeden derin dizi arşivi. Her sezon yeni bir dehliz.
+            </p>
+
+            <div class="site-alt">
+                <span class="site-sayi">1.500+ dizi</span>
                 <span class="site-gir">
                     Arşive gir
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -595,11 +667,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
                  stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Spor
-        </span>
-        <span class="yakinda-etiket">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-                 stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            Dizi
         </span>
     </div>
 

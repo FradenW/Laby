@@ -1,0 +1,23 @@
+{
+  "name": "tvlaby",
+  "version": "1.0.0",
+  "description": "TVLaby — dizi analiz ve kesif arsivi (LABY agi)",
+  "private": true,
+  "type": "commonjs",
+  "main": "sunucu/sunucu.js",
+  "scripts": {
+    "basla": "node sunucu/sunucu.js",
+    "sema": "node sunucu/sema-uygula.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "pg-mem": "^3.0.14"
+  }
+}
