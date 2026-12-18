@@ -60,15 +60,25 @@
         }
         .pl-ara:focus { border-color: var(--aksan); }
         .pl-sirala {
-            display: inline-flex; background: #161b22; border: 1px solid #30363d;
+            display: inline-flex; flex-wrap: wrap; background: #161b22; border: 1px solid #30363d;
             border-radius: 9px; padding: 3px; gap: 3px;
         }
         .pl-sirala button {
             border: 0; background: transparent; color: #8b949e; font: inherit;
             font-size: 0.8rem; font-weight: 700; padding: 7px 12px; border-radius: 6px;
-            cursor: pointer; transition: all .18s;
+            cursor: pointer; transition: all .18s; white-space: nowrap;
         }
         .pl-sirala button.aktif { background: var(--aksan); color: #0a1017; }
+        .pl-sirala button.indirim-btn { color: #34d399; }
+        .pl-sirala button.indirim-btn.aktif { background: #10b981; color: #04140e; }
+        .pl-hero-rozetler { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .pl-hero-indirim {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 0.78rem; font-weight: 800; color: #04140e; background: #10b981;
+            border: 0; padding: 3px 11px; border-radius: 99px; cursor: pointer; font-family: inherit;
+            transition: transform .15s, filter .15s;
+        }
+        .pl-hero-indirim:hover { filter: brightness(1.1); transform: translateY(-1px); }
 
         /* 3'lu simetrik poster izgarasi */
         .pl-izgara {
@@ -91,7 +101,12 @@
             background: rgba(12, 17, 22, 0.86); backdrop-filter: blur(4px); z-index: 2;
         }
         .pl-oge-rozet.yeni { background: #10b981; color: #04140e; }
-        .pl-oge-bilgi { padding: 8px 9px 10px; flex: 1; }
+        .pl-oge-indirim {
+            position: absolute; top: 7px; right: 7px; padding: 2px 7px; border-radius: 6px;
+            font-size: 0.7rem; font-weight: 800; color: #04140e;
+            background: #10b981; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); z-index: 2;
+        }
+        .pl-oge-bilgi { padding: 8px 9px 10px; flex: 1; display: flex; flex-direction: column; }
         .pl-oge-ad {
             font-size: 0.86rem; font-weight: 700; color: #f0f3f6; line-height: 1.25;
             display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
@@ -102,8 +117,21 @@
             font-size: 0.72rem; color: #8b949e; margin-top: 4px;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em;
         }
+        .pl-oge-fiyat {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+            margin-top: 6px; min-height: 1.45em; font-size: 0.78rem;
+        }
+        .pl-fiyat-etiket {
+            background: rgba(16, 185, 129, 0.16); color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            font-size: 0.64rem; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+        }
+        .pl-fiyat-eski { color: #8b949e; font-size: 0.72rem; text-decoration: line-through; }
+        .pl-fiyat-yeni { color: #34d399; font-weight: 800; }
+        .pl-fiyat-normal { color: #c9d1d9; font-weight: 700; }
+        .pl-fiyat-ucretsiz { color: #34d399; font-weight: 800; font-size: 0.74rem; }
         .pl-oge-puan { color: #f5c518; font-weight: 700; }
-        .pl-bos { padding: 48px 20px; text-align: center; color: #8b949e; border: 1px dashed #30363d; border-radius: 10px; }
+        .pl-bos { grid-column: 1 / -1; padding: 48px 20px; text-align: center; color: #8b949e; border: 1px dashed #30363d; border-radius: 10px; }
 
         @media (max-width: 640px) {
             .kap { padding: 24px 12px 76px; }
@@ -111,11 +139,17 @@
             .pl-hero-logo { width: 84px; height: 50px; }
             .pl-hero-bilgi h1 { font-size: 1.3rem; }
             .pl-hero-bilgi p { font-size: 0.78rem; }
+            .pl-sirala { width: 100%; }
+            .pl-sirala button { flex: 1; font-size: 0.74rem; padding: 7px 6px; text-align: center; }
             .pl-izgara { gap: 7px; }
             .pl-oge-bilgi { padding: 7px 6px 8px; }
             .pl-oge-ad { font-size: 0.78rem; }
             .pl-oge-meta { display: none; }
             .pl-oge-rozet { top: 4px; left: 4px; padding: 1px 6px; font-size: 0.64rem; }
+            .pl-oge-indirim { top: 4px; right: 4px; padding: 1px 5px; font-size: 0.64rem; }
+            .pl-oge-fiyat { margin-top: 4px; gap: 4px; font-size: 0.72rem; }
+            .pl-fiyat-etiket { display: none; }
+            .pl-fiyat-eski { font-size: 0.66rem; }
         }
     </style>
     <link rel="stylesheet" href="oyun-efekt.css">
@@ -138,6 +172,7 @@
         <div class="pl-sirala" role="group" aria-label="Sıralama">
             <button type="button" id="sirala-yeni" class="aktif">En Yeniler</button>
             <button type="button" id="sirala-puan">En Yüksek Puanlı</button>
+            <button type="button" id="sirala-indirim" class="indirim-btn">İndirimde</button>
         </div>
     </div>
     <div class="pl-izgara" id="pl-izgara"></div>
@@ -146,6 +181,7 @@
 
 <script src="veriler-liste.js" defer></script>
 <script src="veriler-platform.js" defer></script>
+<script src="veriler-fiyat.js" defer></script>
 <script src="veriler-vizyon.js" defer></script>
 <script src="afis-kuyruk.js" defer></script>
 <script src="kullanici.js" defer></script>
@@ -194,6 +230,20 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    var fiyatHaritasi = (typeof OYUN_FIYATLARI !== 'undefined' && OYUN_FIYATLARI && OYUN_FIYATLARI.fiyatlar) ? OYUN_FIYATLARI.fiyatlar : {};
+    function fiyatAl(id) {
+        var kayit = fiyatHaritasi && fiyatHaritasi[id];
+        return (kayit && kayit[platform.id]) || null;
+    }
+    function indirimSayisi() {
+        var c = 0;
+        for (var i = 0; i < tumKayitlar.length; i++) {
+            var fp = fiyatAl(tumKayitlar[i].id);
+            if (fp && fp.i > 0) c++;
+        }
+        return c;
+    }
+
     // Hero
     var hero = document.getElementById('pl-hero');
     function heroCiz(toplam) {
@@ -204,13 +254,29 @@ document.addEventListener('DOMContentLoaded', function () {
         bilgi.className = 'pl-hero-bilgi';
         var h1 = document.createElement('h1'); h1.textContent = platform.ad;
         var p = document.createElement('p'); p.textContent = platform.aciklama || '';
+        var rozetler = document.createElement('div');
+        rozetler.className = 'pl-hero-rozetler';
         var adet = document.createElement('span'); adet.className = 'pl-hero-adet';
         adet.textContent = toplam + ' oyun';
-        bilgi.appendChild(h1); bilgi.appendChild(p); bilgi.appendChild(adet);
+        rozetler.appendChild(adet);
+
+        var indSayi = indirimSayisi();
+        var btnInd = document.getElementById('sirala-indirim');
+        if (btnInd) btnInd.textContent = indSayi > 0 ? ('İndirimde (' + indSayi + ')') : 'İndirimde';
+        if (indSayi > 0) {
+            var indRozet = document.createElement('button');
+            indRozet.type = 'button';
+            indRozet.className = 'pl-hero-indirim';
+            indRozet.textContent = 'İndirimde · ' + indSayi + ' oyun';
+            indRozet.addEventListener('click', function () { modDegistir('indirim'); });
+            rozetler.appendChild(indRozet);
+        }
+
+        bilgi.appendChild(h1); bilgi.appendChild(p); bilgi.appendChild(rozetler);
         hero.appendChild(img); hero.appendChild(bilgi);
     }
 
-    var siraModu = 'yeni';
+    var siraModu = params.get('indirim') === '1' ? 'indirim' : 'yeni';
     var aramaMetni = '';
     var suAnki = [];
     var indeks = 0;
@@ -234,7 +300,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function sirala(dizi) {
         var kopya = dizi.slice();
-        if (siraModu === 'puan') {
+        if (siraModu === 'indirim') {
+            kopya.sort(function (a, b) {
+                var fa = fiyatAl(a.id), fb = fiyatAl(b.id);
+                var ia = (fa && fa.i) || 0, ib = (fb && fb.i) || 0;
+                if (ib !== ia) return ib - ia;
+                return agirlikliPuan(b) - agirlikliPuan(a);
+            });
+        } else if (siraModu === 'puan') {
             kopya.sort(function (a, b) {
                 var pa = agirlikliPuan(a), pb = agirlikliPuan(b);
                 if (pb !== pa) return pb - pa;
@@ -283,6 +356,14 @@ document.addEventListener('DOMContentLoaded', function () {
             a.appendChild(r2);
         }
 
+        var fp = fiyatAl(f.id);
+        if (fp && fp.i > 0) {
+            var ir = document.createElement('span');
+            ir.className = 'pl-oge-indirim';
+            ir.textContent = '-%' + fp.i;
+            a.appendChild(ir);
+        }
+
         var b = document.createElement('div');
         b.className = 'pl-oge-bilgi';
         var ad = document.createElement('div');
@@ -301,6 +382,38 @@ document.addEventListener('DOMContentLoaded', function () {
             meta.appendChild(sp);
         }
         b.appendChild(meta);
+
+        if (fp && fp.f) {
+            var fk = document.createElement('div');
+            fk.className = 'pl-oge-fiyat';
+            if (fp.i > 0) {
+                var et = document.createElement('span');
+                et.className = 'pl-fiyat-etiket';
+                et.textContent = 'İNDİRİMDE';
+                fk.appendChild(et);
+                if (fp.e) {
+                    var es = document.createElement('s');
+                    es.className = 'pl-fiyat-eski';
+                    es.textContent = fp.e;
+                    fk.appendChild(es);
+                }
+                var yn = document.createElement('span');
+                yn.className = 'pl-fiyat-yeni';
+                yn.textContent = fp.f;
+                fk.appendChild(yn);
+            } else if (fp.f === 'Ücretsiz') {
+                var uc = document.createElement('span');
+                uc.className = 'pl-fiyat-ucretsiz';
+                uc.textContent = 'Ücretsiz';
+                fk.appendChild(uc);
+            } else {
+                var nr = document.createElement('span');
+                nr.className = 'pl-fiyat-normal';
+                nr.textContent = fp.f;
+                fk.appendChild(nr);
+            }
+            b.appendChild(fk);
+        }
         a.appendChild(b);
         return a;
     }
@@ -326,6 +439,10 @@ document.addEventListener('DOMContentLoaded', function () {
     function yenidenCiz() {
         var q = aramaMetni.trim().toLocaleLowerCase('tr-TR');
         var suzulen = tumKayitlar.filter(function (f) {
+            if (siraModu === 'indirim') {
+                var fp = fiyatAl(f.id);
+                if (!fp || !(fp.i > 0)) return false;
+            }
             if (!q) return true;
             var ad = String(f.ad || '').toLocaleLowerCase('tr-TR');
             var tr = String(f.ad_tr || '').toLocaleLowerCase('tr-TR');
@@ -339,7 +456,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!suAnki.length) {
             var bos = document.createElement('div');
             bos.className = 'pl-bos';
-            bos.textContent = 'Bu aramaya uygun oyun bulunamadı.';
+            bos.textContent = siraModu === 'indirim'
+                ? 'Bu platformda şu an takip edilen aktif indirim bulunmuyor.'
+                : 'Bu aramaya uygun oyun bulunamadı.';
             izgara.appendChild(bos);
             return;
         }
@@ -384,25 +503,38 @@ document.addEventListener('DOMContentLoaded', function () {
     if (typeof VIZYON_VERISI !== 'undefined') yeniKat(VIZYON_VERISI);
     yenidenCiz();
 
+    function modDegistir(mod) {
+        siraModu = mod;
+        document.getElementById('sirala-yeni').classList.toggle('aktif', mod === 'yeni');
+        document.getElementById('sirala-puan').classList.toggle('aktif', mod === 'puan');
+        document.getElementById('sirala-indirim').classList.toggle('aktif', mod === 'indirim');
+        yenidenCiz();
+    }
+
+    if (siraModu === 'indirim') {
+        document.getElementById('sirala-yeni').classList.remove('aktif');
+        document.getElementById('sirala-indirim').classList.add('aktif');
+    }
+
     if (typeof fetch === 'function' && location.protocol !== 'file:') {
         fetch('/api/vizyon', { credentials: 'same-origin' })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (d) { if (d) yeniKat(d); })
             .catch(function () {});
+        fetch('/api/fiyatlar', { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+                if (d && d.fiyatlar && Object.keys(d.fiyatlar).length) {
+                    fiyatHaritasi = d.fiyatlar;
+                    yenidenCiz();
+                }
+            })
+            .catch(function () {});
     }
 
-    document.getElementById('sirala-yeni').addEventListener('click', function () {
-        siraModu = 'yeni';
-        this.classList.add('aktif');
-        document.getElementById('sirala-puan').classList.remove('aktif');
-        yenidenCiz();
-    });
-    document.getElementById('sirala-puan').addEventListener('click', function () {
-        siraModu = 'puan';
-        this.classList.add('aktif');
-        document.getElementById('sirala-yeni').classList.remove('aktif');
-        yenidenCiz();
-    });
+    document.getElementById('sirala-yeni').addEventListener('click', function () { modDegistir('yeni'); });
+    document.getElementById('sirala-puan').addEventListener('click', function () { modDegistir('puan'); });
+    document.getElementById('sirala-indirim').addEventListener('click', function () { modDegistir('indirim'); });
     var tAra = null;
     document.getElementById('pl-ara').addEventListener('input', function (e) {
         aramaMetni = e.target.value;

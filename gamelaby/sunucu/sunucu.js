@@ -152,6 +152,7 @@ const izlenenler = require('./uclar/izlenenler');
 const filmler = require('./filmler');
 const oyuncular = require('./oyuncular');
 const vizyon = require('./vizyon');
+const fiyatlar = require('./fiyatlar');
 const { zorunluKimlik, istegeBagliKimlik } = require('./ara-katman/kimlik');
 
 app.post('/api/kayit', sarmala(kimlik.kayit));
@@ -270,6 +271,8 @@ app.get('/api/arsiv-oyunlar', sarmala(vizyon.arsivGetir));
 // Bulunamazsa 404 (istemci yerel yedege duser).
 // NOT: /api/filmler/:filmId/puan ile CAKISMASIN diye '/api/film/' (tekil).
 app.get('/api/vizyon', sarmala(vizyon.getir));
+app.get('/api/fiyatlar', sarmala(fiyatlar.hepsiniGetir));
+app.get('/api/fiyat/:filmId', sarmala(fiyatlar.tekOyunGetir));
 
 app.get('/api/film/:filmId', sarmala(async function (req, res) {
   const f = filmler.bul(req.params.filmId);

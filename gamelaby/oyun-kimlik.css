@@ -288,21 +288,18 @@
     font-size: 0.76rem !important;
     letter-spacing: 0.05em !important;
     text-transform: uppercase;
-    padding: 8px 14px !important;
+    padding: 9px 14px !important;
     border-width: 1px !important;
     position: relative;
 }
 
-/* Düğmenin solunda küçük bir "mağaza" işareti çizgisi */
 .izle-rozet::before {
-    content: '';
-    display: inline-block;
-    width: 3px;
-    height: 10px;
-    margin-right: 8px;
-    vertical-align: -1px;
-    background: currentColor;
-    opacity: 0.75;
+    display: none !important;
+}
+
+.izle-rozet-sag {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
 }
 
 .izle-link {

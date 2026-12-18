@@ -848,6 +848,41 @@ document.addEventListener("film-detay-hazir", () => {
 
         rozetKutu.innerHTML = '';
         var rozetVar = false;
+        var rozetElemanlari = {};
+
+        function fiyatKutusuCiz(kap, pFiyat) {
+            kap.innerHTML = '';
+            if (!pFiyat || !pFiyat.f) return;
+            if (pFiyat.i && pFiyat.i > 0) {
+                var et = document.createElement('span');
+                et.className = 'izle-indirim-etiket';
+                et.textContent = 'İNDİRİMDE -%' + pFiyat.i;
+                kap.appendChild(et);
+                if (pFiyat.e) {
+                    var eski = document.createElement('s');
+                    eski.className = 'izle-fiyat-eski';
+                    eski.textContent = pFiyat.e;
+                    kap.appendChild(eski);
+                }
+                var yeni = document.createElement('span');
+                yeni.className = 'izle-fiyat-yeni';
+                yeni.textContent = pFiyat.f;
+                kap.appendChild(yeni);
+            } else if (pFiyat.f === 'Ücretsiz') {
+                var u = document.createElement('span');
+                u.className = 'izle-fiyat-ucretsiz';
+                u.textContent = 'Ücretsiz';
+                kap.appendChild(u);
+            } else {
+                var n = document.createElement('span');
+                n.className = 'izle-fiyat-normal';
+                n.textContent = pFiyat.f;
+                kap.appendChild(n);
+            }
+        }
+
+        var baslangicFiyatlar = (typeof OYUN_FIYATLARI !== 'undefined' && OYUN_FIYATLARI && OYUN_FIYATLARI.fiyatlar && OYUN_FIYATLARI.fiyatlar[film.id]) || {};
+
         bulunanlar.forEach(function (pid) {
             var m = PLATFORM_META[pid];
             var a = document.createElement('a');
@@ -855,14 +890,38 @@ document.addEventListener("film-detay-hazir", () => {
             a.href = m.url();
             a.target = '_blank';
             a.rel = 'noopener';
+
+            var sol = document.createElement('span');
+            sol.className = 'izle-rozet-sol';
             var img = document.createElement('img');
             img.src = m.logo;
             img.alt = '';
-            a.appendChild(img);
-            a.appendChild(document.createTextNode(m.etiket));
+            sol.appendChild(img);
+            sol.appendChild(document.createTextNode(m.etiket));
+            a.appendChild(sol);
+
+            var sag = document.createElement('span');
+            sag.className = 'izle-rozet-sag';
+            fiyatKutusuCiz(sag, baslangicFiyatlar[pid]);
+            a.appendChild(sag);
+
+            rozetElemanlari[pid] = sag;
             rozetKutu.appendChild(a);
             rozetVar = true;
         });
+
+        // Sunucudan canli guncel fiyati sessizce senkronize et (ozellikle yeni cikan oyunlar)
+        if (typeof fetch === 'function' && location.protocol !== 'file:' && film.id) {
+            fetch('/api/fiyat/' + encodeURIComponent(film.id), { credentials: 'same-origin' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                    if (!d || !d.fiyatlar) return;
+                    Object.keys(d.fiyatlar).forEach(function (pid) {
+                        if (rozetElemanlari[pid]) fiyatKutusuCiz(rozetElemanlari[pid], d.fiyatlar[pid]);
+                    });
+                })
+                .catch(function () {});
+        }
 
         // Veride ekstra özel mağaza kaydı varsa (ör. bilinen 10 platform dışında) ekle
         if (Array.isArray(film.izle)) {
