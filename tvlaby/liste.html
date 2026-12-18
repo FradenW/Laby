@@ -309,7 +309,7 @@ document.addEventListener('DOMContentLoaded', function () {
         meta.appendChild(rozet);
 
         var sayiSpan = document.createElement('span');
-        sayiSpan.textContent = filmler.length + ' film';
+        sayiSpan.textContent = filmler.length + ' dizi';
         meta.appendChild(sayiSpan);
 
         bas.appendChild(meta);
@@ -492,7 +492,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ── Film çıkarma ────────────────────────────────────────────────
     function filmCikar(f, satir) {
         satir.style.opacity = '0.4';
-        CM.api('/api/listeler/' + liste.id + '/diziler/' + encodeURIComponent(f.id), {
+        CM.api('/api/listeler/' + liste.id + '/filmler/' + encodeURIComponent(f.id), {
             yontem: 'DELETE',
         }).then(function () {
             CM.bildir('"' + f.ad + '" listeden çıkarıldı', 'basari');
@@ -542,7 +542,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var arama = document.createElement('input');
         arama.className = 'arama';
         arama.type = 'text';
-        arama.placeholder = 'Film adı yaz…';
+        arama.placeholder = 'Dizi adı yaz…';
         kutu.appendChild(arama);
 
         var oneriler = document.createElement('div');
@@ -612,7 +612,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function ekle(f, dugme) {
         dugme.disabled = true;
-        CM.api('/api/listeler/' + liste.id + '/diziler', {
+        CM.api('/api/listeler/' + liste.id + '/filmler', {
             yontem: 'POST',
             govde: { film_id: f.id },
         }).then(function () {

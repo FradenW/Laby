@@ -14,9 +14,9 @@
     var SITE_AD = 'TVLaby';
     var DETAY_SAYFA = 'dizi-detay.html';
     var PRO_ANAHTAR = 'tvlaby_pro';
-    var ESER_TEKIL = 'film';
-    var ESER_ETIKET = 'Film';
-    var ESER_EKI = 'i';
+    var ESER_TEKIL = 'dizi';
+    var ESER_ETIKET = 'Dizi';
+    var ESER_EKI = 'yi';
     var IZLE_FIIL = 'izlemediysen';
     var PRO_GUNLUK_ADET = 10;
 
@@ -141,7 +141,7 @@
     }
 
     function ytKapak(yt) {
-        return 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/oar2.jpg';
+        return 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg';
     }
 
     function ytKapakYedek(imgEl, yt) {
@@ -149,19 +149,16 @@
         var adim = parseInt(imgEl.getAttribute('data-kapak-adim') || '0', 10);
         if (adim === 0) {
             imgEl.setAttribute('data-kapak-adim', '1');
-            imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/maxresdefault.jpg';
-        } else if (adim === 1) {
-            imgEl.setAttribute('data-kapak-adim', '2');
-            imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/sddefault.jpg';
-        } else if (adim === 2) {
-            imgEl.setAttribute('data-kapak-adim', '3');
-            imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg';
+            imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/mqdefault.jpg';
+        } else {
+            imgEl.style.opacity = '0';
         }
     }
 
     function ytKapakYukle(imgEl, yt) {
         if (!imgEl || !yt) return;
         imgEl.setAttribute('data-kapak-adim', '0');
+        imgEl.style.opacity = '1';
         imgEl.onload = function () {
             if (imgEl.naturalWidth && imgEl.naturalWidth <= 120) {
                 ytKapakYedek(imgEl, yt);
@@ -171,7 +168,7 @@
         imgEl.src = ytKapak(yt);
     }
 
-    var KAPAK_FALLBACK_ATTR = 'onerror="if(this.src.indexOf(\'oar2\')>-1){this.src=this.src.replace(\'oar2\',\'maxresdefault\');}else if(this.src.indexOf(\'maxresdefault\')>-1){this.src=this.src.replace(\'maxresdefault\',\'sddefault\');}else if(this.src.indexOf(\'sddefault\')>-1){this.src=this.src.replace(\'sddefault\',\'hqdefault\');}"';
+    var KAPAK_FALLBACK_ATTR = 'onerror="if(this.src.indexOf(\'hqdefault\')>-1){this.src=this.src.replace(\'hqdefault\',\'mqdefault\');}else{this.style.opacity=\'0\';}"';
 
     // ── YouTube IFrame API ön-yükleyici ──────────────────────────────
     var ytApiIstendi = false;
@@ -253,7 +250,7 @@
             ? (kacis(eserAdi) + ' · Spoiler Korumalı Sahne')
             : (kacis(eserAdi) + ' — ' + kacis(ilk.sahne));
         var altMetin = isPro
-            ? 'Reels akışında bugünün ' + bugunku.length + ' Türkçe altyazı öncelikli filigransız sinema sahnesini kaydırarak izle.'
+            ? 'Reels akışında bugünün ' + bugunku.length + ' Türkçe altyazı öncelikli filigransız dizi sahnesini kaydırarak izle.'
             : 'Bugünün kısa ikonik sahnesi hazır. Pro ile kaydırarak günde ' + PRO_GUNLUK_ADET + ' kesit izle.';
 
         kutu.innerHTML =
@@ -705,8 +702,12 @@
                         }
                     },
                     onError: function () {
-                        if (slotIdx === aktifSlot && aktifIndeks < kesitSayisi - 1) {
-                            slaytaGit(aktifIndeks + 1);
+                        if (slotIdx === aktifSlot) {
+                            var sonrakiK = seciliListe[aktifIndeks + 1];
+                            if (sonrakiK) onizlemeGoster(sonrakiK.yt);
+                            if (aktifIndeks < kesitSayisi - 1) {
+                                slaytaGit(aktifIndeks + 1);
+                            }
                         }
                     }
                 }
@@ -892,8 +893,12 @@
         var yedekSlot = slotlar[yedekIdx];
         if (yedekSlot.pl && yedekSlot.hazir && yedekSlot.yt === k.yt) {
             var yDurum = -1;
-            try { yDurum = yedekSlot.pl.getPlayerState(); } catch (_) {}
-            if (yDurum === 1) {
+            var ySure = 0;
+            try {
+                yDurum = yedekSlot.pl.getPlayerState();
+                ySure = yedekSlot.pl.getCurrentTime ? (yedekSlot.pl.getCurrentTime() || 0) : 0;
+            } catch (_) {}
+            if (yDurum === 1 && ySure > 0.05) {
                 onizlemeGizle();
             } else {
                 onizlemeGoster(k.yt);

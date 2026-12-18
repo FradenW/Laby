@@ -442,7 +442,7 @@
 
     function filmeEkle(listeId, filmId, satir) {
         satir.disabled = true;
-        api('/api/listeler/' + listeId + '/diziler', {
+        api('/api/listeler/' + listeId + '/filmler', {
             yontem: 'POST',
             govde: { film_id: filmId },
         }).then(function () {

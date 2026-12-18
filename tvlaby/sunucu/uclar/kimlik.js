@@ -201,7 +201,8 @@ async function ben(req, res) {
 //   - 'yok' disinda rozet icin Pro uyelik SART (ucretsiz `yok` secebilir)
 async function rozetSec(req, res) {
   const GECERLI = [
-    'yok', 'oskar', 'klaket', 'kamera', 'bilet', 'projektor', 'makara', 'galaksi',
+    'yok', 'emmy', 'ekran', 'kumanda', 'anten', 'sezon', 'koltuk', 'kaset',
+    'oskar', 'klaket', 'kamera', 'bilet', 'projektor', 'makara', 'galaksi',
     'tac', 'elmas', 'yildiz', 'sinema', 'spot', 'film', 'parilti',
   ];
   const govde = req.body || {};

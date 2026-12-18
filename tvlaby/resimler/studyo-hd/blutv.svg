@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#0c2142"/>
+      <stop offset="100%" stop-color="#040a18"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <circle cx="256" cy="256" r="240" fill="none" stroke="url(#rim)" stroke-width="5"/>
+  
+    <text x="256" y="286" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, Arial Black, sans-serif" font-weight="900" font-size="104" letter-spacing="2">blu<tspan fill="#ffffff">tv</tspan></text>
+    <text x="256" y="346" text-anchor="middle" fill="#93c5fd" font-family="Segoe UI, sans-serif" font-weight="700" font-size="20" letter-spacing="8">ORİJİNAL DİZİLER</text>
+  
+</svg>

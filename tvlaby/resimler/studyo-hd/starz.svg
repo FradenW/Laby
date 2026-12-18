@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#141b2d"/>
+      <stop offset="100%" stop-color="#060911"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <circle cx="256" cy="256" r="240" fill="none" stroke="url(#rim)" stroke-width="5"/>
+  
+    <text x="256" y="290" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial Black, sans-serif" font-weight="900" font-size="94" letter-spacing="10">STARZ</text>
+    <polygon points="256,120 268,154 304,154 275,175 286,210 256,188 226,210 237,175 208,154 244,154" fill="#38bdf8"/>
+  
+</svg>

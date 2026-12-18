@@ -2,17 +2,24 @@
 const { sorgu } = require('../veritabani');
 const filmler = require('../filmler');
 
-// Sinema avatar esikleri (izlenen film sayisina gore acilir)
+// Dizi avatar esikleri (izlenen dizi sayisina gore acilir)
 const AVATAR_ESIKLER = {
   temel: 0,
-  seyirci: 5,
-  elestirmen: 15,
-  dedektif: 35,
-  yonetmen: 75,
-  yildiz: 150,
+  kumandali: 5,
+  maratoncu: 15,
+  teorisyen: 35,
+  showrunner: 75,
+  primetime: 150,
   efsane: 250,
 };
-const AVATAR_SIRA = ['temel', 'seyirci', 'elestirmen', 'dedektif', 'yonetmen', 'yildiz', 'efsane'];
+const ESKI_AVATAR_ESLE = {
+  seyirci: 'kumandali',
+  elestirmen: 'maratoncu',
+  dedektif: 'teorisyen',
+  yonetmen: 'showrunner',
+  yildiz: 'primetime',
+};
+const AVATAR_SIRA = ['temel', 'kumandali', 'maratoncu', 'teorisyen', 'showrunner', 'primetime', 'efsane'];
 const ID_DESEN = /^[a-zA-Z0-9_-]{1,120}$/;
 
 function esikBul(sayi) {
@@ -104,7 +111,8 @@ async function izlendiDegistir(req, res) {
 // POST /api/avatar  { avatar: 'otomatik' | 'temel' | 'seyirci' | ... }
 async function avatarSec(req, res) {
   const kulId = req.kullanici.alt;
-  const secim = typeof (req.body && req.body.avatar) === 'string' ? req.body.avatar.trim() : '';
+  let secim = typeof (req.body && req.body.avatar) === 'string' ? req.body.avatar.trim() : '';
+  if (ESKI_AVATAR_ESLE[secim]) secim = ESKI_AVATAR_ESLE[secim];
   if (secim !== 'otomatik' && !Object.prototype.hasOwnProperty.call(AVATAR_ESIKLER, secim)) {
     return res.status(400).json({ hata: 'gecersiz_avatar' });
   }

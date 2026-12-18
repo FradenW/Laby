@@ -775,7 +775,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var yuzde = sonraki ? Math.max(4, Math.min(100, Math.round(((adet - oncekiEsik) / Math.max(1, sonraki.esik - oncekiEsik)) * 100))) : 100;
         var kalanMetin = sonraki
             ? ('Sonraki: ' + sonraki.ad + ' (' + sonraki.esik + ' dizi · ' + (sonraki.esik - adet) + ' kaldı)')
-            : 'Tüm sinema karakterleri açıldı ✦';
+            : 'Tüm TV karakterleri açıldı ✦';
 
         kart.style.display = 'flex';
         kart.style.setProperty('--av-renk', aktifAv.renk);
@@ -879,7 +879,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 avatarOzetGuncelle();
             }
             var liste = sonuc.kayitlar || [];
-            if (!liste.length) return bosDurum(kap, 'Henüz hiçbir filmi İzledim olarak işaretlemedin. Film detay sayfalarından ekleyebilirsin!');
+            if (!liste.length) return bosDurum(kap, 'Henüz hiçbir diziyi İzledim olarak işaretlemedin. Dizi detay sayfalarından ekleyebilirsin!');
             kap.className = '';
             kap.innerHTML = '';
             liste.forEach(function (f) {
@@ -1034,7 +1034,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var meta = document.createElement('div');
         meta.className = 'liste-meta';
-        meta.textContent = (l.film_sayisi || 0) + ' film' + (l.gizli ? ' · gizli' : ' · herkese açık');
+        meta.textContent = (l.film_sayisi || 0) + ' dizi' + (l.gizli ? ' · gizli' : ' · herkese açık');
         bilgi.appendChild(meta);
 
         if (l.aciklama) {
@@ -1110,7 +1110,7 @@ document.addEventListener('DOMContentLoaded', function () {
             var kart = dugme.closest('.liste-kart');
             var meta = kart && kart.querySelector('.liste-meta');
             if (meta) {
-                meta.textContent = (l.film_sayisi || 0) + ' film' +
+                meta.textContent = (l.film_sayisi || 0) + ' dizi' +
                     (yeni ? ' · gizli' : ' · herkese açık');
             }
             CM.listeOnbellegiSil();

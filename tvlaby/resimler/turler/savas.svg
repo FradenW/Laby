@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.25" y2="1">
+<stop offset="0" stop-color="#201f1c"/><stop offset="1" stop-color="#070706"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.5" r="0.62">
+<stop offset="0" stop-color="#d5cec0" stop-opacity="0.30"/>
+<stop offset="1" stop-color="#d5cec0" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.76">
+<stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+</radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#z)"/>
+<rect width="600" height="800" fill="url(#h)"/>
+<path d="M300 238 C214 238 166 320 166 426 L166 468 H434 L434 426 C434 320 386 238 300 238 Z"
+      fill="#d5cec0" opacity="0.94"/>
+<rect x="146" y="468" width="308" height="26" rx="10" fill="#d5cec0" opacity="0.94"/>
+<rect x="278" y="494" width="44" height="34" fill="#d5cec0" opacity="0.8"/>
+<path d="M300.0 330.0 L313.1 369.9 L355.2 370.1 L321.2 394.9 L334.1 434.9 L300.0 410.3 L265.9 434.9 L278.8 394.9 L244.8 370.1 L286.9 369.9 Z" fill="#04060a" opacity="0.8"/>
+<path d="M300 238 C214 238 166 320 166 426" fill="none" stroke="#04060a" stroke-width="3" opacity="0.3"/>
+<rect width="600" height="800" fill="url(#v)"/>
+</svg>

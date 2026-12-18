@@ -151,7 +151,7 @@
       '</span>';
   }
 
-  kok.Avatar = {
+  kok.CMAvatar = kok.Avatar = {
     SEVIYELER: SEVIYELER,
     HARITA: HARITA,
     enYuksekAcik: enYuksekAcik,

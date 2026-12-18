@@ -107,7 +107,7 @@
            kapsayıcıdan TAŞIYORDU. Mobilde ikinci sütun ekranın dışında
            kalınca liste "tek sütun" gibi görünüyordu — kullanıcının
            bildirdiği sorun buydu. `minmax(0, 1fr)` alt sınırı 0 yapar. */
-        .filmler {
+        .filmler, .diziler {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 12px;
@@ -213,7 +213,7 @@
             .liste-bas h1 { font-size: 1.5rem; }
             .izgara { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 
-            .filmler { gap: 6px; }
+            .filmler, .diziler { gap: 6px; }
             .satir { position: relative; flex-direction: column;
                      align-items: stretch; gap: 0; padding: 0;
                      overflow: hidden; }
@@ -272,7 +272,7 @@
     <div id="izgara-gorunum">
         <h1><span data-ikon="kitaplik" data-ikon-boyut="26"></span>Popüler Listeler</h1>
         <p class="alt">
-            Sinema tarihinin öne çıkanları.
+            Televizyon tarihinin öne çıkanları.
 
         </p>
         <div class="izgara" id="izgara"></div>
@@ -280,7 +280,7 @@
 
     <div id="tek-gorunum" style="display:none;">
         <div class="liste-bas" id="liste-bas"></div>
-        <div class="diziler" id="diziler"></div>
+        <div class="filmler" id="diziler"></div>
     </div>
 </div>
 

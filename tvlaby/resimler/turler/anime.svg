@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2b1236"/>
+      <stop offset="55%" stop-color="#140c24"/>
+      <stop offset="100%" stop-color="#070510"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#ff5ea8" stop-opacity="0.45"/>
+      <stop offset="60%" stop-color="#7c3aed" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#070510" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#glow)"/>
+  <!-- Hiz cizgileri (manga speed lines) -->
+  <g stroke="#ff82bc" stroke-opacity="0.18" stroke-width="2">
+    <line x1="300" y1="340" x2="0" y2="40"/>
+    <line x1="300" y1="340" x2="600" y2="60"/>
+    <line x1="300" y1="340" x2="0" y2="300"/>
+    <line x1="300" y1="340" x2="600" y2="280"/>
+    <line x1="300" y1="340" x2="40" y2="760"/>
+    <line x1="300" y1="340" x2="560" y2="740"/>
+    <line x1="300" y1="340" x2="210" y2="0"/>
+    <line x1="300" y1="340" x2="420" y2="0"/>
+  </g>
+  <!-- Torii & dolunay silueti -->
+  <circle cx="300" cy="310" r="145" fill="#ff74b7" fill-opacity="0.18" stroke="#ff99cc" stroke-opacity="0.5" stroke-width="2.5"/>
+  <path d="M120 515 Q300 475 480 515 L465 545 Q300 512 135 545 Z" fill="#1b0e2a" stroke="#ff8cc6" stroke-opacity="0.55" stroke-width="2"/>
+  <rect x="175" y="540" width="24" height="190" rx="4" fill="#140920" stroke="#ff8cc6" stroke-opacity="0.4" stroke-width="1.5"/>
+  <rect x="401" y="540" width="24" height="190" rx="4" fill="#140920" stroke="#ff8cc6" stroke-opacity="0.4" stroke-width="1.5"/>
+  <rect x="155" y="585" width="290" height="18" rx="4" fill="#180b26" stroke="#ff8cc6" stroke-opacity="0.4" stroke-width="1.5"/>
+  <!-- Kiraz cicegi yapraklari -->
+  <g fill="#ffb3d9" fill-opacity="0.65">
+    <ellipse cx="160" cy="210" rx="11" ry="5" transform="rotate(-28 160 210)"/>
+    <ellipse cx="445" cy="240" rx="10" ry="4.5" transform="rotate(35 445 240)"/>
+    <ellipse cx="220" cy="410" rx="8" ry="4" transform="rotate(18 220 410)"/>
+    <ellipse cx="395" cy="390" rx="9" ry="4" transform="rotate(-40 395 390)"/>
+    <ellipse cx="490" cy="145" rx="7" ry="3.5" transform="rotate(22 490 145)"/>
+  </g>
+</svg>

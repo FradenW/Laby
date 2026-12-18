@@ -176,6 +176,8 @@ app.patch('/api/listeler/:id', zorunluKimlik, sarmala(listeler.listeGuncelle));
 app.delete('/api/listeler/:id', zorunluKimlik, sarmala(listeler.listeSil));
 app.post('/api/listeler/:id/filmler', zorunluKimlik, sarmala(listeler.filmEkle));
 app.delete('/api/listeler/:id/filmler/:filmId', zorunluKimlik, sarmala(listeler.filmCikar));
+app.post('/api/listeler/:id/diziler', zorunluKimlik, sarmala(listeler.filmEkle));
+app.delete('/api/listeler/:id/diziler/:filmId', zorunluKimlik, sarmala(listeler.filmCikar));
 app.put('/api/listeler/:id/sira', zorunluKimlik, sarmala(listeler.siraGuncelle));
 
 // Begeni: TEK UC, IKI IS (bkz. listeler.js → begeniDegistir).

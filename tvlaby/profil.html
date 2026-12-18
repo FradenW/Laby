@@ -40,6 +40,14 @@
             margin-bottom: 40px;
         }
 
+        .studio-profile-logo {
+            width: 112px; height: 112px; margin: 0 auto 16px;
+            border-radius: 22px; overflow: hidden;
+            border: 1px solid rgba(var(--aksan-rgb), 0.4);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+            background: #0d1117; display: none;
+        }
+        .studio-profile-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
         .profile-title {
             font-size: 2.5rem;
             color: var(--aksan);
@@ -377,6 +385,7 @@
         <a href="javascript:history.back()" class="back-btn">← Geri Dön</a>
 
         <div class="profile-header">
+            <div class="studio-profile-logo" id="studyoLogoKap"><img id="studyoLogoImg" alt=""></div>
             <h1 class="profile-title" id="sanatciAdi">YÜKLENİYOR...</h1>
             <p class="profile-subtitle">TVLaby arşivindeki diziler otomatik listeleniyor</p>
             <div class="profile-actions">
@@ -408,6 +417,7 @@
          YENİ ÇÖZÜM:
          veriler.js doğrudan yüklenir → FILM_KUTUPHANESI kullanılır.
     ═══════════════════════════════════════════════════════════ -->
+    <script src="veriler-studyo.js" defer></script>
     <script src="veriler-liste.js" defer></script>
     <script src="kartlar.js" defer></script>
 
@@ -419,6 +429,56 @@
         const grid        = document.getElementById("movieGrid");
         const baslik      = document.getElementById("sanatciAdi");
         const sayac       = document.getElementById("filmSayaci");
+        const studyoId = params.get('studyo');
+        if (studyoId && typeof STUDYO_KUTUPHANESI !== 'undefined') {
+            const st = STUDYO_KUTUPHANESI.find(s => s.id === studyoId);
+            if (!st) {
+                baslik.innerText = 'STÜDYO BULUNAMADI';
+                grid.innerHTML = '<p class="empty-msg">Belirtilen stüdyo arşivde bulunamadı.</p>';
+                return;
+            }
+            document.title = st.ad + ' | ' + (document.title.split('|')[0] || '').trim();
+            baslik.innerText = st.ad.toUpperCase();
+            const altEl = document.querySelector('.profile-subtitle');
+            if (altEl) {
+                const parcalar = [];
+                if (st.ulke) parcalar.push(st.ulke);
+                if (st.kurulus) parcalar.push('Kuruluş: ' + st.kurulus);
+                if (st.aciklama) parcalar.push(st.aciklama);
+                altEl.textContent = parcalar.join(' · ') || st.ad;
+            }
+            const logoKap = document.getElementById('studyoLogoKap');
+            const logoImg = document.getElementById('studyoLogoImg');
+            const bioB = document.getElementById('bioButon');
+            if (bioB) bioB.style.display = 'none';
+            if (logoKap && logoImg && st.logo) {
+                logoImg.src = st.logo;
+                logoImg.alt = st.ad;
+                logoKap.style.display = 'block';
+            }
+            const idSet = new Set(st.filmler || []);
+            const stEserler = FILM_KUTUPHANESI
+                .filter(f => idSet.has(f.id) || (f.studyo && f.studyo.toLowerCase() === st.ad.toLowerCase()))
+                .sort((a, b) => (parseFloat(b.imdb) || 0) - (parseFloat(a.imdb) || 0) || (b.imdb_oy || 0) - (a.imdb_oy || 0));
+            if (stEserler.length > 0) {
+                sayac.innerText = stEserler.length + ' dizi bulundu';
+                grid.innerHTML = stEserler.map(function (film) {
+                    return CMKart.html(
+                        { id: film.id, ad: film.ad, afis: film.afis || '', yil: film.yil },
+                        {
+                            gorselSinif: 'movie-poster',
+                            etiketler: false,
+                            icerikHtml: '<div class="movie-info"><h3 class="movie-title">' + CMKart.kacis(film.ad) + '</h3></div>',
+                        }
+                    );
+                }).join('');
+                CMKart.bagla(grid);
+            } else {
+                sayac.style.display = 'none';
+                grid.innerHTML = '<p class="empty-msg">Bu stüdyo için kayıtlı dizi bulunamadı.</p>';
+            }
+            return;
+        }
 
         if (!sanatciIsmi) {
             baslik.innerText = "SANATÇI BULUNAMADI";
@@ -598,7 +658,7 @@
 
         // ── Sayaç ───────────────────────────────────────────────────
         if (eslesenFilmler.length > 0) {
-            sayac.innerText = `${eslesenDiziler.length} dizi bulundu`;
+            sayac.innerText = `${eslesenFilmler.length} dizi bulundu`;
         } else {
             sayac.style.display = 'none';
         }
@@ -632,7 +692,7 @@
         } else {
             grid.innerHTML = `
                 <p class="empty-msg">
-                    "${sanatciIsmi}" için arşivde kayıtlı bir film bulunamadı.
+                    "${sanatciIsmi}" için arşivde kayıtlı bir dizi bulunamadı.
                 </p>`;
         }
     });

@@ -127,33 +127,28 @@
         return html;
     }
 
-    // ── Televizyon / Yayin kimligi (her zaman acik — Smart-TV Ambilight + Broadcast Audio Spektrum + TV Cerceve) ──
+    // ── Televizyon / Streaming kimligi: Yuzen 16:9 Cam Ekranlar + Bokeh Prizma ──
     function tvKimligiKur() {
-        if (!document.querySelector('.tv-ambilight')) {
-            var ambi = document.createElement('div');
-            ambi.className = 'tv-ambilight';
-            ambi.setAttribute('aria-hidden', 'true');
-            ambi.innerHTML = '<span></span><span></span><span></span>';
-            document.body.insertBefore(ambi, document.body.firstChild);
+        if (!document.querySelector('.tv-cam-ekranlar')) {
+            var cam = document.createElement('div');
+            cam.className = 'tv-cam-ekranlar';
+            cam.setAttribute('aria-hidden', 'true');
+            cam.innerHTML =
+                '<div class="tv-cam-kart k1"><i></i></div>' +
+                '<div class="tv-cam-kart k2"><i></i></div>' +
+                '<div class="tv-cam-kart k3"><i></i></div>' +
+                '<div class="tv-cam-kart k4"><i></i></div>' +
+                '<div class="tv-cam-kart k5"><i></i></div>';
+            document.body.insertBefore(cam, document.body.firstChild);
         }
-        if (!document.querySelector('.tv-spektrum')) {
-            var sp = document.createElement('div');
-            sp.className = 'tv-spektrum';
-            sp.setAttribute('aria-hidden', 'true');
-            var bars = '';
-            var heights = [26, 48, 34, 68, 52, 82, 44, 92, 60, 76, 38, 86, 56, 72, 42, 90, 50, 64, 36, 54, 30, 42];
-            for (var i = 0; i < heights.length; i++) {
-                var del = ((i * 0.23) % 3.2).toFixed(2);
-                var dur = (2.8 + (i % 5) * 0.55).toFixed(2);
-                bars += '<i style="--bar-h:' + heights[i] + '%;animation-delay:-' + del + 's;animation-duration:' + dur + 's"></i>';
-            }
-            sp.innerHTML = bars;
-            document.body.appendChild(sp);
+        if (!document.querySelector('.tv-bokeh-prizma')) {
+            var bok = document.createElement('div');
+            bok.className = 'tv-bokeh-prizma';
+            bok.setAttribute('aria-hidden', 'true');
+            bok.innerHTML = '<span></span><span></span><span></span><span></span><span></span><span></span>';
+            document.body.insertBefore(bok, document.body.firstChild);
         }
-        katmanEkle('tv-yayin-dalga', '<span></span><span></span>');
-        ['sol-ust', 'sag-ust', 'sol-alt', 'sag-alt'].forEach(function (k) {
-            katmanEkle('tv-ekran-kose ' + k);
-        });
+        katmanEkle('tv-ust-yansima');
     }
 
     // ── Pro arka plan katmanlari (film seridi ve capraz lazer KALDIRILDI!) ──

@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 
 const VERILER = path.join(__dirname, '..', 'veriler.js');
+const VERILER_OYUNCU = path.join(__dirname, '..', 'veriler-oyuncu.js');
 
 let onbellek = null;
 
@@ -30,12 +31,15 @@ function anahtar(s) {
 }
 
 // OYUNCU_KUTUPHANESI blogunu ayristirir: { ad, resim } ciftleri.
+// TVLaby'de oyuncular ayri veriler-oyuncu.js dosyasinda (JSON formatinda) tutulur.
 function oku() {
   if (onbellek) return onbellek;
 
-  const kaynak = fs.readFileSync(VERILER, 'utf8');
+  const harita = Object.create(null);
+  const kaynakDosya = fs.existsSync(VERILER_OYUNCU) ? VERILER_OYUNCU : VERILER;
+  const kaynak = fs.readFileSync(kaynakDosya, 'utf8');
   const bas = kaynak.indexOf('OYUNCU_KUTUPHANESI');
-  if (bas < 0) return (onbellek = {});
+  if (bas < 0) return (onbellek = harita);
   const diziBas = kaynak.indexOf('[', bas);
   let derinlik = 0, i = diziBas, diziSon = -1;
   let metin = false, kacis = false, tirnak = '';
@@ -48,17 +52,26 @@ function oku() {
     if (c === '[') derinlik++;
     else if (c === ']') { derinlik--; if (!derinlik) { diziSon = i; break; } }
   }
-  if (diziSon < 0) return (onbellek = {});
+  if (diziSon < 0) return (onbellek = harita);
 
   const blok = kaynak.slice(diziBas, diziSon + 1);
-  const harita = Object.create(null);
-  // Her kayit: { ad: "...", url: "...", resim: "resimler/oyuncu/x.jpg" }
-  const re = /\bad\s*:\s*"((?:[^"\\]|\\.)*)"[\s\S]{0,400}?\bresim\s*:\s*"((?:[^"\\]|\\.)*)"/g;
+  try {
+    const liste = JSON.parse(blok);
+    for (const o of liste) {
+      if (!o || !o.ad || !o.resim) continue;
+      const k = anahtar(o.ad);
+      if (k && harita[k] === undefined) harita[k] = o.resim;
+    }
+    return (onbellek = harita);
+  } catch (_) {}
+
+  // JSON degilse JS nesne sozdizimi yedegi
+  const re = /"?ad"?\s*:\s*"((?:[^"\\]|\\.)*)"[\s\S]{0,400}?"?resim"?\s*:\s*"((?:[^"\\]|\\.)*)"/g;
   let m;
   while ((m = re.exec(blok))) {
     const ad = m[1].replace(/\\(.)/g, '$1');
     const resim = m[2].replace(/\\(.)/g, '$1');
-    if (!resim) continue;                 // fotografi olmayanlari gonderme
+    if (!resim) continue;
     const k = anahtar(ad);
     if (k && harita[k] === undefined) harita[k] = resim;
   }

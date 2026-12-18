@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#102924"/>
+      <stop offset="55%" stop-color="#0b191d"/>
+      <stop offset="100%" stop-color="#04090c"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="50%" cy="32%" r="55%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.42"/>
+      <stop offset="65%" stop-color="#0ea5e9" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#04090c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#spot)"/>
+  <!-- Stadyum isik huzmeleri -->
+  <polygon points="80,0 260,520 120,520" fill="#6ee7b7" fill-opacity="0.09"/>
+  <polygon points="520,0 480,520 340,520" fill="#38bdf8" fill-opacity="0.09"/>
+  <!-- Kupa silueti -->
+  <path d="M215 245 H385 V330 C385 395 348 442 300 452 C252 442 215 395 215 330 Z" fill="#102c27" stroke="#6ee7b7" stroke-opacity="0.7" stroke-width="3"/>
+  <path d="M215 270 H170 C162 325 182 365 224 374" fill="none" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M385 270 H430 C438 325 418 365 376 374" fill="none" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+  <rect x="282" y="452" width="36" height="72" rx="4" fill="#0d2521" stroke="#6ee7b7" stroke-opacity="0.6" stroke-width="2.5"/>
+  <rect x="225" y="524" width="150" height="28" rx="8" fill="#11332c" stroke="#6ee7b7" stroke-opacity="0.7" stroke-width="2.5"/>
+  <!-- Yildiz ve saha cizgileri -->
+  <polygon points="300,290 310,316 338,318 316,335 323,362 300,347 277,362 284,335 262,318 290,316" fill="#a7f3d0" fill-opacity="0.8"/>
+  <ellipse cx="300" cy="655" rx="220" ry="52" fill="none" stroke="#34d399" stroke-opacity="0.24" stroke-width="2"/>
+  <line x1="60" y1="655" x2="540" y2="655" stroke="#34d399" stroke-opacity="0.2" stroke-width="2"/>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.25" y2="1">
+<stop offset="0" stop-color="#201a33"/><stop offset="1" stop-color="#070510"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.5" r="0.62">
+<stop offset="0" stop-color="#c3aaff" stop-opacity="0.30"/>
+<stop offset="1" stop-color="#c3aaff" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.76">
+<stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+</radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#z)"/>
+<rect width="600" height="800" fill="url(#h)"/>
+<path d="M372 236 a86 86 0 1 0 62 146 a68 68 0 1 1 -62 -146 z" fill="#c3aaff" opacity="0.88"/>
+<circle cx="209" cy="215" r="2.6" fill="#c3aaff" opacity="0.55"/><circle cx="122" cy="406" r="2.1" fill="#c3aaff" opacity="0.55"/><circle cx="251" cy="320" r="2.3" fill="#c3aaff" opacity="0.55"/><circle cx="328" cy="238" r="2.2" fill="#c3aaff" opacity="0.55"/><circle cx="84" cy="245" r="2.5" fill="#c3aaff" opacity="0.55"/><circle cx="172" cy="223" r="2.3" fill="#c3aaff" opacity="0.55"/><circle cx="322" cy="257" r="2.2" fill="#c3aaff" opacity="0.55"/><circle cx="267" cy="229" r="3.0" fill="#c3aaff" opacity="0.55"/><circle cx="198" cy="223" r="1.8" fill="#c3aaff" opacity="0.55"/><circle cx="307" cy="322" r="3.1" fill="#c3aaff" opacity="0.55"/><circle cx="325" cy="410" r="2.1" fill="#c3aaff" opacity="0.55"/><circle cx="445" cy="369" r="1.4" fill="#c3aaff" opacity="0.55"/><circle cx="397" cy="283" r="1.7" fill="#c3aaff" opacity="0.55"/><circle cx="374" cy="236" r="2.0" fill="#c3aaff" opacity="0.55"/>
+<g fill="#c3aaff" opacity="0.26">
+<ellipse cx="272" cy="524" rx="146" ry="48"/>
+<ellipse cx="186" cy="506" rx="76" ry="36"/>
+<ellipse cx="356" cy="502" rx="66" ry="32"/>
+</g>
+<g fill="#c3aaff" opacity="0.92">
+<circle cx="300" cy="374" r="23"/>
+<path d="M300 402 C279 408 269 432 267 458 L261 496 H339 L333 458 C331 432 321 408 300 402 Z"/>
+</g>
+<rect width="600" height="800" fill="url(#v)"/>
+</svg>
