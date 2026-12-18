@@ -852,7 +852,13 @@ document.addEventListener("film-detay-hazir", () => {
 
         function fiyatKutusuCiz(kap, pFiyat) {
             kap.innerHTML = '';
-            if (!pFiyat || !pFiyat.f) return;
+            if (!pFiyat || !pFiyat.f) {
+                var mg = document.createElement('span');
+                mg.className = 'izle-fiyat-magaza';
+                mg.textContent = 'Mağazada Gör ↗';
+                kap.appendChild(mg);
+                return;
+            }
             if (pFiyat.i && pFiyat.i > 0) {
                 var et = document.createElement('span');
                 et.className = 'izle-indirim-etiket';
