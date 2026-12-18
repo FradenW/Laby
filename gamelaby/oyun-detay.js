@@ -391,7 +391,7 @@ document.addEventListener("film-detay-hazir", () => {
         var afisYolu = film.afis || '';
         elAfis.style.display = '';
         delete elAfis.dataset.capsuleDenendi;
-        var mAfis = afisYolu.match(/^resimler\/(.+)$/);
+        var mAfis = afisYolu.match(/^resimler\/([^/]+)$/);
         if (mAfis) {
             elAfis.srcset = 'resimler/w200/' + mAfis[1] + ' 200w, ' + afisYolu + ' 500w';
             elAfis.sizes = '(max-width:900px) 160px, 240px';
@@ -806,15 +806,16 @@ document.addEventListener("film-detay-hazir", () => {
             steam:       { etiket: "Steam'de Oyna",           logo: 'resimler/platformlar/steam.svg',       url: function () { return dogrudanSteamUrl || ('https://store.steampowered.com/search/?term=' + adSorgu); } },
             epic:        { etiket: "Epic Games'te Oyna",      logo: 'resimler/platformlar/epic.svg',        url: function () { return 'https://store.epicgames.com/tr/browse?q=' + adSorgu + '&sortBy=relevancy'; } },
             playstation: { etiket: "PlayStation'da Oyna",     logo: 'resimler/platformlar/playstation.svg', url: function () { return 'https://store.playstation.com/tr-tr/search/' + adSorgu; } },
+            psp:         { etiket: "PSP Klasik",              logo: 'resimler/platformlar/psp.svg',         url: function () { return 'platform.html?id=psp'; } },
             xbox:        { etiket: "Xbox'ta Oyna",            logo: 'resimler/platformlar/xbox.svg',        url: function () { return 'https://www.xbox.com/tr-TR/Search/Results?q=' + adSorgu; } },
             ea:          { etiket: "EA App'te Oyna",          logo: 'resimler/platformlar/ea.svg',          url: function () { return 'https://www.ea.com/games/library?search=' + adSorgu; } },
             ubisoft:     { etiket: "Ubisoft Connect'te Oyna", logo: 'resimler/platformlar/ubisoft.svg',     url: function () { return 'https://store.ubisoft.com/tr/search?q=' + adSorgu; } },
             gog:         { etiket: "GOG'da Oyna",             logo: 'resimler/platformlar/gog.svg',         url: function () { return 'https://www.gog.com/en/games?query=' + adSorgu; } },
-            nintendo:    { etiket: "Nintendo Switch'te Oyna", logo: 'resimler/platformlar/nintendo.svg',    url: function () { return 'https://www.nintendo.com/us/search/#q=' + adSorgu + '&p=1&cat=gme'; } },
+            nintendo:    { etiket: "Nintendo'da Oyna",        logo: 'resimler/platformlar/nintendo.svg',    url: function () { return 'https://www.nintendo.com/us/search/#q=' + adSorgu + '&p=1&cat=gme'; } },
             rockstar:    { etiket: "Rockstar Games'te Oyna",  logo: 'resimler/platformlar/rockstar.svg',    url: function () { return 'https://store.rockstargames.com/search?query=' + adSorgu; } },
             battlenet:   { etiket: "Battle.net'te Oyna",      logo: 'resimler/platformlar/battlenet.svg',   url: function () { return 'https://eu.shop.battle.net/en-us/search?q=' + adSorgu; } }
         };
-        var SIRA = ['steam', 'epic', 'playstation', 'xbox', 'ea', 'ubisoft', 'gog', 'nintendo', 'rockstar', 'battlenet'];
+        var SIRA = ['steam', 'epic', 'playstation', 'psp', 'xbox', 'ea', 'ubisoft', 'gog', 'nintendo', 'rockstar', 'battlenet'];
 
         // 1) Oyunun bulunduğu tüm platformları veriler-platform.js + film.izle'den topla
         var bulunanlar = [];
@@ -894,8 +895,7 @@ document.addEventListener("film-detay-hazir", () => {
             var a = document.createElement('a');
             a.className = 'izle-rozet';
             a.href = m.url();
-            a.target = '_blank';
-            a.rel = 'noopener';
+            if (pid !== 'psp') { a.target = '_blank'; a.rel = 'noopener'; }
 
             var sol = document.createElement('span');
             sol.className = 'izle-rozet-sol';
@@ -933,7 +933,7 @@ document.addEventListener("film-detay-hazir", () => {
         if (Array.isArray(film.izle)) {
             film.izle.forEach(function (p) {
                 if (!p || !p.ad || !p.url) return;
-                if (/steam|epic|playstation|xbox|ea app|ubisoft|gog|nintendo|rockstar|battle\.net/i.test(p.ad)) return;
+                if (/steam|epic|playstation|psp|xbox|ea app|ubisoft|gog|nintendo|rockstar|battle\.net/i.test(p.ad)) return;
                 var a = document.createElement('a');
                 a.className = 'izle-rozet';
                 a.textContent = p.tip === 'kiralik' ? p.ad + ' (Kirala)' : p.ad + '\'de Aç';
@@ -959,8 +959,7 @@ document.addEventListener("film-detay-hazir", () => {
             if (window.CMIkon) a.innerHTML = CMIkon.html(b.ikon, 15) + ' ';
             a.appendChild(document.createTextNode(b.ad));
             a.href = b.url;
-            a.target = '_blank';
-            a.rel = 'noopener';
+            if (pid !== 'psp') { a.target = '_blank'; a.rel = 'noopener'; }
             linkKutu.appendChild(a);
         });
 

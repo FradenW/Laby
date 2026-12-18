@@ -163,7 +163,7 @@
         var yol = String(film.afis || '');
         if (!yol) return '';
         // "resimler/X.jpg" -> w200 kardeşi "resimler/w200/X.jpg"
-        var m = yol.match(/^resimler\/(.+)$/);
+        var m = yol.match(/^resimler\/([^/]+)$/);
         if (!m) return '';
         var w200 = 'resimler/w200/' + m[1];
         // ⚠️ VARYANT GENISLIGI YUVADAN KUCUK OLAMAZ (16 Ekim 2026 — olculdu).

@@ -575,6 +575,69 @@
             sirala: puanSirala,
             enCok: 250,
         },
+        {
+            id: 'psp-efsaneleri',
+            ad: 'PSP Efsaneleri',
+            aciklama: 'God of War: Chains of Olympus, GTA Stories, Crisis Core, Patapon ve Daxter.',
+            ikon: 'yildiz',
+            renk: '#38bdf8',
+            sec: function (f) {
+                return temaVar(f, '#PSP');
+            },
+            sirala: puanSirala,
+            enCok: 120,
+        },
+        {
+            id: 'god-of-war-serisi',
+            ad: 'God of War Serisi (Tam Kronoloji)',
+            aciklama: '2005 PS2 efsanesinden PSP maceralarına, Yunan mitolojisinden İskandinav destanına.',
+            ikon: 'alev',
+            renk: '#dc2626',
+            sec: function (f) {
+                return adEsles(f, /\bgod of war\b/);
+            },
+            sirala: yilSiralaArtan,
+            enCok: 30,
+        },
+        {
+            id: 'spider-man-serisi',
+            ad: 'Spider-Man & Süper Kahraman Klasikleri',
+            aciklama: 'Shattered Dimensions, Web of Shadows, Deadpool, Marvel Ultimate Alliance ve Wolverine.',
+            ikon: 'alev',
+            renk: '#ef4444',
+            sec: function (f) {
+                return temaVar(f, '#Süper Kahraman') ||
+                    adEsles(f, /spider man|deadpool|marvel|wolverine|x men|batman|arkham|incredible hulk|punisher/);
+            },
+            sirala: puanSirala,
+            enCok: 100,
+        },
+        {
+            id: 'eski-pc-klasikleri',
+            ad: 'Eski PC & İnternet Kafe Efsaneleri',
+            aciklama: 'NFS Most Wanted, Warcraft III, Metin2, Knight Online, PES 6/2013, Mafia ve GTA klasikleri.',
+            ikon: 'saat',
+            renk: '#f59e0b',
+            sec: function (f) {
+                return (f.yil && f.yil <= 2012 && (temaVar(f, '#Klasik') || temaVar(f, '#Retro'))) ||
+                    adEsles(f, /metin2|knight online|silkroad|wolfteam|point blank|pro evolution soccer|championship manager|need for speed underground|need for speed most wanted|need for speed carbon|warcraft iii|diablo ii|battle for middle earth|total overdose|freedom fighters/);
+            },
+            sirala: puanSirala,
+            enCok: 200,
+        },
+        {
+            id: 'nintendo-basyapitlari',
+            ad: 'Nintendo Başyapıtları (Zelda & Mario)',
+            aciklama: 'The Legend of Zelda, Super Mario, Metroid, Pokémon ve Super Smash Bros. efsaneleri.',
+            ikon: 'yildiz',
+            renk: '#e11d48',
+            sec: function (f) {
+                return studyoEsles(f, /nintendo|game freak|hal laboratory|intelligent systems|monolith soft|retro studios/) ||
+                    adEsles(f, /legend of zelda|super mario|mario kart|super smash bros|metroid|pok[eé]mon|donkey kong|kirby|pikmin|fire emblem|xenoblade/);
+            },
+            sirala: puanSirala,
+            enCok: 150,
+        },
     ];
 
     function filmleriSec(tanim) {
