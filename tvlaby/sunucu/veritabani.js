@@ -15,6 +15,17 @@ const path = require('path');
 const fs = require('fs');
 
 const SEMA_DOSYA = path.join(__dirname, 'sema.sql');
+// Izole PostgreSQL semasi: ayni Neon veritabani CineLaby/GameLaby ile paylasilsa
+// bile TVLaby tablolari ayri `tvlaby` semasinda tutulur (sifir cakisma, PgBouncer uyumlu).
+const SEMA_ADI = (process.env.PG_SCHEMA || 'tvlaby').replace(/[^a-zA-Z0-9_]/g, '') || 'tvlaby';
+const TABLO_RE = /\b(FROM|JOIN|INTO|UPDATE|REFERENCES|TABLE(?:\s+IF\s+NOT\s+EXISTS)?|ON)\s+(kullanicilar|listeler|liste_filmler|puanlar|yorumlar|liste_begeniler|geri_bildirim|play_satinalmalar|izlenenler)\b/gi;
+
+function semaOnEkle(sql) {
+  if (!SEMA_ADI || SEMA_ADI === 'public') return sql;
+  return String(sql).replace(TABLO_RE, function (_, anahtar, tablo) {
+    return anahtar + ' ' + SEMA_ADI + '.' + tablo;
+  });
+}
 
 function semaSql() {
   return fs.readFileSync(SEMA_DOSYA, 'utf8');
@@ -23,16 +34,18 @@ function semaSql() {
 // Sema metni: SQL yorum satirlari ayiklanir.
 // sema.sql'deki cumleler "IF NOT EXISTS" icerdigi icin bu metin her
 // acilista guvenle uygulanabilir — var olan tabloya ve VERIYE dokunmaz.
-function semaMetni() {
-  return semaSql()
+function semaMetni(izole) {
+  const ham = semaSql()
     .split('\n')
     .filter((s) => !/^\s*--/.test(s))
     .join('\n');
+  if (!izole || !SEMA_ADI || SEMA_ADI === 'public') return ham;
+  return 'CREATE SCHEMA IF NOT EXISTS ' + SEMA_ADI + ';\n' + semaOnEkle(ham);
 }
 
 // Semayi havuza uygula. Hem test (pg-mem) hem gercek (Neon) modda cagrilir.
-function semaUygula(havuz) {
-  return havuz.query(semaMetni());
+function semaUygula(havuz, izole) {
+  return havuz.query(semaMetni(!!izole));
 }
 
 // ── Test modu: bellek-ici veritabani ─────────────────────────────────────
@@ -82,9 +95,9 @@ function gercekHavuz() {
   // sonrakilerde mevcut tablolara ve veriye hic dokunmaz.
   return havuz
     .query('SELECT 1')
-    .then(function () { return semaUygula(havuz); })
+    .then(function () { return semaUygula(havuz, true); })
     .then(function () {
-      console.log('  veritabani: PostgreSQL (DATABASE_URL) — sema uygulandi');
+      console.log('  veritabani: PostgreSQL (DATABASE_URL, sema=' + SEMA_ADI + ') — sema uygulandi');
       return havuz;
     });
 }
@@ -117,9 +130,14 @@ function baslat() {
 
 // Sorgu yardimcisi: baslat()'i bekler, sonra sorguyu calistirir.
 // Kullanim:  const r = await sorgu('SELECT * FROM listeler WHERE id=$1', [id]);
+function gercekModMu() {
+  return !!(process.env.DATABASE_URL && process.env.CINEMAZE_TEST !== '1');
+}
+
 function sorgu(metin, parametreler) {
+  const sql = gercekModMu() ? semaOnEkle(metin) : metin;
   return baslat().then(function (havuz) {
-    return havuz.query(metin, parametreler);
+    return havuz.query(sql, parametreler);
   });
 }
 
@@ -128,9 +146,13 @@ function sorgu(metin, parametreler) {
 async function islem(fn) {
   const havuz = await baslat();
   const istemci = await havuz.connect();
+  const gercek = gercekModMu();
+  const sarili = gercek ? {
+    query: function (m, p) { return istemci.query(semaOnEkle(m), p); }
+  } : istemci;
   try {
     await istemci.query('BEGIN');
-    const sonuc = await fn(istemci);
+    const sonuc = await fn(sarili);
     await istemci.query('COMMIT');
     return sonuc;
   } catch (e) {
@@ -145,4 +167,6 @@ module.exports = {
   baslat: baslat,
   sorgu: sorgu,
   islem: islem,
+  mod: function () { return gercekModMu() ? 'postgresql' : 'bellek-ici'; },
+  semaAdi: SEMA_ADI,
 };

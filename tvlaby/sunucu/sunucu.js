@@ -113,7 +113,7 @@ app.use(function (req, res, next) {
 // ── API uclari ───────────────────────────────────────────────────────────
 // Sunucu ayakta mi? (Render gibi servislerde "soguk baslangic" ping'i icin.)
 app.get('/api/saglik', function (req, res) {
-  res.json({ tamam: true, zaman: new Date().toISOString() });
+  res.json({ tamam: true, veritabani: veritabani.mod(), zaman: new Date().toISOString() });
 });
 
 // Eski film-detay.html veya tumdehlizler.html linkleri gelirse dizi sayfalarina yonlendir
