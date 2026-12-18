@@ -13,7 +13,7 @@
 //   Her guncellemede SURUM artirilir -> activate eski KABUK onbellegini siler
 //   ve register('sw.js', { updateViaCache: 'none' }) taze surumu hemen devreye alir.
 
-const SURUM = 'gamelaby-v75';
+const SURUM = 'gamelaby-v76';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 
@@ -59,6 +59,7 @@ const KABUK_DOSYALAR = [
   '/gunluk-kesit.js',
   '/tembel-veri.js',
   '/harf-filtre.js',
+  '/veriler-vitrin.js',
 ];
 
 // ── Kurulum: kabugu onbellege al ─────────────────────────────────────────

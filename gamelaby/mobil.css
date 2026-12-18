@@ -2348,3 +2348,12 @@ textarea:disabled,
         width: 94px !important;
     }
 }
+
+
+/* LABY-PERF-CV */
+.movie-grid .movie-card,
+.directors-grid .director-card,
+.pl-izgara .pl-oge {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 250px;
+}

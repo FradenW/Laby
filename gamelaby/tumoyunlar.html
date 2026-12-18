@@ -255,8 +255,9 @@
     //  yeniden siralaniyordu. localeCompare('tr') pahali bir islem; arama
     //  kutusuna yazarken her harfte 206 kez cagriliyordu.
     // ══════════════════════════════════════════════════════════════════════
+    var _trKars = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('tr').compare : function(a,b){return a.localeCompare(b,'tr');};
     var siraliVeri = [].concat(moviesData).sort(function(a, b) {
-        return a.name.localeCompare(b.name, 'tr');
+        return _trKars(a.name, b.name);
     });
 
     // Arama icin onceden kucuk harfe cevrilmis adlar (her tus vurusunda

@@ -148,7 +148,6 @@
     <!-- IKI DOSYA: cerceve (OYUNCU_KUTUPHANESI) + hafif film verisi.
          Tam veriler.js 151 KB brotli; bu ikisi toplam ~105 KB. -->
     <script src="veriler-oyuncu.js"></script>
-    <script src="veriler-liste.js"></script>
     <script src="harf-filtre.js"></script>
     <script>
     // ── Wikipedia'dan otomatik fotoğraf çekme ─────────────────────
@@ -210,32 +209,17 @@
     //   25 milyona çıktı ve ölçümde DCL 22 SANİYEYE vardı.
     // YENİ DESEN: TEK geçiş. Oyunları bir kez gez, her oyunun oyuncu
     //   alanını böl ve haritaya yaz → O(film × kadro) ≈ 15 bin yineleme.
+    var _trKars = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('tr').compare : function(a,b){return a.localeCompare(b,'tr');};
     function buildActorsData() {
         if (oyuncuVerisi) return oyuncuVerisi;
-        // 1) Oyuncu adı → oynadığı film adları (tek geçişte)
-        var oyunları = new Map();
-        for (var i = 0; i < FILM_KUTUPHANESI.length; i++) {
-            var f = FILM_KUTUPHANESI[i];
-            if (!f.oyuncular) continue;
-            var adlar = String(f.oyuncular).split(',');
-            for (var j = 0; j < adlar.length; j++) {
-                var a = adlar[j].trim();
-                if (!a) continue;
-                var dizi = oyunları.get(a);
-                if (!dizi) { dizi = []; oyunları.set(a, dizi); }
-                dizi.push(f.ad);
-            }
-        }
-        // 2) Oyuncu kayıtlarını bu haritadan besle (arama için küçük harf adı)
         oyuncuVerisi = OYUNCU_KUTUPHANESI.map(function (o) {
             return {
                 name: o.ad,
                 nameKucuk: o.ad.toLowerCase(),
                 url: o.url,
-                img: o.resim,
-                oyunlar: oyunları.get(o.ad) || [],
+                img: o.resim
             };
-        }).sort(function (a, b) { return a.name.localeCompare(b.name, 'tr'); });
+        }).sort(function (a, b) { return _trKars(a.name, b.name); });
         return oyuncuVerisi;
     }
 

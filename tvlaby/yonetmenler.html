@@ -180,7 +180,6 @@
 
     <script src="veriler-yonetmen.js"></script>
     <script src="veriler-studyo.js"></script>
-    <script src="veriler-liste.js"></script>
     <script src="ikonlar.js"></script>
     <script src="harf-filtre.js"></script>
     <script>
@@ -238,32 +237,16 @@
         var yonetmenVerisi = null;
         function buildDirectorsData() {
             if (yonetmenVerisi) return yonetmenVerisi;
-            var yonetmenFilmleri = new Map();
-            var splitIsim = /,(?!\s*(?:Jr\.?|Sr\.?|II|III|IV)\b)/i;
-            for (var i = 0; i < FILM_KUTUPHANESI.length; i++) {
-                var f = FILM_KUTUPHANESI[i];
-                if (!f.yonetmen_adi) continue;
-                var parcalar = String(f.yonetmen_adi).split(splitIsim);
-                for (var p = 0; p < parcalar.length; p++) {
-                    var yAd = parcalar[p].trim();
-                    if (!yAd) continue;
-                    var l = yonetmenFilmleri.get(yAd);
-                    if (!l) { l = []; yonetmenFilmleri.set(yAd, l); }
-                    l.push(f);
-                }
-            }
             var trKars = new Intl.Collator('tr').compare;
             var kaynak = (typeof YONETMEN_KUTUPHANESI !== 'undefined' && Array.isArray(YONETMEN_KUTUPHANESI)) ? YONETMEN_KUTUPHANESI : [];
             yonetmenVerisi = kaynak.map(function (y) {
-                var filmler = yonetmenFilmleri.get(y.ad) || [];
                 return {
                     name: y.ad,
                     nameKucuk: y.ad.toLowerCase(),
                     img: y.gorsel || '',
-                    filmSayisi: filmler.length,
+                    filmSayisi: Number(y.adet) || 0,
                 };
             }).sort(function (a, b) {
-                // Önce fotoğrafı olanlar & çok eser sahibi olanlar değil, temiz alfabetik (fotoğraflılar öncelikli)
                 var fa = a.img ? 0 : 1;
                 var fb = b.img ? 0 : 1;
                 if (fa !== fb) return fa - fb;

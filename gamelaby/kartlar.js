@@ -202,7 +202,7 @@
             govde =
                 (gorselSinif
                     ? '<div class="' + kacis(gorselSinif) + '">' +
-                          '<img data-src="' + kacis(film.afis) + '"' + srcsetVer(film, secenekler.resimSinif) +
+                          '<img decoding="async" data-src="' + kacis(film.afis) + '"' + srcsetVer(film, secenekler.resimSinif) +
                           ' alt="' + kacis(film.ad) + '"' +
                           resimSinifAttr + ' id="' + uid + '">' +
                       '</div>'
@@ -234,7 +234,7 @@
 
             govde =
                 '<div class="' + kacis(gorselSinif) + '">' +
-                    '<img data-src="' + kacis(film.afis) + '"' + srcsetVer(film, secenekler.resimSinif) +
+                    '<img decoding="async" data-src="' + kacis(film.afis) + '"' + srcsetVer(film, secenekler.resimSinif) +
                     ' alt="' + kacis(film.ad) + '"' +
                     resimSinifAttr + ' id="' + uid + '">' +
                 '</div>' +

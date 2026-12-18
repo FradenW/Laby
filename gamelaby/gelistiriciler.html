@@ -126,7 +126,6 @@
 
     <!-- IKI DOSYA: cerceve (YONETMEN_KUTUPHANESI) + hafif film verisi. -->
     <script src="veriler-yonetmen.js"></script>
-    <script src="veriler-liste.js"></script>
     <!-- SENKRON: asagidaki script parse sirasinda CMIkon.html() kullaniyor.
          defer olsaydi ikonlar bos kalirdi. -->
     <script src="ikonlar.js"></script>
@@ -187,21 +186,19 @@
     // Veri sabit; sonuc bir kez hesaplanir. (Bkz. yayincilar.html ayni cozum.)
     var yonetmenVerisi = null;
 
+    var _trKars = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('tr').compare : function(a,b){return a.localeCompare(b,'tr');};
     function buildDirectorsData() {
         if (yonetmenVerisi) return yonetmenVerisi;
-        yonetmenVerisi = YONETMEN_KUTUPHANESI.map(y => {
-            const oyunlar = FILM_KUTUPHANESI.filter(f => f.yonetmen_adi === y.ad);
-            const temalar = [...new Set(oyunlar.flatMap(f => f.temalar||[]))].slice(0,4);
+        yonetmenVerisi = YONETMEN_KUTUPHANESI.map(function (y) {
+            var adet = (y.oyunlar && y.oyunlar.length) || Number(y.adet) || 0;
             return {
                 name: y.ad,
                 nameKucuk: y.ad.toLowerCase(),
-                // ⚠️ `y.gorsel` DEĞİL `y.resim` (11 Kasım 2026). Veri üreticisi bu alanı
-                // `resim` adıyla yazıyor; `gorsel` CineLaby'nin eski alan adıydı ve
-                // oyun verisinde hiç yok — 99 kart da bu yüzden boş kalıyordu.
-                tarz: (y.oyunlar && y.oyunlar.length) ? y.oyunlar.length + ' oyun' : 'Geliştirici',
-                img: y.resim, filmSayisi: oyunlar.length, temalar,
+                tarz: adet ? adet + ' oyun' : 'Geliştirici',
+                img: y.resim || '',
+                filmSayisi: adet
             };
-        }).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+        }).sort(function (a, b) { return _trKars(a.name, b.name); });
         return yonetmenVerisi;
     }
 

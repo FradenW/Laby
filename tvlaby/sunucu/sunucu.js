@@ -320,6 +320,24 @@ const zlib = require('zlib');
 const SIKISTIRILABILIR = /\.(html|css|js|json|svg|txt|xml|webmanifest)$/i;
 const sikistirmaOnbellek = new Map();   // yol -> { mtime, gzip, br, ham }
 
+// Sunucu acilisinda en buyuk veri dosyalarini arka planda Brotli Q4 ile on-isit (ilk istek <2ms)
+setTimeout(function onIsitBrotli() {
+  ['veriler-vitrin.js', 'veriler-yonetmen.js', 'veriler-oyuncu.js', 'veriler-liste.js'].forEach(function (ad, sira) {
+    setTimeout(function () {
+      var yol = path.join(KOK, ad);
+      fs.stat(yol, function (err, st) {
+        if (err || !st.isFile() || st.size > 16 * 1024 * 1024 || sikistirmaOnbellek.has(yol)) return;
+        fs.readFile(yol, function (e2, ham) {
+          if (e2 || !ham || ham.length < 1024) return;
+          zlib.brotliCompress(ham, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: ham.length } }, function (e3, br) {
+            if (!e3 && br) sikistirmaOnbellek.set(yol, { mtime: st.mtimeMs, hamLen: ham.length, ham: ham, gzip: null, br: br });
+          });
+        });
+      });
+    }, sira * 150);
+  });
+}, 400);
+
 app.use(function (req, res, next) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
 
@@ -334,7 +352,7 @@ app.use(function (req, res, next) {
 
   var durum;
   try { durum = fs.statSync(dosyaYolu); } catch (e) { return next(); }
-  if (!durum.isFile() || durum.size > 4 * 1024 * 1024) return next();
+  if (!durum.isFile() || durum.size > 16 * 1024 * 1024) return next();
 
   // Kabul edilen kodlamayi sec (brotli > gzip)
   var kabul = req.headers['accept-encoding'] || '';
@@ -348,25 +366,20 @@ app.use(function (req, res, next) {
   if (!kayit || kayit.mtime !== durum.mtimeMs) {
     var ham;
     try { ham = fs.readFileSync(dosyaYolu); } catch (e) { return next(); }
-    // Cok kucuk dosyalarda sikistirma kazanci yok, basligi bosuna eklemeyiz
     if (ham.length < 1024) return next();
-    try {
-      kayit = {
-        mtime: durum.mtimeMs,
-        ham: ham,
-        gzip: zlib.gzipSync(ham, { level: 6 }),
-        br: zlib.brotliCompressSync(ham, {
-          params: {
-            [zlib.constants.BROTLI_PARAM_QUALITY]: 5,
-            [zlib.constants.BROTLI_PARAM_SIZE_HINT]: ham.length,
-          },
-        }),
-      };
-    } catch (e) { return next(); }
-    // Onbellek siniri: 300'den fazla girdi birikirse temizle (bellek guvenligi)
+    kayit = { mtime: durum.mtimeMs, hamLen: ham.length, ham: ham, gzip: null, br: null };
     if (sikistirmaOnbellek.size > 300) sikistirmaOnbellek.clear();
     sikistirmaOnbellek.set(dosyaYolu, kayit);
   }
+  try {
+    if (kodlama === 'br' && !kayit.br) {
+      kayit.br = zlib.brotliCompressSync(kayit.ham, {
+        params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: kayit.hamLen }
+      });
+    } else if (kodlama === 'gzip' && !kayit.gzip) {
+      kayit.gzip = zlib.gzipSync(kayit.ham, { level: 6 });
+    }
+  } catch (e) { return next(); }
 
   var govde = kodlama === 'br' ? kayit.br : kayit.gzip;
   // Sikistirilmis govde ham halden buyukse anlamsiz — ham gonder
@@ -412,7 +425,7 @@ function onbellekBasliklari(res, mtimeMs, ham, dosyaYolu) {
   // büyük dosya) `no-cache` kalır ve her geçişte yeniden doğrulanır
   // (ölçüldü: canlıda hâlâ no-cache idi).
   var veriMi = VERI_DOSYASI.test(String(dosyaYolu || ''));
-  var kural = veriMi ? 'public, max-age=300' : 'no-cache';
+  var kural = veriMi ? 'public, max-age=3600, stale-while-revalidate=86400' : 'no-cache';
 
   // Istemci elindeki etag hala gecerliyse govdeyi gondermeden 304 don
   var istemciEtag = res.req && res.req.headers['if-none-match'];
@@ -539,7 +552,7 @@ app.use(express.static(KOK, {
     // ⚠️ Yalnız VERİ dosyaları: JS/CSS'in tazelenmesi (deploy anında görün)
     // korunur; HTML zaten yukarıda `no-cache`.
     if (VERI_DOSYASI.test(dosyaYolu)) {
-      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
       return;
     }
     // Gorseller: 1 saat onbellek (tazeleme kontrolu YOK — sayida coklar)
