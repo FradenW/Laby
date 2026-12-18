@@ -785,24 +785,93 @@ document.addEventListener("film-detay-hazir", () => {
         var altYazi = document.getElementById('izle-alt-yazi');
         if (!alan || !rozetKutu || !linkKutu) return;
 
-        var oyunAdi = film.ad + (film.yil ? ' ' + film.yil : '');
-        var sorgu = encodeURIComponent(oyunAdi);
+        var temizAd = String(film.ad || '').trim();
+        var adSorgu = encodeURIComponent(temizAd);
+        var tamSorgu = encodeURIComponent(temizAd + (film.yil ? ' ' + film.yil : ''));
 
-        // 1) Veride tanımlı mağaza kayıtları.
-        //    url'si olmayan kayıt ROZET BASMAZ (genel aramaya yönlendirip
-        //    "burada var" izlenimi verilmez).
+        // Doğrudan Steam sayfası bağlantısı varsa (veriler.js / vizyon steamId) sakla
+        var dogrudanSteamUrl = null;
+        if (Array.isArray(film.izle)) {
+            film.izle.forEach(function (p) {
+                if (p && p.url && /steampowered\.com/i.test(p.url) && !dogrudanSteamUrl) {
+                    dogrudanSteamUrl = p.url;
+                }
+            });
+        }
+        if (!dogrudanSteamUrl && film.steamId) {
+            dogrudanSteamUrl = 'https://store.steampowered.com/app/' + film.steamId + '/';
+        }
+
+        var PLATFORM_META = {
+            steam:       { etiket: "Steam'de Oyna",           logo: 'resimler/platformlar/steam.svg',       url: function () { return dogrudanSteamUrl || ('https://store.steampowered.com/search/?term=' + adSorgu); } },
+            epic:        { etiket: "Epic Games'te Oyna",      logo: 'resimler/platformlar/epic.svg',        url: function () { return 'https://store.epicgames.com/tr/browse?q=' + adSorgu + '&sortBy=relevancy'; } },
+            playstation: { etiket: "PlayStation'da Oyna",     logo: 'resimler/platformlar/playstation.svg', url: function () { return 'https://store.playstation.com/tr-tr/search/' + adSorgu; } },
+            xbox:        { etiket: "Xbox'ta Oyna",            logo: 'resimler/platformlar/xbox.svg',        url: function () { return 'https://www.xbox.com/tr-TR/Search/Results?q=' + adSorgu; } },
+            ea:          { etiket: "EA App'te Oyna",          logo: 'resimler/platformlar/ea.svg',          url: function () { return 'https://www.ea.com/games/library?search=' + adSorgu; } },
+            ubisoft:     { etiket: "Ubisoft Connect'te Oyna", logo: 'resimler/platformlar/ubisoft.svg',     url: function () { return 'https://store.ubisoft.com/tr/search?q=' + adSorgu; } },
+            gog:         { etiket: "GOG'da Oyna",             logo: 'resimler/platformlar/gog.svg',         url: function () { return 'https://www.gog.com/en/games?query=' + adSorgu; } },
+            nintendo:    { etiket: "Nintendo Switch'te Oyna", logo: 'resimler/platformlar/nintendo.svg',    url: function () { return 'https://www.nintendo.com/us/search/#q=' + adSorgu + '&p=1&cat=gme'; } },
+            rockstar:    { etiket: "Rockstar Games'te Oyna",  logo: 'resimler/platformlar/rockstar.svg',    url: function () { return 'https://store.rockstargames.com/search?query=' + adSorgu; } },
+            battlenet:   { etiket: "Battle.net'te Oyna",      logo: 'resimler/platformlar/battlenet.svg',   url: function () { return 'https://eu.shop.battle.net/en-us/search?q=' + adSorgu; } }
+        };
+        var SIRA = ['steam', 'epic', 'playstation', 'xbox', 'ea', 'ubisoft', 'gog', 'nintendo', 'rockstar', 'battlenet'];
+
+        // 1) Oyunun bulunduğu tüm platformları veriler-platform.js + film.izle'den topla
+        var bulunanlar = [];
+        var eklenen = {};
+        function ekle(pid) {
+            if (!PLATFORM_META[pid] || eklenen[pid]) return;
+            eklenen[pid] = 1;
+            bulunanlar.push(pid);
+        }
+
+        if (typeof PLATFORM_ICERIK !== 'undefined' && PLATFORM_ICERIK && film.id) {
+            SIRA.forEach(function (pid) {
+                var liste = PLATFORM_ICERIK[pid];
+                if (Array.isArray(liste) && liste.indexOf(film.id) >= 0) ekle(pid);
+            });
+        }
+
+        // Canlı vizyon / henüz PLATFORM_ICERIK'te olmayan yeni oyunlar için eşleme
+        if (!bulunanlar.length) {
+            var metin = temizAd + ' ' + String(film.yonetmen_adi || '') + ' ' + String(film.oyuncular || '');
+            if (dogrudanSteamUrl || /^steam-/.test(String(film.id || ''))) ekle('steam');
+            if (/grand theft auto|\bgta\b|rockstar|red dead/i.test(metin)) { ekle('playstation'); ekle('xbox'); ekle('rockstar'); }
+            if (/playstation|sony|ps5/i.test(metin)) ekle('playstation');
+            if (/xbox|microsoft|bethesda/i.test(metin)) ekle('xbox');
+            if (/ubisoft|assassin/i.test(metin)) ekle('ubisoft');
+            if (/electronic arts|\bea\b|battlefield|fc 2/i.test(metin)) ekle('ea');
+            if (/nintendo|zelda|mario|pokemon|metroid/i.test(metin)) ekle('nintendo');
+        } else if (dogrudanSteamUrl && !eklenen.steam) {
+            ekle('steam');
+        }
+
+        rozetKutu.innerHTML = '';
         var rozetVar = false;
-        if (Array.isArray(film.izle) && film.izle.length) {
-            rozetKutu.innerHTML = '';
+        bulunanlar.forEach(function (pid) {
+            var m = PLATFORM_META[pid];
+            var a = document.createElement('a');
+            a.className = 'izle-rozet';
+            a.href = m.url();
+            a.target = '_blank';
+            a.rel = 'noopener';
+            var img = document.createElement('img');
+            img.src = m.logo;
+            img.alt = '';
+            a.appendChild(img);
+            a.appendChild(document.createTextNode(m.etiket));
+            rozetKutu.appendChild(a);
+            rozetVar = true;
+        });
+
+        // Veride ekstra özel mağaza kaydı varsa (ör. bilinen 10 platform dışında) ekle
+        if (Array.isArray(film.izle)) {
             film.izle.forEach(function (p) {
                 if (!p || !p.ad || !p.url) return;
+                if (/steam|epic|playstation|xbox|ea app|ubisoft|gog|nintendo|rockstar|battle\.net/i.test(p.ad)) return;
                 var a = document.createElement('a');
                 a.className = 'izle-rozet';
-                // tip: 'magaza' → "Steam'de Aç", 'kiralik' → "Kirala"
-                // (film sürümündeki "İzle" metni oyunda yanıltıcı olurdu).
-                a.textContent = p.tip === 'kiralik'
-                    ? p.ad + ' (Kirala)'
-                    : (p.tip === 'magaza' ? p.ad + '\'de Aç' : p.ad);
+                a.textContent = p.tip === 'kiralik' ? p.ad + ' (Kirala)' : p.ad + '\'de Aç';
                 a.href = p.url;
                 a.target = '_blank';
                 a.rel = 'noopener';
@@ -812,13 +881,12 @@ document.addEventListener("film-detay-hazir", () => {
         }
         rozetKutu.style.display = rozetVar ? 'flex' : 'none';
 
-        // 2) Arama bağlantıları — "burada var" iddiası DEĞİL, mağaza araması.
-        //    Steam her oyunun resmî sayfasını listeler; isteğe bağlı ikinci
-        //    bağlantı genel web aramasıdır.
-        var baglantilar = [
-            { ad: 'Steam\'de Ara', ikon: 'arama', url: 'https://store.steampowered.com/search/?term=' + sorgu },
-            { ad: 'Google\'da Ara', ikon: 'arama', url: 'https://www.google.com/search?q=' + sorgu + '+oyun+sat%C4%B1n+al' }
-        ];
+        // 2) Genel arama bağlantısı
+        var baglantilar = [];
+        if (!eklenen.steam) {
+            baglantilar.push({ ad: "Steam'de Ara", ikon: 'arama', url: 'https://store.steampowered.com/search/?term=' + adSorgu });
+        }
+        baglantilar.push({ ad: "Google'da Ara", ikon: 'arama', url: 'https://www.google.com/search?q=' + tamSorgu + '+oyun+sat%C4%B1n+al' });
         linkKutu.innerHTML = '';
         baglantilar.forEach(function (b) {
             var a = document.createElement('a');
@@ -832,7 +900,7 @@ document.addEventListener("film-detay-hazir", () => {
         });
 
         if (!rozetVar && altYazi) {
-            altYazi.textContent = 'Bu oyunun mağaza durumu bölgeye ve indirime göre değişir; güncel fiyatı Steam aramasından kontrol edin.';
+            altYazi.textContent = 'Bu oyunun mağaza durumu bölgeye ve indirime göre değişir; güncel fiyatları arama bağlantılarından kontrol edin.';
         }
         alan.style.display = 'block';
     })();
