@@ -12,7 +12,7 @@ const ARSIV_YOLU = path.join(__dirname, '..', 'alternatif-posterler.json.gz');
 const ONBELLEK = new Map();
 const ONBELLEK_MS = 24 * 60 * 60 * 1000;
 
-const GECERLI_URL_RE = /^(resimler\/[a-zA-Z0-9._\/-]+|https:\/\/(image\.tmdb\.org|static\.tvmaze\.com|shared\.fastly\.steamstatic\.com|shared\.akamai\.steamstatic\.com|cdn\.cloudflare\.steamstatic\.com|cdn\.akamai\.steamstatic\.com|steamcdn-a\.akamaihd\.net|upload\.wikimedia\.org)\/[^\s"'<>]+)$/;
+const GECERLI_URL_RE = /^(resimler\/[a-zA-Z0-9._\/-]+|https:\/\/(image\.tmdb\.org|static\.tvmaze\.com|images\.launchbox-app\.com|images\.gog-statics\.com|shared\.fastly\.steamstatic\.com|shared\.akamai\.steamstatic\.com|cdn\.cloudflare\.steamstatic\.com|cdn\.akamai\.steamstatic\.com|steamcdn-a\.akamaihd\.net|upload\.wikimedia\.org)\/[^\s"'<>]+)$/;
 
 let arsivVeri = null;
 let arsivDenendi = false;
