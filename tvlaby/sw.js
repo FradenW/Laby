@@ -15,7 +15,7 @@
 //   Her guncellemede SURUM artirilir -> activate eski KABUK onbellegini siler
 //   ve register('sw.js', { updateViaCache: 'none' }) taze surumu hemen devreye alir.
 
-const SURUM = 'tvlaby-v14';
+const SURUM = 'tvlaby-v15';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 
@@ -23,6 +23,7 @@ const GORSEL = SURUM + '-gorsel';
 const KABUK_DOSYALAR = [
   '/',
   '/index.html',
+  '/quiz.html',
   '/tumdiziler.html',
   '/yonetmenler.html',
   '/oyuncular.html',

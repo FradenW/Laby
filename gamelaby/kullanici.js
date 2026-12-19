@@ -181,7 +181,7 @@
                 dugme.classList.remove('cm-pro-isim');
             }
 
-            menu.appendChild(menuSatiri('Günün Quizi', 'index.html#gunluk-quiz-bolumu'));
+            menu.appendChild(menuSatiri('Günün Quizi', 'quiz.html'));
             menu.appendChild(menuSatiri('Avatarım & Ödüller', 'hesap.html?sekme=avatar'));
             menu.appendChild(menuSatiri('Oynadıklarım', 'hesap.html?sekme=izlediklerim'));
             menu.appendChild(menuSatiri('Listelerim', 'hesap.html?sekme=listelerim'));

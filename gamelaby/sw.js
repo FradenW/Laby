@@ -13,7 +13,7 @@
 //   Her guncellemede SURUM artirilir -> activate eski KABUK onbellegini siler
 //   ve register('sw.js', { updateViaCache: 'none' }) taze surumu hemen devreye alir.
 
-const SURUM = 'gamelaby-v78';
+const SURUM = 'gamelaby-v79';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 
@@ -21,6 +21,7 @@ const GORSEL = SURUM + '-gorsel';
 const KABUK_DOSYALAR = [
   '/',
   '/index.html',
+  '/quiz.html',
   '/tumoyunlar.html',
   '/gelistiriciler.html',
   '/yayincilar.html',
