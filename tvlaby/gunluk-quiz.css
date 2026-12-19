@@ -392,8 +392,8 @@ body.qz-sayfa .cm-header {
 /* 5 Parcali Ilerleme Cubugu */
 .qz-iz {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 6px;
     margin-bottom: 18px;
 }
 
