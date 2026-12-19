@@ -1937,6 +1937,8 @@
                 (function () {
                     try {
                         var img = document.getElementById('film-afis');
+                        var ozel = (JSON.parse(localStorage.getItem('laby_ozel_posterler_v1') || '{}'))[id];
+                        if (ozel) { img.loading = 'eager'; try { img.fetchPriority = 'high'; } catch (e) {} img.src = ozel; return; }
                         img.loading = 'eager';
                         try { img.fetchPriority = 'high'; } catch (e) {}
                     } catch (e) {}

@@ -1486,6 +1486,7 @@
         tumSayfadaOzelPosterUygula();
     }
     window.addEventListener('pageshow', ozelPosterDepodanYenile);
+    document.addEventListener('film-detay-hazir', ozelPosterDepodanYenile);
     window.addEventListener('storage', function (ev) { if (ev.key === OZEL_POSTER_KEY) ozelPosterDepodanYenile(); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) ozelPosterDepodanYenile(); });
 

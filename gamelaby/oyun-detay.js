@@ -388,7 +388,9 @@ document.addEventListener("film-detay-hazir", () => {
         // Detay kapaki sayfanın LCP öğesi; tembel yüklenmemeli, tersine
         // ÖNCELİKLİ olmalı. `_afis_varyant.js` küçük kopyaları üretir;
         // mobilde 200px, masaüstünde 500px iner (240px gösterim için).
-        var afisYolu = film.afis || '';
+                var ozelAfisYolu = (typeof window.__labyOzelPosterAl === 'function' && window.__labyOzelPosterAl(film.id)) || '';
+        if (!ozelAfisYolu) { try { ozelAfisYolu = (JSON.parse(localStorage.getItem('laby_ozel_posterler_v1') || '{}'))[film.id] || ''; } catch (e) {} }
+        var afisYolu = ozelAfisYolu || film.afis || '';
         elAfis.style.display = '';
         delete elAfis.dataset.capsuleDenendi;
         var mAfis = afisYolu.match(/^resimler\/([^/]+)$/);
