@@ -450,15 +450,18 @@
         .laby-btn {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 9px 15px;
+            justify-content: center;
+            gap: 7px;
+            height: 34px;
+            padding: 0 13px;
             border-radius: 999px;
             border: 1px solid rgba(140, 170, 210, 0.25);
             background: rgba(16, 22, 32, 0.84);
             color: var(--metin);
             font: inherit;
-            font-size: 0.84rem;
+            font-size: 0.78rem;
             font-weight: 700;
+            line-height: 1;
             cursor: pointer;
             backdrop-filter: blur(10px);
             transition: border-color 0.18s, transform 0.15s, background 0.18s;
@@ -478,70 +481,13 @@
             box-shadow: 0 0 22px rgba(124, 92, 255, 0.34);
         }
         .laby-lvl-hap {
-            padding: 2px 8px;
+            padding: 2px 7px;
             border-radius: 999px;
             background: linear-gradient(135deg, #7c5cff, #40a9ff);
             color: #080b10;
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             font-weight: 900;
-        }
-
-        /* ── Girisli Kullanici: Toplam Seviye Ozet Seridi ────────────────── */
-        .laby-ozet-serit {
-            width: 100%;
-            max-width: 980px;
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 14px;
-            padding: 15px 20px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, rgba(124, 92, 255, 0.14), rgba(13, 18, 25, 0.94));
-            border: 1px solid rgba(124, 92, 255, 0.36);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-        }
-        .laby-ozet-serit.acik { display: flex; }
-        .laby-ozet-sol {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            min-width: 0;
-        }
-        .laby-toplam-daire {
-            min-width: 68px;
-            height: 54px;
-            padding: 0 12px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #7c5cff, #40a9ff);
-            color: #080b10;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            box-shadow: 0 6px 20px rgba(124, 92, 255, 0.38);
-        }
-        .laby-toplam-daire small { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.85; }
-        .laby-toplam-daire strong { font-size: 1.25rem; line-height: 1.05; }
-        .laby-ozet-bilgi h3 { margin: 0 0 3px; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .laby-ozet-bilgi p { margin: 0; font-size: 0.8rem; color: var(--metin-soluk); }
-        .laby-site-seviyeler {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .laby-site-hap {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 11px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.045);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 0.78rem;
-            font-weight: 700;
+            line-height: 1.2;
         }
         .laby-site-nokta { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
@@ -678,9 +624,6 @@
         <h1>LABY</h1>
         <p>Her konu kendi dehlizinde.<br>Tek hesap, tek ağ, sayısız arşiv.</p>
     </header>
-
-    <!-- ── Girisli Kullanici: Tum Sitelerdeki Toplam Seviye Ozeti ─────── -->
-    <section class="laby-ozet-serit" id="laby-ozet-serit" aria-label="Laby Hesap Özeti"></section>
 
     <!-- ── Alt siteler ────────────────────────────────────────────────── -->
     <nav class="siteler" aria-label="LABY alt siteleri">
@@ -993,28 +936,11 @@
     function arayuzuGuncelle() {
         var hesapBtn = document.getElementById('laby-hesap-ac-btn');
         var proBtn = document.getElementById('laby-pro-ac-btn');
-        var serit = document.getElementById('laby-ozet-serit');
         var proDurum = document.getElementById('laby-pro-durum-alani');
 
         if (aktifHesap) {
             hesapBtn.innerHTML = kacis(aktifHesap.kadi) + ' <span class="laby-lvl-hap">Toplam Lv. ' + aktifHesap.toplamLevel + '</span>';
             proBtn.textContent = aktifHesap.labyPro ? '✦ Laby Pro Aktif' : '✦ Laby Pro · 300 TL/ay';
-
-            var siteHaplar = (aktifHesap.siteler || []).map(function (s) {
-                return '<span class="laby-site-hap"><span class="laby-site-nokta" style="background:' + kacis(s.renk) + '"></span>' +
-                    kacis(s.ad) + ' <strong>Lv.' + s.level + '</strong></span>';
-            }).join('');
-
-            serit.innerHTML =
-                '<div class="laby-ozet-sol">' +
-                    '<div class="laby-toplam-daire"><small>Toplam</small><strong>Lv.' + aktifHesap.toplamLevel + '</strong></div>' +
-                    '<div class="laby-ozet-bilgi">' +
-                        '<h3>' + kacis(aktifHesap.kadi) + (aktifHesap.labyPro ? ' <span class="laby-lvl-hap" style="background:linear-gradient(135deg,#ffd166,#ff9f1c);">LABY PRO</span>' : '') + '</h3>' +
-                        '<p>Tüm Laby sitelerindeki toplam ' + aktifHesap.toplamXp + ' XP · Tek hesapla her siteye otomatik giriş açık</p>' +
-                    '</div>' +
-                '</div>' +
-                '<div class="laby-site-seviyeler">' + siteHaplar + '</div>';
-            serit.classList.add('acik');
 
             if (proDurum) {
                 proDurum.innerHTML = aktifHesap.labyPro
@@ -1028,7 +954,6 @@
         } else {
             hesapBtn.textContent = 'Laby Hesabım';
             proBtn.textContent = '✦ Laby Pro · 300 TL/ay';
-            serit.classList.remove('acik');
             if (proDurum) {
                 proDurum.innerHTML = '<button type="button" class="laby-ana-btn" id="laby-pro-giris-git">Laby Hesabıyla Giriş Yap / Kayıt Ol</button>';
                 var pg = document.getElementById('laby-pro-giris-git');
