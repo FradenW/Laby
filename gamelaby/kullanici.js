@@ -1175,6 +1175,9 @@
 
     function imgOzelPosterYap(img, url) {
         if (!img || !url) return;
+        if (img.dataset && !img.dataset.origSrc) {
+            img.dataset.origSrc = img.getAttribute('src') || img.dataset.src || '';
+        }
         if (img.dataset) {
             if (img.dataset.srcset) delete img.dataset.srcset;
             if (img.dataset.src !== url) img.dataset.src = url;
@@ -1182,6 +1185,15 @@
         img.removeAttribute('srcset');
         img.removeAttribute('sizes');
         if (img.getAttribute('src') !== url) img.src = url;
+    }
+
+    function imgVarsayilanaDon(img) {
+        if (!img || !img.dataset || !img.dataset.origSrc) return;
+        var orig = img.dataset.origSrc;
+        if (img.getAttribute('src') !== orig) {
+            img.dataset.src = orig;
+            img.src = orig;
+        }
     }
 
     function hrefIdCikar(href) {
@@ -1193,7 +1205,8 @@
 
     function dugumdePosterUygula(kok) {
         if (!kok || kok.nodeType !== 1) return;
-        if (!Object.keys(ozelPosterHarita).length) return;
+        var haritaDolu = Object.keys(ozelPosterHarita).length > 0;
+        if (!haritaDolu && !kok.querySelector('img[data-orig-src]')) return;
 
         // 1) [data-film-id] kartlari
         if (kok.getAttribute && kok.getAttribute('data-film-id')) {
@@ -1205,19 +1218,24 @@
         if (kok.querySelectorAll) {
             kok.querySelectorAll('[data-film-id]').forEach(function (el) {
                 var fid = el.getAttribute('data-film-id');
-                if (!fid || !ozelPosterHarita[fid]) return;
-                imgOzelPosterYap(el.tagName === 'IMG' ? el : el.querySelector('img'), ozelPosterHarita[fid]);
+                if (!fid) return;
+                var targetImg = el.tagName === 'IMG' ? el : el.querySelector('img');
+                if (ozelPosterHarita[fid]) imgOzelPosterYap(targetImg, ozelPosterHarita[fid]);
+                else imgVarsayilanaDon(targetImg);
             });
             // 2) Tum detay linkleri (benzer serit, arama sonuclari, hesap.html, liste.html, vizyon, gunluk bilgi...)
             kok.querySelectorAll('a[href*="detay.html?"]').forEach(function (a) {
                 var fid = hrefIdCikar(a.getAttribute('href'));
-                if (!fid || !ozelPosterHarita[fid]) return;
+                if (!fid) return;
                 var img = a.querySelector('img');
                 if (!img && a.parentElement) {
                     var satir = a.closest('.film-satir, .movie-card, .arama-oge, .search-item, .liste-oge');
                     if (satir) img = satir.querySelector('img');
                 }
-                if (img) imgOzelPosterYap(img, ozelPosterHarita[fid]);
+                if (img) {
+                    if (ozelPosterHarita[fid]) imgOzelPosterYap(img, ozelPosterHarita[fid]);
+                    else imgVarsayilanaDon(img);
+                }
             });
         }
     }
@@ -1239,7 +1257,8 @@
     }
 
     function tumSayfadaOzelPosterUygula() {
-        if (!Object.keys(ozelPosterHarita).length) { ozelPosterGozlemciYonet(); return; }
+        var varMi = Object.keys(ozelPosterHarita).length > 0;
+        if (!varMi && (!document.body || !document.body.querySelector('img[data-orig-src]'))) { ozelPosterGozlemciYonet(); return; }
         // Detay sayfasi ana afisi
         var dId = new URLSearchParams(location.search).get('id');
         if (dId && ozelPosterHarita[dId]) {
@@ -1460,6 +1479,15 @@
 
         document.body.appendChild(altBar);
     }
+
+    function ozelPosterDepodanYenile() {
+        try { var h = localStorage.getItem(OZEL_POSTER_KEY); ozelPosterHarita = h ? JSON.parse(h) : {}; }
+        catch (_) { ozelPosterHarita = {}; }
+        tumSayfadaOzelPosterUygula();
+    }
+    window.addEventListener('pageshow', ozelPosterDepodanYenile);
+    window.addEventListener('storage', function (ev) { if (ev.key === OZEL_POSTER_KEY) ozelPosterDepodanYenile(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) ozelPosterDepodanYenile(); });
 
     function hazir() {
         basla();

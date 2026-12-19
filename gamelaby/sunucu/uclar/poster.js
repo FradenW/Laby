@@ -85,11 +85,7 @@ async function alternatifleriTopla(filmId) {
     });
   }
 
-  // 2) TVLaby'de arsivde yoksa TVMaze poster yedeği
-  if (liste.length <= 1 && site === 'tvlaby') {
-    const tvmList = await tvmazePosterleriGetir(kayit);
-    tvmList.forEach(function (x) { ekle(x.url, x.etiket, false); });
-  }
+  // Yalnizca gorsel olarak tekillestirilmis resmi yazili afisler gosterilir (yedek klon yok).
 
   // Gercek alternatif yoksa (yalnizca varsayilan varsa) bos liste dondur -> buton hic gosterilmez!
   const sonuc = liste.length > 1 ? liste : [];
