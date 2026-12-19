@@ -17,6 +17,7 @@ const { sorgu } = require('../veritabani');
 const sifre = require('../sifre');
 const jeton = require('../jeton');
 const quizMod = require('./quiz');
+const labyOrtak = require('./laby-ortak');
 
 // ── Kullanici adi kurallari ──────────────────────────────────────────────
 const KADI_EN_AZ = 3;
@@ -98,7 +99,8 @@ async function kayit(req, res) {
 
   // Once var mi? (UNIQUE kisiti da korur ama net hata mesaji icin once bakiyoruz)
   const varMi = await sorgu('SELECT id FROM kullanicilar WHERE kadi_normal = $1', [kadiNormal]);
-  if (varMi.rows.length) {
+  const ortakVar = await labyOrtak.ortakHesapBul(kadiNormal);
+  if (varMi.rows.length || ortakVar) {
     return res.status(409).json({ hata: 'kullanici_adi_alindi' });
   }
 
@@ -110,6 +112,7 @@ async function kayit(req, res) {
       [kadi, kadiNormal, hash]
     );
     const kul = sonuc.rows[0];
+    await labyOrtak.hesapSenkronla(kul.kadi, kadiNormal, hash);
     const t = jeton.uret({ alt: kul.id, kadi: kul.kadi });
     return res.status(201).json({ jeton: t, kullanici: { id: kul.id, kadi: kul.kadi } });
   } catch (e) {
@@ -146,21 +149,28 @@ async function giris(req, res) {
     return res.status(400).json(GENEL_HATA);
   }
 
+  const kadiNorm = normalle(ad);
   const sonuc = await sorgu(
     'SELECT id, kadi, sifre_hash, yonetici FROM kullanicilar WHERE kadi_normal = $1',
-    [normalle(ad)]
+    [kadiNorm]
   );
 
-  if (!sonuc.rows.length) {
-    // Kullanici yok. Yine de hash hesaplayip zaman harcayalim ki
-    // "hemen dondu = kullanici yok" cikarimi yapilamasin.
-    await sifre.dogrula(sif, 'scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==');
-    return res.status(401).json(GENEL_HATA);
+  let kul = sonuc.rows[0] || null;
+  if (!kul) {
+    // Ortak Laby hesabini kontrol et — baska bir Laby sitesinden kayit olduysa otomatik giris!
+    const ortak = await labyOrtak.ortakHesapBul(kadiNorm);
+    if (!ortak) {
+      await sifre.dogrula(sif, 'scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==');
+      return res.status(401).json(GENEL_HATA);
+    }
+    const ortakDogru = await sifre.dogrula(sif, ortak.sifre_hash);
+    if (!ortakDogru) return res.status(401).json(GENEL_HATA);
+    kul = await labyOrtak.yerelKullaniciSagla(ortak.kadi, kadiNorm, ortak.sifre_hash);
+  } else {
+    const dogru = await sifre.dogrula(sif, kul.sifre_hash);
+    if (!dogru) return res.status(401).json(GENEL_HATA);
+    labyOrtak.hesapSenkronla(kul.kadi, kadiNorm, kul.sifre_hash).catch(function () {});
   }
-
-  const kul = sonuc.rows[0];
-  const dogru = await sifre.dogrula(sif, kul.sifre_hash);
-  if (!dogru) return res.status(401).json(GENEL_HATA);
 
   const t = jeton.uret({ alt: kul.id, kadi: kul.kadi });
   return res.json({ jeton: t, kullanici: { id: kul.id, kadi: kul.kadi, yonetici: yoneticiHesapMi(kul) } });
@@ -173,7 +183,7 @@ async function ben(req, res) {
   // Yine de asil kapi SUNUCUDA (robot kotasi, bkz. robot.js) — istemci
   // bayragi taklit etse bile sunucu kendi kararini verir.
   const kul = await sorgu(
-    'SELECT id, kadi, olusturma, pro, pro_bitis, rozet, avatar, yonetici, xp, quiz_seri FROM kullanicilar WHERE id = $1',
+    'SELECT id, kadi, kadi_normal, olusturma, pro, pro_bitis, rozet, avatar, yonetici, xp, quiz_seri FROM kullanicilar WHERE id = $1',
     [req.kullanici.alt]
   );
   if (!kul.rows.length) return res.status(401).json({ hata: 'oturum_yok' });
@@ -184,11 +194,13 @@ async function ben(req, res) {
     izlenenSayi = (izR.rows[0] && izR.rows[0].n) || 0;
   } catch (_) {}
   // Suresi gecmis uyelik "pro degil" sayilir (bitis NULL ise suresiz).
-  const proAktif = !!r.pro && (!r.pro_bitis || new Date(r.pro_bitis) > new Date());
+  const labyProAktif = await labyOrtak.labyProAktifMi(r.kadi_normal || normalle(r.kadi));
+  const proAktif = labyProAktif || (!!r.pro && (!r.pro_bitis || new Date(r.pro_bitis) > new Date()));
   const quizSeviye = quizMod.seviyeHesapla(r.xp || 0, quizMod.siteAnahtari());
+  labyOrtak.siteXpYaz(r.kadi_normal || normalle(r.kadi), quizMod.siteAnahtari(), quizSeviye.xp, quizSeviye.level, Number(r.quiz_seri) || 0).catch(function () {});
   const yonetici = yoneticiHesapMi(r);
   return res.json({
-    kullanici: { id: r.id, kadi: r.kadi, pro: proAktif, proBitis: r.pro_bitis || null,
+    kullanici: { id: r.id, kadi: r.kadi, pro: proAktif, labyPro: labyProAktif, proBitis: r.pro_bitis || null,
       rozet: r.rozet || 'yok', avatar: r.avatar || 'otomatik', izlenenSayi: izlenenSayi,
       xp: quizSeviye.xp, level: quizSeviye.level, levelAd: quizSeviye.levelAd,
       seviyeIciXp: quizSeviye.seviyeIciXp, sonrakiSeviyeXp: quizSeviye.sonrakiSeviyeXp,
@@ -217,10 +229,11 @@ async function rozetSec(req, res) {
   }
 
   if (rozet !== 'yok') {
-    const kul = await sorgu('SELECT kadi, pro, pro_bitis, yonetici FROM kullanicilar WHERE id = $1',
+    const kul = await sorgu('SELECT kadi, kadi_normal, pro, pro_bitis, yonetici FROM kullanicilar WHERE id = $1',
       [req.kullanici.alt]);
     const r = kul.rows[0];
-    const proAktif = !!(r && r.pro && (!r.pro_bitis || new Date(r.pro_bitis) > new Date()));
+    const labyPro = r ? await labyOrtak.labyProAktifMi(r.kadi_normal || normalle(r.kadi)) : false;
+    const proAktif = labyPro || !!(r && r.pro && (!r.pro_bitis || new Date(r.pro_bitis) > new Date()));
     if (!proAktif && !yoneticiHesapMi(r)) return res.status(403).json({ hata: 'pro_gerekli' });
   }
 

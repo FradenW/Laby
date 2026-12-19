@@ -437,6 +437,215 @@
             .site-gir { font-size: 0.7rem; }
         }
 
+        /* ── Laby Portal Ust Hesap & Pro Bari ─────────────────────────────── */
+        .laby-ustbar {
+            width: 100%;
+            max-width: 980px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .laby-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 15px;
+            border-radius: 999px;
+            border: 1px solid rgba(140, 170, 210, 0.25);
+            background: rgba(16, 22, 32, 0.84);
+            color: var(--metin);
+            font: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: border-color 0.18s, transform 0.15s, background 0.18s;
+        }
+        .laby-btn:hover {
+            border-color: rgba(124, 92, 255, 0.7);
+            background: rgba(24, 30, 46, 0.94);
+            transform: translateY(-1px);
+        }
+        .laby-btn-pro {
+            background: linear-gradient(135deg, rgba(124, 92, 255, 0.28), rgba(255, 180, 84, 0.22));
+            border-color: rgba(255, 180, 84, 0.55);
+            color: #ffe7a8;
+        }
+        .laby-btn-pro:hover {
+            border-color: #ffd166;
+            box-shadow: 0 0 22px rgba(124, 92, 255, 0.34);
+        }
+        .laby-lvl-hap {
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #7c5cff, #40a9ff);
+            color: #080b10;
+            font-size: 0.72rem;
+            font-weight: 900;
+        }
+
+        /* ── Girisli Kullanici: Toplam Seviye Ozet Seridi ────────────────── */
+        .laby-ozet-serit {
+            width: 100%;
+            max-width: 980px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 15px 20px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(124, 92, 255, 0.14), rgba(13, 18, 25, 0.94));
+            border: 1px solid rgba(124, 92, 255, 0.36);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+        .laby-ozet-serit.acik { display: flex; }
+        .laby-ozet-sol {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+        .laby-toplam-daire {
+            min-width: 68px;
+            height: 54px;
+            padding: 0 12px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #7c5cff, #40a9ff);
+            color: #080b10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            box-shadow: 0 6px 20px rgba(124, 92, 255, 0.38);
+        }
+        .laby-toplam-daire small { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.85; }
+        .laby-toplam-daire strong { font-size: 1.25rem; line-height: 1.05; }
+        .laby-ozet-bilgi h3 { margin: 0 0 3px; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .laby-ozet-bilgi p { margin: 0; font-size: 0.8rem; color: var(--metin-soluk); }
+        .laby-site-seviyeler {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .laby-site-hap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .laby-site-nokta { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+        /* ── Modallar (Laby Hesap & Laby Pro) ────────────────────────────── */
+        .laby-modal-arka {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(5, 8, 13, 0.78);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .laby-modal-arka.acik { display: flex; }
+        .laby-modal {
+            width: 100%;
+            max-width: 480px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            padding: 24px 22px;
+            border-radius: 18px;
+            background: linear-gradient(160deg, #121826, #0a0e16);
+            border: 1px solid rgba(124, 92, 255, 0.38);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            color: var(--metin);
+        }
+        .laby-modal-ust {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .laby-modal-ust h2 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+        .laby-kapat {
+            width: 32px; height: 32px; border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05); color: #c9d1d9;
+            font-size: 1rem; cursor: pointer;
+        }
+        .laby-sekmeler {
+            display: flex; gap: 6px; margin-bottom: 16px;
+            background: rgba(255, 255, 255, 0.04); padding: 4px; border-radius: 10px;
+        }
+        .laby-sekme {
+            flex: 1; padding: 8px; border: 0; border-radius: 8px;
+            background: transparent; color: var(--metin-soluk);
+            font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+        }
+        .laby-sekme.aktif { background: rgba(124, 92, 255, 0.28); color: #ffffff; }
+        .laby-form-alan { margin-bottom: 12px; }
+        .laby-form-alan label { display: block; font-size: 0.8rem; color: #c9d1d9; margin-bottom: 5px; font-weight: 600; }
+        .laby-girdi {
+            width: 100%; padding: 11px 13px; border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #080b10; color: #ffffff; font: inherit; font-size: 0.92rem;
+            outline: none;
+        }
+        .laby-girdi:focus { border-color: #7c5cff; }
+        .laby-ana-btn {
+            width: 100%; padding: 12px 16px; border: 0; border-radius: 11px;
+            background: linear-gradient(135deg, #7c5cff, #40a9ff);
+            color: #080b10; font: inherit; font-size: 0.94rem; font-weight: 900;
+            cursor: pointer; margin-top: 6px;
+        }
+        .laby-ana-btn:disabled { opacity: 0.55; cursor: default; }
+        .laby-hata {
+            margin-top: 10px; padding: 9px 12px; border-radius: 9px;
+            background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5; font-size: 0.82rem; display: none;
+        }
+        .laby-hata.acik { display: block; }
+        .laby-pro-fiyat-kutu {
+            text-align: center;
+            padding: 18px 14px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(124, 92, 255, 0.22), rgba(255, 180, 84, 0.14));
+            border: 1px solid rgba(255, 180, 84, 0.45);
+            margin-bottom: 16px;
+        }
+        .laby-pro-fiyat { font-size: 2.1rem; font-weight: 900; color: #ffe7a8; line-height: 1.1; }
+        .laby-pro-fiyat span { font-size: 0.95rem; font-weight: 700; color: #c9d1d9; }
+        .laby-pro-karsilastirma { font-size: 0.79rem; color: #cbd5e1; margin-top: 6px; }
+        .laby-pro-liste { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 9px; }
+        .laby-pro-liste li {
+            padding: 10px 12px; border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.84rem; line-height: 1.45;
+        }
+        .laby-pro-liste strong { color: #ffe7a8; }
+        .laby-profil-site-kart {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 10px 12px; border-radius: 10px; margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.85rem;
+        }
+        .laby-cikis-btn {
+            width: 100%; padding: 10px; border-radius: 10px; margin-top: 12px;
+            background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+        }
+
         /* Hareket azaltma tercihi */
         @media (prefers-reduced-motion: reduce) {
             .marka svg { animation: none; }
@@ -448,6 +657,12 @@
 <body>
 
 <div class="kabuk">
+
+    <!-- ── Laby Ortak Hesap & Laby Pro Ust Bari ──────────────────────── -->
+    <div class="laby-ustbar">
+        <button type="button" class="laby-btn laby-btn-pro" id="laby-pro-ac-btn">✦ Laby Pro · 300 TL/ay</button>
+        <button type="button" class="laby-btn" id="laby-hesap-ac-btn">Laby Hesabım</button>
+    </div>
 
     <!-- ── Marka ──────────────────────────────────────────────────────── -->
     <header class="marka">
@@ -461,14 +676,17 @@
         </svg>
 
         <h1>LABY</h1>
-        <p>Her konu kendi dehlizinde.<br>Tek ağ, sayısız arşiv.</p>
+        <p>Her konu kendi dehlizinde.<br>Tek hesap, tek ağ, sayısız arşiv.</p>
     </header>
+
+    <!-- ── Girisli Kullanici: Tum Sitelerdeki Toplam Seviye Ozeti ─────── -->
+    <section class="laby-ozet-serit" id="laby-ozet-serit" aria-label="Laby Hesap Özeti"></section>
 
     <!-- ── Alt siteler ────────────────────────────────────────────────── -->
     <nav class="siteler" aria-label="LABY alt siteleri">
 
         <!-- CineLaby -->
-        <a class="site-kart laby-sinema" href="https://cinemaze.onrender.com"
+        <a class="site-kart laby-sinema" id="kart-cinelaby" href="https://cinemaze.onrender.com"
            target="_blank" rel="noopener">
             <div class="site-ust">
                 <span class="site-ikon" aria-hidden="true">
@@ -676,16 +894,272 @@
 
 </div>
 
+<!-- ── Laby Ortak Hesap Modali ────────────────────────────────────────── -->
+<div class="laby-modal-arka" id="laby-hesap-modal" role="dialog" aria-modal="true" aria-label="Laby Hesabım">
+    <div class="laby-modal">
+        <div class="laby-modal-ust">
+            <h2 id="laby-hesap-modal-baslik">Laby Hesabım</h2>
+            <button type="button" class="laby-kapat" data-laby-kapat="laby-hesap-modal" aria-label="Kapat">✕</button>
+        </div>
+        <div id="laby-hesap-modal-govde"></div>
+    </div>
+</div>
+
+<!-- ── Laby Pro (Aylik 300 TL) Modali ─────────────────────────────────── -->
+<div class="laby-modal-arka" id="laby-pro-modal" role="dialog" aria-modal="true" aria-label="Laby Pro">
+    <div class="laby-modal">
+        <div class="laby-modal-ust">
+            <h2>✦ Laby Pro — Tüm Ağ Tek Paket</h2>
+            <button type="button" class="laby-kapat" data-laby-kapat="laby-pro-modal" aria-label="Kapat">✕</button>
+        </div>
+        <div class="laby-pro-fiyat-kutu">
+            <div class="laby-pro-fiyat">300 TL <span>/ aylık</span></div>
+            <div class="laby-pro-karsilastirma">Tek site Pro (CineLaby / TVLaby / GameLaby) ayrı ayrı 140 TL/ay — Laby Pro ile hepsi + gelecek yeni siteler tek pakette!</div>
+        </div>
+        <ul class="laby-pro-liste">
+            <li><strong>Tüm Laby Sitelerinde Pro:</strong> CineLaby, TVLaby, GameLaby ve eklenecek tüm yeni Laby dehlizlerinde otomatik Pro hakkı.</li>
+            <li><strong>Alternatif Poster Değiştirme:</strong> Letterboxd tarzı — beğendiğin film, dizi ve oyunların afişlerini resmi alternatif posterlerle özelleştir.</li>
+            <li><strong>Temalar, Efektler &amp; Rozetler:</strong> Tüm özel renk temaları, profil rozetleri, parlayan kullanıcı adı ve reklamsız deneyim.</li>
+            <li><strong>Genişletilmiş Yapay Zeka &amp; Reels:</strong> Günlük daha yüksek yapay zeka rehber kotası ve sınırsız Reels kesit akışı.</li>
+        </ul>
+        <div id="laby-pro-durum-alani"></div>
+    </div>
+</div>
+
 <script>
-// Portal bilgisayardan (file://) acilmissa GameLaby yerel sunucuya gitsin;
-// canli web adresinden (https://...) acilmissa canli GameLaby'ye gider.
-if (location.protocol === 'file:') {
-    var gl = document.getElementById('kart-gamelaby');
-    if (gl) {
-        gl.href = 'http://localhost:3000/index.html';
-        gl.removeAttribute('target');
+(function () {
+    'use strict';
+
+    var JETON_KEY = 'laby_ortak_jeton';
+    var API_TABANLAR = (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+        ? ['http://localhost:3000', 'https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com']
+        : ['https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com'];
+
+    if (location.protocol === 'file:') {
+        var gl = document.getElementById('kart-gamelaby');
+        if (gl) { gl.href = 'http://localhost:3000/index.html'; gl.removeAttribute('target'); }
     }
-}
+
+    var aktifTaban = null;
+    var aktifHesap = null;
+    var aktifSekme = 'giris';
+
+    function kacis(s) {
+        return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function jetonAl() { try { return localStorage.getItem(JETON_KEY) || ''; } catch (_) { return ''; } }
+    function jetonYaz(t) { try { if (t) localStorage.setItem(JETON_KEY, t); else localStorage.removeItem(JETON_KEY); } catch (_) {} }
+
+    async function labyApi(yol, opts) {
+        var adaylar = aktifTaban ? [aktifTaban].concat(API_TABANLAR.filter(function (x) { return x !== aktifTaban; })) : API_TABANLAR;
+        var sonHata = null;
+        for (var i = 0; i < adaylar.length; i++) {
+            var taban = adaylar[i];
+            try {
+                var headers = { 'Content-Type': 'application/json' };
+                var jt = jetonAl();
+                if (jt) headers['Authorization'] = 'Bearer ' + jt;
+                var r = await fetch(taban + yol, {
+                    method: (opts && opts.yontem) || 'GET',
+                    headers: headers,
+                    body: (opts && opts.govde) ? JSON.stringify(opts.govde) : undefined,
+                });
+                var veri = await r.json().catch(function () { return {}; });
+                aktifTaban = taban;
+                if (!r.ok) {
+                    var err = new Error(veri.hata || ('HTTP ' + r.status));
+                    err.kod = r.status;
+                    err.hataKodu = veri.hata;
+                    throw err;
+                }
+                return veri;
+            } catch (e) {
+                if (e && e.kod) throw e; // Sunucu cevap verdi (400/401/409), baska sunucuya gecme
+                sonHata = e;
+            }
+        }
+        throw sonHata || new Error('Sunucuya ulaşılamadı');
+    }
+
+    var HATA_TR = {
+        kullanici_adi_veya_sifre_hatali: 'Kullanıcı adı veya şifre hatalı.',
+        kullanici_adi_alindi: 'Bu kullanıcı adı Laby ağında zaten alınmış.',
+        kullanici_adi_kisa: 'Kullanıcı adı en az 3 karakter olmalı.',
+        kullanici_adi_uzun: 'Kullanıcı adı en fazla 32 karakter olabilir.',
+        kullanici_adi_gecersiz: 'Sadece harf, rakam ve alt çizgi kullanabilirsin.',
+        sifre_kisa: 'Şifre en az 8 karakter olmalı.',
+    };
+
+    function arayuzuGuncelle() {
+        var hesapBtn = document.getElementById('laby-hesap-ac-btn');
+        var proBtn = document.getElementById('laby-pro-ac-btn');
+        var serit = document.getElementById('laby-ozet-serit');
+        var proDurum = document.getElementById('laby-pro-durum-alani');
+
+        if (aktifHesap) {
+            hesapBtn.innerHTML = kacis(aktifHesap.kadi) + ' <span class="laby-lvl-hap">Toplam Lv. ' + aktifHesap.toplamLevel + '</span>';
+            proBtn.textContent = aktifHesap.labyPro ? '✦ Laby Pro Aktif' : '✦ Laby Pro · 300 TL/ay';
+
+            var siteHaplar = (aktifHesap.siteler || []).map(function (s) {
+                return '<span class="laby-site-hap"><span class="laby-site-nokta" style="background:' + kacis(s.renk) + '"></span>' +
+                    kacis(s.ad) + ' <strong>Lv.' + s.level + '</strong></span>';
+            }).join('');
+
+            serit.innerHTML =
+                '<div class="laby-ozet-sol">' +
+                    '<div class="laby-toplam-daire"><small>Toplam</small><strong>Lv.' + aktifHesap.toplamLevel + '</strong></div>' +
+                    '<div class="laby-ozet-bilgi">' +
+                        '<h3>' + kacis(aktifHesap.kadi) + (aktifHesap.labyPro ? ' <span class="laby-lvl-hap" style="background:linear-gradient(135deg,#ffd166,#ff9f1c);">LABY PRO</span>' : '') + '</h3>' +
+                        '<p>Tüm Laby sitelerindeki toplam ' + aktifHesap.toplamXp + ' XP · Tek hesapla her siteye otomatik giriş açık</p>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="laby-site-seviyeler">' + siteHaplar + '</div>';
+            serit.classList.add('acik');
+
+            if (proDurum) {
+                proDurum.innerHTML = aktifHesap.labyPro
+                    ? '<div style="text-align:center;padding:12px;border-radius:10px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#6ee7b7;font-weight:800;">✦ Laby Pro üyeliğin tüm Laby sitelerinde aktif!</div>'
+                    : '<button type="button" class="laby-ana-btn" id="laby-pro-bilgi-btn">Laby Pro\'ya Geç · 300 TL/ay</button><p style="margin:8px 0 0;font-size:0.76rem;color:#8b98a9;text-align:center;">Tek hesapla aktif edildiğinde CineLaby, TVLaby, GameLaby ve yeni gelecek tüm Laby sitelerinde anında açılır.</p>';
+                var pBtn = document.getElementById('laby-pro-bilgi-btn');
+                if (pBtn) pBtn.addEventListener('click', function () {
+                    alert('Laby Pro (Aylık 300 TL) Google Play / abonelik aktivasyonuyla tüm Laby sitelerinde aynı anda aktif olur. Tek site Pro (140 TL/ay) için ilgili sitenin Pro sayfasını ziyaret edebilirsin.');
+                });
+            }
+        } else {
+            hesapBtn.textContent = 'Laby Hesabım';
+            proBtn.textContent = '✦ Laby Pro · 300 TL/ay';
+            serit.classList.remove('acik');
+            if (proDurum) {
+                proDurum.innerHTML = '<button type="button" class="laby-ana-btn" id="laby-pro-giris-git">Laby Hesabıyla Giriş Yap / Kayıt Ol</button>';
+                var pg = document.getElementById('laby-pro-giris-git');
+                if (pg) pg.addEventListener('click', function () {
+                    modalKapat('laby-pro-modal');
+                    modalAc('laby-hesap-modal');
+                });
+            }
+        }
+        hesapModalCiz();
+    }
+
+    function hesapModalCiz() {
+        var govde = document.getElementById('laby-hesap-modal-govde');
+        var baslik = document.getElementById('laby-hesap-modal-baslik');
+        if (!govde) return;
+
+        if (aktifHesap) {
+            baslik.textContent = aktifHesap.kadi + ' · Laby Hesabı';
+            var satirlar = (aktifHesap.siteler || []).map(function (s) {
+                return '<div class="laby-profil-site-kart">' +
+                    '<div style="display:flex;align-items:center;gap:8px;"><span class="laby-site-nokta" style="background:' + kacis(s.renk) + '"></span><strong>' + kacis(s.ad) + '</strong> <span style="color:#8b98a9;font-size:0.78rem;">' + kacis(s.levelAd) + '</span></div>' +
+                    '<div><strong>Lv. ' + s.level + '</strong> <span style="color:#8b98a9;font-size:0.78rem;">(' + s.xp + ' XP' + (s.seri > 0 ? ' · 🔥' + s.seri : '') + ')</span></div>' +
+                '</div>';
+            }).join('');
+            govde.innerHTML =
+                '<div class="laby-pro-fiyat-kutu" style="margin-bottom:14px;">' +
+                    '<div class="laby-pro-fiyat" style="font-size:1.75rem;">Toplam Seviye ' + aktifHesap.toplamLevel + '</div>' +
+                    '<div class="laby-pro-karsilastirma">Tüm Laby sitelerindeki toplam ' + aktifHesap.toplamXp + ' XP' + (aktifHesap.labyPro ? ' · ✦ Laby Pro Aktif' : '') + '</div>' +
+                '</div>' +
+                satirlar +
+                '<p style="font-size:0.78rem;color:#8b98a9;margin:10px 0 0;line-height:1.45;">Bu hesap CineLaby, TVLaby, GameLaby ve eklenecek tüm yeni Laby sitelerinde ortaktır. Ana sayfadaki kartlara tıkladığında otomatik giriş yapılır.</p>' +
+                '<button type="button" class="laby-cikis-btn" id="laby-cikis-btn">Çıkış Yap</button>';
+            document.getElementById('laby-cikis-btn').addEventListener('click', function () {
+                jetonYaz('');
+                aktifHesap = null;
+                arayuzuGuncelle();
+            });
+            return;
+        }
+
+        baslik.textContent = 'Laby Tek Hesap';
+        govde.innerHTML =
+            '<p style="margin:0 0 14px;font-size:0.82rem;color:#9ba4b0;line-height:1.45;">Tek bir Laby hesabıyla CineLaby, TVLaby, GameLaby ve yeni gelecek tüm sitelere tekrar kayıt olmadan giriş yap, tüm seviyelerini burada topla.</p>' +
+            '<div class="laby-sekmeler">' +
+                '<button type="button" class="laby-sekme' + (aktifSekme === 'giris' ? ' aktif' : '') + '" data-laby-s="giris">Giriş Yap</button>' +
+                '<button type="button" class="laby-sekme' + (aktifSekme === 'kayit' ? ' aktif' : '') + '" data-laby-s="kayit">Kayıt Ol</button>' +
+            '</div>' +
+            '<form id="laby-auth-form">' +
+                '<div class="laby-form-alan"><label for="laby-kadi">Kullanıcı Adı</label><input class="laby-girdi" id="laby-kadi" autocomplete="username" placeholder="kullanici_adi" required></div>' +
+                '<div class="laby-form-alan"><label for="laby-sifre">Şifre</label><input class="laby-girdi" id="laby-sifre" type="password" autocomplete="' + (aktifSekme === 'giris' ? 'current-password' : 'new-password') + '" placeholder="en az 8 karakter" required></div>' +
+                '<button type="submit" class="laby-ana-btn" id="laby-auth-btn">' + (aktifSekme === 'giris' ? 'Giriş Yap' : 'Laby Hesabı Oluştur') + '</button>' +
+                '<div class="laby-hata" id="laby-auth-hata"></div>' +
+            '</form>';
+
+        govde.querySelectorAll('[data-laby-s]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                aktifSekme = b.getAttribute('data-laby-s');
+                hesapModalCiz();
+            });
+        });
+
+        document.getElementById('laby-auth-form').addEventListener('submit', async function (ev) {
+            ev.preventDefault();
+            var btn = document.getElementById('laby-auth-btn');
+            var hataEl = document.getElementById('laby-auth-hata');
+            var kadi = document.getElementById('laby-kadi').value.trim();
+            var sif = document.getElementById('laby-sifre').value;
+            hataEl.classList.remove('acik');
+            btn.disabled = true;
+            try {
+                var r = await labyApi(aktifSekme === 'giris' ? '/api/laby/giris' : '/api/laby/kayit', {
+                    yontem: 'POST',
+                    govde: { kullanici_adi: kadi, sifre: sif },
+                });
+                jetonYaz(r.jeton);
+                aktifHesap = r.hesap;
+                arayuzuGuncelle();
+            } catch (e) {
+                hataEl.textContent = HATA_TR[e.hataKodu] || e.message || 'İşlem başarısız.';
+                hataEl.classList.add('acik');
+                btn.disabled = false;
+            }
+        });
+    }
+
+    function modalAc(id) { var m = document.getElementById(id); if (m) m.classList.add('acik'); }
+    function modalKapat(id) { var m = document.getElementById(id); if (m) m.classList.remove('acik'); }
+
+    document.getElementById('laby-hesap-ac-btn').addEventListener('click', function () { modalAc('laby-hesap-modal'); });
+    document.getElementById('laby-pro-ac-btn').addEventListener('click', function () { modalAc('laby-pro-modal'); });
+    document.querySelectorAll('[data-laby-kapat]').forEach(function (b) {
+        b.addEventListener('click', function () { modalKapat(b.getAttribute('data-laby-kapat')); });
+    });
+    document.querySelectorAll('.laby-modal-arka').forEach(function (arka) {
+        arka.addEventListener('click', function (ev) { if (ev.target === arka) arka.classList.remove('acik'); });
+    });
+
+    // Girisli kullanici bir alt site kartina tikladiginda tek kullanimlik SSO ile otomatik giris yap!
+    ['kart-cinelaby', 'kart-gamelaby', 'kart-tvlaby'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', async function (ev) {
+            if (!aktifHesap || !jetonAl()) return;
+            ev.preventDefault();
+            var hedef = el.href;
+            try {
+                var r = await labyApi('/api/laby/sso-olustur', { yontem: 'POST' });
+                if (r && r.kod) {
+                    var ayirac = hedef.indexOf('?') >= 0 ? '&' : '?';
+                    window.open(hedef + ayirac + 'laby_sso=' + encodeURIComponent(r.kod), '_blank', 'noopener');
+                    return;
+                }
+            } catch (_) {}
+            window.open(hedef, '_blank', 'noopener');
+        });
+    });
+
+    // Sayfa acilisinda mevcut Laby oturumunu dogrula
+    arayuzuGuncelle();
+    if (jetonAl()) {
+        labyApi('/api/laby/hesap').then(function (r) {
+            if (r && r.hesap) {
+                aktifHesap = r.hesap;
+                arayuzuGuncelle();
+            }
+        }).catch(function (e) {
+            if (e && e.kod === 401) jetonYaz('');
+        });
+    }
+})();
 </script>
 
 </body>

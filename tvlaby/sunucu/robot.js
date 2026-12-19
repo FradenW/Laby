@@ -497,9 +497,10 @@ async function sor(req, res) {
   if (kullaniciId) {
     try {
       const r = await sorgu(
-        'SELECT pro, pro_bitis FROM kullanicilar WHERE id = $1', [kullaniciId]);
+        'SELECT kadi_normal, pro, pro_bitis, yonetici FROM kullanicilar WHERE id = $1', [kullaniciId]);
       const satir = r.rows[0];
-      pro = !!(satir && satir.pro && (!satir.pro_bitis || new Date(satir.pro_bitis) > new Date()));
+      const labyP = (satir && satir.kadi_normal) ? await require('./uclar/laby-ortak').labyProAktifMi(satir.kadi_normal) : false;
+      pro = !!(labyP || (satir && satir.yonetici) || (satir && satir.pro && (!satir.pro_bitis || new Date(satir.pro_bitis) > new Date())));
     } catch (e) {
       // DB hatasi robotu DURDURMASIN — ucretsiz limitlerle devam et.
       console.log('robot: pro sorgusu basarisiz — ' + (e && e.message));

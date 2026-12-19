@@ -93,7 +93,7 @@
             var tur = TUR_AD[site] || 'içerik';
             var tamamlandi = !!(veri && veri.tamamlandi);
             var cevaplanan = (veri && veri.cevaplananSayi) || 0;
-            var toplam = (veri && veri.soruSayisi) || 10;
+            var toplam = (veri && veri.soruSayisi) || 5;
             var dogru = (veri && veri.bugunDogru) || 0;
             var u = veri && veri.kullaniciDurum;
 
@@ -101,7 +101,7 @@
                 ? '<span class="gq-giris-rozet tamam">✓ Tamamlandı (' + dogru + '/' + toplam + ')</span>'
                 : (cevaplanan > 0
                     ? '<span class="gq-giris-rozet">' + cevaplanan + '/' + toplam + ' Devam Ediyor</span>'
-                    : '<span class="gq-giris-rozet">10 Soru · Her Gün Yeni</span>');
+                    : '<span class="gq-giris-rozet">5 Soru · Her Gün Yeni</span>');
 
             var lvlHtml = u
                 ? '<span class="gq-giris-rozet">Lv. ' + u.level + ' · ' + u.xp + ' XP' + (u.seri > 0 ? ' · 🔥' + u.seri : '') + '</span>'
@@ -125,7 +125,7 @@
                                 rozetHtml +
                                 lvlHtml +
                             '</div>' +
-                            '<p class="gq-giris-alt">En popüler ' + tur + 'lerden 10 günlük şıklı soru — doğru bil, XP kazan, seviye atla!</p>' +
+                            '<p class="gq-giris-alt">En popüler ' + tur + 'lerden 5 günlük şıklı soru — doğru bil, XP kazan, seviye atla!</p>' +
                         '</div>' +
                     '</div>' +
                     '<div class="gq-giris-sag">' +
@@ -286,12 +286,12 @@
             if (finalModu && tamamlandi) {
                 var dogru = dogruSayisi();
                 var baslik = dogru === toplam ? 'Kusursuz Performans!'
-                    : dogru >= 8 ? 'Harika Skor!'
-                    : dogru >= 5 ? 'Güzel Deneme!'
+                    : dogru >= 4 ? 'Harika Skor!'
+                    : dogru >= 2 ? 'Güzel Deneme!'
                     : 'Yarın Tekrar Dene!';
                 var altYazi = dogru === toplam
-                    ? 'Bugünün 10 sorusunu da doğru bilerek kusursuz bonusu kaptın!'
-                    : 'Yeni 10 soru gece yarısı (00:00) açılacak.';
+                    ? 'Bugünün 5 sorusunu da doğru bilerek kusursuz bonusu kaptın!'
+                    : 'Yeni 5 soru gece yarısı (00:00) açılacak.';
                 var bugunXp = Number(durum.bugunXp) || (dogru * 20);
                 var girisli = !!durum.kullaniciDurum;
 
@@ -309,7 +309,7 @@
                         '<div class="qz-odul-haplar">' +
                             '<span class="qz-odul-hap altin">+' + bugunXp + ' XP ' + (girisli ? 'Kazanıldı' : '(Giriş Yapınca Kaydolur)') + '</span>' +
                             (sonBonus.tamamlama ? '<span class="qz-odul-hap">+' + sonBonus.tamamlama + ' XP Tamamlama</span>' : '') +
-                            (sonBonus.kusursuz ? '<span class="qz-odul-hap altin">+' + sonBonus.kusursuz + ' XP Kusursuz 10/10</span>' : '') +
+                            (sonBonus.kusursuz ? '<span class="qz-odul-hap altin">+' + sonBonus.kusursuz + ' XP Kusursuz 5/5</span>' : '') +
                             (sonBonus.seri ? '<span class="qz-odul-hap">+' + sonBonus.seri + ' XP Seri</span>' : '') +
                         '</div>' +
                         '<div class="qz-final-aksiyon">' +

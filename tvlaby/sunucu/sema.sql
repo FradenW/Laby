@@ -254,3 +254,13 @@ CREATE TABLE IF NOT EXISTS quiz_cevaplar (
   PRIMARY KEY (kullanici_id, gun, soru_index)
 );
 CREATE INDEX IF NOT EXISTS quiz_cevaplar_kul_idx ON quiz_cevaplar (kullanici_id, gun DESC);
+
+-- ── Pro Ozel Poster Secimleri (Letterboxd tarzi) ─────────────────────────
+CREATE TABLE IF NOT EXISTS ozel_posterler (
+  kullanici_id INTEGER NOT NULL REFERENCES kullanicilar(id) ON DELETE CASCADE,
+  film_id      TEXT    NOT NULL,
+  poster_url   TEXT    NOT NULL,
+  guncelleme   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (kullanici_id, film_id)
+);
+CREATE INDEX IF NOT EXISTS ozel_posterler_kul_idx ON ozel_posterler (kullanici_id);

@@ -1031,6 +1031,33 @@
     }
 
     function basla() {
+        // Laby Portalindan tek tikla otomatik giris (SSO)
+        try {
+            var ssoParams = new URLSearchParams(location.search);
+            var ssoKod = ssoParams.get('laby_sso');
+            if (ssoKod) {
+                ssoParams.delete('laby_sso');
+                var temizQs = ssoParams.toString();
+                if (history.replaceState) {
+                    history.replaceState(null, '', location.pathname + (temizQs ? '?' + temizQs : '') + location.hash);
+                }
+                api('/api/laby/sso-giris', { yontem: 'POST', govde: { kod: ssoKod } }).then(function (r) {
+                    if (r && r.jeton) {
+                        jetonYaz(r.jeton);
+                        bildir('Laby hesabınla giriş yapıldı!', 'basari');
+                        return api('/api/ben').then(function (b) {
+                            if (b && b.kullanici) {
+                                kullanici = b.kullanici;
+                                proBayraginiYaz(kullanici);
+                                seritGuncelle();
+                                filmAksiyonGuncelle();
+                                kullaniciDegistiBildir();
+                            }
+                        });
+                    }
+                }).catch(function () {});
+            }
+        } catch (_) {}
         avatarYukle();
         dokunmatikSinifi();
         seritKur();

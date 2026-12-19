@@ -18,7 +18,7 @@ const SEMA_DOSYA = path.join(__dirname, 'sema.sql');
 // Izole PostgreSQL semasi: ayni Neon veritabani CineLaby/GameLaby ile paylasilsa
 // bile TVLaby tablolari ayri `tvlaby` semasinda tutulur (sifir cakisma, PgBouncer uyumlu).
 const SEMA_ADI = (process.env.PG_SCHEMA || 'tvlaby').replace(/[^a-zA-Z0-9_]/g, '') || 'tvlaby';
-const TABLO_RE = /\b(FROM|JOIN|INTO|UPDATE|REFERENCES|TABLE(?:\s+IF\s+NOT\s+EXISTS)?|ON)\s+(kullanicilar|listeler|liste_filmler|puanlar|yorumlar|liste_begeniler|geri_bildirim|play_satinalmalar|izlenenler|quiz_cevaplar)\b/gi;
+const TABLO_RE = /\b(FROM|JOIN|INTO|UPDATE|REFERENCES|TABLE(?:\s+IF\s+NOT\s+EXISTS)?|ON)\s+(kullanicilar|listeler|liste_filmler|puanlar|yorumlar|liste_begeniler|geri_bildirim|play_satinalmalar|izlenenler|quiz_cevaplar|ozel_posterler)\b/gi;
 
 function semaOnEkle(sql) {
   if (!SEMA_ADI || SEMA_ADI === 'public') return sql;

@@ -137,6 +137,8 @@ const listeler = require('./uclar/listeler');
 const puanlar = require('./uclar/puanlar');
 const izlenenler = require('./uclar/izlenenler');
 const quiz = require('./uclar/quiz');
+const labyOrtak = require('./uclar/laby-ortak');
+const posterler = require('./uclar/poster');
 const filmler = require('./filmler');
 const oyuncular = require('./oyuncular');
 const vizyon = require('./vizyon');
@@ -158,6 +160,18 @@ app.post('/api/avatar', zorunluKimlik, sarmala(izlenenler.avatarSec));
 app.get('/api/quiz/bugun', istegeBagliKimlik, sarmala(quiz.bugun));
 app.post('/api/quiz/cevap', istegeBagliKimlik, sarmala(quiz.cevapla));
 app.get('/api/quiz/liderlik', sarmala(quiz.liderlik));
+// Ortak Laby hesabi, toplam seviye, SSO & Laby Pro
+app.use('/api/laby', labyOrtak.corsAraKatman);
+app.post('/api/laby/kayit', sarmala(labyOrtak.labyKayit));
+app.post('/api/laby/giris', sarmala(labyOrtak.labyGiris));
+app.get('/api/laby/hesap', zorunluKimlik, sarmala(labyOrtak.labyHesap));
+app.post('/api/laby/sso-olustur', zorunluKimlik, sarmala(labyOrtak.ssoOlustur));
+app.post('/api/laby/sso-giris', sarmala(labyOrtak.ssoGiris));
+// Pro alternatif poster secimi (Letterboxd tarzi)
+app.get('/api/poster/secenekler/:filmId', sarmala(posterler.secenekler));
+app.get('/api/poster/benim', zorunluKimlik, sarmala(posterler.benimPosterlerim));
+app.put('/api/poster/:filmId', zorunluKimlik, sarmala(posterler.posterSec));
+app.delete('/api/poster/:filmId', zorunluKimlik, sarmala(posterler.posterSifirla));
 // Hesap silme (25 Ekim 2026): Google Play "hesap silme" sarti + KVKK/GDPR.
 // Sifre + 'SIL' onayi ister; alt tablolar CASCADE ile birlikte gider.
 app.delete('/api/hesap', zorunluKimlik, sarmala(kimlik.hesapSil));

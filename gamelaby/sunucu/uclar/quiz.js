@@ -16,10 +16,10 @@ const veritabani = require('../veritabani');
 
 const HAVUZ_YOLU = path.join(__dirname, '..', 'quiz-havuzu.json');
 
-const SORU_SAYISI = 10;
+const SORU_SAYISI = 5;
 const XP_DOGRU = 20;
 const XP_TAMAMLAMA = 10;
-const XP_KUSURSUZ = 30;
+const XP_KUSURSUZ = 25;
 const XP_SERI_ADIM = 5;
 
 const UNVANLAR = {
@@ -182,17 +182,17 @@ function gununSorulari(gunStr) {
     return true;
   }
 
-  // 4 Kult Trivia sorusu (gunNo * 4 kaydirma -> ardisik gunler tamamen farkli!)
-  if (trivia.length >= 4) {
-    const tBas = ((gNo * 4) % trivia.length + trivia.length) % trivia.length;
-    for (let i = 0; i < trivia.length && secilen.length < 4; i++) {
+  // 2 Kult Trivia sorusu (gunNo * 2 kaydirma -> ardisik gunler tamamen farkli!)
+  if (trivia.length >= 2) {
+    const tBas = ((gNo * 2) % trivia.length + trivia.length) % trivia.length;
+    for (let i = 0; i < trivia.length && secilen.length < 2; i++) {
       ekle(trivia[(tBas + i) % trivia.length]);
     }
   }
 
   // 3 cesitli katalog sorusu (farkli kategoriler oncelikli)
   if (diger.length) {
-    const dBas = ((gNo * 6) % diger.length + diger.length) % diger.length;
+    const dBas = ((gNo * 3) % diger.length + diger.length) % diger.length;
     const gorulenKat = new Set();
     for (let i = 0; i < diger.length && secilen.length < SORU_SAYISI; i++) {
       const cand = diger[(dBas + i) % diger.length];
@@ -206,7 +206,7 @@ function gununSorulari(gunStr) {
 
   // Eksik kalirsa genel havuzdan tamamla
   for (let i = 0; i < tum.length && secilen.length < SORU_SAYISI; i++) {
-    ekle(tum[(gNo * 10 + i) % tum.length]);
+    ekle(tum[(gNo * 5 + i) % tum.length]);
   }
 
   // Gun icindeki soru sirasini deterministik karistir (hepsi Kult Trivia basta yigilmasin)
@@ -345,11 +345,12 @@ async function cevapla(req, res) {
     );
 
     const kulR = await db.query(
-      'SELECT xp, quiz_seri, quiz_son_gun FROM kullanicilar WHERE id = $1',
+      'SELECT kadi_normal, xp, quiz_seri, quiz_son_gun FROM kullanicilar WHERE id = $1',
       [kulId]
     );
     if (!kulR.rows.length) return { hata: 401 };
 
+    const kadiNormal = kulR.rows[0].kadi_normal;
     const eskiXp = Number(kulR.rows[0].xp) || 0;
     const eskiSeri = Number(kulR.rows[0].quiz_seri) || 0;
     const sonGun = kulR.rows[0].quiz_son_gun || null;
@@ -441,12 +442,20 @@ async function cevapla(req, res) {
       bugunDogru: bugunDogru,
       bugunXp: bugunXp,
       seviyeAtladi: yeniSev.level > eskiSev.level,
+      _kadiNormal: kadiNormal,
       kullaniciDurum: Object.assign({}, yeniSev, { seri: yeniSeri }),
     };
   });
 
   if (sonuc && sonuc.hata === 401) {
     return res.status(401).json({ hata: 'oturum_yok' });
+  }
+  if (sonuc && sonuc._kadiNormal && sonuc.kullaniciDurum) {
+    try {
+      const lo = require('./laby-ortak');
+      lo.siteXpYaz(sonuc._kadiNormal, havuz.site, sonuc.kullaniciDurum.xp, sonuc.kullaniciDurum.level, sonuc.kullaniciDurum.seri).catch(function () {});
+    } catch (_) {}
+    delete sonuc._kadiNormal;
   }
 
   return res.json(Object.assign({

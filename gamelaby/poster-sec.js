@@ -1,0 +1,233 @@
+// poster-sec.js — Letterboxd Tarzi Pro Alternatif Poster Secici (CineLaby / TVLaby / GameLaby)
+(function () {
+    'use strict';
+
+    var DEPO_KEY = 'laby_ozel_posterler_v1';
+    var harita = {};
+    var yuklendiKulId = null;
+
+    function depoOku() {
+        try {
+            var h = localStorage.getItem(DEPO_KEY);
+            return h ? JSON.parse(h) : {};
+        } catch (_) { return {}; }
+    }
+
+    function depoYaz(obj) {
+        try { localStorage.setItem(DEPO_KEY, JSON.stringify(obj || {})); } catch (_) {}
+    }
+
+    harita = depoOku();
+
+    function proYetkiliMi() {
+        var kul = window.CM && window.CM.kullaniciAl ? window.CM.kullaniciAl() : null;
+        if (!kul) return false;
+        if (kul.pro || kul.labyPro || kul.yonetici) return true;
+        return !!(window.CineLabyPro && typeof window.CineLabyPro.proMu === 'function' && window.CineLabyPro.proMu());
+    }
+
+    // Sayfadaki tum kartlara ve detay afisine kullanicinin sectigi ozel posterleri uygula
+    function tumPosterlereUygula() {
+        var anahtarlar = Object.keys(harita);
+        if (!anahtarlar.length) return;
+
+        // 1) Detay sayfasi afisi (#film-afis)
+        var params = new URLSearchParams(location.search);
+        var detayId = params.get('id');
+        if (detayId && harita[detayId]) {
+            var dImg = document.getElementById('film-afis');
+            if (dImg && dImg.getAttribute('src') !== harita[detayId]) {
+                dImg.removeAttribute('srcset');
+                dImg.removeAttribute('sizes');
+                dImg.src = harita[detayId];
+            }
+        }
+
+        // 2) Kart izgaralari (data-film-id tasiyan tum kartlar + linkler)
+        document.querySelectorAll('[data-film-id]').forEach(function (el) {
+            var fid = el.getAttribute('data-film-id');
+            if (!fid || !harita[fid]) return;
+            var img = el.tagName === 'IMG' ? el : el.querySelector('img');
+            if (img && img.getAttribute('src') !== harita[fid]) {
+                img.removeAttribute('srcset');
+                img.removeAttribute('sizes');
+                img.src = harita[fid];
+            }
+        });
+    }
+
+    function kullaniciPosterleriniCek(kul) {
+        if (!kul) {
+            harita = {};
+            depoYaz({});
+            yuklendiKulId = null;
+            return;
+        }
+        if (yuklendiKulId === kul.id) return;
+        yuklendiKulId = kul.id;
+        if (!window.CM || typeof window.CM.api !== 'function') return;
+        window.CM.api('/api/poster/benim').then(function (r) {
+            if (r && r.posterler && typeof r.posterler === 'object') {
+                harita = r.posterler;
+                depoYaz(harita);
+                tumPosterlereUygula();
+                butonMetniGuncelle();
+            }
+        }).catch(function () {});
+    }
+
+    function kacis(s) {
+        return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    var degistirBtn = null;
+    function butonMetniGuncelle() {
+        if (!degistirBtn) return;
+        var id = new URLSearchParams(location.search).get('id');
+        var ozelVar = !!(id && harita[id]);
+        var pro = proYetkiliMi();
+        degistirBtn.innerHTML = (ozelVar ? '✦ Poster Değiştir' : 'Poster Değiştir') +
+            (pro ? '' : ' <span class="ps-pro-etiket">PRO</span>');
+    }
+
+    function modalAc(filmId) {
+        var arka = document.createElement('div');
+        arka.className = 'ps-modal-arka';
+        arka.setAttribute('role', 'dialog');
+        arka.setAttribute('aria-modal', 'true');
+
+        var pro = proYetkiliMi();
+        var baslik = (document.getElementById('film-adi') && document.getElementById('film-adi').textContent) || 'Alternatif Posterler';
+
+        arka.innerHTML =
+            '<div class="ps-modal">' +
+                '<div class="ps-modal-ust">' +
+                    '<h3>Alternatif Posterler <span class="ps-pro-etiket">PRO</span></h3>' +
+                    '<button type="button" class="ps-kapat" aria-label="Kapat">✕</button>' +
+                '</div>' +
+                (!pro
+                    ? '<div class="ps-pro-banner"><span>Alternatif poster seçmek Pro ve Laby Pro üyelerine özeldir (Tek site 140 TL/ay · Laby Pro 300 TL/ay).</span><a href="pro.html">Pro\'ya Geç →</a></div>'
+                    : '') +
+                '<div class="ps-govde"><p style="margin:0;color:#9ba4b0;text-align:center;">Resmi alternatif posterler yükleniyor…</p></div>' +
+            '</div>';
+
+        function kapat() {
+            if (arka.parentNode) arka.parentNode.removeChild(arka);
+            document.removeEventListener('keydown', esc);
+        }
+        function esc(e) { if (e.key === 'Escape') kapat(); }
+        arka.addEventListener('click', function (e) { if (e.target === arka) kapat(); });
+        arka.querySelector('.ps-kapat').addEventListener('click', kapat);
+        document.addEventListener('keydown', esc);
+        document.body.appendChild(arka);
+
+        fetch('/api/poster/secenekler/' + encodeURIComponent(filmId))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (veri) {
+                var govde = arka.querySelector('.ps-govde');
+                var liste = (veri && veri.posterler) || [];
+                if (!liste.length) {
+                    govde.innerHTML = '<p style="margin:0;color:#9ba4b0;text-align:center;">Bu yapım için alternatif poster bulunamadı.</p>';
+                    return;
+                }
+                var seciliUrl = harita[filmId] || (liste[0] && liste[0].url);
+                govde.innerHTML = '<div class="ps-izgara">' + liste.map(function (p, i) {
+                    var aktif = (p.url === seciliUrl) || (!harita[filmId] && p.varsayilan);
+                    return (
+                        '<button type="button" class="ps-oge' + (aktif ? ' secili' : '') + '" data-ps-idx="' + i + '" title="' + kacis(baslik) + '">' +
+                            '<img src="' + kacis(p.url) + '" alt="' + kacis(p.etiket) + '" loading="lazy">' +
+                            '<span class="ps-oge-etiket">' + (aktif ? '✓ Seçili' : kacis(p.etiket)) + '</span>' +
+                        '</button>'
+                    );
+                }).join('') + '</div>';
+
+                govde.querySelectorAll('[data-ps-idx]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        var p = liste[parseInt(btn.getAttribute('data-ps-idx'), 10)];
+                        if (!p) return;
+                        if (!proYetkiliMi()) {
+                            if (window.CM && window.CM.bildir) {
+                                window.CM.bildir('Poster değiştirmek için Pro veya Laby Pro üyesi olmalısın', 'uyari');
+                            }
+                            return;
+                        }
+                        var istek = p.varsayilan
+                            ? window.CM.api('/api/poster/' + encodeURIComponent(filmId), { yontem: 'DELETE' })
+                            : window.CM.api('/api/poster/' + encodeURIComponent(filmId), { yontem: 'PUT', govde: { posterUrl: p.url } });
+
+                        istek.then(function () {
+                            if (p.varsayilan) {
+                                delete harita[filmId];
+                                var dImg = document.getElementById('film-afis');
+                                if (dImg) { dImg.removeAttribute('srcset'); dImg.src = p.url; }
+                            } else {
+                                harita[filmId] = p.url;
+                            }
+                            depoYaz(harita);
+                            tumPosterlereUygula();
+                            butonMetniGuncelle();
+                            if (window.CM && window.CM.bildir) {
+                                window.CM.bildir(p.varsayilan ? 'Varsayılan postere dönüldü' : 'Alternatif poster kaydedildi!', 'basari');
+                            }
+                            kapat();
+                        }).catch(function (err) {
+                            if (window.CM && window.CM.bildir) {
+                                window.CM.bildir((err && err.hataKodu === 'pro_gerekli') ? 'Bu özellik Pro üyelerine özeldir' : 'Poster kaydedilemedi', 'hata');
+                            }
+                        });
+                    });
+                });
+            })
+            .catch(function () {
+                var govde = arka.querySelector('.ps-govde');
+                if (govde) govde.innerHTML = '<p style="margin:0;color:#fca5a5;text-align:center;">Poster seçenekleri alınamadı.</p>';
+            });
+    }
+
+    function detayButonuKur() {
+        var afisAlan = document.querySelector('.film-afis-alani');
+        var id = new URLSearchParams(location.search).get('id');
+        if (!afisAlan || !id || document.getElementById('ps-degistir-btn')) return;
+
+        degistirBtn = document.createElement('button');
+        degistirBtn.type = 'button';
+        degistirBtn.id = 'ps-degistir-btn';
+        degistirBtn.className = 'ps-degistir-btn';
+        butonMetniGuncelle();
+        degistirBtn.addEventListener('click', function () { modalAc(id); });
+        afisAlan.appendChild(degistirBtn);
+    }
+
+    function baslat() {
+        detayButonuKur();
+        tumPosterlereUygula();
+
+        // Dinamik yuklenen kartlara da otomatik uygula
+        if (window.MutationObserver) {
+            var t = null;
+            var obs = new MutationObserver(function () {
+                if (t) return;
+                t = setTimeout(function () { t = null; tumPosterlereUygula(); }, 180);
+            });
+            obs.observe(document.body, { childList: true, subtree: true });
+        }
+
+        if (window.CM && typeof window.CM.kullaniciDinle === 'function') {
+            window.CM.kullaniciDinle(function (kul) {
+                kullaniciPosterleriniCek(kul);
+                butonMetniGuncelle();
+            });
+        }
+    }
+
+    window.LabyPoster = {
+        uygula: tumPosterlereUygula,
+        al: function (filmId) { return harita[filmId] || null; },
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', baslat);
+    } else {
+        baslat();
+    }
+})();
