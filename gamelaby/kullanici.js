@@ -153,6 +153,11 @@
                 dugme.innerHTML = CMIkon.html('kullanici', 16) + ' ';
             }
             dugme.appendChild(document.createTextNode(kullanici.kadi));
+            if (kullanici.level) {
+                var lvlHap = cmEleman('span', 'cm-lvl-hap', 'Lv. ' + kullanici.level);
+                lvlHap.title = 'Seviye ' + kullanici.level + (kullanici.levelAd ? ' · ' + kullanici.levelAd : '') + ' (' + (kullanici.xp || 0) + ' XP)';
+                dugme.appendChild(lvlHap);
+            }
             dugme.classList.add('cm-girisli');
 
             // ── Pro rozeti (12 Ekim 2026) ──────────────────────────────
@@ -176,6 +181,7 @@
                 dugme.classList.remove('cm-pro-isim');
             }
 
+            menu.appendChild(menuSatiri('Günün Quizi', 'index.html#gunluk-quiz-bolumu'));
             menu.appendChild(menuSatiri('Avatarım & Ödüller', 'hesap.html?sekme=avatar'));
             menu.appendChild(menuSatiri('Oynadıklarım', 'hesap.html?sekme=izlediklerim'));
             menu.appendChild(menuSatiri('Listelerim', 'hesap.html?sekme=listelerim'));
@@ -1137,6 +1143,18 @@
         // hesap.html formu dogrudan API'ye istek atiyor, kullanici.js'in
         // kendi /api/ben dogrulamasindan gecmiyor. Bu cagri olmadan serit
         // "Giris Yap" yazmaya devam ediyordu (gercek hata, test yakaladi).
+        quizDurumGuncelle: function (d) {
+            if (!kullanici || !d) return;
+            kullanici.xp = Number(d.xp) || 0;
+            kullanici.level = Number(d.level) || 1;
+            kullanici.levelAd = d.levelAd || kullanici.levelAd || '';
+            kullanici.seviyeIciXp = Number(d.seviyeIciXp) || 0;
+            kullanici.sonrakiSeviyeXp = Number(d.sonrakiSeviyeXp) || 100;
+            kullanici.yuzde = Number(d.yuzde) || 0;
+            if (typeof d.seri === 'number') kullanici.quizSeri = d.seri;
+            seritGuncelle();
+            kullaniciDegistiBildir();
+        },
         kullaniciAyarla: function (k) {
             kullanici = k || null;
             listelerOnbellek = null;

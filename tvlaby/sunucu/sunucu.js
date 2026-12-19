@@ -136,6 +136,7 @@ const kimlik = require('./uclar/kimlik');
 const listeler = require('./uclar/listeler');
 const puanlar = require('./uclar/puanlar');
 const izlenenler = require('./uclar/izlenenler');
+const quiz = require('./uclar/quiz');
 const filmler = require('./filmler');
 const oyuncular = require('./oyuncular');
 const vizyon = require('./vizyon');
@@ -153,6 +154,10 @@ app.get('/api/izlediklerim', zorunluKimlik, sarmala(izlenenler.izlediklerim));
 app.get('/api/filmler/:filmId/izledim', istegeBagliKimlik, sarmala(izlenenler.izlendiDurum));
 app.post('/api/filmler/:filmId/izledim', zorunluKimlik, sarmala(izlenenler.izlendiDegistir));
 app.post('/api/avatar', zorunluKimlik, sarmala(izlenenler.avatarSec));
+// Gunluk 5 soruluk quiz + XP & seviye sistemi
+app.get('/api/quiz/bugun', istegeBagliKimlik, sarmala(quiz.bugun));
+app.post('/api/quiz/cevap', istegeBagliKimlik, sarmala(quiz.cevapla));
+app.get('/api/quiz/liderlik', sarmala(quiz.liderlik));
 // Hesap silme (25 Ekim 2026): Google Play "hesap silme" sarti + KVKK/GDPR.
 // Sifre + 'SIL' onayi ister; alt tablolar CASCADE ile birlikte gider.
 app.delete('/api/hesap', zorunluKimlik, sarmala(kimlik.hesapSil));

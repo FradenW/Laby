@@ -23,6 +23,7 @@ const SURUM = 1;
 
 // Silme sirasi: yabanci anahtar bagimliligi (cocuk tablolar once)
 const TABLOLAR = [
+  'quiz_cevaplar',
   'geri_bildirim',
   'play_satinalmalar',
   'liste_begeniler',

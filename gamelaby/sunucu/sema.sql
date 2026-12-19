@@ -237,3 +237,20 @@ CREATE TABLE IF NOT EXISTS izlenenler (
 );
 CREATE INDEX IF NOT EXISTS izlenenler_kullanici_idx ON izlenenler (kullanici_id, olusturma DESC);
 CREATE INDEX IF NOT EXISTS izlenenler_film_idx ON izlenenler (film_id);
+
+-- ── Gunluk Quiz + XP & Seviye Sistemi ────────────────────────────────────
+ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS xp INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS quiz_seri INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS quiz_son_gun TEXT;
+
+CREATE TABLE IF NOT EXISTS quiz_cevaplar (
+  kullanici_id INTEGER NOT NULL REFERENCES kullanicilar(id) ON DELETE CASCADE,
+  gun          TEXT    NOT NULL,
+  soru_index   SMALLINT NOT NULL,
+  secilen      SMALLINT NOT NULL,
+  dogru        BOOLEAN NOT NULL,
+  xp_kazanilan INTEGER NOT NULL DEFAULT 0,
+  olusturma    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (kullanici_id, gun, soru_index)
+);
+CREATE INDEX IF NOT EXISTS quiz_cevaplar_kul_idx ON quiz_cevaplar (kullanici_id, gun DESC);

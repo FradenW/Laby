@@ -351,6 +351,7 @@
     </button>
 
     <div class="avatar-ozet-kart" id="avatar-ozet-kart" style="display:none;"></div>
+    <div class="avatar-ozet-kart" id="quiz-seviye-kart" style="display:none; margin-top:12px;"></div>
 
     <div class="sekmeler" id="sekmeler">
         <button class="sekme" type="button" data-sekme="giris" id="sekme-giris">Giriş Yap</button>
@@ -765,7 +766,37 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ── Avatar Evrimi Özeti + Galeri + Oynadıklarım ──────────────────
+    function quizSeviyeGuncelle() {
+        var qKart = document.getElementById('quiz-seviye-kart');
+        var kul = CM.kullaniciAl();
+        if (!qKart || !kul) { if (qKart) qKart.style.display = 'none'; return; }
+        var lvl = Number(kul.level) || 1;
+        var xp = Number(kul.xp) || 0;
+        var iciXp = Number(kul.seviyeIciXp) || 0;
+        var sonXp = Number(kul.sonrakiSeviyeXp) || 100;
+        var yuzde = Math.max(4, Math.min(100, Number(kul.yuzde) || Math.round((iciXp / Math.max(1, sonXp)) * 100)));
+        var unvan = kul.levelAd || ('Seviye ' + lvl);
+        var seri = Number(kul.quizSeri) || 0;
+        qKart.style.display = 'flex';
+        qKart.style.setProperty('--av-renk', 'var(--aksan, #58a6ff)');
+        qKart.style.setProperty('--av-isik', 'rgba(var(--aksan-rgb, 88, 166, 255), 0.35)');
+        qKart.innerHTML =
+            '<div class="avatar-ozet-daire" style="font-weight:900;font-size:1.05rem;color:#f0f3f6;">Lv.' + lvl + '</div>' +
+            '<div class="avatar-ozet-bilgi">' +
+                '<div class="avatar-ozet-ust">' +
+                    '<span class="avatar-ozet-unvan">' + unvan + (seri > 0 ? ' · 🔥 ' + seri + ' Gün Seri' : '') + '</span>' +
+                    '<span class="avatar-ozet-sayac">' + xp + ' XP</span>' +
+                '</div>' +
+                '<div class="avatar-cubuk-kap"><div class="avatar-cubuk-dolgu" style="width:' + yuzde + '%"></div></div>' +
+                '<div class="avatar-ozet-alt">' +
+                    '<span>Sonraki seviye: ' + iciXp + ' / ' + sonXp + ' XP (' + Math.max(0, sonXp - iciXp) + ' XP kaldı)</span>' +
+                    '<a class="avatar-ozet-btn" style="text-decoration:none;" href="index.html#gunluk-quiz-bolumu">Günün Quizini Çöz →</a>' +
+                '</div>' +
+            '</div>';
+    }
+
     function avatarOzetGuncelle() {
+        quizSeviyeGuncelle();
         var kart = document.getElementById('avatar-ozet-kart');
         var kul = CM.kullaniciAl();
         if (!kart || !kul || !window.CMAvatar) { if (kart) kart.style.display = 'none'; return; }

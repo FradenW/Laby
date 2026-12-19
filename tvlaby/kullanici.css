@@ -888,3 +888,6 @@ html.cm-dokunmatik .tag { padding: 7px 11px !important; }
     background: #21262d;
     color: #f0f3f6;
 }
+
+/* Quiz seviye rozeti (header kullanici dugmesinde) */
+.cm-lvl-hap { display: inline-flex; align-items: center; margin-left: 5px; padding: 1px 6px; border-radius: 999px; font-size: 0.67rem; font-weight: 800; line-height: 1.3; background: rgba(var(--aksan-rgb, 88, 166, 255), 0.2); border: 1px solid rgba(var(--aksan-rgb, 88, 166, 255), 0.45); color: var(--aksan-2, #79c0ff); flex-shrink: 0; white-space: nowrap; }

@@ -16,6 +16,7 @@
 const { sorgu } = require('../veritabani');
 const sifre = require('../sifre');
 const jeton = require('../jeton');
+const quizMod = require('./quiz');
 
 // ── Kullanici adi kurallari ──────────────────────────────────────────────
 const KADI_EN_AZ = 3;
@@ -174,7 +175,7 @@ async function ben(req, res) {
   // Yine de asil kapi SUNUCUDA (robot kotasi, bkz. robot.js) — istemci
   // bayragi taklit etse bile sunucu kendi kararini verir.
   const kul = await sorgu(
-    'SELECT id, kadi, olusturma, pro, pro_bitis, rozet, avatar, yonetici FROM kullanicilar WHERE id = $1',
+    'SELECT id, kadi, olusturma, pro, pro_bitis, rozet, avatar, yonetici, xp, quiz_seri FROM kullanicilar WHERE id = $1',
     [req.kullanici.alt]
   );
   if (!kul.rows.length) return res.status(401).json({ hata: 'oturum_yok' });
@@ -186,9 +187,13 @@ async function ben(req, res) {
   } catch (_) {}
   // Suresi gecmis uyelik "pro degil" sayilir (bitis NULL ise suresiz).
   const proAktif = !!r.pro && (!r.pro_bitis || new Date(r.pro_bitis) > new Date());
+  const quizSeviye = quizMod.seviyeHesapla(r.xp || 0, quizMod.siteAnahtari());
   return res.json({
     kullanici: { id: r.id, kadi: r.kadi, pro: proAktif, proBitis: r.pro_bitis || null,
-      rozet: r.rozet || 'yok', avatar: r.avatar || 'otomatik', izlenenSayi: izlenenSayi, yonetici: yoneticiHesapMi(r) },
+      rozet: r.rozet || 'yok', avatar: r.avatar || 'otomatik', izlenenSayi: izlenenSayi,
+      xp: quizSeviye.xp, level: quizSeviye.level, levelAd: quizSeviye.levelAd,
+      seviyeIciXp: quizSeviye.seviyeIciXp, sonrakiSeviyeXp: quizSeviye.sonrakiSeviyeXp,
+      yuzde: quizSeviye.yuzde, quizSeri: Number(r.quiz_seri) || 0, yonetici: yoneticiHesapMi(r) },
   });
 }
 
