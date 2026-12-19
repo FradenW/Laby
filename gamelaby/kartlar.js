@@ -73,6 +73,9 @@
     // Resmi (varsa srcset'iyle birlikte) yukler. srcset ONCE atanir —
     // tarayici ikisini birlikte degerlendirip dogru varyanti secer.
     function resmiYukle(img) {
+        var kart = img.closest && img.closest('[data-film-id]');
+        var ozel = kart && typeof window.__labyOzelPosterAl === 'function' ? window.__labyOzelPosterAl(kart.getAttribute('data-film-id')) : null;
+        if (ozel) { img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src = ozel; return; }
         if (img.dataset.srcset) img.srcset = img.dataset.srcset;
         if (img.dataset.src) img.src = img.dataset.src;
     }
@@ -188,6 +191,9 @@
         var gorselSinif = secenekler.gorselSinif || 'movie-poster';
         var etiketAdet = secenekler.etiketAdet === undefined ? 2 : secenekler.etiketAdet;
         var uid = 'cm-img-' + (sayac++);
+        var ozelAfis = (typeof window.__labyOzelPosterAl === 'function' && window.__labyOzelPosterAl(film.id)) || '';
+        var afisKaynak = ozelAfis || film.afis;
+        var srcsetAttr = ozelAfis ? '' : srcsetVer(film, secenekler.resimSinif);
 
         var resimSinifAttr = secenekler.resimSinif
             ? ' class="' + kacis(secenekler.resimSinif) + '"' : '';
@@ -202,7 +208,7 @@
             govde =
                 (gorselSinif
                     ? '<div class="' + kacis(gorselSinif) + '">' +
-                          '<img decoding="async" data-src="' + kacis(film.afis) + '"' + srcsetVer(film, secenekler.resimSinif) +
+                          '<img decoding="async" data-src="' + kacis(afisKaynak) + '"' + srcsetAttr +
                           ' alt="' + kacis(film.ad) + '"' +
                           resimSinifAttr + ' id="' + uid + '">' +
                       '</div>'
@@ -234,7 +240,7 @@
 
             govde =
                 '<div class="' + kacis(gorselSinif) + '">' +
-                    '<img decoding="async" data-src="' + kacis(film.afis) + '"' + srcsetVer(film, secenekler.resimSinif) +
+                    '<img decoding="async" data-src="' + kacis(afisKaynak) + '"' + srcsetAttr +
                     ' alt="' + kacis(film.ad) + '"' +
                     resimSinifAttr + ' id="' + uid + '">' +
                 '</div>' +

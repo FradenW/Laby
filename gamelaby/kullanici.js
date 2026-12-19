@@ -849,6 +849,7 @@
     var kullaniciDinleyiciler = [];
 
     function kullaniciDegistiBildir() {
+        ozelPosterleriSunucudanCek(kullanici);
         for (var i = 0; i < kullaniciDinleyiciler.length; i++) {
             try { kullaniciDinleyiciler[i](kullanici); } catch (e) {}
         }
@@ -1156,6 +1157,132 @@
         izleyici.observe(document.body, { childList: true, subtree: true });
     }
 
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  PRO OZEL POSTERLER — TUM SITEDE OTOMATIK UYGULA (Letterboxd tarzi)
+    // ══════════════════════════════════════════════════════════════════════
+    var OZEL_POSTER_KEY = 'laby_ozel_posterler_v1';
+    var OZEL_POSTER_OTURUM = 'laby_poster_cekildi_v1';
+    var ozelPosterHarita = (function () {
+        try { var h = localStorage.getItem(OZEL_POSTER_KEY); return h ? JSON.parse(h) : {}; }
+        catch (_) { return {}; }
+    })();
+    var ozelPosterGozlemci = null;
+
+    window.__labyOzelPosterAl = function (filmId) {
+        return (filmId && ozelPosterHarita[filmId]) || null;
+    };
+
+    function imgOzelPosterYap(img, url) {
+        if (!img || !url) return;
+        if (img.dataset) {
+            if (img.dataset.srcset) delete img.dataset.srcset;
+            if (img.dataset.src !== url) img.dataset.src = url;
+        }
+        img.removeAttribute('srcset');
+        img.removeAttribute('sizes');
+        if (img.getAttribute('src') !== url) img.src = url;
+    }
+
+    function hrefIdCikar(href) {
+        if (!href) return null;
+        var m = String(href).match(/detay\.html\?(?:[^#]*&)?id=([^&#]+)/i);
+        if (!m) return null;
+        try { return decodeURIComponent(m[1]); } catch (_) { return m[1]; }
+    }
+
+    function dugumdePosterUygula(kok) {
+        if (!kok || kok.nodeType !== 1) return;
+        if (!Object.keys(ozelPosterHarita).length) return;
+
+        // 1) [data-film-id] kartlari
+        if (kok.getAttribute && kok.getAttribute('data-film-id')) {
+            var fid0 = kok.getAttribute('data-film-id');
+            if (ozelPosterHarita[fid0]) {
+                imgOzelPosterYap(kok.tagName === 'IMG' ? kok : kok.querySelector('img'), ozelPosterHarita[fid0]);
+            }
+        }
+        if (kok.querySelectorAll) {
+            kok.querySelectorAll('[data-film-id]').forEach(function (el) {
+                var fid = el.getAttribute('data-film-id');
+                if (!fid || !ozelPosterHarita[fid]) return;
+                imgOzelPosterYap(el.tagName === 'IMG' ? el : el.querySelector('img'), ozelPosterHarita[fid]);
+            });
+            // 2) Tum detay linkleri (benzer serit, arama sonuclari, hesap.html, liste.html, vizyon, gunluk bilgi...)
+            kok.querySelectorAll('a[href*="detay.html?"]').forEach(function (a) {
+                var fid = hrefIdCikar(a.getAttribute('href'));
+                if (!fid || !ozelPosterHarita[fid]) return;
+                var img = a.querySelector('img');
+                if (!img && a.parentElement) {
+                    var satir = a.closest('.film-satir, .movie-card, .arama-oge, .search-item, .liste-oge');
+                    if (satir) img = satir.querySelector('img');
+                }
+                if (img) imgOzelPosterYap(img, ozelPosterHarita[fid]);
+            });
+        }
+    }
+
+    function ozelPosterGozlemciYonet() {
+        var varMi = Object.keys(ozelPosterHarita).length > 0;
+        if (!varMi) {
+            if (ozelPosterGozlemci) { ozelPosterGozlemci.disconnect(); ozelPosterGozlemci = null; }
+            return;
+        }
+        if (ozelPosterGozlemci || !window.MutationObserver || !document.body) return;
+        ozelPosterGozlemci = new MutationObserver(function (muts) {
+            for (var i = 0; i < muts.length; i++) {
+                var ns = muts[i].addedNodes;
+                for (var j = 0; j < ns.length; j++) dugumdePosterUygula(ns[j]);
+            }
+        });
+        ozelPosterGozlemci.observe(document.body, { childList: true, subtree: true });
+    }
+
+    function tumSayfadaOzelPosterUygula() {
+        if (!Object.keys(ozelPosterHarita).length) { ozelPosterGozlemciYonet(); return; }
+        // Detay sayfasi ana afisi
+        var dId = new URLSearchParams(location.search).get('id');
+        if (dId && ozelPosterHarita[dId]) {
+            imgOzelPosterYap(document.getElementById('film-afis'), ozelPosterHarita[dId]);
+        }
+        // Bellek içi katalog dizilerini de guncelle (varsa)
+        if (typeof window.VITRIN_FILMLERI !== 'undefined' && Array.isArray(window.VITRIN_FILMLERI)) {
+            for (var v = 0; v < window.VITRIN_FILMLERI.length; v++) {
+                var vf = window.VITRIN_FILMLERI[v];
+                if (vf && ozelPosterHarita[vf.id]) vf.afis = ozelPosterHarita[vf.id];
+            }
+        }
+        if (typeof window.FILM_KUTUPHANESI !== 'undefined' && Array.isArray(window.FILM_KUTUPHANESI)) {
+            for (var f = 0; f < window.FILM_KUTUPHANESI.length; f++) {
+                var ff = window.FILM_KUTUPHANESI[f];
+                if (ff && ozelPosterHarita[ff.id]) ff.afis = ozelPosterHarita[ff.id];
+            }
+        }
+        if (document.body) dugumdePosterUygula(document.body);
+        ozelPosterGozlemciYonet();
+    }
+
+    function ozelPosterleriSunucudanCek(kul) {
+        if (!kul) {
+            ozelPosterHarita = {};
+            try { localStorage.removeItem(OZEL_POSTER_KEY); sessionStorage.removeItem(OZEL_POSTER_OTURUM); } catch (_) {}
+            ozelPosterGozlemciYonet();
+            return;
+        }
+        if (!kul.pro && !kul.labyPro && !kul.yonetici) return;
+        try { if (sessionStorage.getItem(OZEL_POSTER_OTURUM) === String(kul.id)) return; } catch (_) {}
+        api('/api/poster/benim').then(function (r) {
+            if (r && r.posterler && typeof r.posterler === 'object') {
+                ozelPosterHarita = r.posterler;
+                try {
+                    localStorage.setItem(OZEL_POSTER_KEY, JSON.stringify(ozelPosterHarita));
+                    sessionStorage.setItem(OZEL_POSTER_OTURUM, String(kul.id));
+                } catch (_) {}
+                tumSayfadaOzelPosterUygula();
+            }
+        }).catch(function () {});
+    }
+
     // Disariya acilan arayuz (hesap.html ve kartlar.js kullanir)
     window.CM = {
         api: api,
@@ -1170,6 +1297,15 @@
         // hesap.html formu dogrudan API'ye istek atiyor, kullanici.js'in
         // kendi /api/ben dogrulamasindan gecmiyor. Bu cagri olmadan serit
         // "Giris Yap" yazmaya devam ediyordu (gercek hata, test yakaladi).
+        ozelPosterGuncelle: function (filmId, yeniUrl, gorunenUrl) {
+            if (yeniUrl) ozelPosterHarita[filmId] = yeniUrl;
+            else delete ozelPosterHarita[filmId];
+            try { localStorage.setItem(OZEL_POSTER_KEY, JSON.stringify(ozelPosterHarita)); } catch (_) {}
+            var dImg = document.getElementById('film-afis');
+            var dId = new URLSearchParams(location.search).get('id');
+            if (dImg && dId === filmId && (yeniUrl || gorunenUrl)) imgOzelPosterYap(dImg, yeniUrl || gorunenUrl);
+            tumSayfadaOzelPosterUygula();
+        },
         quizDurumGuncelle: function (d) {
             if (!kullanici || !d) return;
             kullanici.xp = Number(d.xp) || 0;
@@ -1327,6 +1463,7 @@
 
     function hazir() {
         basla();
+        tumSayfadaOzelPosterUygula();
         degisiklikIzle();
         altBarKur();
     }
