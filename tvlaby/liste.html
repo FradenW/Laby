@@ -62,7 +62,7 @@
            kapsayıcıdan TAŞAR. Tek sütunda bile sağdan kırpılıyordu.
            `minmax(0, 1fr)` alt sınırı 0 yapar → sütun kapsayıcıya sığar,
            uzun metin ellipsis ile kırpılır. İki sütun da böylece sığar. */
-        .filmler-izgara {
+        .filmler-izgara, .diziler-izgara {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 12px;
@@ -171,7 +171,7 @@
                büyür (minmax(0,1fr) genişliği kırpar, içeriği değil) ve
                ızgara taşar. 76px taban + küçük yazı: 390px'te adlar
                okunur, Pro=4 korunur. */
-            .filmler-izgara { gap: 5px; }
+            .filmler-izgara, .diziler-izgara { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
             .film-satir { position: relative; flex-direction: column;
                           align-items: stretch; gap: 0; padding: 0;

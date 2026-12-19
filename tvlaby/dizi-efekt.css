@@ -1083,7 +1083,7 @@ body {
     100% { transform: translateX(460%); }
 }
 
-/* 3) Belirgin CRT Yatay Tarama Cizgileri & Fosfor Tazeleme Huzmesi */
+/* 3) Belirgin CRT Yatay Tarama Cizgileri (sabit — yukaridan asagi inen cizgi kaldirildi) */
 .tv-crt-tarama {
     position: fixed;
     inset: 0;
@@ -1098,30 +1098,6 @@ body {
         transparent 2px,
         transparent 3.5px
     );
-}
-
-.tv-crt-tarama::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 96px;
-    top: -110px;
-    background: linear-gradient(
-        180deg,
-        transparent 0%,
-        rgba(var(--aksan-rgb), 0.08) 46%,
-        rgba(var(--aksan2-rgb), 0.16) 54%,
-        rgba(255, 255, 255, 0.06) 58%,
-        transparent 100%
-    );
-    animation: tvTaramaGecis 7.5s linear infinite;
-    will-change: transform;
-}
-
-@keyframes tvTaramaGecis {
-    0%   { transform: translateY(0); }
-    100% { transform: translateY(120vh); }
 }
 
 /* 4) Hafif Analog TV Karincalanmasi (Static Snow Grain) */
@@ -1177,7 +1153,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tv-ust-yansima, .tv-smpte-serit::after, .tv-crt-tarama::after, .tv-karincalanma {
+    .tv-ust-yansima, .tv-smpte-serit::after, .tv-karincalanma {
         animation: none !important;
     }
 }
