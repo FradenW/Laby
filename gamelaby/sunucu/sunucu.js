@@ -593,7 +593,11 @@ app.use(express.static(KOK, {
     }
     // Gorseller: 1 saat onbellek (tazeleme kontrolu YOK — sayida coklar)
     if (GORSEL_UZANTI.test(dosyaYolu)) {
-      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+      return;
+    }
+    if (/\.(css|js)$/i.test(dosyaYolu) && !/[\\/]sw\.js$/i.test(dosyaYolu)) {
+      res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=86400');
     }
   },
 }));

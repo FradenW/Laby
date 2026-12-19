@@ -117,7 +117,12 @@ async function ortakHesapBul(kadiNormal) {
   }
 }
 
+const PRO_ONBELLEK = new Map(); // kadiNormal -> { d, t }
+const PRO_ONBELLEK_MS = 5 * 60 * 1000;
+
 async function labyProAktifMi(kadiNormal) {
+  const cached = PRO_ONBELLEK.get(kadiNormal);
+  if (cached && Date.now() - cached.t < PRO_ONBELLEK_MS) return cached.d;
   try {
     await ortakSemaHazirla();
     const r = await veritabani.sorgu(
@@ -125,8 +130,9 @@ async function labyProAktifMi(kadiNormal) {
       [kadiNormal]
     );
     const row = r.rows[0];
-    if (!row || !row.laby_pro) return false;
-    return !row.laby_pro_bitis || new Date(row.laby_pro_bitis) > new Date();
+    const aktif = !!(row && row.laby_pro && (!row.laby_pro_bitis || new Date(row.laby_pro_bitis) > new Date()));
+    PRO_ONBELLEK.set(kadiNormal, { d: aktif, t: Date.now() });
+    return aktif;
   } catch (_) {
     return false;
   }

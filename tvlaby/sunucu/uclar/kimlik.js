@@ -188,16 +188,13 @@ async function ben(req, res) {
   );
   if (!kul.rows.length) return res.status(401).json({ hata: 'oturum_yok' });
   const r = kul.rows[0];
-  let izlenenSayi = 0;
-  try {
-    const izR = await sorgu('SELECT COUNT(*)::int AS n FROM izlenenler WHERE kullanici_id = $1', [r.id]);
-    izlenenSayi = (izR.rows[0] && izR.rows[0].n) || 0;
-  } catch (_) {}
-  // Suresi gecmis uyelik "pro degil" sayilir (bitis NULL ise suresiz).
-  const labyProAktif = await labyOrtak.labyProAktifMi(r.kadi_normal || normalle(r.kadi));
+  const [izR, labyProAktif] = await Promise.all([
+    sorgu('SELECT COUNT(*)::int AS n FROM izlenenler WHERE kullanici_id = $1', [r.id]).catch(function () { return { rows: [] }; }),
+    labyOrtak.labyProAktifMi(r.kadi_normal || normalle(r.kadi)),
+  ]);
+  const izlenenSayi = (izR.rows[0] && izR.rows[0].n) || 0;
   const proAktif = labyProAktif || (!!r.pro && (!r.pro_bitis || new Date(r.pro_bitis) > new Date()));
   const quizSeviye = quizMod.seviyeHesapla(r.xp || 0, quizMod.siteAnahtari());
-  labyOrtak.siteXpYaz(r.kadi_normal || normalle(r.kadi), quizMod.siteAnahtari(), quizSeviye.xp, quizSeviye.level, Number(r.quiz_seri) || 0).catch(function () {});
   const yonetici = yoneticiHesapMi(r);
   return res.json({
     kullanici: { id: r.id, kadi: r.kadi, pro: proAktif, labyPro: labyProAktif, proBitis: r.pro_bitis || null,

@@ -1,18 +1,16 @@
-// poster-sec.js — Letterboxd Tarzi Pro Alternatif Poster Secici (CineLaby / TVLaby / GameLaby)
+// poster-sec.js — Sifir-Yuk Pro Alternatif Poster Secici (Letterboxd tarzi)
 (function () {
     'use strict';
 
     var DEPO_KEY = 'laby_ozel_posterler_v1';
+    var OTURUM_KEY = 'laby_poster_cekildi_v1';
     var harita = {};
-    var yuklendiKulId = null;
+    var gozlemci = null;
 
     function depoOku() {
-        try {
-            var h = localStorage.getItem(DEPO_KEY);
-            return h ? JSON.parse(h) : {};
-        } catch (_) { return {}; }
+        try { var h = localStorage.getItem(DEPO_KEY); return h ? JSON.parse(h) : {}; }
+        catch (_) { return {}; }
     }
-
     function depoYaz(obj) {
         try { localStorage.setItem(DEPO_KEY, JSON.stringify(obj || {})); } catch (_) {}
     }
@@ -26,14 +24,51 @@
         return !!(window.CineLabyPro && typeof window.CineLabyPro.proMu === 'function' && window.CineLabyPro.proMu());
     }
 
-    // Sayfadaki tum kartlara ve detay afisine kullanicinin sectigi ozel posterleri uygula
-    function tumPosterlereUygula() {
-        var anahtarlar = Object.keys(harita);
-        if (!anahtarlar.length) return;
+    function ogeyeUygula(el) {
+        if (!el || el.nodeType !== 1) return;
+        var fid = el.getAttribute && el.getAttribute('data-film-id');
+        if (fid && harita[fid]) {
+            var img = el.tagName === 'IMG' ? el : el.querySelector('img');
+            if (img && img.getAttribute('src') !== harita[fid]) {
+                img.removeAttribute('srcset');
+                img.removeAttribute('sizes');
+                img.src = harita[fid];
+            }
+        }
+        if (el.querySelectorAll) {
+            el.querySelectorAll('[data-film-id]').forEach(function (c) {
+                var id = c.getAttribute('data-film-id');
+                if (!id || !harita[id]) return;
+                var im = c.tagName === 'IMG' ? c : c.querySelector('img');
+                if (im && im.getAttribute('src') !== harita[id]) {
+                    im.removeAttribute('srcset');
+                    im.removeAttribute('sizes');
+                    im.src = harita[id];
+                }
+            });
+        }
+    }
 
-        // 1) Detay sayfasi afisi (#film-afis)
-        var params = new URLSearchParams(location.search);
-        var detayId = params.get('id');
+    function gozlemciYonet() {
+        var ozelVar = Object.keys(harita).length > 0;
+        if (!ozelVar) {
+            if (gozlemci) { gozlemci.disconnect(); gozlemci = null; }
+            return;
+        }
+        if (gozlemci || !window.MutationObserver) return;
+        gozlemci = new MutationObserver(function (muts) {
+            for (var i = 0; i < muts.length; i++) {
+                var eklenen = muts[i].addedNodes;
+                for (var j = 0; j < eklenen.length; j++) ogeyeUygula(eklenen[j]);
+            }
+        });
+        gozlemci.observe(document.body, { childList: true, subtree: true });
+    }
+
+    function tumPosterlereUygula() {
+        if (!Object.keys(harita).length) { gozlemciYonet(); return; }
+
+        var detayId = new URLSearchParams(location.search).get('id');
         if (detayId && harita[detayId]) {
             var dImg = document.getElementById('film-afis');
             if (dImg && dImg.getAttribute('src') !== harita[detayId]) {
@@ -43,33 +78,31 @@
             }
         }
 
-        // 2) Kart izgaralari (data-film-id tasiyan tum kartlar + linkler)
-        document.querySelectorAll('[data-film-id]').forEach(function (el) {
-            var fid = el.getAttribute('data-film-id');
-            if (!fid || !harita[fid]) return;
-            var img = el.tagName === 'IMG' ? el : el.querySelector('img');
-            if (img && img.getAttribute('src') !== harita[fid]) {
-                img.removeAttribute('srcset');
-                img.removeAttribute('sizes');
-                img.src = harita[fid];
-            }
-        });
+        ogeyeUygula(document.body);
+        gozlemciYonet();
     }
 
     function kullaniciPosterleriniCek(kul) {
         if (!kul) {
             harita = {};
             depoYaz({});
-            yuklendiKulId = null;
+            try { sessionStorage.removeItem(OTURUM_KEY); } catch (_) {}
+            gozlemciYonet();
             return;
         }
-        if (yuklendiKulId === kul.id) return;
-        yuklendiKulId = kul.id;
+        // Pro degilse gereksiz API istegi atma
+        if (!kul.pro && !kul.labyPro && !kul.yonetici) return;
+        // Bu oturumda bu kullanici icin zaten cekildiyse tekrar ag istegi atma!
+        try {
+            if (sessionStorage.getItem(OTURUM_KEY) === String(kul.id)) return;
+        } catch (_) {}
         if (!window.CM || typeof window.CM.api !== 'function') return;
+
         window.CM.api('/api/poster/benim').then(function (r) {
             if (r && r.posterler && typeof r.posterler === 'object') {
                 harita = r.posterler;
                 depoYaz(harita);
+                try { sessionStorage.setItem(OTURUM_KEY, String(kul.id)); } catch (_) {}
                 tumPosterlereUygula();
                 butonMetniGuncelle();
             }
@@ -135,7 +168,7 @@
                     var aktif = (p.url === seciliUrl) || (!harita[filmId] && p.varsayilan);
                     return (
                         '<button type="button" class="ps-oge' + (aktif ? ' secili' : '') + '" data-ps-idx="' + i + '" title="' + kacis(baslik) + '">' +
-                            '<img src="' + kacis(p.url) + '" alt="' + kacis(p.etiket) + '" loading="lazy">' +
+                            '<img src="' + kacis(p.url) + '" alt="' + kacis(p.etiket) + '" loading="lazy" onerror="var o=this.closest(\'.ps-oge\');if(o)o.remove();">' +
                             '<span class="ps-oge-etiket">' + (aktif ? '✓ Seçili' : kacis(p.etiket)) + '</span>' +
                         '</button>'
                     );
@@ -201,16 +234,6 @@
     function baslat() {
         detayButonuKur();
         tumPosterlereUygula();
-
-        // Dinamik yuklenen kartlara da otomatik uygula
-        if (window.MutationObserver) {
-            var t = null;
-            var obs = new MutationObserver(function () {
-                if (t) return;
-                t = setTimeout(function () { t = null; tumPosterlereUygula(); }, 180);
-            });
-            obs.observe(document.body, { childList: true, subtree: true });
-        }
 
         if (window.CM && typeof window.CM.kullaniciDinle === 'function') {
             window.CM.kullaniciDinle(function (kul) {

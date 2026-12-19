@@ -147,15 +147,20 @@
         }
 
         var sonKulId = undefined;
+        var zamanlayici = null;
+        function erteliCek() {
+            if (zamanlayici) clearTimeout(zamanlayici);
+            zamanlayici = setTimeout(durumCek, 650);
+        }
         if (window.CM && typeof window.CM.kullaniciDinle === 'function') {
             window.CM.kullaniciDinle(function (kul) {
                 var id = kul ? kul.id : null;
                 if (id === sonKulId) return;
                 sonKulId = id;
-                durumCek();
+                erteliCek();
             });
         } else {
-            durumCek();
+            erteliCek();
         }
     }
 
