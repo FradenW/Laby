@@ -28,7 +28,7 @@ document.getElementById('ana-arama').addEventListener('input', function(e) {
     // 3. Yönetmen Arama
     YONETMEN_KUTUPHANESI.forEach(yonetmen => {
         if (yonetmen.ad.toLowerCase().includes(sorgu)) {
-            ekleSonuc(sonucAlani, `Yaratıcı: ${yonetmen.ad}`, `yonetmen-detay.html?id=${yonetmen.id}`);
+            ekleSonuc(sonucAlani, `Yaratıcı: ${yonetmen.ad}`, `profil.html?isim=${encodeURIComponent(yonetmen.ad)}&rol=yonetmen`);
         }
     });
 

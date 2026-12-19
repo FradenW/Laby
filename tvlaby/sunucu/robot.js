@@ -43,6 +43,7 @@ const { sorgu } = require('./veritabani');
 // en sonda eski adlar (bazi hesaplarda hala acik olabilir).
 const MODEL_ADAYLARI = [
   'gemini-3.6-flash',
+  'gemini-3.5-flash-lite',
   'gemini-3-flash-preview',
   'gemini-flash-latest',
   'gemini-2.5-flash',

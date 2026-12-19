@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>TVLaby | Dizi & Televizyon Keşif Dehlizi</title>
     <meta name="description" content="TVLaby — dizi analizleri, dizi keşifleri ve kişisel dizi listeleri. Dizileri temalarına, yönetmenlerine ve sinematografisine göre keşfedin. Kendi dehlizinizi oluşturun.">
-    <meta name="keywords" content="film analizi, sinema, dizi listesi, yaratıcı, sinematografi, dizi keşfi, dehliz">
+    <meta name="keywords" content="dizi analizi, televizyon, dizi listesi, yaratıcı, sezon, dizi keşfi, dehliz">
     <meta name="author" content="TVLaby">
     <meta name="google-site-verification" content="g3XCvCjRjgvH_E4ahSofelIvpIlHqLP_i7XkYbgH9pE">
     <link rel="canonical" href="https://tvlaby.onrender.com/">
@@ -1579,7 +1579,7 @@
                 </a>
             </div>
             <p class="listeler-alt-yazi">
-                Sinema tarihinin öne çıkanları.
+                Televizyon tarihinin öne çıkanları.
             </p>
             <div class="liste-izgara" id="kurator-izgara"></div>
         </section>
@@ -1611,7 +1611,7 @@
              Play Store her uygulamada erişilebilir bir gizlilik politikası
              adresi ister; bu bağlantılar sitenin onu karşılar. -->
         <footer class="cm-alt-bilgi">
-            <span>TVLaby — sinematik keşif dehlizi</span>
+            <span>TVLaby — dizi keşif dehlizi</span>
             <nav>
                 <a href="gizlilik.html">Gizlilik</a>
                 <a href="kosullar.html">Kullanım Koşulları</a>
@@ -1948,7 +1948,7 @@
             if (matchingYonetmenler.length > 0) {
                 htmlContent += `<div style="padding: 8px 12px; background: #21262d; color: var(--aksan); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">Yaratıcılar</div>`;
                 matchingYonetmenler.forEach(y => {
-                    htmlContent += `<a href="yonetmen-detay.html?id=${y.id}" class="search-item">${ikonHtml('kamera')} ${y.ad}</a>`;
+                    htmlContent += `<a href="profil.html?isim=${encodeURIComponent(y.ad)}&rol=yonetmen" class="search-item">${ikonHtml('kamera')} ${y.ad}</a>`;
                 });
             }
 

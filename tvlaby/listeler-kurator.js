@@ -35,7 +35,7 @@
             aciklama: 'Kurtlar Vadisi\'nden Behzat Ç.\'ye, Ezel\'den Gibi\'ye unutulmaz yerli diziler.',
             ikon: 'yildiz',
             renk: '#ff4d6d',
-            sec: function (f) { return temaVar(f, '#Türk Dizisi'); },
+            sec: function (f) { return turVar(f, 'Türk Dizisi') || temaVar(f, '#Türk Dizisi'); },
             sirala: puanSirala,
             enCok: 150
         },
