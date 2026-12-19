@@ -1,0 +1,361 @@
+/* bolum-puan.css — TVLaby Sezon & Bolum IMDb Puanlama Matrisi */
+.bp-kap {
+    margin: 28px 0 32px;
+    padding: 20px 22px;
+    background: linear-gradient(155deg, rgba(22, 14, 22, 0.92), rgba(13, 9, 16, 0.96));
+    border: 1px solid rgba(var(--aksan-rgb, 255, 71, 105), 0.24);
+    border-radius: 14px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.36);
+}
+
+.bp-ust {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.bp-baslik {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: #f0f3f6;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bp-imdb-rozet {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #f5c518;
+    color: #0d1117;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+}
+
+.bp-ozet-haplar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+}
+
+.bp-hap {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #c9d1d9;
+    white-space: nowrap;
+}
+
+.bp-hap.zirve {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.42);
+    color: #6ee7b7;
+}
+
+/* Renk skalasi aciklamasi */
+.bp-skala {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 0.73rem;
+    color: #8b949e;
+}
+
+.bp-skala-oge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.bp-skala-nokta {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+/* Sezon sekmeleri */
+.bp-sekmeler {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--aksan-rgb, 255, 71, 105), 0.35) transparent;
+}
+
+.bp-sekmeler::-webkit-scrollbar { height: 4px; }
+.bp-sekmeler::-webkit-scrollbar-thumb {
+    background: rgba(var(--aksan-rgb, 255, 71, 105), 0.35);
+    border-radius: 99px;
+}
+
+.bp-sekme {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #30363d;
+    background: #161b22;
+    color: #c9d1d9;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s, color 0.18s;
+}
+
+.bp-sekme:hover {
+    border-color: var(--aksan, #ff4769);
+    color: #ffffff;
+}
+
+.bp-sekme.aktif {
+    background: rgba(var(--aksan-rgb, 255, 71, 105), 0.2);
+    border-color: var(--aksan, #ff4769);
+    color: #ffffff;
+}
+
+.bp-sekme-ort {
+    font-size: 0.72rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-weight: 800;
+}
+
+/* Secili bolum onizleme cubugu (Tum Sezonlar gorunumunde) */
+.bp-detay-cubuk {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 0.84rem;
+}
+
+.bp-detay-sol {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+}
+
+.bp-detay-kod {
+    font-weight: 800;
+    color: var(--aksan-2, #ff9a62);
+    white-space: nowrap;
+}
+
+.bp-detay-ad {
+    color: #f0f3f6;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bp-detay-sag {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.bp-detay-puan {
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-weight: 900;
+    font-size: 0.85rem;
+}
+
+.bp-detay-oy {
+    color: #8b949e;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+/* Tum Sezonlar Isi Haritasi Matrisi */
+.bp-matris-sar {
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+}
+
+.bp-matris {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: min-content;
+}
+
+.bp-satir {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.bp-sezon-etiket {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    flex: 0 0 auto;
+    width: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: #140c15;
+    border: 1px solid #2b2330;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #e6edf3;
+    cursor: pointer;
+    transition: border-color 0.16s;
+}
+
+.bp-sezon-etiket:hover {
+    border-color: var(--aksan, #ff4769);
+}
+
+.bp-sezon-ort {
+    font-size: 0.7rem;
+    font-weight: 800;
+    opacity: 0.92;
+}
+
+.bp-hucre {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.13s ease, box-shadow 0.13s ease, border-color 0.13s ease;
+}
+
+.bp-hucre:hover,
+.bp-hucre.secili {
+    transform: scale(1.1);
+    border-color: #ffffff;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.28);
+    z-index: 3;
+}
+
+/* Tek Sezon Detay Listesi */
+.bp-liste {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.bp-bolum-kart {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.032);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+.bp-bolum-no {
+    flex-shrink: 0;
+    min-width: 34px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #8b949e;
+}
+
+.bp-bolum-orta {
+    min-width: 0;
+    flex: 1;
+}
+
+.bp-bolum-ad {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #f0f3f6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+}
+
+.bp-cubuk-arka {
+    width: 100%;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.bp-cubuk-dolgu {
+    height: 100%;
+    border-radius: 99px;
+}
+
+.bp-bolum-sag {
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.bp-bolum-puan {
+    display: inline-block;
+    min-width: 36px;
+    text-align: center;
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 900;
+}
+
+.bp-bolum-oy {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.67rem;
+    color: #8b949e;
+}
+
+/* IMDb Puan Renk Siniflari */
+.bp-r-efsane { background: #059669; color: #ffffff; }
+.bp-r-cokiyi { background: #16a34a; color: #ffffff; }
+.bp-r-iyi    { background: #ca8a04; color: #0b0f14; }
+.bp-r-orta   { background: #ea580c; color: #ffffff; }
+.bp-r-dusuk  { background: #dc2626; color: #ffffff; }
+
+@media screen and (max-width: 760px) {
+    .bp-kap { padding: 15px 13px; margin: 22px 0 26px; }
+    .bp-baslik { font-size: 1.04rem; }
+    .bp-sezon-etiket { width: 72px; padding: 4px 6px; font-size: 0.72rem; }
+    .bp-hucre { width: 34px; height: 28px; font-size: 0.72rem; }
+    .bp-liste { grid-template-columns: 1fr; }
+    .bp-detay-ad { white-space: normal; }
+}

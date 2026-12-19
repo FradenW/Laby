@@ -140,6 +140,7 @@ const filmler = require('./filmler');
 const oyuncular = require('./oyuncular');
 const vizyon = require('./vizyon');
 const kisiBio = require('./kisi-bio');
+const bolumPuan = require('./bolum-puan');
 const { zorunluKimlik, istegeBagliKimlik } = require('./ara-katman/kimlik');
 
 app.post('/api/kayit', sarmala(kimlik.kayit));
@@ -261,6 +262,7 @@ app.get('/api/arsiv-filmler', sarmala(vizyon.arsivGetir));
 // NOT: /api/filmler/:filmId/puan ile CAKISMASIN diye '/api/film/' (tekil).
 app.get('/api/vizyon', sarmala(vizyon.getir));
 app.get('/api/kisi-bio', sarmala(kisiBio.getir));
+app.get('/api/bolum-puan/:id', sarmala(bolumPuan.getir));
 
 app.get('/api/film/:filmId', sarmala(async function (req, res) {
   let f = filmler.sabitBul ? filmler.sabitBul(req.params.filmId) : filmler.bul(req.params.filmId);

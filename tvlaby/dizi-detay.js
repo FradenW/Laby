@@ -1310,4 +1310,303 @@ document.addEventListener("film-detay-hazir", () => {
             document.getElementById('benzer-ileri'), '.benzer-kart', 12);
     }   // ← benzeriKur sonu (artık tembel çağrılan isimli fonksiyon)
 
+    // ── Sezon & Bölüm IMDb Puanlama Matrisi ─────────────────────────────
+    // Resmi IMDb bölüm verisini yalnızca bu dizi için (/api/bolum-puan/:id)
+    // tembel yükler; verisi olmayan dizilerde bölüm gizli kalır.
+    (function sezonPuanlariniKur() {
+        var alan = document.getElementById('sezon-puan-alani');
+        if (!alan || !film || !film.id) return;
+
+        function renkSinifi(p) {
+            if (p >= 9.0) return 'bp-r-efsane';
+            if (p >= 8.0) return 'bp-r-cokiyi';
+            if (p >= 7.0) return 'bp-r-iyi';
+            if (p >= 6.0) return 'bp-r-orta';
+            return 'bp-r-dusuk';
+        }
+
+        function oyFormat(v) {
+            if (!v || v < 1) return '';
+            if (window.OyBicim && typeof window.OyBicim.oy === 'function') return window.OyBicim.oy(v) + ' oy';
+            if (v >= 1000000) return (v / 1000000).toFixed(1).replace('.', ',') + 'M oy';
+            if (v >= 1000) return Math.round(v / 1000) + 'B oy';
+            return v + ' oy';
+        }
+
+        fetch('/api/bolum-puan/' + encodeURIComponent(film.id))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (veri) {
+                if (!veri || !veri.sezonlar) return;
+                var sezonNolar = Object.keys(veri.sezonlar)
+                    .map(function (k) { return parseInt(k, 10); })
+                    .filter(function (n) { return n > 0 && Array.isArray(veri.sezonlar[String(n)]) && veri.sezonlar[String(n)].length > 0; })
+                    .sort(function (a, b) { return a - b; });
+                if (!sezonNolar.length) return;
+
+                var toplamBolum = 0;
+                var toplamPuan = 0;
+                var enYuksek = null;
+                var sezonOrt = {};
+
+                sezonNolar.forEach(function (sn) {
+                    var liste = veri.sezonlar[String(sn)];
+                    var sTop = 0;
+                    liste.forEach(function (b) {
+                        var p = Number(b[1]) || 0;
+                        var oy = Number(b[2]) || 0;
+                        sTop += p;
+                        toplamPuan += p;
+                        toplamBolum++;
+                        if (!enYuksek || p > enYuksek.p || (p === enYuksek.p && oy > enYuksek.oy)) {
+                            enYuksek = { s: sn, e: b[0], p: p, oy: oy, ad: b[3] || (b[0] + '. Bölüm') };
+                        }
+                    });
+                    sezonOrt[sn] = Math.round((sTop / liste.length) * 10) / 10;
+                });
+
+                var genelOrt = (toplamPuan / Math.max(1, toplamBolum)).toFixed(1);
+                var aktifSekme = sezonNolar.length === 1 ? String(sezonNolar[0]) : 'tumu';
+                var seciliBolum = enYuksek;
+
+                alan.innerHTML = '';
+
+                // 1) Ust Baslik + Ozet Haplar
+                var ust = document.createElement('div');
+                ust.className = 'bp-ust';
+
+                var baslik = document.createElement('h3');
+                baslik.className = 'bp-baslik';
+                var imdbSpan = document.createElement('span');
+                imdbSpan.className = 'bp-imdb-rozet';
+                imdbSpan.textContent = 'IMDb';
+                baslik.appendChild(imdbSpan);
+                baslik.appendChild(document.createTextNode('Sezon & Bölüm Puanları'));
+                ust.appendChild(baslik);
+
+                var haplar = document.createElement('div');
+                haplar.className = 'bp-ozet-haplar';
+
+                var h1 = document.createElement('span');
+                h1.className = 'bp-hap';
+                h1.textContent = sezonNolar.length + ' Sezon · ' + toplamBolum + ' Bölüm · Ort. ' + genelOrt;
+                haplar.appendChild(h1);
+
+                if (enYuksek) {
+                    var h2 = document.createElement('span');
+                    h2.className = 'bp-hap zirve';
+                    h2.textContent = '★ En Yüksek: S' + enYuksek.s + 'B' + enYuksek.e + ' (' + enYuksek.p.toFixed(1) + ')';
+                    haplar.appendChild(h2);
+                }
+                ust.appendChild(haplar);
+                alan.appendChild(ust);
+
+                // 2) Renk Skalasi
+                var skala = document.createElement('div');
+                skala.className = 'bp-skala';
+                [
+                    ['bp-r-efsane', '9.0+ Efsane'],
+                    ['bp-r-cokiyi', '8.0–8.9 Çok İyi'],
+                    ['bp-r-iyi', '7.0–7.9 İyi'],
+                    ['bp-r-orta', '6.0–6.9 Orta'],
+                    ['bp-r-dusuk', '<6.0 Düşük']
+                ].forEach(function (it) {
+                    var og = document.createElement('span');
+                    og.className = 'bp-skala-oge';
+                    var nk = document.createElement('i');
+                    nk.className = 'bp-skala-nokta ' + it[0];
+                    og.appendChild(nk);
+                    og.appendChild(document.createTextNode(it[1]));
+                    skala.appendChild(og);
+                });
+                alan.appendChild(skala);
+
+                // 3) Sezon Sekmeleri
+                var sekmeler = document.createElement('div');
+                sekmeler.className = 'bp-sekmeler';
+                alan.appendChild(sekmeler);
+
+                // 4) Icerik Alani
+                var icerikKap = document.createElement('div');
+                alan.appendChild(icerikKap);
+
+                function sekmeleriCiz() {
+                    sekmeler.innerHTML = '';
+                    if (sezonNolar.length > 1) {
+                        var tumBtn = document.createElement('button');
+                        tumBtn.type = 'button';
+                        tumBtn.className = 'bp-sekme' + (aktifSekme === 'tumu' ? ' aktif' : '');
+                        tumBtn.textContent = 'Tüm Sezonlar';
+                        tumBtn.addEventListener('click', function () { aktifSekme = 'tumu'; ciz(); });
+                        sekmeler.appendChild(tumBtn);
+                    }
+                    sezonNolar.forEach(function (sn) {
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'bp-sekme' + (aktifSekme === String(sn) ? ' aktif' : '');
+                        btn.appendChild(document.createTextNode(sn + '. Sezon'));
+                        var ortSp = document.createElement('span');
+                        ortSp.className = 'bp-sekme-ort ' + renkSinifi(sezonOrt[sn]);
+                        ortSp.textContent = sezonOrt[sn].toFixed(1);
+                        btn.appendChild(ortSp);
+                        btn.addEventListener('click', function () { aktifSekme = String(sn); ciz(); });
+                        sekmeler.appendChild(btn);
+                    });
+                }
+
+                function ciz() {
+                    sekmeleriCiz();
+                    icerikKap.innerHTML = '';
+
+                    if (aktifSekme === 'tumu') {
+                        // Secili bolum detay cubugu
+                        var cubuk = document.createElement('div');
+                        cubuk.className = 'bp-detay-cubuk';
+                        function cubukGuncelle(b) {
+                            if (!b) return;
+                            cubuk.innerHTML = '';
+                            var sol = document.createElement('div');
+                            sol.className = 'bp-detay-sol';
+                            var kod = document.createElement('span');
+                            kod.className = 'bp-detay-kod';
+                            kod.textContent = 'S' + b.s + ' · B' + b.e;
+                            var ad = document.createElement('span');
+                            ad.className = 'bp-detay-ad';
+                            ad.textContent = b.ad || (b.e + '. Bölüm');
+                            sol.appendChild(kod);
+                            sol.appendChild(ad);
+
+                            var sag = document.createElement('div');
+                            sag.className = 'bp-detay-sag';
+                            var pSp = document.createElement('span');
+                            pSp.className = 'bp-detay-puan ' + renkSinifi(b.p);
+                            pSp.textContent = '★ ' + b.p.toFixed(1);
+                            sag.appendChild(pSp);
+                            if (b.oy) {
+                                var oySp = document.createElement('span');
+                                oySp.className = 'bp-detay-oy';
+                                oySp.textContent = oyFormat(b.oy);
+                                sag.appendChild(oySp);
+                            }
+                            cubuk.appendChild(sol);
+                            cubuk.appendChild(sag);
+                        }
+                        cubukGuncelle(seciliBolum);
+                        icerikKap.appendChild(cubuk);
+
+                        var sar = document.createElement('div');
+                        sar.className = 'bp-matris-sar';
+                        var matris = document.createElement('div');
+                        matris.className = 'bp-matris';
+
+                        var sonSeciliBtn = null;
+                        sezonNolar.forEach(function (sn) {
+                            var satir = document.createElement('div');
+                            satir.className = 'bp-satir';
+
+                            var sEt = document.createElement('button');
+                            sEt.type = 'button';
+                            sEt.className = 'bp-sezon-etiket';
+                            sEt.title = sn + '. Sezon detaylarını aç';
+                            var sAd = document.createElement('span');
+                            sAd.textContent = 'S' + sn;
+                            var sOrt = document.createElement('span');
+                            sOrt.className = 'bp-sezon-ort';
+                            sOrt.textContent = '★' + sezonOrt[sn].toFixed(1);
+                            sEt.appendChild(sAd);
+                            sEt.appendChild(sOrt);
+                            sEt.addEventListener('click', function () { aktifSekme = String(sn); ciz(); });
+                            satir.appendChild(sEt);
+
+                            veri.sezonlar[String(sn)].forEach(function (b) {
+                                var epObj = { s: sn, e: b[0], p: Number(b[1]) || 0, oy: Number(b[2]) || 0, ad: b[3] || (b[0] + '. Bölüm') };
+                                var h = document.createElement('button');
+                                h.type = 'button';
+                                h.className = 'bp-hucre ' + renkSinifi(epObj.p);
+                                h.textContent = epObj.p.toFixed(1);
+                                h.title = 'S' + sn + 'B' + epObj.e + ' — ' + epObj.ad + ' (' + epObj.p.toFixed(1) + ')';
+                                if (seciliBolum && seciliBolum.s === sn && seciliBolum.e === epObj.e) {
+                                    h.classList.add('secili');
+                                    sonSeciliBtn = h;
+                                }
+                                function sec() {
+                                    if (sonSeciliBtn) sonSeciliBtn.classList.remove('secili');
+                                    h.classList.add('secili');
+                                    sonSeciliBtn = h;
+                                    seciliBolum = epObj;
+                                    cubukGuncelle(epObj);
+                                }
+                                h.addEventListener('mouseenter', sec);
+                                h.addEventListener('click', sec);
+                                satir.appendChild(h);
+                            });
+
+                            matris.appendChild(satir);
+                        });
+
+                        sar.appendChild(matris);
+                        icerikKap.appendChild(sar);
+                    } else {
+                        // Tek sezon detayli bolum listesi
+                        var sListe = veri.sezonlar[aktifSekme] || [];
+                        var iz = document.createElement('div');
+                        iz.className = 'bp-liste';
+
+                        sListe.forEach(function (b) {
+                            var p = Number(b[1]) || 0;
+                            var oy = Number(b[2]) || 0;
+                            var adMetin = b[3] || (b[0] + '. Bölüm');
+
+                            var kart = document.createElement('div');
+                            kart.className = 'bp-bolum-kart';
+
+                            var no = document.createElement('span');
+                            no.className = 'bp-bolum-no';
+                            no.textContent = 'B' + b[0];
+
+                            var orta = document.createElement('div');
+                            orta.className = 'bp-bolum-orta';
+                            var ad = document.createElement('div');
+                            ad.className = 'bp-bolum-ad';
+                            ad.textContent = adMetin;
+                            ad.title = adMetin;
+
+                            var barArka = document.createElement('div');
+                            barArka.className = 'bp-cubuk-arka';
+                            var barDolgu = document.createElement('div');
+                            barDolgu.className = 'bp-cubuk-dolgu ' + renkSinifi(p);
+                            barDolgu.style.width = Math.max(8, Math.min(100, p * 10)) + '%';
+                            barArka.appendChild(barDolgu);
+
+                            orta.appendChild(ad);
+                            orta.appendChild(barArka);
+
+                            var sag = document.createElement('div');
+                            sag.className = 'bp-bolum-sag';
+                            var pSp = document.createElement('span');
+                            pSp.className = 'bp-bolum-puan ' + renkSinifi(p);
+                            pSp.textContent = p.toFixed(1);
+                            sag.appendChild(pSp);
+                            if (oy) {
+                                var oySp = document.createElement('span');
+                                oySp.className = 'bp-bolum-oy';
+                                oySp.textContent = oyFormat(oy);
+                                sag.appendChild(oySp);
+                            }
+
+                            kart.appendChild(no);
+                            kart.appendChild(orta);
+                            kart.appendChild(sag);
+                            iz.appendChild(kart);
+                        });
+
+                        icerikKap.appendChild(iz);
+                    }
+                }
+
+                ciz();
+                alan.style.display = 'block';
+            })
+            .catch(function () {});
+    })();
+
 }); // ← film-detay-hazir tek dinleyici, iç içe değil ✓
