@@ -1367,40 +1367,68 @@ document.addEventListener("film-detay-hazir", () => {
                 var genelOrt = (toplamPuan / Math.max(1, toplamBolum)).toFixed(1);
                 var aktifSekme = sezonNolar.length === 1 ? String(sezonNolar[0]) : 'tumu';
                 var seciliBolum = enYuksek;
+                var acildiMi = false;
 
                 alan.innerHTML = '';
+                alan.classList.remove('acik');
 
-                // 1) Ust Baslik + Ozet Haplar
-                var ust = document.createElement('div');
-                ust.className = 'bp-ust';
+                // 1) Acma / Kapama Butonu (varsayilan olarak kapali!)
+                var acBtn = document.createElement('button');
+                acBtn.type = 'button';
+                acBtn.className = 'bp-ac-btn';
+                acBtn.setAttribute('aria-expanded', 'false');
 
-                var baslik = document.createElement('h3');
-                baslik.className = 'bp-baslik';
+                var acSol = document.createElement('span');
+                acSol.className = 'bp-ac-sol';
                 var imdbSpan = document.createElement('span');
                 imdbSpan.className = 'bp-imdb-rozet';
                 imdbSpan.textContent = 'IMDb';
-                baslik.appendChild(imdbSpan);
-                baslik.appendChild(document.createTextNode('Sezon & Bölüm Puanları'));
-                ust.appendChild(baslik);
+                var acBaslik = document.createElement('span');
+                acBaslik.className = 'bp-ac-baslik';
+                acBaslik.textContent = 'Sezon ve Bölüm Puanlamaları';
+                var acOzet = document.createElement('span');
+                acOzet.className = 'bp-ac-ozet';
+                acOzet.textContent = sezonNolar.length + ' Sezon · ' + toplamBolum + ' Bölüm · Ort. ' + genelOrt;
+                acSol.appendChild(imdbSpan);
+                acSol.appendChild(acBaslik);
+                acSol.appendChild(acOzet);
+
+                var acSag = document.createElement('span');
+                acSag.className = 'bp-ac-sag';
+                var acEtiket = document.createElement('span');
+                acEtiket.className = 'bp-ac-etiket';
+                acEtiket.textContent = 'Göster';
+                var acOk = document.createElement('span');
+                acOk.className = 'bp-ac-ok';
+                acOk.setAttribute('aria-hidden', 'true');
+                acOk.textContent = '▾';
+                acSag.appendChild(acEtiket);
+                acSag.appendChild(acOk);
+
+                acBtn.appendChild(acSol);
+                acBtn.appendChild(acSag);
+                alan.appendChild(acBtn);
+
+                // 2) Acilir Govde (tiklanana kadar kapali)
+                var govde = document.createElement('div');
+                govde.className = 'bp-govde';
+                alan.appendChild(govde);
 
                 var haplar = document.createElement('div');
                 haplar.className = 'bp-ozet-haplar';
-
                 var h1 = document.createElement('span');
                 h1.className = 'bp-hap';
                 h1.textContent = sezonNolar.length + ' Sezon · ' + toplamBolum + ' Bölüm · Ort. ' + genelOrt;
                 haplar.appendChild(h1);
-
                 if (enYuksek) {
                     var h2 = document.createElement('span');
                     h2.className = 'bp-hap zirve';
                     h2.textContent = '★ En Yüksek: S' + enYuksek.s + 'B' + enYuksek.e + ' (' + enYuksek.p.toFixed(1) + ')';
                     haplar.appendChild(h2);
                 }
-                ust.appendChild(haplar);
-                alan.appendChild(ust);
+                govde.appendChild(haplar);
 
-                // 2) Renk Skalasi
+                // Renk Skalasi
                 var skala = document.createElement('div');
                 skala.className = 'bp-skala';
                 [
@@ -1418,16 +1446,26 @@ document.addEventListener("film-detay-hazir", () => {
                     og.appendChild(document.createTextNode(it[1]));
                     skala.appendChild(og);
                 });
-                alan.appendChild(skala);
+                govde.appendChild(skala);
 
-                // 3) Sezon Sekmeleri
+                // Sezon Sekmeleri + Icerik
                 var sekmeler = document.createElement('div');
                 sekmeler.className = 'bp-sekmeler';
-                alan.appendChild(sekmeler);
+                govde.appendChild(sekmeler);
 
-                // 4) Icerik Alani
                 var icerikKap = document.createElement('div');
-                alan.appendChild(icerikKap);
+                icerikKap.className = 'bp-icerik';
+                govde.appendChild(icerikKap);
+
+                acBtn.addEventListener('click', function () {
+                    var simdiAcik = alan.classList.toggle('acik');
+                    acBtn.setAttribute('aria-expanded', simdiAcik ? 'true' : 'false');
+                    acEtiket.textContent = simdiAcik ? 'Gizle' : 'Göster';
+                    if (simdiAcik && !acildiMi) {
+                        acildiMi = true;
+                        ciz();
+                    }
+                });
 
                 function sekmeleriCiz() {
                     sekmeler.innerHTML = '';
@@ -1544,7 +1582,40 @@ document.addEventListener("film-detay-hazir", () => {
                         });
 
                         sar.appendChild(matris);
+
+                        var kaydirBar = document.createElement('div');
+                        kaydirBar.className = 'bp-kaydir-bar';
+                        var kaydirNot = document.createElement('span');
+                        kaydirNot.className = 'bp-kaydir-not';
+                        kaydirNot.textContent = 'Bölümleri görmek için yana kaydırın';
+                        var kaydirOklar = document.createElement('div');
+                        kaydirOklar.className = 'bp-kaydir-oklar';
+                        var geriBtn = document.createElement('button');
+                        geriBtn.type = 'button';
+                        geriBtn.className = 'bp-kaydir-ok';
+                        geriBtn.setAttribute('aria-label', 'Sola kaydır');
+                        geriBtn.textContent = '‹';
+                        var ileriBtn = document.createElement('button');
+                        ileriBtn.type = 'button';
+                        ileriBtn.className = 'bp-kaydir-ok';
+                        ileriBtn.setAttribute('aria-label', 'Sağa kaydır');
+                        ileriBtn.textContent = '›';
+                        geriBtn.addEventListener('click', function () {
+                            sar.scrollBy({ left: -240, behavior: 'smooth' });
+                        });
+                        ileriBtn.addEventListener('click', function () {
+                            sar.scrollBy({ left: 240, behavior: 'smooth' });
+                        });
+                        kaydirOklar.appendChild(geriBtn);
+                        kaydirOklar.appendChild(ileriBtn);
+                        kaydirBar.appendChild(kaydirNot);
+                        kaydirBar.appendChild(kaydirOklar);
+
+                        icerikKap.appendChild(kaydirBar);
                         icerikKap.appendChild(sar);
+                        requestAnimationFrame(function () {
+                            kaydirBar.style.display = sar.scrollWidth > sar.clientWidth + 4 ? 'flex' : 'none';
+                        });
                     } else {
                         // Tek sezon detayli bolum listesi
                         var sListe = veri.sezonlar[aktifSekme] || [];
@@ -1603,7 +1674,7 @@ document.addEventListener("film-detay-hazir", () => {
                     }
                 }
 
-                ciz();
+                // Varsayilan olarak kapali baslar; kullanici butona tiklayinca ciz() calisir.
                 alan.style.display = 'block';
             })
             .catch(function () {});

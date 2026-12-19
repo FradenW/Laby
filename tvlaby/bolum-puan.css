@@ -1,30 +1,176 @@
-/* bolum-puan.css — TVLaby Sezon & Bolum IMDb Puanlama Matrisi */
+/* bolum-puan.css — TVLaby Sezon & Bolum IMDb Puanlama Matrisi (Butonla Acilir) */
 .bp-kap {
-    margin: 28px 0 32px;
-    padding: 20px 22px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 24px 0 28px;
     background: linear-gradient(155deg, rgba(22, 14, 22, 0.92), rgba(13, 9, 16, 0.96));
-    border: 1px solid rgba(var(--aksan-rgb, 255, 71, 105), 0.24);
+    border: 1px solid rgba(var(--aksan-rgb, 255, 71, 105), 0.28);
     border-radius: 14px;
-    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.36);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    overflow: hidden;
 }
 
-.bp-ust {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 14px;
-}
-
-.bp-baslik {
-    margin: 0;
-    font-size: 1.18rem;
-    font-weight: 800;
-    color: #f0f3f6;
+/* Acma / Kapama Butonu (varsayilan olarak kapali, tiklayinca acilir) */
+.bp-ac-btn {
+    width: 100%;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 18px;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: #f0f3f6;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.18s ease;
+}
+
+.bp-ac-btn:hover {
+    background: rgba(var(--aksan-rgb, 255, 71, 105), 0.08);
+}
+
+.bp-ac-sol {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+.bp-ac-baslik {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #f0f3f6;
+    line-height: 1.3;
+}
+
+.bp-ac-ozet {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #9ba4b0;
+}
+
+.bp-ac-sag {
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
+    flex-shrink: 0;
+}
+
+.bp-ac-etiket {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--aksan, #ff4769);
+}
+
+.bp-ac-ok {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(var(--aksan-rgb, 255, 71, 105), 0.16);
+    border: 1px solid rgba(var(--aksan-rgb, 255, 71, 105), 0.35);
+    color: var(--aksan-2, #ff9a62);
+    font-size: 0.85rem;
+    transition: transform 0.22s ease;
+}
+
+.bp-kap.acik .bp-ac-ok {
+    transform: rotate(180deg);
+}
+
+/* Acilir icerik govdesi */
+.bp-govde {
+    display: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0 18px 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bp-kap.acik .bp-govde {
+    display: block;
+}
+
+.bp-icerik {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.bp-kaydir-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.bp-kaydir-not {
+    font-size: 0.72rem;
+    color: #8b949e;
+}
+
+.bp-kaydir-oklar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.bp-kaydir-ok {
+    width: 28px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid #30363d;
+    background: #161b22;
+    color: #e6edf3;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+.bp-kaydir-ok:hover {
+    border-color: var(--aksan, #ff4769);
+    color: #ffffff;
+}
+
+/* Mobil global overflow-wrap:anywhere kuralinin kisa etiketleri bolmesini engelle */
+.bp-imdb-rozet,
+.bp-ac-sag,
+.bp-ac-etiket,
+.bp-sekme,
+.bp-sekme-ort,
+.bp-sezon-etiket,
+.bp-sezon-etiket span,
+.bp-hucre,
+.bp-detay-kod,
+.bp-detay-puan,
+.bp-detay-oy,
+.bp-bolum-no,
+.bp-bolum-puan,
+.bp-bolum-oy {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
 }
 
 .bp-imdb-rozet {
@@ -37,6 +183,7 @@
     font-size: 0.72rem;
     font-weight: 900;
     letter-spacing: 0.03em;
+    flex-shrink: 0;
 }
 
 .bp-ozet-haplar {
@@ -44,17 +191,20 @@
     flex-wrap: wrap;
     gap: 7px;
     align-items: center;
+    margin: 14px 0 12px;
 }
 
 .bp-hap {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 700;
     padding: 4px 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: #c9d1d9;
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.3;
 }
 
 .bp-hap.zirve {
@@ -67,9 +217,9 @@
 .bp-skala {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 14px;
-    margin-bottom: 14px;
-    font-size: 0.73rem;
+    gap: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 0.72rem;
     color: #8b949e;
 }
 
@@ -84,15 +234,20 @@
     height: 10px;
     border-radius: 3px;
     display: inline-block;
+    flex-shrink: 0;
 }
 
-/* Sezon sekmeleri */
+/* Sezon sekmeleri (yatay kaydirilabilir) */
 .bp-sekmeler {
     display: flex;
     gap: 7px;
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
     padding-bottom: 8px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     scrollbar-width: thin;
     scrollbar-color: rgba(var(--aksan-rgb, 255, 71, 105), 0.35) transparent;
 }
@@ -108,13 +263,13 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 12px;
+    padding: 6px 11px;
     border-radius: 999px;
     border: 1px solid #30363d;
     background: #161b22;
     color: #c9d1d9;
     font: inherit;
-    font-size: 0.78rem;
+    font-size: 0.77rem;
     font-weight: 700;
     cursor: pointer;
     transition: border-color 0.18s, background 0.18s, color 0.18s;
@@ -132,33 +287,36 @@
 }
 
 .bp-sekme-ort {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     padding: 1px 6px;
     border-radius: 999px;
     font-weight: 800;
 }
 
-/* Secili bolum onizleme cubugu (Tum Sezonlar gorunumunde) */
+/* Secili bolum onizleme cubugu */
 .bp-detay-cubuk {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px 14px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
+    gap: 8px 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.09);
-    font-size: 0.84rem;
+    font-size: 0.83rem;
+    box-sizing: border-box;
+    max-width: 100%;
 }
 
 .bp-detay-sol {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 8px;
     min-width: 0;
-    flex: 1;
+    flex: 1 1 180px;
+    flex-wrap: wrap;
 }
 
 .bp-detay-kod {
@@ -170,15 +328,14 @@
 .bp-detay-ad {
     color: #f0f3f6;
     font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .bp-detay-sag {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     flex-shrink: 0;
 }
 
@@ -186,33 +343,45 @@
     padding: 3px 9px;
     border-radius: 6px;
     font-weight: 900;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
 }
 
 .bp-detay-oy {
     color: #8b949e;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 600;
 }
 
-/* Tum Sezonlar Isi Haritasi Matrisi */
+/* Tum Sezonlar Isi Haritasi Matrisi (tam kontrollu yatay kaydirma) */
 .bp-matris-sar {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     overflow-x: auto;
-    padding-bottom: 6px;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    padding-bottom: 8px;
     scrollbar-width: thin;
+    scrollbar-color: rgba(var(--aksan-rgb, 255, 71, 105), 0.42) rgba(255, 255, 255, 0.05);
 }
 
+.bp-matris-sar::-webkit-scrollbar { height: 6px; }
+.bp-matris-sar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 99px; }
+.bp-matris-sar::-webkit-scrollbar-thumb { background: rgba(var(--aksan-rgb, 255, 71, 105), 0.45); border-radius: 99px; }
+
 .bp-matris {
-    display: flex;
+    display: inline-flex;
     flex-direction: column;
     gap: 6px;
-    min-width: min-content;
+    min-width: max-content;
 }
 
 .bp-satir {
     display: flex;
     align-items: center;
     gap: 5px;
+    flex-wrap: nowrap;
 }
 
 .bp-sezon-etiket {
@@ -220,18 +389,19 @@
     left: 0;
     z-index: 2;
     flex: 0 0 auto;
-    width: 82px;
+    width: 78px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 5px 8px;
+    padding: 5px 7px;
     border-radius: 7px;
     background: #140c15;
     border: 1px solid #2b2330;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 800;
     color: #e6edf3;
     cursor: pointer;
+    box-sizing: border-box;
     transition: border-color 0.16s;
 }
 
@@ -240,7 +410,7 @@
 }
 
 .bp-sezon-ort {
-    font-size: 0.7rem;
+    font-size: 0.69rem;
     font-weight: 800;
     opacity: 0.92;
 }
@@ -249,6 +419,7 @@
     flex: 0 0 auto;
     width: 38px;
     height: 30px;
+    padding: 0;
     border-radius: 6px;
     border: 1px solid transparent;
     font: inherit;
@@ -263,9 +434,9 @@
 
 .bp-hucre:hover,
 .bp-hucre.secili {
-    transform: scale(1.1);
+    transform: scale(1.08);
     border-color: #ffffff;
-    box-shadow: 0 0 12px rgba(255, 255, 255, 0.28);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.28);
     z-index: 3;
 }
 
@@ -274,22 +445,27 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .bp-bolum-kart {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 9px 12px;
+    padding: 9px 11px;
     border-radius: 9px;
     background: rgba(255, 255, 255, 0.032);
     border: 1px solid rgba(255, 255, 255, 0.075);
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .bp-bolum-no {
     flex-shrink: 0;
-    min-width: 34px;
-    font-size: 0.75rem;
+    min-width: 30px;
+    font-size: 0.74rem;
     font-weight: 800;
     color: #8b949e;
 }
@@ -300,13 +476,13 @@
 }
 
 .bp-bolum-ad {
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     font-weight: 700;
     color: #f0f3f6;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-bottom: 4px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.3;
+    margin-bottom: 5px;
 }
 
 .bp-cubuk-arka {
@@ -329,18 +505,18 @@
 
 .bp-bolum-puan {
     display: inline-block;
-    min-width: 36px;
+    min-width: 34px;
     text-align: center;
     padding: 3px 7px;
     border-radius: 6px;
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     font-weight: 900;
 }
 
 .bp-bolum-oy {
     display: block;
     margin-top: 2px;
-    font-size: 0.67rem;
+    font-size: 0.66rem;
     color: #8b949e;
 }
 
@@ -352,10 +528,13 @@
 .bp-r-dusuk  { background: #dc2626; color: #ffffff; }
 
 @media screen and (max-width: 760px) {
-    .bp-kap { padding: 15px 13px; margin: 22px 0 26px; }
-    .bp-baslik { font-size: 1.04rem; }
-    .bp-sezon-etiket { width: 72px; padding: 4px 6px; font-size: 0.72rem; }
+    .bp-ac-btn { padding: 13px 14px; gap: 8px; }
+    .bp-ac-baslik { font-size: 0.94rem; }
+    .bp-ac-ozet { width: 100%; font-size: 0.74rem; }
+    .bp-ac-etiket { display: none; }
+    .bp-govde { padding: 0 12px 14px; }
+    .bp-sezon-etiket { width: 68px; padding: 4px 6px; font-size: 0.71rem; }
     .bp-hucre { width: 34px; height: 28px; font-size: 0.72rem; }
     .bp-liste { grid-template-columns: 1fr; }
-    .bp-detay-ad { white-space: normal; }
+    .bp-detay-cubuk { flex-direction: column; align-items: flex-start; }
 }

@@ -1662,6 +1662,7 @@ h1, h2, h3, h4, p, a, span, div {
        Grid'deki `minmax(0, 1fr)` tuzaginin flex karsiligi budur. */
     .film-header,
     #film-ekip,
+    #sezon-puan-alani,
     #fragman-alani,
     #ikonik-klipler-alani,
     #izle-alani,
@@ -1673,19 +1674,21 @@ h1, h2, h3, h4, p, a, span, div {
     #odul-alani {
         min-width: 0 !important;
         max-width: 100% !important;
+        box-sizing: border-box !important;
     }
 
-    .film-header     { order: 1 !important; }
-    #dehliz-alani    { order: 2 !important; }
-    #yorum-alani     { order: 3 !important; }
-    #odul-alani      { order: 4 !important; }
-    #film-ekip       { order: 5 !important; }
-    #fragman-alani        { order: 6 !important; }
-    #ikonik-klipler-alani { order: 7 !important; }
-    #izle-alani           { order: 8 !important; }
-    #kareler-alani        { order: 9 !important; }
-    .analiz-konsepti      { order: 10 !important; }
-    #benzer-alani         { order: 11 !important; }
+    .film-header          { order: 1 !important; }
+    #dehliz-alani         { order: 2 !important; }
+    #yorum-alani          { order: 3 !important; }
+    #odul-alani           { order: 4 !important; }
+    #film-ekip            { order: 5 !important; }
+    #sezon-puan-alani     { order: 6 !important; width: 100% !important; }
+    #fragman-alani        { order: 7 !important; }
+    #ikonik-klipler-alani { order: 8 !important; }
+    #izle-alani           { order: 9 !important; }
+    #kareler-alani        { order: 10 !important; }
+    .analiz-konsepti      { order: 11 !important; }
+    #benzer-alani         { order: 12 !important; }
 
     /* Bolum araliklari: tek yonlu margin-top (order ile sira degistigi
        icin margin-bottom "son bolum" kavramini kaydirirdi). */
@@ -1694,6 +1697,7 @@ h1, h2, h3, h4, p, a, span, div {
     #yorum-alani,
     #odul-alani,
     #film-ekip,
+    #sezon-puan-alani,
     #fragman-alani,
     #ikonik-klipler-alani,
     #izle-alani,
@@ -1707,6 +1711,7 @@ h1, h2, h3, h4, p, a, span, div {
     #yorum-alani,
     #odul-alani { margin-top: 14px !important; }
     #film-ekip,
+    #sezon-puan-alani,
     #fragman-alani,
     #ikonik-klipler-alani,
     #izle-alani,
