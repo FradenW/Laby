@@ -593,11 +593,11 @@
                     if (r.yeniAcilan && window.CMAvatar && window.CMAvatar.HARITA[r.yeniAcilan]) {
                         bildir('Yeni karakter avatarı açıldı: ' + window.CMAvatar.HARITA[r.yeniAcilan].ad + '!', 'basari');
                     } else if (r.izlendi) {
-                        bildir('İzlediklerine eklendi (' + (r.adet || 0) + ' dizi)', 'basari');
+                        bildir('Dinlediklerine eklendi (' + (r.adet || 0) + ')', 'basari');
                     } else {
-                        bildir('İzlediklerinden çıkarıldı', 'uyari');
+                        bildir('Dinlediklerinden çıkarıldı', 'uyari');
                     }
-                    izleOge.textContent = r.izlendi ? '✓  İzlendi (Çıkar)' : '✓  Dinledim';
+                    izleOge.textContent = r.izlendi ? '✓  Dinlendi (Çıkar)' : '✓  Dinledim';
                     izleOge.style.color = r.izlendi ? '#34d399' : '';
                     izleOge.disabled = false;
                 })
@@ -611,7 +611,7 @@
         if (kullanici) {
             api('/api/filmler/' + encodeURIComponent(filmId) + '/izledim').then(function (r) {
                 if (acikMenu === menu && r && r.izlendi) {
-                    izleOge.textContent = '✓  İzlendi (Çıkar)';
+                    izleOge.textContent = '✓  Dinlendi (Çıkar)';
                     izleOge.style.color = '#34d399';
                 }
             }).catch(function () {});
@@ -734,8 +734,17 @@
             }).catch(function () {});
         }
 
-        var detay = cmEleman('a', 'cm-menu-oge', '▶  Albümü aç');
-        detay.href = 'album-detay.html?id=' + encodeURIComponent(filmId);
+        var detayMetin = filmId.indexOf('sanatci:') === 0 ? '▶  Sanatçıyı aç' : '▶  Albümü aç';
+        var detayUrl = 'album-detay.html?id=' + encodeURIComponent(filmId);
+        if (filmId.indexOf('sanatci:') === 0) {
+            detayUrl = 'sanatci.html?id=' + encodeURIComponent(filmId.slice(8));
+        } else if (filmId.indexOf('sarki:') === 0) {
+            var parca = filmId.slice(6);
+            var sonIkiNokta = parca.lastIndexOf(':');
+            if (sonIkiNokta > 0) detayUrl = 'album-detay.html?id=' + encodeURIComponent(parca.slice(0, sonIkiNokta));
+        }
+        var detay = cmEleman('a', 'cm-menu-oge', detayMetin);
+        detay.href = detayUrl;
         detay.setAttribute('role', 'menuitem');
         menu.appendChild(detay);
 
@@ -752,7 +761,7 @@
         // birlikte bağlanır. Liste satırları `data-film-id` taşır (listeler.html)
         // → sağ tık / uzun basma menüsü onlarda da çalışır (7 Ekim 2026).
         var kartlar = kok.querySelectorAll(
-            '.movie-card:not([data-ub-bagli]), .satir:not([data-ub-bagli])');
+            '.movie-card:not([data-ub-bagli]), .sanatci-kart:not([data-ub-bagli]), .gm-kart:not([data-ub-bagli]), .ry-satir[data-film-id]:not([data-ub-bagli]), .satir:not([data-ub-bagli])');
 
         Array.prototype.forEach.call(kartlar, function (kart) {
             kart.dataset.ubBagli = '1';

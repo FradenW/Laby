@@ -129,6 +129,8 @@ app.get('/api/yorumlarim', zorunluKimlik, sarmala(puanlar.yorumlarim));
 app.get('/api/izlediklerim', zorunluKimlik, sarmala(izlenenler.izlediklerim));
 app.get('/api/izlendi/:filmId', istegeBagliKimlik, sarmala(izlenenler.izlendiDurum));
 app.post('/api/izlendi/:filmId', zorunluKimlik, sarmala(izlenenler.izlendiDegistir));
+app.get('/api/filmler/:filmId/izledim', istegeBagliKimlik, sarmala(izlenenler.izlendiDurum));
+app.post('/api/filmler/:filmId/izledim', zorunluKimlik, sarmala(izlenenler.izlendiDegistir));
 
 // ── Geri Bildirim & AI Muzik Rehberi ─────────────────────────────────────
 app.post('/api/geri-bildirim', zorunluKimlik, sarmala(geriBildirim.gonder));

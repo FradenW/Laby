@@ -1,5 +1,5 @@
 // sw.js — MusicLaby Servis Iscisi
-const SURUM = 'musiclaby-v2';
+const SURUM = 'musiclaby-v3';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 

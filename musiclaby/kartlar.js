@@ -1,4 +1,4 @@
-// kartlar.js — MusicLaby 1:1 HD kare album kartlari, sanatci/grup kartlari ve tum ogeler icin Listeye Ekle
+// kartlar.js — MusicLaby 1:1 HD kare album & sanatci kartlari (+ isareti yok; uzun basma / sag tik menusu kullanici.js tarafindan baglanir)
 (function () {
     'use strict';
 
@@ -28,7 +28,7 @@
         var puan = album.imdb ? '<span class="ml-puan-rozet">★ ' + kacis(album.imdb) + '</span>' : '';
         var parcaBilgi = album.parcaSayisi ? (album.parcaSayisi + ' parça') : '';
         return (
-            '<div class="movie-card" data-film-id="' + kacis(album.id) + '">' +
+            '<div class="movie-card" data-film-id="' + kacis(album.id) + '" data-film-ad="' + kacis(album.ad) + '">' +
                 '<a class="movie-card-link" href="' + url + '">' +
                     '<div class="movie-poster">' +
                         '<img src="' + kacis(kapak) + '" data-orig-src="' + kacis(album.afis || '') + '" alt="' + kacis(album.ad) + '" loading="lazy" decoding="async">' +
@@ -43,7 +43,6 @@
                         '</div>' +
                     '</div>' +
                 '</a>' +
-                '<button type="button" class="cm-ekle" data-film-id="' + kacis(album.id) + '" data-film-ad="' + kacis(album.ad) + '" title="Listeye ekle" aria-label="Listeye ekle">＋</button>' +
             '</div>'
         );
     }
@@ -53,7 +52,7 @@
         var tipEtiket = s.tip === 'grup' ? 'Grup' : 'Şarkıcı';
         var listeId = 'sanatci:' + s.id;
         return (
-            '<div class="sanatci-kart" data-film-id="' + kacis(listeId) + '">' +
+            '<div class="sanatci-kart" data-film-id="' + kacis(listeId) + '" data-film-ad="' + kacis(s.ad) + '">' +
                 '<a class="sanatci-kart-link" href="sanatci.html?id=' + encodeURIComponent(s.id) + '">' +
                     '<div class="sanatci-foto">' +
                         '<img src="' + kacis(s.foto || '') + '" alt="' + kacis(s.ad) + '" loading="lazy" decoding="async">' +
@@ -64,14 +63,13 @@
                         kacis(s.ulke || '') + (s.albumSayisi ? ' · ' + s.albumSayisi + ' albüm' : '') +
                     '</div>' +
                 '</a>' +
-                '<button type="button" class="cm-ekle" data-film-id="' + kacis(listeId) + '" data-film-ad="' + kacis(s.ad) + '" title="Listeye ekle" aria-label="Listeye ekle">＋</button>' +
             '</div>'
         );
     }
 
-    // Tek noktadan tum album, sanatci, grup ve sarki Listeye Ekle (+) butonlarini calistir
+    // Detay sayfalarindaki "Listeye Ekle" butonlari (kartlar uzerinde + isareti yok)
     document.addEventListener('click', function (ev) {
-        var btn = ev.target && ev.target.closest ? ev.target.closest('.cm-ekle[data-film-id], .ml-liste-ekle-btn[data-film-id]') : null;
+        var btn = ev.target && ev.target.closest ? ev.target.closest('.ml-liste-ekle-btn[data-film-id]') : null;
         if (!btn) return;
         ev.preventDefault();
         ev.stopPropagation();

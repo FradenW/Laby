@@ -3,13 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>MusicLaby — Albümler, Gruplar, Şarkıcılar ve Müzik Hikâyeleri</title>
-    <meta name="description" content="MusicLaby: binlerce albüm, müzik grubu ve şarkıcı için detaylı hikâyeler, tam şarkı listeleri, 30 saniyelik önizlemeler ve günlük müzik quizi.">
+    <title>MusicLaby | Albüm, Grup ve Şarkıcı Keşif Dehlizi</title>
+    <meta name="description" content="MusicLaby — albümler, müzik grupları, şarkıcılar, detaylı sanatçı hikâyeleri, tam şarkı listeleri ve günlük müzik quizi.">
     <meta name="theme-color" content="#07110d">
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
     <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <script src="avatar.js"></script>
     <link rel="stylesheet" href="index.css">
     <link rel="stylesheet" href="muzik-efekt.css">
     <link rel="stylesheet" href="kullanici.css">
@@ -19,73 +23,265 @@
     <link rel="stylesheet" href="dehliz-robot.css">
     <link rel="stylesheet" href="ikonlar.css">
     <style>
-        .ml-ust-arama {
-            margin-bottom: 22px;
-        }
-        .ml-ust-arama-kutu {
+        /* ── Laby Standart Ust Header (CineLaby/GameLaby/TVLaby ile ayni yapi) ── */
+        .cm-header {
+            position: sticky;
+            top: 0;
+            z-index: 900;
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 6px 8px 6px 14px;
-            border-radius: 14px;
-            background: rgba(13, 26, 20, 0.94);
-            border: 1px solid rgba(var(--aksan-rgb), 0.34);
-            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 16px;
+            background: rgba(7, 17, 13, 0.92);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(var(--aksan-rgb), 0.2);
         }
-        .ml-ust-arama-kutu:focus-within {
-            border-color: var(--aksan);
-            box-shadow: 0 0 0 3px rgba(var(--aksan-rgb), 0.14);
+        .cm-header-marka {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 1.06rem;
+            flex-shrink: 0;
         }
-        .ml-ust-arama-kutu input {
+        .cm-header-marka img { width: 28px; height: 28px; display: block; }
+        .cm-header-marka span {
+            background: linear-gradient(120deg, #8affcb, var(--aksan), var(--aksan-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .cm-header-arama {
+            position: relative;
             flex: 1;
-            min-width: 0;
-            border: 0;
-            background: transparent;
+            max-width: 460px;
+            min-width: 140px;
+        }
+        .cm-header-arama input {
+            width: 100%;
+            padding: 8px 13px;
+            border-radius: 999px;
+            border: 1px solid rgba(var(--aksan-rgb), 0.32);
+            background: rgba(13, 26, 20, 0.92);
             color: #ffffff;
             font: inherit;
-            font-size: 0.96rem;
-            padding: 8px 4px;
+            font-size: 0.85rem;
             outline: none;
         }
-        .ml-hizli-sonuc {
-            margin-top: 12px;
-            padding: 14px;
-            border-radius: 14px;
-            background: rgba(10, 21, 16, 0.96);
-            border: 1px solid rgba(var(--aksan-rgb), 0.25);
+        .cm-header-arama input:focus { border-color: var(--aksan); }
+        #searchResults {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            z-index: 1200;
+            max-height: 70vh;
+            overflow-y: auto;
+            border-radius: 12px;
+            background: #0b1812;
+            border: 1px solid rgba(var(--aksan-rgb), 0.36);
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
             display: none;
+            padding: 8px;
         }
-        .ml-hizli-sonuc.acik { display: block; }
+        #searchResults.acik { display: block; }
+        .sr-grup-bas {
+            font-size: 0.68rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            color: var(--aksan);
+            padding: 6px 8px 3px;
+            text-transform: uppercase;
+        }
+        .sr-satir {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #edf6f1;
+            transition: background 0.14s;
+        }
+        .sr-satir:hover { background: rgba(var(--aksan-rgb), 0.14); }
+        .sr-satir img {
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .sr-satir.yuvarlak img { border-radius: 50%; }
+        .sr-ad { font-size: 0.84rem; font-weight: 700; display: block; }
+        .sr-alt { font-size: 0.72rem; color: #8ea89c; display: block; }
 
-        /* Gunun Muzikleri — Kompakt HD Sarki Kartlari */
-        .gm-grid {
+        .cm-header-son {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+        .cm-header-laby,
+        .cm-header-pro {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-size: 0.76rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .cm-header-laby {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #c7ddd2;
+        }
+        .cm-header-laby:hover { border-color: var(--aksan); color: #ffffff; }
+        .cm-header-pro {
+            background: linear-gradient(135deg, rgba(255, 184, 56, 0.18), rgba(var(--aksan-rgb), 0.14));
+            border: 1px solid rgba(255, 184, 56, 0.45);
+            color: #ffe599;
+        }
+
+        /* ── Masaustu Ust Sekmeler (sade, kucuk) ── */
+        .ml-ust-sekmeler {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(10, 22, 17, 0.75);
+            border-bottom: 1px solid rgba(var(--aksan-rgb), 0.12);
+            flex-wrap: wrap;
+        }
+        .ml-ust-sekmeler a {
+            padding: 5px 12px;
+            border-radius: 8px;
+            color: #b7d4c6;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .ml-ust-sekmeler a:hover,
+        .ml-ust-sekmeler a.aktif {
+            background: rgba(var(--aksan-rgb), 0.14);
+            color: var(--aksan);
+        }
+
+        /* ── Kompakt Ana Sayfa Baslik ── */
+        .header-wrapper {
+            text-align: center;
+            margin: 6px 0 14px;
+        }
+        .site-logo {
+            margin: 0;
+            font-size: clamp(1.5rem, 3.6vw, 2.2rem);
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            background: linear-gradient(110deg, #8affcb, var(--aksan), var(--aksan-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .site-slogan {
+            margin: 3px 0 0;
+            color: #8ea89c;
+            font-size: 0.8rem;
+        }
+
+        /* ── Laby Ust Duzen: Solda 3'lu Gunun Muzikleri & Albumleri, Sagda 2 Kutu (3 Grup + 3 Sarkici) ── */
+        .main-content-layout {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            margin-bottom: 22px;
+        }
+        .left-content {
+            flex: 2.35;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .right-content {
+            flex: 1.45;
+            min-width: 0;
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
-            margin-bottom: 30px;
+            margin-top: 34px;
         }
-        .gm-kart {
+
+        .ml-kucuk-baslik {
+            margin: 0 0 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(var(--aksan-rgb), 0.22);
+            color: var(--aksan);
+            font-size: 0.96rem;
+            font-weight: 800;
             display: flex;
             align-items: center;
-            gap: 11px;
-            padding: 9px 10px;
-            border-radius: 12px;
-            background: linear-gradient(155deg, rgba(14, 30, 22, 0.94), rgba(9, 20, 15, 0.96));
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .ml-kucuk-baslik a {
+            font-size: 0.74rem;
+            color: #8ea89c;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .ml-kucuk-baslik a:hover { color: var(--aksan); }
+
+        /* 3'lu Kompakt Gunluk Grid (hem masaustu hem mobil 3 yan yana!) */
+        .ml-uclu-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 10px !important;
+            margin-top: 0 !important;
+        }
+        .ml-uclu-grid .movie-card {
+            width: auto !important;
+            border-radius: 10px;
+        }
+        .ml-uclu-grid .movie-info {
+            padding: 7px 8px 8px;
+            gap: 2px;
+        }
+        .ml-uclu-grid .movie-title {
+            font-size: 0.8rem;
+            line-height: 1.24;
+            -webkit-line-clamp: 1;
+        }
+        .ml-uclu-grid .ml-kart-sanatci { font-size: 0.7rem; }
+        .ml-uclu-grid .ml-kart-meta { font-size: 0.66rem; padding-top: 1px; }
+        .ml-uclu-grid .ml-puan-rozet { font-size: 0.64rem; padding: 2px 5px; left: 5px; top: 5px; }
+
+        /* Gunun Muzikleri 3'lu Kompakt Kart (uzun basma destekli + kose play) */
+        .gm-kart {
+            position: relative;
+            background: var(--kart-zemin);
             border: 1px solid var(--kart-kenar);
-            transition: border-color 0.16s, background 0.16s;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, border-color 0.2s;
         }
         .gm-kart:hover, .gm-kart.caliyor {
-            border-color: rgba(var(--aksan-rgb), 0.6);
-            background: rgba(16, 40, 29, 0.95);
+            transform: translateY(-3px);
+            border-color: rgba(var(--aksan-rgb), 0.65);
         }
         .gm-kapak-sar {
             position: relative;
-            width: 56px;
-            height: 56px;
-            border-radius: 8px;
-            overflow: hidden;
-            flex-shrink: 0;
+            width: 100%;
+            aspect-ratio: 1 / 1;
             background: #10241b;
+            overflow: hidden;
         }
         .gm-kapak-sar img {
             width: 100%;
@@ -95,27 +291,32 @@
         }
         .gm-cal-btn {
             position: absolute;
-            inset: 0;
-            border: 0;
-            background: rgba(6, 18, 13, 0.42);
-            color: #ffffff;
-            font-size: 0.95rem;
+            right: 6px;
+            bottom: 6px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(7, 17, 13, 0.82);
+            color: #8affcb;
+            font-size: 0.72rem;
             cursor: pointer;
             display: grid;
             place-items: center;
-            transition: background 0.15s;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
         }
         .gm-cal-btn:hover, .gm-kart.caliyor .gm-cal-btn {
-            background: rgba(16, 217, 124, 0.78);
+            background: var(--aksan);
             color: #05160e;
         }
         .gm-bilgi {
-            flex: 1;
-            min-width: 0;
+            padding: 7px 8px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
         .gm-sarki-ad {
-            display: block;
-            font-size: 0.9rem;
+            font-size: 0.8rem;
             font-weight: 800;
             color: #ffffff;
             text-decoration: none;
@@ -125,62 +326,107 @@
         }
         .gm-sarki-ad:hover { color: var(--aksan); }
         .gm-sanatci {
-            display: block;
-            font-size: 0.77rem;
+            font-size: 0.7rem;
             color: #9dd4ba;
             text-decoration: none;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            margin-top: 2px;
         }
-        .gm-sure {
-            font-size: 0.72rem;
-            color: var(--metin-soluk);
-            font-variant-numeric: tabular-nums;
-            margin-right: 2px;
+
+        /* Sagdaki 2 Kompakt Kutu: Gunun Gruplari (3) & Gunun Sarkicilari (3) */
+        .sidebar-box {
+            background: var(--kart-zemin);
+            border: 1px solid var(--kart-kenar);
+            border-radius: 12px;
+            padding: 12px 11px;
         }
-        .gm-ekle-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            border: 1px solid rgba(var(--aksan-rgb), 0.35);
-            background: rgba(var(--aksan-rgb), 0.1);
-            color: #8affcb;
-            font-size: 1rem;
+        .sidebar-box h3 {
+            margin: 0 0 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(var(--aksan-rgb), 0.2);
+            color: var(--aksan);
+            font-size: 0.8rem;
             font-weight: 800;
-            cursor: pointer;
-            display: grid;
-            place-items: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sidebar-links {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .ry-satir a {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            text-decoration: none;
+            color: #e6f4ec;
+            min-width: 0;
+        }
+        .ry-satir a:hover .ry-ad { color: var(--aksan); }
+        .ry-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
             flex-shrink: 0;
+            border: 1px solid rgba(var(--aksan-rgb), 0.35);
+            background: #10241b;
         }
-        .gm-ekle-btn:hover {
-            background: var(--aksan);
-            color: #05160e;
+        .ry-metin { flex: 1; min-width: 0; }
+        .ry-ad {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            font-size: 0.8rem;
+            font-weight: 700;
+            line-height: 1.2;
         }
+        .ry-alt {
+            display: block;
+            font-size: 0.69rem;
+            color: #8ea89c;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Alt Seritler daha kompakt */
+        .ml-serit-sarici { margin-bottom: 22px; }
+        .ml-serit .movie-card { flex: 0 0 138px; width: 138px !important; }
+        .ml-serit .movie-info { padding: 7px 8px 8px; }
+        .ml-serit .movie-title { font-size: 0.78rem; -webkit-line-clamp: 1; }
+        .ml-serit .ml-kart-sanatci { font-size: 0.69rem; }
+        .ml-serit .ml-kart-meta { font-size: 0.64rem; }
 
         /* Mini Ses Oynatici */
         .ml-mini-player {
             position: fixed;
             left: 50%;
-            bottom: 18px;
+            bottom: 16px;
             transform: translateX(-50%);
             z-index: 10010;
-            width: min(500px, calc(100vw - 20px));
-            padding: 10px 14px;
-            border-radius: 14px;
+            width: min(460px, calc(100vw - 20px));
+            padding: 9px 13px;
+            border-radius: 13px;
             background: rgba(9, 22, 17, 0.97);
             border: 1px solid rgba(var(--aksan-rgb), 0.55);
-            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72);
-            backdrop-filter: blur(12px);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72);
             display: none;
             align-items: center;
-            gap: 11px;
+            gap: 10px;
         }
         .ml-mini-player.acik { display: flex; }
         .ml-mp-btn {
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             border: 1px solid rgba(var(--aksan-rgb), 0.45);
             background: rgba(var(--aksan-rgb), 0.14);
@@ -191,105 +437,137 @@
             flex-shrink: 0;
         }
         .ml-mp-bilgi { flex: 1; min-width: 0; }
-        .ml-mp-baslik { font-size: 0.85rem; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ml-mp-alt { font-size: 0.73rem; color: #8ea89c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ml-mp-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.12); margin-top: 5px; overflow: hidden; }
+        .ml-mp-baslik { font-size: 0.82rem; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ml-mp-alt { font-size: 0.7rem; color: #8ea89c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ml-mp-bar { height: 3px; border-radius: 4px; background: rgba(255,255,255,0.12); margin-top: 4px; overflow: hidden; }
         .ml-mp-bar i { display: block; height: 100%; width: 0%; background: var(--aksan); transition: width 0.15s linear; }
 
-        @media (max-width: 720px) {
-            .gm-grid { grid-template-columns: 1fr; gap: 8px; }
-            .gm-kapak-sar { width: 50px; height: 50px; }
-            .ml-mini-player { bottom: 68px; }
+        @media (max-width: 900px) {
+            .ml-ust-sekmeler { display: none; }
+            .cm-header { flex-wrap: wrap; padding: 7px 10px; gap: 7px; }
+            .cm-header-arama { order: 3; flex: 0 0 100%; max-width: none; }
+            .header-wrapper { margin: 2px 0 10px; }
+            .site-logo { font-size: 1.38rem; }
+            .site-slogan { font-size: 0.72rem; }
+            .main-content-layout { flex-direction: column; gap: 14px; margin-bottom: 16px; }
+            .left-content { width: 100%; gap: 12px; }
+            .right-content { width: 100%; margin-top: 0; gap: 8px; }
+            .ml-uclu-grid { gap: 7px !important; }
+            .ml-uclu-grid .movie-info, .gm-bilgi { padding: 5px 6px 6px; }
+            .ml-uclu-grid .movie-title, .gm-sarki-ad { font-size: 0.72rem; }
+            .ml-uclu-grid .ml-kart-sanatci, .gm-sanatci { font-size: 0.64rem; }
+            .ml-uclu-grid .ml-kart-meta { font-size: 0.6rem; }
+            .gm-cal-btn { width: 24px; height: 24px; font-size: 0.64rem; right: 4px; bottom: 4px; }
+            .sidebar-box { padding: 9px 8px; border-radius: 10px; }
+            .sidebar-box h3 { font-size: 0.74rem; margin-bottom: 8px; }
+            .sidebar-links { gap: 8px; }
+            .ry-avatar { width: 34px; height: 34px; }
+            .ry-ad { font-size: 0.73rem; }
+            .ry-alt { font-size: 0.63rem; }
+            .ml-serit .movie-card { flex: 0 0 112px; width: 112px !important; }
+            .ml-mini-player { bottom: 66px; }
         }
     </style>
 </head>
-<body data-site="musiclaby">
-<header id="ml-ust-nav"></header>
+<body class="ana-sayfa" data-site="musiclaby">
+
+<!-- Laby Standart Ust Header (Logo + Arama + Laby + Pro + Hesap) -->
+<header class="cm-header">
+    <a class="cm-header-marka" href="index.html">
+        <img src="logo.svg" alt="MusicLaby">
+        <span>MusicLaby</span>
+    </a>
+    <div class="cm-header-arama">
+        <input type="search" id="searchInput" placeholder="Şarkı, albüm, grup veya şarkıcı ara..." autocomplete="off" aria-label="Sitede ara">
+        <div id="searchResults"></div>
+    </div>
+    <div class="cm-header-son">
+        <a class="cm-header-laby" href="https://laby-portal.onrender.com/" title="Laby Ana Sayfa">‹ Laby</a>
+        <a class="cm-header-pro" href="pro.html">✦ Pro</a>
+        <div class="cm-header-hesap" id="cm-header-hesap"></div>
+    </div>
+</header>
+
+<nav class="ml-ust-sekmeler" aria-label="Bölümler">
+    <a href="index.html" class="aktif">Ana Sayfa</a>
+    <a href="tumalbumler.html">Albümler</a>
+    <a href="gruplar.html">Gruplar</a>
+    <a href="sarkicilar.html">Şarkıcılar</a>
+    <a href="turler.html">Türler</a>
+    <a href="listeler.html">Listeler</a>
+    <a href="hesap.html">Hesap</a>
+</nav>
 
 <main class="container">
-    <!-- 1) En Ust: Arama Cubugu (Sarki + Album + Grup + Sarkici) -->
-    <section class="ml-ust-arama">
-        <div class="ml-ust-arama-kutu">
-            <span style="color:var(--aksan);font-size:1.05rem;">⌕</span>
-            <input type="search" id="ana-arama" placeholder="Şarkı, albüm, grup veya şarkıcı ara... (örn: Bohemian Rhapsody, Duman, Pink Floyd)">
+    <div class="header-wrapper">
+        <h1 class="site-logo">MusicLaby</h1>
+        <p class="site-slogan">Albümlerin, Grupların ve Efsane Sanatçıların Ses Dehlizinde Kaybolun...</p>
+    </div>
+
+    <!-- UST GUNLUK DUZEN: 3 Gunun Muzigi + 3 Gunun Albumu + 3 Gunun Grubu + 3 Gunun Sarkicisi -->
+    <div class="main-content-layout">
+        <div class="left-content">
+            <div>
+                <h2 class="ml-kucuk-baslik">
+                    <span>♪ Günün Müzikleri</span>
+                    <span style="font-size:0.7rem;color:#8ea89c;font-weight:600;">30sn önizleme · basılı tut</span>
+                </h2>
+                <div class="ml-uclu-grid" id="gunun-muzikleri"></div>
+            </div>
+            <div>
+                <h2 class="ml-kucuk-baslik">
+                    <span>◉ Günün Albümleri</span>
+                    <a href="tumalbumler.html">Tümü →</a>
+                </h2>
+                <div class="ml-uclu-grid" id="vitrin-gun-album"></div>
+            </div>
         </div>
-        <div class="ml-hizli-sonuc" id="ana-arama-sonuc"></div>
-    </section>
 
-    <!-- 2) Gunun Muzikleri (Her gun degisen 8 efsane sarki + 30sn onizleme + Listeye Ekle) -->
-    <section>
-        <h2 class="section-title">
-            <span>♪ Günün Müzikleri</span>
-            <span style="font-size:0.78rem;color:#8ea89c;font-weight:600;" id="gm-tarih">Her gün yenilenir</span>
-        </h2>
-        <div class="gm-grid" id="gunun-muzikleri"></div>
-    </section>
+        <div class="right-content">
+            <div class="sidebar-box">
+                <h3>♫ Günün Grupları</h3>
+                <ul class="sidebar-links" id="dailyGroups">
+                    <li>Yükleniyor...</li>
+                </ul>
+            </div>
+            <div class="sidebar-box">
+                <h3>★ Günün Şarkıcıları</h3>
+                <ul class="sidebar-links" id="dailySingers">
+                    <li>Yükleniyor...</li>
+                </ul>
+            </div>
+        </div>
+    </div>
 
-    <!-- 3) Gunun Albumleri -->
+    <!-- Gunun Muzik Quizi & Bilgisi -->
+    <section id="gunluk-quiz-bolumu" style="margin-bottom:14px;"></section>
+    <section id="gunluk-bilgi-alani" style="margin-bottom:22px;"></section>
+
+    <!-- Efsane & En Populer Albumler -->
     <section class="ml-serit-sarici">
-        <h2 class="section-title">
-            <span>◉ Günün Albümleri</span>
-            <a href="tumalbumler.html">Tüm Albümler →</a>
-        </h2>
-        <div class="ml-serit" id="vitrin-gun-album"></div>
-    </section>
-
-    <!-- 4) Gunun Gruplari -->
-    <section class="ml-serit-sarici">
-        <h2 class="section-title">
-            <span>♫ Günün Grupları</span>
-            <a href="gruplar.html">Tüm Gruplar →</a>
-        </h2>
-        <div class="ml-serit" id="vitrin-gun-grup"></div>
-    </section>
-
-    <!-- 5) Gunun Sarkicilari -->
-    <section class="ml-serit-sarici">
-        <h2 class="section-title">
-            <span>★ Günün Şarkıcıları</span>
-            <a href="sarkicilar.html">Tüm Şarkıcılar →</a>
-        </h2>
-        <div class="ml-serit" id="vitrin-gun-sarkici"></div>
-    </section>
-
-    <!-- 6) Gunun Muzik Quizi & Bilgisi -->
-    <section id="gunluk-quiz-bolumu" style="margin-bottom:18px;"></section>
-    <section id="gunluk-bilgi-alani" style="margin-bottom:28px;"></section>
-
-    <!-- 7) Efsane & En Populer Albumler -->
-    <section class="ml-serit-sarici">
-        <h2 class="section-title">
+        <h2 class="ml-kucuk-baslik">
             <span>Efsane &amp; En Popüler Albümler</span>
             <a href="tumalbumler.html">Tümünü Gör →</a>
         </h2>
         <div class="ml-serit" id="vitrin-efsane"></div>
     </section>
 
-    <!-- 8) Turkce Muzigin Basyapitlari -->
+    <!-- Turkce Muzigin Basyapitlari -->
     <section class="ml-serit-sarici">
-        <h2 class="section-title">
+        <h2 class="ml-kucuk-baslik">
             <span>Türkçe Müziğin Başyapıtları</span>
             <a href="tumalbumler.html?tur=T%C3%BCrk%C3%A7e%20Rock">Daha Fazla →</a>
         </h2>
         <div class="ml-serit" id="vitrin-turkce"></div>
     </section>
 
-    <!-- 9) Son Yillarin One Cikan Albumleri -->
+    <!-- Son Yillarin One Cikan Albumleri -->
     <section class="ml-serit-sarici">
-        <h2 class="section-title">
+        <h2 class="ml-kucuk-baslik">
             <span>Son Yılların Öne Çıkan Albümleri</span>
             <a href="tumalbumler.html?sira=yeni">Yenilere Bak →</a>
         </h2>
         <div class="ml-serit" id="vitrin-yeni"></div>
-    </section>
-
-    <!-- 10) Muzik Turleri -->
-    <section class="ml-serit-sarici">
-        <h2 class="section-title">
-            <span>Müzik Türleri</span>
-            <a href="turler.html">Tüm Türler →</a>
-        </h2>
-        <div class="ml-tur-izgara" id="ana-turler"></div>
     </section>
 </main>
 
@@ -314,19 +592,12 @@
 <script src="gunluk-quiz.js" defer></script>
 <script src="dehliz-robot.js" defer></script>
 <script src="ikonlar.js" defer></script>
-<script src="pro-tema.js" defer></script>
-<script src="pro-uygula.js" defer></script>
 <script>
 (function () {
     'use strict';
 
     function kacis(s) {
         return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-    function sureBicim(sn) {
-        sn = Math.max(0, Math.floor(Number(sn) || 0));
-        var d = Math.floor(sn / 60), s = sn % 60;
-        return d + ':' + (s < 10 ? '0' + s : s);
     }
 
     var albumler = window.FILM_KUTUPHANESI || [];
@@ -347,14 +618,15 @@
         return out;
     }
 
-    function seritDoldur(id, liste, sanatciMi) {
-        var kap = document.getElementById(id);
-        if (!kap || !window.CMKart) return;
-        kap.innerHTML = liste.map(sanatciMi ? CMKart.sanatciHtml : CMKart.html).join('');
-        CMKart.bagla(kap);
+    function uzunBasmaTekrarBagla(kap) {
+        if (window.CM && typeof window.CM.kartButonlariniBagla === 'function') {
+            window.CM.kartButonlariniBagla(kap || document);
+        } else {
+            setTimeout(function () { uzunBasmaTekrarBagla(kap); }, 150);
+        }
     }
 
-    // ── Mini 30sn Ses Oynatici (Gunun Muzikleri & Arama Sarki Sonuclari icin) ──
+    // ── Mini 30sn Ses Oynatici ──
     var ses = new Audio();
     var onizlemeOnbellek = {};
     var calanKart = null;
@@ -387,8 +659,12 @@
     });
     ses.addEventListener('ended', oynaticiSifirla);
 
-    async function sarkiOnizlemeCal(kart, deezerId, trackNo, sarkiAd, altMetin) {
+    async function sarkiOnizlemeCal(kart) {
         if (calanKart === kart && !ses.paused) { oynaticiSifirla(); return; }
+        var deezerId = kart.getAttribute('data-deezer');
+        var trackNo = kart.getAttribute('data-track');
+        var sarkiAd = kart.getAttribute('data-film-ad');
+        var altMetin = kart.getAttribute('data-alt');
         var btn = kart.querySelector('.gm-cal-btn');
         if (btn) btn.textContent = '…';
         var map = onizlemeOnbellek[deezerId];
@@ -418,50 +694,41 @@
         ses.play().catch(function () {});
     }
 
-    function sarkiKartiHtml(tr) {
-        var albUrl = 'album-detay.html?id=' + encodeURIComponent(tr.albumId);
-        var sanUrl = tr.sanatciId ? ('sanatci.html?id=' + encodeURIComponent(tr.sanatciId)) : albUrl;
-        return (
-            '<div class="gm-kart" data-deezer="' + kacis(tr.deezerId || '') + '" data-track="' + kacis(tr.trackNo || 1) + '" data-sarki="' + kacis(tr.sarkiAd || tr.ad) + '" data-alt="' + kacis(tr.sanatci + (tr.albumAd ? ' · ' + tr.albumAd : '')) + '">' +
-                '<div class="gm-kapak-sar">' +
-                    '<img src="' + kacis(tr.afis || '') + '" alt="' + kacis(tr.sarkiAd || tr.ad) + '" loading="lazy">' +
-                    '<button type="button" class="gm-cal-btn" title="30 sn önizleme dinle">▶</button>' +
-                '</div>' +
-                '<div class="gm-bilgi">' +
-                    '<a class="gm-sarki-ad" href="' + albUrl + '">' + kacis(tr.sarkiAd || tr.ad) + '</a>' +
-                    '<a class="gm-sanatci" href="' + sanUrl + '">' + kacis(tr.sanatci || tr.alt || '') + (tr.albumAd ? ' · ' + kacis(tr.albumAd) : '') + '</a>' +
-                '</div>' +
-                (tr.sure ? '<span class="gm-sure">' + sureBicim(tr.sure) + '</span>' : '') +
-                '<button type="button" class="gm-ekle-btn ml-liste-ekle-btn" data-film-id="' + kacis(tr.id) + '" data-film-ad="' + kacis(tr.sarkiAd || tr.ad) + '" title="Şarkıyı listeye ekle">＋</button>' +
-            '</div>'
-        );
-    }
-
     document.addEventListener('click', function (ev) {
         var btn = ev.target && ev.target.closest ? ev.target.closest('.gm-cal-btn') : null;
         if (!btn) return;
+        ev.preventDefault();
+        ev.stopPropagation();
         var kart = btn.closest('.gm-kart');
-        if (!kart) return;
-        sarkiOnizlemeCal(
-            kart,
-            kart.getAttribute('data-deezer'),
-            kart.getAttribute('data-track'),
-            kart.getAttribute('data-sarki'),
-            kart.getAttribute('data-alt')
-        );
+        if (kart) sarkiOnizlemeCal(kart);
     });
 
-    // 1) Gunun Muzikleri (API)
+    // 1) 3 GUNUN MUZIGI (kompakt 3'lu kare kart, uzun basma ile listele/puanla/dinledim)
     fetch('/api/muzik/gunun-sarkilari')
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (veri) {
             var kap = document.getElementById('gunun-muzikleri');
             if (!kap || !veri || !Array.isArray(veri.sarkilar)) return;
-            kap.innerHTML = veri.sarkilar.map(sarkiKartiHtml).join('');
+            kap.innerHTML = veri.sarkilar.slice(0, 3).map(function (tr) {
+                var albUrl = 'album-detay.html?id=' + encodeURIComponent(tr.albumId);
+                return (
+                    '<div class="gm-kart" data-film-id="' + kacis(tr.id) + '" data-film-ad="' + kacis(tr.sarkiAd) + '" data-deezer="' + kacis(tr.deezerId || '') + '" data-track="' + kacis(tr.trackNo || 1) + '" data-alt="' + kacis(tr.sanatci + ' · ' + tr.albumAd) + '">' +
+                        '<div class="gm-kapak-sar">' +
+                            '<a href="' + albUrl + '"><img src="' + kacis(tr.afis || '') + '" alt="' + kacis(tr.sarkiAd) + '" loading="lazy"></a>' +
+                            '<button type="button" class="gm-cal-btn" title="30 sn önizleme">▶</button>' +
+                        '</div>' +
+                        '<div class="gm-bilgi">' +
+                            '<a class="gm-sarki-ad" href="' + albUrl + '">' + kacis(tr.sarkiAd) + '</a>' +
+                            '<a class="gm-sanatci" href="' + (tr.sanatciId ? 'sanatci.html?id=' + encodeURIComponent(tr.sanatciId) : albUrl) + '">' + kacis(tr.sanatci) + '</a>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }).join('');
+            uzunBasmaTekrarBagla(kap);
         })
         .catch(function () {});
 
-    // 2) Gunun Albumleri, Gruplari, Sarkicilari (her gun degisir)
+    // 2) 3 GUNUN ALBUMU + 3 GUNUN GRUBU + 3 GUNUN SARKICISI
     var popAlbumler = albumler.slice().sort(function (a, b) { return (b.imdb_oy || 0) - (a.imdb_oy || 0); });
     var tekilPop = [];
     var gMap = {};
@@ -470,35 +737,65 @@
         gMap[popAlbumler[i].sanatciId] = true;
         tekilPop.push(popAlbumler[i]);
     }
-    seritDoldur('vitrin-gun-album', gunlukSec(tekilPop, 12, 7), false);
+
+    var gunAlbKap = document.getElementById('vitrin-gun-album');
+    if (gunAlbKap) {
+        gunAlbKap.innerHTML = gunlukSec(tekilPop, 3, 7).map(CMKart.html).join('');
+        uzunBasmaTekrarBagla(gunAlbKap);
+    }
+
+    function yanKutuDoldur(elId, liste) {
+        var ul = document.getElementById(elId);
+        if (!ul) return;
+        ul.innerHTML = liste.map(function (s) {
+            return (
+                '<li class="ry-satir" data-film-id="sanatci:' + kacis(s.id) + '" data-film-ad="' + kacis(s.ad) + '">' +
+                    '<a href="sanatci.html?id=' + encodeURIComponent(s.id) + '">' +
+                        '<img class="ry-avatar" src="' + kacis(s.foto || '') + '" alt="' + kacis(s.ad) + '" loading="lazy">' +
+                        '<span class="ry-metin">' +
+                            '<span class="ry-ad">' + kacis(s.ad) + '</span>' +
+                            '<span class="ry-alt">' + kacis(s.tur || s.ulke || '') + '</span>' +
+                        '</span>' +
+                    '</a>' +
+                '</li>'
+            );
+        }).join('');
+        uzunBasmaTekrarBagla(ul);
+    }
 
     var popGruplar = gruplar.slice().sort(function (a, b) { return (b.hayran || 0) - (a.hayran || 0); }).slice(0, 90);
     var popSarkicilar = sarkicilar.slice().sort(function (a, b) { return (b.hayran || 0) - (a.hayran || 0); }).slice(0, 90);
-    seritDoldur('vitrin-gun-grup', gunlukSec(popGruplar, 12, 19), true);
-    seritDoldur('vitrin-gun-sarkici', gunlukSec(popSarkicilar, 12, 31), true);
+    yanKutuDoldur('dailyGroups', gunlukSec(popGruplar, 3, 19));
+    yanKutuDoldur('dailySingers', gunlukSec(popSarkicilar, 3, 31));
 
-    // 3) Efsane, Turkce Basyapitlar, Son Yillar
-    seritDoldur('vitrin-efsane', tekilPop.slice(0, 18), false);
+    // 3) Alt Seritler
+    function seritDoldur(id, liste) {
+        var kap = document.getElementById(id);
+        if (!kap) return;
+        kap.innerHTML = liste.map(CMKart.html).join('');
+        uzunBasmaTekrarBagla(kap);
+    }
+    seritDoldur('vitrin-efsane', tekilPop.slice(0, 16));
 
     var trGor = {}, trListe = [];
-    for (var j = 0; j < popAlbumler.length && trListe.length < 18; j++) {
+    for (var j = 0; j < popAlbumler.length && trListe.length < 16; j++) {
         var a2 = popAlbumler[j];
         if (!a2.turkce || trGor[a2.sanatciId]) continue;
         trGor[a2.sanatciId] = true;
         trListe.push(a2);
     }
-    seritDoldur('vitrin-turkce', trListe, false);
+    seritDoldur('vitrin-turkce', trListe);
 
     var yeniGor = {}, yeniListe = [];
     var sonYillar = albumler.filter(function (a) { return (a.yil || 0) >= 2020; })
         .sort(function (a, b) { return (b.imdb_oy || 0) - (a.imdb_oy || 0); });
-    for (var k = 0; k < sonYillar.length && yeniListe.length < 18; k++) {
+    for (var k = 0; k < sonYillar.length && yeniListe.length < 16; k++) {
         var a3 = sonYillar[k];
         if (yeniGor[a3.sanatciId]) continue;
         yeniGor[a3.sanatciId] = true;
         yeniListe.push(a3);
     }
-    seritDoldur('vitrin-yeni', yeniListe, false);
+    seritDoldur('vitrin-yeni', yeniListe);
 
     // 4) Gunun Muzik Bilgisi
     var bilgEl = document.getElementById('gunluk-bilgi-alani');
@@ -506,79 +803,52 @@
     if (bilgEl && bilgiler.length) {
         var b = bilgiler[gunNo % bilgiler.length];
         bilgEl.innerHTML =
-            '<div style="padding:14px 18px;border-radius:14px;background:rgba(13,26,20,0.88);border:1px solid rgba(16,217,124,0.24);display:flex;gap:14px;align-items:flex-start;">' +
-                '<span style="font-size:1.35rem;line-height:1;color:#10d97c;">♪</span>' +
+            '<div style="padding:11px 14px;border-radius:12px;background:rgba(13,26,20,0.88);border:1px solid rgba(16,217,124,0.22);display:flex;gap:11px;align-items:flex-start;">' +
+                '<span style="font-size:1.15rem;line-height:1;color:#10d97c;">♪</span>' +
                 '<div>' +
-                    '<div style="font-size:0.72rem;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;color:#10d97c;margin-bottom:4px;">Günün Müzik Bilgisi · ' + kacis(b.baslik) + '</div>' +
-                    '<div style="font-size:0.88rem;color:#cde0d6;line-height:1.55;">' + kacis(b.metin) + '</div>' +
+                    '<div style="font-size:0.7rem;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;color:#10d97c;margin-bottom:3px;">Günün Müzik Bilgisi · ' + kacis(b.baslik) + '</div>' +
+                    '<div style="font-size:0.82rem;color:#cde0d6;line-height:1.5;">' + kacis(b.metin) + '</div>' +
                 '</div>' +
             '</div>';
     }
 
-    // 5) Turler
-    var turSay = {};
-    albumler.forEach(function (a) { (a.turler || []).forEach(function (t) { turSay[t] = (turSay[t] || 0) + 1; }); });
-    var turEl = document.getElementById('ana-turler');
-    if (turEl) {
-        turEl.innerHTML = Object.keys(turSay)
-            .sort(function (a, b) { return turSay[b] - turSay[a]; })
-            .slice(0, 20)
-            .map(function (t) {
-                return '<a class="ml-tur-kart" href="turler.html?tur=' + encodeURIComponent(t) + '">' + kacis(t) + ' <span style="opacity:0.65;font-weight:600;">(' + turSay[t] + ')</span></a>';
-            }).join('');
-    }
-
-    // 6) Canli Birlesik Arama (Sarkilar + Sanatcilar/Gruplar + Albumler)
-    var girdi = document.getElementById('ana-arama');
-    var sonucKap = document.getElementById('ana-arama-sonuc');
+    // 5) Ust Header Canli Arama (Sarki + Grup/Sarkici + Album dropdown)
+    var girdi = document.getElementById('searchInput');
+    var sonucKap = document.getElementById('searchResults');
     if (girdi && sonucKap) {
         var timer = null;
         girdi.addEventListener('input', function () {
             clearTimeout(timer);
+            var q = girdi.value.trim();
+            if (q.length < 2) { sonucKap.classList.remove('acik'); sonucKap.innerHTML = ''; return; }
             timer = setTimeout(function () {
-                var q = girdi.value.trim();
-                if (q.length < 2) {
-                    sonucKap.classList.remove('acik');
-                    sonucKap.innerHTML = '';
-                    return;
-                }
-                fetch('/api/muzik/liste-ara?limit=6&q=' + encodeURIComponent(q))
+                fetch('/api/muzik/liste-ara?limit=5&q=' + encodeURIComponent(q))
                     .then(function (r) { return r.ok ? r.json() : null; })
                     .then(function (veri) {
                         if (!veri) return;
-                        var parcalar = [];
-                        if (veri.sarkilar && veri.sarkilar.length) {
-                            parcalar.push('<div style="font-size:0.74rem;color:#8affcb;font-weight:800;margin:0 0 8px;">ŞARKILAR</div><div class="gm-grid" style="margin-bottom:14px;">' +
-                                veri.sarkilar.map(function (tr) {
-                                    return sarkiKartiHtml({ id: tr.id, albumId: tr.albumId, deezerId: tr.deezerId, trackNo: tr.trackNo, sarkiAd: tr.ad, sanatci: tr.alt, sure: tr.sure, afis: tr.afis });
-                                }).join('') + '</div>');
-                        }
+                        var html = '';
                         if (veri.sanatcilar && veri.sanatcilar.length) {
-                            var sIds = {};
-                            veri.sanatcilar.forEach(function (x) { sIds[x.rawId] = true; });
-                            var sObj = sanatcilar.filter(function (s) { return sIds[s.id]; });
-                            if (sObj.length) {
-                                parcalar.push('<div style="font-size:0.74rem;color:#8affcb;font-weight:800;margin:0 0 8px;">GRUPLAR &amp; ŞARKICILAR</div><div class="ml-serit">' + sObj.map(CMKart.sanatciHtml).join('') + '</div>');
-                            }
+                            html += '<div class="sr-grup-bas">Gruplar &amp; Şarkıcılar</div>' + veri.sanatcilar.map(function (s) {
+                                return '<a class="sr-satir yuvarlak" href="' + s.url + '"><img src="' + kacis(s.afis) + '" alt=""><span><span class="sr-ad">' + kacis(s.ad) + '</span><span class="sr-alt">' + kacis(s.alt) + '</span></span></a>';
+                            }).join('');
                         }
                         if (veri.albumler && veri.albumler.length) {
-                            var aIds = {};
-                            veri.albumler.forEach(function (x) { aIds[x.id] = true; });
-                            var aObj = albumler.filter(function (a) { return aIds[a.id]; });
-                            if (aObj.length) {
-                                parcalar.push('<div style="font-size:0.74rem;color:#8affcb;font-weight:800;margin:8px 0 8px;">ALBÜMLER</div><div class="ml-serit">' + aObj.map(CMKart.html).join('') + '</div>');
-                            }
+                            html += '<div class="sr-grup-bas">Albümler</div>' + veri.albumler.map(function (a) {
+                                return '<a class="sr-satir" href="' + a.url + '"><img src="' + kacis(a.afis) + '" alt=""><span><span class="sr-ad">' + kacis(a.ad) + '</span><span class="sr-alt">' + kacis(a.alt) + '</span></span></a>';
+                            }).join('');
                         }
-                        if (!parcalar.length) {
-                            sonucKap.innerHTML = '<p style="color:#8ea89c;font-size:0.86rem;margin:0;">Eşleşen şarkı, albüm veya sanatçı bulunamadı.</p>';
-                        } else {
-                            sonucKap.innerHTML = parcalar.join('');
-                            CMKart.bagla(sonucKap);
+                        if (veri.sarkilar && veri.sarkilar.length) {
+                            html += '<div class="sr-grup-bas">Şarkılar</div>' + veri.sarkilar.map(function (tr) {
+                                return '<a class="sr-satir" href="' + tr.url + '"><img src="' + kacis(tr.afis) + '" alt=""><span><span class="sr-ad">♪ ' + kacis(tr.ad) + '</span><span class="sr-alt">' + kacis(tr.alt) + '</span></span></a>';
+                            }).join('');
                         }
+                        sonucKap.innerHTML = html || '<div style="padding:10px;font-size:0.82rem;color:#8ea89c;">Sonuç bulunamadı.</div>';
                         sonucKap.classList.add('acik');
-                    })
-                    .catch(function () {});
-            }, 160);
+                    }).catch(function () {});
+            }, 150);
+        });
+        document.addEventListener('click', function (ev) {
+            if (!ev.target.closest('.cm-header-arama')) sonucKap.classList.remove('acik');
         });
     }
 })();
