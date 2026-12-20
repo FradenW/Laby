@@ -1,24 +1,69 @@
-// listeler-goster.js — Ana sayfadaki "Listeler" bölümünü çizer.
-//
-// İKİ GRUP:
-//   1) Küratörlü listeler — listeler-kurator.js'ten gelir (kural tabanlı)
-//   2) Kullanıcı listeleri — GET /api/kesfet'ten gelir (herkese açık)
-//
-// NEDEN AYRI DOSYA: ana sayfa JS'i (index.html içindeki <script>) zaten
-// 400+ satır. Liste çizimi bağımsız bir iş; kendi dosyasında durunca
-// hem okunur hem de listeler.html aynı kodu yeniden kullanabilir.
-//
-// AFİŞ YEDEĞİ: Yerel afişler diskte (resimler/). Eksik olanlar için
-// afis-kuyruk.js'teki window.afisYedekBagla(img, ad, yil) kullanılır —
-// Wikipedia'dan getirir, hız sınırına karşı kuyrukludur.
+// listeler-goster.js — MusicLaby Ana sayfadaki "Popüler Listeler" ve "Kullanıcı Listeleri" bölümleri.
+// En baştaki 3 liste, içindeki albüm/sanatçı/şarkıların kaydırılabilir önizleme şeridiyle gösterilir;
+// listeye tıklayan doğrudan o listenin sayfasına gider. "Tüm Listeler →" bağlantısı korunur.
 
 (function () {
     'use strict';
 
-    // Ana sayfada her gruptan kaç kart gösterilsin.
-    // Kullanıcı: "listelerden ana sayfada 2-3 tane örnek verelim."
     var KURATOR_EN_COK = 3;
     var KULLANICI_EN_COK = 3;
+    var ONIZLEME_EN_COK = 10;
+    var OGE_TEKIL = 'albüm';
+    var OGE_KULLANICI_TEKIL = 'içerik';
+    var KARE_KAPAK = true;
+    var DAVET_METIN = 'Henüz kimse herkese açık bir müzik listesi yayınlamamış. İlk listeyi sen aç — sevdiğin albüm, grup ve şarkıları bir araya getir.';
+
+    function stilEkle() {
+        if (document.getElementById('laby-liste-serit-stili')) return;
+        var st = document.createElement('style');
+        st.id = 'laby-liste-serit-stili';
+        st.textContent =
+            '.listeler-duzen { display: flex !important; flex-direction: column !important; gap: 32px !important; margin-top: 26px; width: 100%; }' +
+            '.listeler-bolumu { width: 100%; min-width: 0; }' +
+            '.listeler-bolumu .listeler-bas { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(var(--aksan-rgb, 16, 217, 124), 0.22); }' +
+            '.listeler-bolumu .listeler-bas h2 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--aksan, #10d97c); }' +
+            '.listeler-bolumu .listeler-tumu { font-size: 0.78rem; font-weight: 700; color: #9ec0b0; text-decoration: none; white-space: nowrap; }' +
+            '.listeler-bolumu .listeler-tumu:hover { color: var(--aksan, #10d97c); }' +
+            '#kurator-izgara, #kullanici-izgara { display: flex !important; flex-direction: column !important; gap: 16px !important; width: 100%; }' +
+            '.laby-liste-satir { background: rgba(13, 26, 20, 0.72); border: 1px solid rgba(var(--aksan-rgb, 16, 217, 124), 0.16); border-radius: 14px; padding: 13px 13px 9px; min-width: 0; transition: border-color .2s; }' +
+            '.laby-liste-satir:hover { border-color: rgba(var(--aksan-rgb, 16, 217, 124), 0.45); }' +
+            '.laby-ls-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 9px; }' +
+            '.laby-ls-baslik-bag { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; text-decoration: none; color: #f0f8f4; min-width: 0; flex: 1; }' +
+            '.laby-ls-baslik-bag:hover .laby-ls-ad { color: var(--aksan, #10d97c); }' +
+            '.laby-ls-ad { margin: 0; font-size: 0.96rem; font-weight: 800; line-height: 1.25; color: #f0f8f4; transition: color .16s; }' +
+            '.laby-ls-sayi { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(var(--aksan-rgb, 16, 217, 124), 0.16); color: var(--aksan, #10d97c); white-space: nowrap; }' +
+            '.laby-ls-sahip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.76rem; color: #8ea89c; font-weight: 600; }' +
+            '.laby-ls-sag { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }' +
+            '.laby-ls-begeni { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14); background: rgba(7, 17, 13, 0.8); color: #cde0d6; font: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; transition: border-color .16s, background .16s, color .16s; }' +
+            '.laby-ls-begeni:hover { border-color: var(--aksan, #10d97c); color: #ffffff; }' +
+            '.laby-ls-begeni.begenili { background: rgba(var(--aksan-rgb, 16, 217, 124), 0.22); border-color: var(--aksan, #10d97c); color: var(--aksan, #10d97c); }' +
+            '.laby-ls-git { font-size: 0.76rem; font-weight: 700; color: var(--aksan, #10d97c); text-decoration: none; white-space: nowrap; padding: 5px 10px; border-radius: 999px; background: rgba(var(--aksan-rgb, 16, 217, 124), 0.12); border: 1px solid rgba(var(--aksan-rgb, 16, 217, 124), 0.3); transition: background .16s, color .16s; }' +
+            '.laby-ls-git:hover { background: var(--aksan, #10d97c); color: #05160e; }' +
+            '.laby-ls-serit { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: rgba(var(--aksan-rgb, 16, 217, 124), 0.35) transparent; }' +
+            '.laby-ls-serit::-webkit-scrollbar { height: 5px; }' +
+            '.laby-ls-serit::-webkit-scrollbar-thumb { background: rgba(var(--aksan-rgb, 16, 217, 124), 0.35); border-radius: 999px; }' +
+            '.laby-ls-kart { flex: 0 0 130px; width: 130px; scroll-snap-align: start; text-decoration: none; color: inherit; background: rgba(7, 17, 13, 0.85); border: 1px solid rgba(var(--aksan-rgb, 16, 217, 124), 0.14); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; transition: transform .18s, border-color .18s; }' +
+            '.laby-ls-kart:hover { transform: translateY(-3px); border-color: rgba(var(--aksan-rgb, 16, 217, 124), 0.65); }' +
+            '.laby-ls-kapak { width: 100%; aspect-ratio: 1 / 1; background: #10241b; overflow: hidden; flex-shrink: 0; }' +
+            '.laby-ls-kapak img { width: 100%; height: 100%; object-fit: cover; display: block; }' +
+            '.laby-ls-kapak .bos-kare { width: 100%; height: 100%; background: #10241b; }' +
+            '.laby-ls-kart-ad { padding: 6px 7px 7px; font-size: 0.74rem; font-weight: 700; color: #eaf6f0; line-height: 1.24; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }' +
+            '.laby-ls-daha { justify-content: center; align-items: center; text-align: center; padding: 12px 8px; gap: 6px; background: linear-gradient(155deg, rgba(var(--aksan-rgb, 16, 217, 124), 0.15), rgba(7, 17, 13, 0.9)); border-style: dashed; border-color: rgba(var(--aksan-rgb, 16, 217, 124), 0.42); color: var(--aksan, #10d97c); }' +
+            '.laby-ls-daha-sayi { font-size: 1.12rem; font-weight: 900; }' +
+            '.laby-ls-daha-yazi { font-size: 0.74rem; font-weight: 700; color: #d8f2e4; }' +
+            '.laby-ls-bos { padding: 14px 12px; font-size: 0.82rem; color: #8ea89c; text-decoration: none; display: block; border-radius: 9px; background: rgba(7,17,13,0.55); border: 1px dashed rgba(var(--aksan-rgb, 16, 217, 124), 0.2); }' +
+            '.liste-bos { padding: 18px 16px; border-radius: 12px; background: rgba(13, 26, 20, 0.75); border: 1px dashed rgba(var(--aksan-rgb, 16, 217, 124), 0.28); text-align: center; color: #9ec0b0; font-size: 0.84rem; }' +
+            '.liste-bos p { margin: 0 0 10px; }' +
+            '.liste-bos a { display: inline-block; padding: 7px 14px; border-radius: 999px; background: var(--aksan, #10d97c); color: #05160e; text-decoration: none; font-weight: 800; font-size: 0.8rem; }' +
+            '@media (max-width: 720px) {' +
+                '.laby-liste-satir { padding: 10px 9px 7px; border-radius: 11px; }' +
+                '.laby-ls-ad { font-size: 0.88rem; }' +
+                '.laby-ls-git { font-size: 0.7rem; padding: 4px 8px; }' +
+                '.laby-ls-kart { flex: 0 0 106px; width: 106px; }' +
+                '.laby-ls-kart-ad { font-size: 0.68rem; padding: 5px 6px 6px; }' +
+            '}';
+        document.head.appendChild(st);
+    }
 
     function el(etiket, sinif, metin) {
         var e = document.createElement(etiket);
@@ -27,78 +72,54 @@
         return e;
     }
 
-    // ── Afiş kutusu ──────────────────────────────────────────────────────
-    //
-    // Afiş varsa <img>, yoksa nötr bir kare. Kırık resim simgesi
-    // göstermektense boş kare daha temiz durur.
-    //
-    // `konum`: kolajdaki sıra (1, 2, 3...). CSS yerleşimi bu SINIFTAN alır
-    // (`kolaj-1` solda büyük, `kolaj-2/3` sağda küçük). NEDEN sınıf:
-    // `nth-child` kullanılsaydı kapaktaki sayı rozeti ve beğeni butonu da
-    // sayılırdı ve yerleşim kayardı (bkz. index.html kolaj notu).
-    function afisKutusu(film, konum) {
-        var ek = '';
-        if (konum && konum <= 3) ek = ' kolaj-' + konum;
-        else if (konum) ek = ' kolaj-fazla';
-
-        if (!film || !film.afis) {
-            return el('div', 'bos-kare' + ek);
+    function afisAl(oge) {
+        if (oge && oge.id && typeof window.__labyOzelPosterAl === 'function') {
+            var ozel = window.__labyOzelPosterAl(oge.id);
+            if (ozel) return ozel;
         }
-        var img = el('img');
-        img.className = ek.trim();
-        // alt="" — kapak kolajındaki görseller SÜSLEME; liste adı zaten
-        // ekran okuyucuya metin olarak okunuyor. Boş alt, tekrarı önler.
-        img.alt = '';
-        img.loading = 'lazy';
-        // Yedek bağlama SRC'DEN ÖNCE olmalı (afis-kuyruk.js notu)
-        if (window.afisYedekBagla) window.afisYedekBagla(img, film.ad, film.yil);
-        img.src = film.afis;
-        return img;
+        return (oge && oge.afis) || '';
     }
 
-    // ── Küratörlü liste kartı ────────────────────────────────────────────
-    function kuratorKarti(l) {
-        var a = el('a', 'liste-kart');
-        a.href = 'listeler.html?id=' + encodeURIComponent(l.id);
+    function onizlemeKarti(oge, listeUrl) {
+        var a = el('a', 'laby-ls-kart');
+        a.href = listeUrl;
 
-        var kapak = el('div', 'liste-kapak');
-        // 3'lü asimetrik kolaj (bkz. index.html .liste-kapak notu):
-        // solda büyük, sağda iki küçük. Afiş yoksa yerine boş kare gelir,
-        // ızgara bozulmaz. `i + 1` = kolajdaki sıra (CSS sınıfı olur).
-        for (var i = 0; i < 3; i++) {
-            kapak.appendChild(afisKutusu(l.kapaklar[i], i + 1));
+        var kapak = el('div', 'laby-ls-kapak');
+        var src = afisAl(oge);
+        if (src) {
+            var img = el('img');
+            img.alt = '';
+            img.loading = 'lazy';
+            if (oge.id) img.setAttribute('data-film-id', oge.id);
+            if (oge.afis) img.setAttribute('data-orig-src', oge.afis);
+            img.src = src;
+            kapak.appendChild(img);
+        } else {
+            kapak.appendChild(el('div', 'bos-kare'));
         }
-        if (l.sayi) kapak.appendChild(el('span', 'liste-sayi', l.sayi));
         a.appendChild(kapak);
 
-        var bilgi = el('div', 'liste-bilgi');
-        bilgi.appendChild(el('h3', null, l.ad));
-        bilgi.appendChild(el('p', null, l.aciklama));
-        a.appendChild(bilgi);
-
+        var ad = el('div', 'laby-ls-kart-ad', (oge && oge.ad) || '');
+        a.appendChild(ad);
         return a;
     }
 
-    // ── Beğeni butonu ────────────────────────────────────────────────────
-    //
-    // Kullanıcı isteği: "listelere bir de beğeni butonu ekleyelim... en
-    // beğenilen kullanıcı listeleri en başta olsun."
-    //
-    // İKİ ÖNEMLİ AYRINTI:
-    //
-    // 1) Kart bir <a> (tümü tıklanabilir), buton onun İÇİNDE. Butona
-    //    basınca kartın link'i de tetiklenir ve kullanıcı istemediği
-    //    hâlde listeye gider. `preventDefault` + `stopPropagation` şart.
-    //
-    // 2) Giriş yapmamış ziyaretçi beğenemez. Butonu GİZLEMİYORUZ —
-    //    gösterip basınca hesap sayfasına yönlendiriyoruz. Gizlemek,
-    //    özelliğin varlığından haberdar etmezdi.
-    function begeniDugmesi(l, kart) {
-        var b = el('button', 'liste-begeni');
+    function dahaKarti(listeUrl, toplamSayi, gosterilen) {
+        var a = el('a', 'laby-ls-kart laby-ls-daha');
+        a.href = listeUrl;
+        var kalan = Math.max(0, (toplamSayi || 0) - gosterilen);
+        a.appendChild(el('span', 'laby-ls-daha-sayi', kalan > 0 ? ('+' + kalan) : '→'));
+        a.appendChild(el('span', 'laby-ls-daha-yazi', 'Listeye Git'));
+        return a;
+    }
+
+    function begeniDugmesi(l) {
+        var b = el('button', 'laby-ls-begeni');
         b.type = 'button';
 
         var ikonKap = el('span', 'cm-ikon');
         if (window.CMIkon) ikonKap.innerHTML = CMIkon.html('alev', 13);
+        else ikonKap.textContent = '🔥';
         b.appendChild(ikonKap);
 
         var sayi = el('span', null, l.begeni || 0);
@@ -114,44 +135,20 @@
         durumYaz(l.benim_begenim, l.begeni || 0);
 
         b.addEventListener('click', function (e) {
-            // Kartın link'ine gitmesin (bkz. yukarıdaki 1. not)
             e.preventDefault();
             e.stopPropagation();
 
-            // Giriş yoksa: hesap sayfasına yönlendir
             if (!(window.CM && CM.kullaniciAl && CM.kullaniciAl())) {
-                if (window.CM && CM.bildir) {
-                    CM.bildir('Beğenmek için giriş yapmalısın');
-                }
+                if (window.CM && CM.bildir) CM.bildir('Beğenmek için giriş yapmalısın');
                 setTimeout(function () { location.href = 'hesap.html'; }, 700);
                 return;
             }
 
-            // Çift tıklamayı engelle: istek sürerken buton kapalı
             b.disabled = true;
-
-            // CM.api KULLANILIR — ham fetch DEĞİL.
-            //
-            // YASANAN HATA (23 Eylül 2026): ilk sürüm ham `fetch` + elle
-            // `Authorization: Bearer <jeton>` başlığı yazıyordu ve jetonu
-            // `CM.jetonAl()` ile almaya çalışıyordu. AMA `CM` nesnesinde
-            // `jetonAl` YOK — yalnızca `jetonaSahip()` var (bkz.
-            // kullanici.js → window.CM). Sonuç: "jetonAl is not a function"
-            // ve istek hiç gönderilmedi; kullanıcı "beğeniler
-            // kaydedilemiyor" gördü.
-            //
-            // CM.api() jetonu KENDİSİ ekler (kullanici.js → api fonksiyonu)
-            // ve hata durumunda kod/metin içeren bir nesne fırlatır. Ham
-            // fetch kullanmak, jeton yönetimini iki yerde tekrarlamak
-            // demekti — bu hatanın kaynağı da tam olarak oydu.
-            CM.api('/api/listeler/' + encodeURIComponent(l.id) + '/begeni', {
-                yontem: 'POST',
-            })
-                .then(function (v) {
-                    durumYaz(v.begeni, v.sayi);
-                })
-                .catch(function (e) {
-                    CM.bildir(e && e.message ? e.message : 'Beğeni kaydedilemedi');
+            CM.api('/api/listeler/' + encodeURIComponent(l.id) + '/begeni', { yontem: 'POST' })
+                .then(function (v) { durumYaz(v.begeni, v.sayi); })
+                .catch(function (err) {
+                    if (window.CM && CM.bildir) CM.bildir(err && err.message ? err.message : 'Beğeni kaydedilemedi');
                 })
                 .then(function () { b.disabled = false; });
         });
@@ -159,91 +156,65 @@
         return b;
     }
 
-    // ── Kullanıcı liste kartı ────────────────────────────────────────────
-    function kullaniciKarti(l) {
-        // Topluluk listeleri de aynı sayfada açılır: liste.html?id=N
-        var a = el('a', 'liste-kart');
-        a.href = 'liste.html?id=' + encodeURIComponent(l.id);
+    function listeSatiriKur(secenek) {
+        var satir = el('div', 'laby-liste-satir');
 
-        // Kullanıcı listeleri de 3'lü asimetrik kolaj kullanır — tıpkı
-        // küratörlü listeler gibi. Sunucu `kapaklar` alanında ilk 3 filmi
-        // döndürüyor (bkz. listeler.js → kapakFilmleri).
-        //
-        // GERİYE UYUMLULUK: `kapaklar` yoksa (sunucu eski sürümse)
-        // `kapak_afis` alanına düşeriz — tek afişli kolaj da çalışır.
-        var kapaklar = l.kapaklar;
-        if (!kapaklar && l.kapak_afis) {
-            kapaklar = [{ afis: l.kapak_afis, ad: l.kapak_ad || l.ad }];
+        var bas = el('div', 'laby-ls-bas');
+        var baslikBag = el('a', 'laby-ls-baslik-bag');
+        baslikBag.href = secenek.url;
+        baslikBag.appendChild(el('h3', 'laby-ls-ad', secenek.ad));
+        if (secenek.sayi) {
+            baslikBag.appendChild(el('span', 'laby-ls-sayi', secenek.sayi + ' ' + (secenek.birim || OGE_TEKIL)));
         }
-
-        var kapak = el('div', 'liste-kapak');
-        if (kapaklar && kapaklar.length) {
-            // KONUM PARAMETRESİ ŞART (i + 1).
-            //
-            // YASANAN HATA (23 Eylül 2026): burada `afisKutusu(kapaklar[i])`
-            // yazıyordu — konum verilmiyordu. Sonuç: kolaj sınıfları
-            // (`kolaj-1/2/3`) hiç eklenmiyor, afişler CSS yerleşimi yerine
-            // GRID OTOMATİK YERLEŞİMİNE düşüyordu. Otomatik yerleşim
-            // sırayla soldan sağa doldurur: 1. afiş sol üste, 2. afiş sağ
-            // üste, 3. afiş SOL ALTA. Yani büyük/sol düzen kayboluyordu.
-            //
-            // Kullanıcı bildirdi: "kullanıcı listelerini de öyle yap, niye
-            // yer değiştirdin; büyük ve tek olanı sağa almışsın."
-            //
-            // Küratörlü kartta parametre VARDI, kullanıcı kartında yoktu —
-            // iki fonksiyon ayrı yazıldığı için biri güncellenmemişti.
-            for (var i = 0; i < 3; i++) {
-                kapak.appendChild(afisKutusu(kapaklar[i], i + 1));
-            }
-        } else {
-            // Liste boş: nötr kare. Kırık görsel yerine temiz boşluk.
-            kapak.className = 'liste-kapak tek';
-            kapak.appendChild(el('div', 'bos-kare'));
-        }
-        if (l.film_sayisi) kapak.appendChild(el('span', 'liste-sayi', l.film_sayisi));
-        // Beğeni butonu kapağın SOL ALTINDA (sağ üstte sayı rozeti var).
-        // Buton kartın içinde ama tıklaması karta gitmez (bkz. begeniDugmesi).
-        kapak.appendChild(begeniDugmesi(l, a));
-        a.appendChild(kapak);
-
-        var bilgi = el('div', 'liste-bilgi');
-        bilgi.appendChild(el('h3', null, l.ad));
-        if (l.aciklama) bilgi.appendChild(el('p', null, l.aciklama));
-        if (l.sahip) {
-            var sahipSatir = el('span', 'liste-sahip', '@' + l.sahip);
-            // ── Sahip rozeti (12 Ekim 2026) ──────────────────────────
-            // Liste sahibinin HERKESE ACIK rozeti adin yaninda gorunur.
-            if (l.sahip_rozet && l.sahip_rozet !== 'yok' &&
+        if (secenek.sahip) {
+            var sahipSatir = el('span', 'laby-ls-sahip', '@' + secenek.sahip);
+            if (secenek.sahip_rozet && secenek.sahip_rozet !== 'yok' &&
                 window.Rozet && typeof window.Rozet.svg === 'function') {
-                sahipSatir.appendChild(window.Rozet.svg(l.sahip_rozet, 12));
+                sahipSatir.appendChild(window.Rozet.svg(secenek.sahip_rozet, 12));
             }
-            bilgi.appendChild(sahipSatir);
+            baslikBag.appendChild(sahipSatir);
         }
-        a.appendChild(bilgi);
+        bas.appendChild(baslikBag);
 
-        return a;
+        var sag = el('div', 'laby-ls-sag');
+        if (secenek.begeniButon) sag.appendChild(secenek.begeniButon);
+        var git = el('a', 'laby-ls-git', 'Listeye Git →');
+        git.href = secenek.url;
+        sag.appendChild(git);
+        bas.appendChild(sag);
+        satir.appendChild(bas);
+
+        var kapaklar = (secenek.kapaklar || []).slice(0, ONIZLEME_EN_COK);
+        if (kapaklar.length) {
+            var serit = el('div', 'laby-ls-serit');
+            kapaklar.forEach(function (oge) {
+                serit.appendChild(onizlemeKarti(oge, secenek.url));
+            });
+            serit.appendChild(dahaKarti(secenek.url, secenek.sayi || kapaklar.length, kapaklar.length));
+            satir.appendChild(serit);
+        } else {
+            var bos = el('a', 'laby-ls-bos', 'Listeyi incele →');
+            bos.href = secenek.url;
+            satir.appendChild(bos);
+        }
+
+        return satir;
     }
 
-    // ── Küratörlü listeleri çiz ──────────────────────────────────────────
     function kuratorCiz() {
         var izgara = document.getElementById('kurator-izgara');
         if (!izgara) return;
 
-        // Bağımlılık yoksa (listeler-kurator.js yüklenmediyse) bölümü
-        // tamamen gizle — boş başlık göstermek yanıltıcı olurdu.
         if (typeof ListelerKurator === 'undefined') {
             var bolum = document.getElementById('kurator-bolumu');
             if (bolum) bolum.style.display = 'none';
             return;
         }
 
+        stilEkle();
         izgara.innerHTML = '';
 
-        // Yalnızca DOLU listeler. Boş bir kural (henüz film yoksa) kart
-        // olarak gösterilmez; filmler eklendikçe kendiliğinden görünür.
-        // Kapak kolajı 3 afiş kullanır (solda büyük, sağda iki küçük) —
-        // 4 istemek gereksiz veri çekerdi ve düzenle uyuşmazdı.
-        var listeler = ListelerKurator.hepsi(3)
+        var listeler = ListelerKurator.hepsi(ONIZLEME_EN_COK)
             .filter(function (l) { return l.sayi > 0; })
             .slice(0, KURATOR_EN_COK);
 
@@ -254,20 +225,22 @@
         }
 
         listeler.forEach(function (l) {
-            izgara.appendChild(kuratorKarti(l));
+            izgara.appendChild(listeSatiriKur({
+                ad: l.ad,
+                sayi: l.sayi,
+                birim: OGE_TEKIL,
+                kapaklar: l.kapaklar || [],
+                url: 'listeler.html?id=' + encodeURIComponent(l.id)
+            }));
         });
     }
 
-    // ── Kullanıcı listelerini çiz ────────────────────────────────────────
     function kullaniciCiz() {
         var izgara = document.getElementById('kullanici-izgara');
         if (!izgara) return;
 
+        stilEkle();
         izgara.innerHTML = '';
-        // Izgara görünümü her çizimde SIFIRLANIR. NEDEN: boş durumda
-        // `display:block` yapıyoruz (davet kutusu tek sütuna yayılsın);
-        // liste geldiğinde grid'e dönmezse kartlar alt alta dizilirdi.
-        izgara.style.display = '';
 
         var api = (window.CM && window.CM.API) || '';
 
@@ -277,119 +250,49 @@
                 var listeler = (v && v.listeler) || [];
 
                 if (!listeler.length) {
-                    // HENÜZ KİMSE LİSTE YAYINLAMAMIŞ.
-                    // Boş ızgara yerine davet: kullanıcı ne yapacağını bilsin.
                     var kutu = el('div', 'liste-bos');
-                    kutu.appendChild(el('p', null,
-                        'Henüz kimse herkese açık bir liste yayınlamamış. ' +
-                        'İlk dehlizi sen aç — albümleri bir listeye topla ve ' +
-                        'paylaşıma aç.'));
+                    kutu.appendChild(el('p', null, DAVET_METIN));
                     var a = el('a', null, 'Liste oluştur');
                     a.href = 'hesap.html';
                     kutu.appendChild(a);
                     izgara.appendChild(kutu);
-                    // Tek sütuna yay: davet kutusu ızgarada dar kalmasın
-                    izgara.style.display = 'block';
                     return;
                 }
 
                 listeler.forEach(function (l) {
-                    izgara.appendChild(kullaniciKarti(l));
+                    var kapaklar = l.kapaklar;
+                    if ((!kapaklar || !kapaklar.length) && l.kapak_afis) {
+                        kapaklar = [{ afis: l.kapak_afis, ad: l.kapak_ad || l.ad }];
+                    }
+                    izgara.appendChild(listeSatiriKur({
+                        ad: l.ad,
+                        sayi: l.film_sayisi || (kapaklar ? kapaklar.length : 0),
+                        birim: OGE_KULLANICI_TEKIL,
+                        sahip: l.sahip,
+                        sahip_rozet: l.sahip_rozet,
+                        kapaklar: kapaklar || [],
+                        url: 'liste.html?id=' + encodeURIComponent(l.id),
+                        begeniButon: begeniDugmesi(l)
+                    }));
                 });
             })
             .catch(function () {
-                // Ağ hatası: bölümü gizle. Sessiz kalmak, kırık kutu
-                // göstermekten iyidir.
                 var b = document.getElementById('kullanici-bolumu');
                 if (b) b.style.display = 'none';
             });
     }
 
-    // ── ÖDÜL VERİSİNİ TEMBEL YÜKLE (5 Ekim 2026, mobil hız) ──────────────
-    //
-    // NEDEN: `veriler-odul.js` 1028 KB ham / ~130 KB brotli ve index.html
-    // onu ÖNDEN indiriyordu — oysa küratörlü listeler sayfanın ALTINDA.
-    // Bu, DOMContentLoaded'ı geciktirip ilk kartların geç çizilmesine yol
-    // açıyordu.
-    //
-    // ÇÖZÜM: liste bölümü ekrana YAKLAŞINCA yükle (`tembel-veri.js` zaten
-    // album-detay.html'de aynı iş için kullanılıyor). `FilmOdulleri` yokken
-    // `ListelerKurator` içindeki `odulAl()` boş dizi döner (bkz.
-    // listeler-kurator.js), yani bölüm BOZULMAZ — yalnızca ödüle bağlı
-    // sıralama geçici olarak boş kalır; veri gelince yeniden çizilir.
-    function bolumYakinMi(el) {
-        if (!el || !('IntersectionObserver' in window)) return Promise.resolve(true);
-        return new Promise(function (resolve) {
-            var goz = new IntersectionObserver(function (g) {
-                if (g[0] && g[0].isIntersecting) { goz.disconnect(); resolve(true); }
-            }, { rootMargin: '0px' });
-            goz.observe(el);
+    document.addEventListener('laby-ozel-poster-hazir', function () {
+        if (typeof window.__labyOzelPosterAl !== 'function') return;
+        document.querySelectorAll('.laby-ls-kapak img[data-film-id]').forEach(function (img) {
+            var ozel = window.__labyOzelPosterAl(img.getAttribute('data-film-id'));
+            if (ozel && img.src !== ozel) img.src = ozel;
         });
-    }
-
-    // ⚠️ ÜST BÖLÜM ÇİZİLENE KADAR BEKLE (17 Ekim 2026).
-    // ÖLÇÜM: `veriler-odul.js` (193 KB) 3.748 ms'de inmeye BAŞLAYIP 7.686 ms'de
-    // bitiyordu — "tembel" yükleme pratikte AÇILIŞTA iniyordu. Sebep: küratörlü
-    // listeler bölümü ana sayfada `dailyMovies`'in hemen altında; 400px'lik
-    // rootMargin onu sayfa çizilmeden tetikliyordu. Artık rootMargin 0 ve
-    // üst bölüm (günün filmleri) çizildikten sonra bakılır.
-    function ustBolumuBekle() {
-        var kutu = document.getElementById('dailyMovies');
-        if (!kutu) return Promise.resolve();      // bu sayfada üst bölüm yok
-        return new Promise(function (resolve) {
-            var d = 0;
-            var zaman = setInterval(function () {
-                if (document.querySelectorAll('#dailyMovies .movie-card').length > 0 || ++d > 40) {
-                    clearInterval(zaman); resolve();
-                }
-            }, 100);
-        });
-    }
+    });
 
     function basla() {
-        var bolum = document.getElementById('kurator-bolumu') || document.getElementById('kurator-izgara');
-        var yukleyici = window.TembelVeri;
-        // ⚠️ TEMBEL YÜKLEYİCİ YOKSA bile ÇİZ (17 Ekim 2026). Eski koşul
-        // `typeof FilmOdulleri !== 'undefined' || !yukleyici` idi; yükleyici
-        // yokken çiziyordu ama LİSTE VERİSİ yoksa küratör bölümü boş kalırdı.
-        // Artık liste verisi de kontrol edilir.
-        if (!yukleyici) {
-            if (typeof FILM_KUTUPHANESI === 'undefined') {
-                var b0 = document.getElementById('kurator-bolumu');
-                if (b0) b0.style.display = 'none';   // veri yok — boş bölüm gösterme
-                return;
-            }
-            kuratorCiz();
-            kullaniciCiz();
-            return;
-        }
-        // ⚠️ ÖNCE LİSTE VERİSİ (17 Ekim 2026 — KÜRATÖR LİSTELERİ KAYBOLDU).
-        // `veriler-liste.js` artık açılışta inmiyor (ana sayfa hızı), ama
-        // küratör listeleri TAM O DOSYADAN (`FILM_KUTUPHANESI`) hesaplanıyor:
-        // onsuz `hepsi()` 24 liste döndürüyor ve HEPSİ `sayi: 0` oluyor →
-        // "albümler eklendikçe görünür" süzgeci hepsini eliyor ve bölüm
-        // `display:none` ile gizleniyordu (canlıda ölçüldü: kuratorKart=0).
-        //
-        // SIRA: üst bölüm çizilsin → liste verisi (gerekiyorsa) → ödül verisi
-        // → çiz. Böylece açılış yine gecikmez (bölüm ekrana yaklaşınca).
-        var listeZinciri = Promise.resolve();
-        if (typeof FILM_KUTUPHANESI === 'undefined' && yukleyici) {
-            listeZinciri = new Promise(function (coz) {
-                yukleyici.yukle('veriler-liste.js', function () { coz(); });
-            });
-        }
-        ustBolumuBekle()
-            .then(function () { return bolumYakinMi(bolum); })
-            .then(function () { return listeZinciri; })
-            .then(function () {
-                return new Promise(function (coz) {
-                    yukleyici.yukle('veriler-odul.js', function () { coz(); });
-                });
-            })
-            .then(function () {
-                kuratorCiz();
-                kullaniciCiz();
-            });
+        kuratorCiz();
+        kullaniciCiz();
     }
 
     if (document.readyState === 'loading') {

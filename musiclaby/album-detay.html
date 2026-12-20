@@ -353,10 +353,13 @@
     var id = new URLSearchParams(location.search).get('id');
     if (!id) return;
 
-    // 30sn onizleme oynatici durumu
+    // 30sn onizleme oynatici durumu (tek tikla gecis + onceden onizleme onbellekleme)
     var ses = new Audio();
+    ses.preload = 'auto';
     var onizlemeHarita = null;
+    var onizlemeIstek = null;
     var calanSatir = null;
+    var calmaSeq = 0;
     var mpEl = document.getElementById('ml-mini-player');
     var mpBaslik = document.getElementById('ml-mp-baslik');
     var mpAlt = document.getElementById('ml-mp-alt');
@@ -364,28 +367,83 @@
     var mpIlerleme = document.getElementById('ml-mp-ilerleme');
     var mpKapat = document.getElementById('ml-mp-kapat');
 
-    function oynaticiSifirla() {
-        ses.pause();
-        ses.src = '';
+    function uiTemizle() {
         if (calanSatir) {
             calanSatir.classList.remove('caliyor');
             var b = calanSatir.querySelector('.ad-cal-btn');
             if (b) b.textContent = '▶';
             calanSatir = null;
         }
+    }
+
+    function oynaticiKapat() {
+        calmaSeq++;
+        ses.pause();
+        ses.removeAttribute('src');
+        try { ses.load(); } catch (_) {}
+        uiTemizle();
         mpEl.classList.remove('acik');
         mpIlerleme.style.width = '0%';
     }
 
+    function onizlemeleriHazirla(deezerId) {
+        if (onizlemeHarita) return Promise.resolve(onizlemeHarita);
+        if (!deezerId) { onizlemeHarita = {}; return Promise.resolve(onizlemeHarita); }
+        if (!onizlemeIstek) {
+            onizlemeIstek = fetch('/api/muzik/onizleme/' + encodeURIComponent(deezerId))
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) { onizlemeHarita = (j && j.onizlemeler) || {}; return onizlemeHarita; })
+                .catch(function () { onizlemeHarita = {}; return onizlemeHarita; });
+        }
+        return onizlemeIstek;
+    }
+
+    function yeniParcaBaslat(satir, btn, mp3, ad, altMetin, seq) {
+        if (seq !== calmaSeq) return;
+        uiTemizle();
+        calanSatir = satir;
+        satir.classList.add('caliyor');
+        if (btn) btn.textContent = '❚❚';
+        mpBaslik.textContent = ad;
+        mpAlt.textContent = altMetin;
+        mpToggle.textContent = '❚❚';
+        mpIlerleme.style.width = '0%';
+        mpEl.classList.add('acik');
+        ses.pause();
+        ses.src = mp3;
+        try { ses.currentTime = 0; } catch (_) {}
+        var p = ses.play();
+        if (p && typeof p.catch === 'function') {
+            p.catch(function () {
+                if (seq !== calmaSeq) return;
+                if (btn) btn.textContent = '▶';
+                mpToggle.textContent = '▶';
+            });
+        }
+    }
+
     mpToggle.addEventListener('click', function () {
-        if (ses.paused) { ses.play().catch(function () {}); mpToggle.textContent = '❚❚'; }
-        else { ses.pause(); mpToggle.textContent = '▶'; }
+        if (ses.paused) {
+            ses.play().catch(function () {});
+            mpToggle.textContent = '❚❚';
+            if (calanSatir) {
+                var b1 = calanSatir.querySelector('.ad-cal-btn');
+                if (b1) b1.textContent = '❚❚';
+            }
+        } else {
+            ses.pause();
+            mpToggle.textContent = '▶';
+            if (calanSatir) {
+                var b2 = calanSatir.querySelector('.ad-cal-btn');
+                if (b2) b2.textContent = '▶';
+            }
+        }
     });
-    mpKapat.addEventListener('click', oynaticiSifirla);
+    mpKapat.addEventListener('click', oynaticiKapat);
     ses.addEventListener('timeupdate', function () {
         if (ses.duration) mpIlerleme.style.width = Math.min(100, (ses.currentTime / ses.duration) * 100) + '%';
     });
-    ses.addEventListener('ended', oynaticiSifirla);
+    ses.addEventListener('ended', oynaticiKapat);
 
     fetch('/api/album/' + encodeURIComponent(id))
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -462,39 +520,48 @@
                     );
                 }).join('');
 
+                // Onizleme URL'lerini arka planda hemen hazirla -> ilk tikta bile aninda senkron play
+                if (a.deezerId) onizlemeleriHazirla(a.deezerId);
+
                 kap.querySelectorAll('.ad-cal-btn').forEach(function (btn) {
-                    btn.addEventListener('click', async function () {
+                    btn.addEventListener('click', function () {
                         var satir = btn.closest('.ad-sarki-satir');
                         var no = satir.getAttribute('data-track-no');
                         var ad = satir.getAttribute('data-track-ad');
-                        if (calanSatir === satir && !ses.paused) {
-                            oynaticiSifirla();
+                        var altMetin = a.sanatci + ' · ' + a.ad;
+                        if (calanSatir === satir) {
+                            if (!ses.paused) {
+                                oynaticiKapat();
+                                return;
+                            }
+                            ses.play().catch(function () {});
+                            btn.textContent = '❚❚';
+                            mpToggle.textContent = '❚❚';
                             return;
                         }
-                        if (!onizlemeHarita && a.deezerId) {
-                            btn.textContent = '…';
-                            try {
-                                var r = await fetch('/api/muzik/onizleme/' + encodeURIComponent(a.deezerId));
-                                var j = await r.json();
-                                onizlemeHarita = (j && j.onizlemeler) || {};
-                            } catch (_) { onizlemeHarita = {}; }
-                        }
-                        var mp3 = onizlemeHarita && onizlemeHarita[no];
-                        if (!mp3) {
-                            btn.textContent = '▶';
-                            if (window.CM && window.CM.bildir) window.CM.bildir('Bu parça için 30 sn önizleme şu an mevcut değil', 'uyari');
+                        var seq = ++calmaSeq;
+                        // Onbellekte hazirsa HIC await olmadan tek tikta senkron cal!
+                        if (onizlemeHarita) {
+                            var mp3Hemen = onizlemeHarita[no];
+                            if (!mp3Hemen) {
+                                btn.textContent = '▶';
+                                if (window.CM && window.CM.bildir) window.CM.bildir('Bu parça için 30 sn önizleme şu an mevcut değil', 'uyari');
+                                return;
+                            }
+                            yeniParcaBaslat(satir, btn, mp3Hemen, ad, altMetin, seq);
                             return;
                         }
-                        oynaticiSifirla();
-                        calanSatir = satir;
-                        satir.classList.add('caliyor');
-                        btn.textContent = '❚❚';
-                        mpBaslik.textContent = ad;
-                        mpAlt.textContent = a.sanatci + ' · ' + a.ad;
-                        mpToggle.textContent = '❚❚';
-                        mpEl.classList.add('acik');
-                        ses.src = mp3;
-                        ses.play().catch(function () {});
+                        btn.textContent = '…';
+                        onizlemeleriHazirla(a.deezerId).then(function (harita) {
+                            if (seq !== calmaSeq) { btn.textContent = '▶'; return; }
+                            var mp3 = harita && harita[no];
+                            if (!mp3) {
+                                btn.textContent = '▶';
+                                if (window.CM && window.CM.bildir) window.CM.bildir('Bu parça için 30 sn önizleme şu an mevcut değil', 'uyari');
+                                return;
+                            }
+                            yeniParcaBaslat(satir, btn, mp3, ad, altMetin, seq);
+                        });
                     });
                 });
             }

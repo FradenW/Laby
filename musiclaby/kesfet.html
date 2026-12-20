@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>MusicLaby | Listeleri Keşfet</title>
-    <meta name="description" content="MusicLaby kullanıcılarının oluşturduğu dizi listelerini keşfedin. Kendi listenizi oluşturun, beğendiğiniz listeleri inceleyin.">
+    <meta name="description" content="MusicLaby kullanıcılarının oluşturduğu müzik listelerini keşfedin. Kendi listenizi oluşturun, beğendiğiniz listeleri inceleyin.">
     <link rel="canonical" href="https://musiclaby.onrender.com/kesfet.html">
     <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
     <script src="pro-onizleme.js"></script>
@@ -35,7 +35,7 @@
 
         /* Afiş kırpılmaz — kendi oranında tam görünür (bkz. index.html
            aynı kural). `cover` burada da yakınlaşmış gösterirdi. */
-        .kapak { width: 64px; height: 96px; object-fit: contain; border-radius: 6px;
+        .kapak { width: 72px; height: 72px; object-fit: cover; border-radius: 8px;
                  background: #161b22; flex-shrink: 0; }
 
         .kart-bilgi { min-width: 0; flex: 1; display: flex;
@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var sayi = document.createElement('div');
         sayi.className = 'kart-sayi';
-        sayi.textContent = (l.film_sayisi || 0) + ' film';
+        sayi.textContent = (l.film_sayisi || 0) + ' içerik';
         bilgi.appendChild(sayi);
 
         a.appendChild(bilgi);

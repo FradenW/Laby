@@ -464,9 +464,9 @@ async function kartlariKur(rows) {
       // giris istenir (bkz. arayuz).
       begeni: l.begeni || 0,
       benim_begenim: !!l.benim_begenim,
-      // Kolaj icin afis listesi [{afis, ad}, ...]
+      // Kaydirilabilir onizleme seridi icin ilk 10 kapak [{id, afis, ad, yil, sanatci, tip}, ...]
       kapaklar: kapakFilmler.map(function (f) {
-        return { afis: f.afis, ad: f.ad };
+        return { id: f.id, afis: f.afis, ad: f.ad, yil: f.yil || '', sanatci: f.sanatci || '', tip: f.tip || 'album' };
       }),
       // ESKI alanlar (kesfet.html kullaniyor)
       kapak_afis: ilk ? ilk.afis : null,
@@ -487,7 +487,7 @@ async function kartlariKur(rows) {
 // yalnizca ilk 3 gerekli; sorguya LIMIT koymak yerine SQL'de siraya gore
 // cekip JS'te ilk 3'u aliyoruz. (liste basina LIMIT icin pencere fonksiyonu
 // gerekirdi; bu olcekte gereksiz karmasiklik.)
-const KAPAK_EN_COK = 3;
+const KAPAK_EN_COK = 10;
 
 async function kapakFilmleri(listeIdler) {
   const harita = new Map();
