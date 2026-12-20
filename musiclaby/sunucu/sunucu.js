@@ -216,8 +216,37 @@ app.get('/api/sanatci/:id', sarmala(function (req, res) {
   const albumler = filmler.hepsi()
     .filter(a => a.sanatciId === s.id)
     .sort((x, y) => (x.yil || 0) - (y.yil || 0));
+
+  // Benzer gruplar / sarkicilar (ayni tur + ayni tip + ayni ulke oncelikli)
+  const sTurler = new Set([s.tur].concat(s.turler || []).filter(Boolean));
+  const trMi = (s.ulke || '').indexOf('Türkiye') !== -1;
+  const benzerAday = [];
+  for (const d of filmler.tumSanatcilar()) {
+    if (d.id === s.id) continue;
+    let skor = 0;
+    if (d.tip === s.tip) skor += 25;
+    if (d.tur && sTurler.has(d.tur)) skor += 35;
+    for (const t of (d.turler || [])) if (sTurler.has(t)) skor += 12;
+    const dTr = (d.ulke || '').indexOf('Türkiye') !== -1;
+    if (dTr === trMi) skor += 18;
+    if (skor > 25) {
+      benzerAday.push({ s: d, skor: skor + Math.log10(Math.max(10, d.hayran || 10)) * 2 });
+    }
+  }
+  benzerAday.sort((x, y) => y.skor - x.skor);
+  const benzerSanatcilar = benzerAday.slice(0, 12).map(x => ({
+    id: x.s.id,
+    ad: x.s.ad,
+    tip: x.s.tip,
+    ulke: x.s.ulke,
+    tur: x.s.tur,
+    foto: x.s.foto,
+    hayran: x.s.hayran,
+    albumSayisi: x.s.albumSayisi,
+  }));
+
   res.setHeader('Cache-Control', 'public, max-age=1800');
-  res.json({ sanatci: s, albumler: albumler });
+  res.json({ sanatci: s, albumler: albumler, benzerSanatcilar: benzerSanatcilar });
 }));
 
 app.get('/api/muzik/gunun-sarkilari', sarmala(function (req, res) {

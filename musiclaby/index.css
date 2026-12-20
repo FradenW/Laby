@@ -113,7 +113,7 @@ a { color: var(--aksan); }
     z-index: 2;
     max-width: 1180px;
     margin: 0 auto;
-    padding: 22px 18px 80px;
+    padding: 22px 18px calc(110px + env(safe-area-inset-bottom, 0px));
 }
 
 .section-title {
@@ -442,15 +442,16 @@ a { color: var(--aksan); }
 
 @media (max-width: 780px) {
     .ml-linkler { display: none; }
-    .container { padding: 14px 10px 88px; }
+    .container { padding: 14px 10px calc(136px + env(safe-area-inset-bottom, 0px)); }
     .movie-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 9px;
     }
-    .movie-info { padding: 7px 7px 8px; gap: 2px; }
-    .movie-title { font-size: 0.74rem; line-height: 1.25; }
-    .ml-kart-sanatci { font-size: 0.66rem; }
-    .ml-kart-meta { font-size: 0.61rem; padding-top: 2px; }
+    .movie-card { min-width: 0; }
+    .movie-info { padding: 6px 6px 8px; gap: 2px; min-width: 0; }
+    .movie-title { font-size: 0.72rem; line-height: 1.24; overflow-wrap: break-word; }
+    .ml-kart-sanatci { font-size: 0.64rem; }
+    .ml-kart-meta { font-size: 0.59rem; padding-top: 2px; }
     .ml-puan-rozet { font-size: 0.62rem; padding: 2px 5px; left: 5px; top: 5px; }
     .sanatci-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));

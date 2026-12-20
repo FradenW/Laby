@@ -36,7 +36,7 @@
             display: block;
             background: #10241b;
         }
-        .ad-bilgi { flex: 1; min-width: 260px; }
+        .ad-bilgi { flex: 1; min-width: 0; }
         .ad-bilgi h1 {
             margin: 0 0 8px;
             font-size: clamp(1.65rem, 4vw, 2.4rem);
@@ -184,6 +184,8 @@
             font-size: 0.92rem;
             font-weight: 600;
             color: #f0f8f4;
+            min-width: 0;
+            overflow-wrap: break-word;
         }
         .ad-sarki-sure {
             font-size: 0.82rem;
@@ -211,7 +213,7 @@
             border: 2px solid rgba(var(--aksan-rgb), 0.4);
             flex-shrink: 0;
         }
-        .ad-sanatci-hikaye-kart .sh-metin { flex: 1; min-width: 220px; }
+        .ad-sanatci-hikaye-kart .sh-metin { flex: 1; min-width: 0; }
         .ad-sanatci-hikaye-kart h3 { margin: 0 0 6px; font-size: 1.05rem; color: #ffffff; }
         .ad-sanatci-hikaye-kart p { margin: 0 0 10px; font-size: 0.86rem; color: #b5cfc2; line-height: 1.55; }
         .ad-hikaye-btn {

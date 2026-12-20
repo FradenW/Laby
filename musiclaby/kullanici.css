@@ -605,7 +605,7 @@ textarea:disabled,
    Bu yuzden mobil duzen burada, tek yerden kurulur.
    ========================================================================== */
 @media (max-width: 768px) {
-    .container { padding: 16px !important; }
+    .container { padding: 14px 10px calc(136px + env(safe-area-inset-bottom, 0px)) !important; }
 
     /* Film izgarasi: 2 sutun */
     .movie-grid,

@@ -228,15 +228,57 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
             margin-bottom: 14px;
         }
 
+        .sn-kunye-genis { grid-column: span 2; }
+
+        .sn-hikaye-ac-btn {
+            width: 100%;
+            padding: 15px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(var(--aksan-rgb), 0.42);
+            background: linear-gradient(155deg, rgba(16, 40, 29, 0.94), rgba(10, 24, 18, 0.96));
+            color: #e9f6ef;
+            font: inherit;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+            transition: border-color 0.16s, background 0.16s, transform 0.14s;
+        }
+        .sn-hikaye-ac-btn:hover {
+            border-color: var(--aksan);
+            background: rgba(16, 217, 124, 0.16);
+        }
+        .sn-hikaye-ac-btn .sn-ok {
+            color: var(--aksan);
+            font-size: 1.05rem;
+            transition: transform 0.2s;
+        }
+        .sn-hikaye-ac-btn[aria-expanded="true"] .sn-ok {
+            transform: rotate(180deg);
+        }
+        .sn-hikaye-alan.gizli { display: none; }
+
+        .sn-benzer-bolum {
+            margin-top: 28px;
+            padding-bottom: 12px;
+        }
+
         @media (max-width: 720px) {
-            .sn-hero { padding: 18px 15px; gap: 16px; }
-            .sn-portre { width: 124px; height: 124px; border-radius: 14px; }
-            .sn-hikaye-alan { padding: 18px 15px; }
+            .sn-hero { padding: 16px 14px; gap: 14px; }
+            .sn-portre { width: 112px; height: 112px; border-radius: 14px; }
+            .sn-kunye-grid { grid-template-columns: 1fr; gap: 10px; }
+            .sn-kunye-genis { grid-column: auto; }
+            .sn-hikaye-alan { padding: 16px 14px; }
+            .sn-disko-ust .section-title { font-size: 1.08rem; }
         }
     </style>
 </head>
@@ -280,13 +322,13 @@
                 govde.innerHTML = '<p style="color:#f87171;">Sanatçı bulunamadı.</p>';
                 return;
             }
-            ciz(veri.sanatci, veri.albumler || []);
+            ciz(veri.sanatci, veri.albumler || [], veri.benzerSanatcilar || []);
         })
         .catch(function () {
             govde.innerHTML = '<p style="color:#f87171;">Sanatçı bilgisi alınamadı.</p>';
         });
 
-    function ciz(s, albumler) {
+    function ciz(s, albumler, benzerSanatcilar) {
         document.title = s.ad + ' — Hikâyesi & Diskografisi | MusicLaby';
         var geri = document.getElementById('sn-geri-link');
         if (geri) {
@@ -320,7 +362,7 @@
         }
         if (s.uyeler && s.uyeler.length) {
             kunyeKartlar.push(
-                '<div class="sn-kunye-kart" style="grid-column:span 2;"><div class="sn-kunye-etiket">Grup Üyeleri</div><div class="sn-uye-liste">' +
+                '<div class="sn-kunye-kart sn-kunye-genis"><div class="sn-kunye-etiket">Grup Üyeleri</div><div class="sn-uye-liste">' +
                 s.uyeler.map(function (u) { return '<span class="sn-uye-hap">' + kacis(u) + '</span>'; }).join('') +
                 '</div></div>'
             );
@@ -375,7 +417,11 @@
 
             (kunyeKartlar.length ? '<section class="sn-kunye-grid">' + kunyeKartlar.join('') + '</section>' : '') +
 
-            '<section class="sn-hikaye-alan">' +
+            '<button type="button" class="sn-hikaye-ac-btn" id="sn-hikaye-ac-btn" aria-expanded="false">' +
+                '<span>📖 ' + (s.tip === 'grup' ? 'Grubun Hikâyesini ve Biyografisini Oku' : 'Sanatçının Hikâyesini ve Hayatını Oku') + '</span>' +
+                '<span class="sn-ok">▾</span>' +
+            '</button>' +
+            '<section class="sn-hikaye-alan gizli" id="sn-hikaye-alan">' +
                 '<h2 class="section-title" style="margin-bottom:14px;">' + (s.tip === 'grup' ? 'Grubun Hikâyesi &amp; Müzikal Mirası' : 'Hayatı, Hikâyesi &amp; Müzikal Yolculuğu') + '</h2>' +
                 '<p class="sn-hikaye-ozet">' + kacis(s.ozet || '') + '</p>' +
                 sekmeHtml +
@@ -392,7 +438,32 @@
                     '</select>' +
                 '</div>' +
                 '<div class="movie-grid" id="sn-disko-grid"></div>' +
-            '</section>';
+            '</section>' +
+
+            (benzerSanatcilar && benzerSanatcilar.length
+                ? '<section class="sn-benzer-bolum">' +
+                    '<h2 class="section-title">' + (s.tip === 'grup' ? 'Benzer Gruplar &amp; Sanatçılar' : 'Benzer Şarkıcılar &amp; Gruplar') + '</h2>' +
+                    '<div class="ml-serit" id="sn-benzer-serit"></div>' +
+                  '</section>'
+                : '');
+
+        // Hikaye ac/kapa butonu
+        var hBtn = document.getElementById('sn-hikaye-ac-btn');
+        var hAlan = document.getElementById('sn-hikaye-alan');
+        if (hBtn && hAlan) {
+            hBtn.addEventListener('click', function () {
+                var acik = !hAlan.classList.contains('gizli');
+                hAlan.classList.toggle('gizli', acik);
+                hBtn.setAttribute('aria-expanded', acik ? 'false' : 'true');
+            });
+        }
+
+        // Benzer gruplar / sarkicilar seridi
+        var bSerit = document.getElementById('sn-benzer-serit');
+        if (bSerit && benzerSanatcilar && benzerSanatcilar.length) {
+            bSerit.innerHTML = benzerSanatcilar.map(CMKart.sanatciHtml).join('');
+            CMKart.bagla(bSerit);
+        }
 
         // Bolum sekmeleri filtresi
         govde.querySelectorAll('[data-b]').forEach(function (btn) {
