@@ -1,4 +1,4 @@
-// sunucu/filmler.js — MusicLaby album, sarki listesi ve detayli sanatci hikaye verisi
+// sunucu/filmler.js — MusicLaby album, sarki listesi, sanatci/grup hikaye & cok-tip liste cozucu
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -36,19 +36,6 @@ function hepsi() {
   return albumListe;
 }
 
-function bul(id) {
-  if (!albumHarita) hepsi();
-  return albumHarita.get(String(id || '').trim()) || null;
-}
-
-function sabitBul(id) {
-  return bul(id);
-}
-
-function varMi(id) {
-  return !!bul(id);
-}
-
 function sarkilarOku() {
   if (sarkiHarita) return sarkiHarita;
   sarkiHarita = gunzipJson(SARKI_GZ, {});
@@ -82,6 +69,72 @@ function tumSanatcilar() {
   return sanatciListe || [];
 }
 
+// Coklu tip destekli bul():
+//   - "sanatci:<id>"       -> Grup veya Solo Sarkici
+//   - "sarki:<albumId>:<n>"-> Tekil Sarki
+//   - "<albumId>"          -> Album
+function bul(rawId) {
+  const id = String(rawId || '').trim();
+  if (!id) return null;
+  if (!albumHarita) hepsi();
+
+  if (id.startsWith('sanatci:')) {
+    const s = sanatciBul(id.slice(8));
+    if (!s) return null;
+    return {
+      id: 'sanatci:' + s.id,
+      ad: s.ad,
+      yil: s.aktifYillar || '',
+      afis: s.foto || '',
+      sanatci: s.ulke || '',
+      tip: s.tip,
+      tipEtiket: s.tip === 'grup' ? 'Grup' : 'Şarkıcı',
+      url: 'sanatci.html?id=' + encodeURIComponent(s.id),
+    };
+  }
+
+  if (id.startsWith('sarki:')) {
+    const rest = id.slice(6);
+    const son = rest.lastIndexOf(':');
+    if (son <= 0) return null;
+    const albId = rest.slice(0, son);
+    const no = parseInt(rest.slice(son + 1), 10);
+    const a = albumHarita.get(albId);
+    if (!a) return null;
+    const sarkilar = albumSarkilari(albId);
+    const tr = sarkilar.find(x => Number(x.n) === no) || sarkilar[no - 1];
+    if (!tr) return null;
+    return {
+      id: 'sarki:' + a.id + ':' + tr.n,
+      ad: tr.t,
+      yil: a.yil || '',
+      afis: a.afis || '',
+      sanatci: a.sanatci + ' · ' + a.ad,
+      sureSn: tr.d || 0,
+      deezerId: a.deezerId || null,
+      tip: 'sarki',
+      tipEtiket: 'Şarkı',
+      url: 'album-detay.html?id=' + encodeURIComponent(a.id),
+    };
+  }
+
+  const a = albumHarita.get(id);
+  if (!a) return null;
+  return Object.assign({}, a, {
+    tip: 'album',
+    tipEtiket: 'Albüm',
+    url: 'album-detay.html?id=' + encodeURIComponent(a.id),
+  });
+}
+
+function sabitBul(id) {
+  return bul(id);
+}
+
+function varMi(id) {
+  return !!bul(id);
+}
+
 function sade(a) {
   if (!a) return null;
   return {
@@ -93,6 +146,7 @@ function sade(a) {
     sanatci: a.sanatci,
     sanatciId: a.sanatciId,
     turler: a.turler || [],
+    parcaSayisi: a.parcaSayisi || 0,
   };
 }
 
@@ -117,6 +171,135 @@ function ara(sorgu, enCok) {
   return sonuc.slice(0, enCok || 8);
 }
 
+// Listeye ekleme & ana sayfa arama: Sarki + Album + Grup + Sarkici birlesik arama
+function genelAra(sorgu, limit) {
+  const q = String(sorgu || '').toLocaleLowerCase('tr').trim();
+  if (q.length < 2) return { sanatcilar: [], albumler: [], sarkilar: [] };
+  const max = Math.min(30, Number(limit) || 12);
+
+  const sanSonuc = [];
+  for (const s of tumSanatcilar()) {
+    if (s.ad.toLocaleLowerCase('tr').includes(q)) {
+      sanSonuc.push({
+        id: 'sanatci:' + s.id,
+        rawId: s.id,
+        ad: s.ad,
+        afis: s.foto || '',
+        alt: (s.tip === 'grup' ? 'Grup' : 'Şarkıcı') + (s.ulke ? ' · ' + s.ulke : ''),
+        tip: s.tip,
+        tipEtiket: s.tip === 'grup' ? 'Grup' : 'Şarkıcı',
+        url: 'sanatci.html?id=' + encodeURIComponent(s.id),
+        hayran: s.hayran || 0,
+      });
+    }
+  }
+  sanSonuc.sort((a, b) => b.hayran - a.hayran);
+
+  const albSonuc = [];
+  const sarkiSonuc = [];
+  const sHarita = sarkilarOku();
+
+  for (const a of hepsi()) {
+    const adL = String(a.ad || '').toLocaleLowerCase('tr');
+    const sanL = String(a.sanatci || '').toLocaleLowerCase('tr');
+    if (albSonuc.length < max && (adL.includes(q) || sanL.includes(q))) {
+      albSonuc.push({
+        id: a.id,
+        ad: a.ad,
+        afis: a.afis || '',
+        alt: a.sanatci + (a.yil ? ' · ' + a.yil : ''),
+        tip: 'album',
+        tipEtiket: 'Albüm',
+        url: 'album-detay.html?id=' + encodeURIComponent(a.id),
+      });
+    }
+    if (sarkiSonuc.length < max) {
+      const tracks = sHarita[a.id];
+      if (Array.isArray(tracks)) {
+        for (const tr of tracks) {
+          if (tr && tr.t && String(tr.t).toLocaleLowerCase('tr').includes(q)) {
+            sarkiSonuc.push({
+              id: 'sarki:' + a.id + ':' + tr.n,
+              albumId: a.id,
+              deezerId: a.deezerId || null,
+              trackNo: tr.n,
+              ad: tr.t,
+              afis: a.afis || '',
+              alt: a.sanatci + ' · ' + a.ad,
+              sure: tr.d || 0,
+              tip: 'sarki',
+              tipEtiket: 'Şarkı',
+              url: 'album-detay.html?id=' + encodeURIComponent(a.id),
+            });
+            if (sarkiSonuc.length >= max) break;
+          }
+        }
+      }
+    }
+  }
+
+  return {
+    sanatcilar: sanSonuc.slice(0, max),
+    albumler: albSonuc.slice(0, max),
+    sarkilar: sarkiSonuc.slice(0, max),
+  };
+}
+
+// Gunun Muzikleri: her gun Istanbul saatine gore 4 dunya + 4 Turkce ikonik sarki secer
+function gununSarkilari() {
+  let gunStr;
+  try {
+    gunStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+  } catch (_) {
+    gunStr = new Date().toISOString().slice(0, 10);
+  }
+  const p = gunStr.split('-').map(Number);
+  const gunNo = Math.floor(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000);
+
+  const albs = hepsi();
+  const sHarita = sarkilarOku();
+
+  function havuzKur(trMi) {
+    const gor = new Set();
+    const out = [];
+    for (const a of albs) {
+      if (!!a.turkce !== trMi) continue;
+      if (gor.has(a.sanatciId)) continue;
+      const tracks = sHarita[a.id];
+      if (!Array.isArray(tracks) || tracks.length < 3) continue;
+      gor.add(a.sanatciId);
+      // Ikincil / ikonik sarki secimi (ilk 5 parcada gunNo'ya gore deterministik)
+      const pick = tracks[(gunNo + out.length) % Math.min(5, tracks.length)];
+      if (!pick || !pick.t) continue;
+      out.push({
+        id: 'sarki:' + a.id + ':' + pick.n,
+        albumId: a.id,
+        albumAd: a.ad,
+        deezerId: a.deezerId || null,
+        trackNo: pick.n,
+        sarkiAd: pick.t,
+        sure: pick.d || 0,
+        sanatci: a.sanatci,
+        sanatciId: a.sanatciId,
+        yil: a.yil || '',
+        afis: a.afis || '',
+        turkce: !!a.turkce,
+      });
+      if (out.length >= 64) break;
+    }
+    return out;
+  }
+
+  const dunya = havuzKur(false);
+  const turkce = havuzKur(true);
+  const sonuc = [];
+  for (let i = 0; i < 4; i++) {
+    if (dunya.length) sonuc.push(dunya[(gunNo * 4 + i) % dunya.length]);
+    if (turkce.length) sonuc.push(turkce[(gunNo * 4 + i) % turkce.length]);
+  }
+  return { gun: gunStr, sarkilar: sonuc };
+}
+
 module.exports = {
   hepsi,
   bul,
@@ -124,6 +307,8 @@ module.exports = {
   varMi,
   sade,
   ara,
+  genelAra,
+  gununSarkilari,
   albumSarkilari,
   sanatciBul,
   tumSanatcilar,

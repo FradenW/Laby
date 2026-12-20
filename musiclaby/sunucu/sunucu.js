@@ -218,6 +218,17 @@ app.get('/api/sanatci/:id', sarmala(function (req, res) {
   res.json({ sanatci: s, albumler: albumler });
 }));
 
+app.get('/api/muzik/gunun-sarkilari', sarmala(function (req, res) {
+  res.setHeader('Cache-Control', 'public, max-age=600');
+  res.json(filmler.gununSarkilari());
+}));
+
+app.get('/api/muzik/liste-ara', sarmala(function (req, res) {
+  const q = String(req.query.q || '').trim();
+  const limit = Math.min(24, Math.max(4, parseInt(req.query.limit, 10) || 10));
+  res.json(filmler.genelAra(q, limit));
+}));
+
 // Canli 30 saniyelik sarki onizleme URL getirici (Deezer API, 10dk bellek onbellekli)
 const onizlemeOnbellek = new Map();
 app.get('/api/muzik/onizleme/:deezerId', sarmala(async function (req, res) {

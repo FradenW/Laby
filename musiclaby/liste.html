@@ -62,12 +62,7 @@
            kapsayıcıdan TAŞAR. Tek sütunda bile sağdan kırpılıyordu.
            `minmax(0, 1fr)` alt sınırı 0 yapar → sütun kapsayıcıya sığar,
            uzun metin ellipsis ile kırpılır. İki sütun da böylece sığar. */
-        .filmler-izgara, .albümler-izgara {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
-            align-items: stretch;
-        }
+        .filmler-izgara, .albümler-izgara { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 
         .film-satir { position: relative; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;
                       align-items: stretch; gap: 0; padding: 0; overflow: hidden;
@@ -87,8 +82,7 @@
                    font-size: 0.76rem; font-weight: 800; color: #e6edf3;
                    background: rgba(12, 17, 22, .84); backdrop-filter: blur(4px); z-index: 2; }
 
-        .film-afis { width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover;
-                     border-radius: 0; background: #0d1117; display: block; flex-shrink: 0; }
+        .film-afis { width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: cover; border-radius: 8px; background: #10241b; display: block; }
 
         .film-bilgi { flex: 1; min-width: 0; padding: 8px 9px 9px; }
         /* ⚠️ BAŞLIK ARTIK SARAR (20 Ekim 2026 — kullanıcı):
@@ -171,13 +165,12 @@
                büyür (minmax(0,1fr) genişliği kırpar, içeriği değil) ve
                ızgara taşar. 76px taban + küçük yazı: 390px'te adlar
                okunur, Pro=4 korunur. */
-            .filmler-izgara, .albümler-izgara { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .filmler-izgara, .albümler-izgara { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 
             .film-satir { position: relative; flex-direction: column;
                           align-items: stretch; gap: 0; padding: 0;
                           overflow: hidden; }
-            .film-satir .film-afis { width: 100%; height: auto;
-                                     aspect-ratio: 2 / 3; border-radius: 0; }
+            .film-satir .film-afis { width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: cover; border-radius: 8px; background: #10241b; display: block; }
             .sira-no { position: absolute; top: 4px; left: 4px; min-width: 0;
                        padding: 1px 5px; border-radius: 20px;
                        font-size: 0.68rem; background: rgba(12,17,22,.82); }
@@ -212,6 +205,7 @@
 <script src="oy-bicim.js"></script>
 </head>
 <body>
+<header id="ml-ust-nav"></header>
 
 <div class="liste-kap">
     <a class="geri" href="hesap.html?sekme=listelerim">← Listelerim</a>
@@ -355,8 +349,8 @@ document.addEventListener('DOMContentLoaded', function () {
             var bos = document.createElement('div');
             bos.className = 'bos';
             bos.textContent = benim
-                ? 'Bu liste boş. Aşağıdan dizi ekleyebilirsin.'
-                : 'Bu listede henüz dizi yok.';
+                ? 'Bu liste boş. Aşağıdan şarkı, albüm, grup veya şarkıcı ekleyebilirsin.'
+                : 'Bu listede henüz öğe yok.';
             icerik.appendChild(bos);
         } else {
             // SARMALAYICI ŞART: filmler iki sütunlu ızgaraya girer.
@@ -396,7 +390,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var ad = document.createElement('a');
         ad.className = 'film-ad';
-        ad.href = 'album-detay.html?id=' + encodeURIComponent(f.id);
+        ad.href = f.url || ('album-detay.html?id=' + encodeURIComponent(f.id));
         ad.textContent = f.ad || f.id;             // GUVENLIK: textContent
         bilgi.appendChild(ad);
 
@@ -409,12 +403,9 @@ document.addEventListener('DOMContentLoaded', function () {
         var yan = document.createElement('div');
         yan.className = 'film-yan';
         var parcalar = [];
+        if (f.tipEtiket) parcalar.push(f.tipEtiket);
+        if (f.sanatci) parcalar.push(f.sanatci);
         if (f.yil) parcalar.push(f.yil);
-        if (f.imdb) {
-            var oyStr = (window.OyBicim && window.OyBicim.oy(f.imdb_oy));
-            parcalar.push('IMDb ' + f.imdb + (oyStr ? ' · ' + oyStr + ' oy' : ''));
-        }
-        if (f.yonetmen_adi) parcalar.push(f.yonetmen_adi);
         yan.textContent = parcalar.join(' · ');
         if (yan.textContent) bilgi.appendChild(yan);
 
@@ -537,13 +528,13 @@ document.addEventListener('DOMContentLoaded', function () {
         kutu.className = 'film-ekle-kutu';
 
         var bilgi = document.createElement('p');
-        bilgi.textContent = 'Listeye dizi ekle:';
+        bilgi.textContent = 'Listeye şarkı, albüm, grup veya şarkıcı ekle:';
         kutu.appendChild(bilgi);
 
         var arama = document.createElement('input');
         arama.className = 'arama';
         arama.type = 'text';
-        arama.placeholder = 'Albüm adı yaz…';
+        arama.placeholder = 'Şarkı, albüm, grup veya şarkıcı adı yaz…';
         kutu.appendChild(arama);
 
         var oneriler = document.createElement('div');
@@ -555,58 +546,59 @@ document.addEventListener('DOMContentLoaded', function () {
             tumFilmler = FILM_KUTUPHANESI;
         }
 
+        var araTimer = null;
         function guncelle() {
-            oneriler.innerHTML = '';
-            var q = arama.value.trim().toLowerCase();
-            if (q.length < 2) return;
-
-            var listedeOlanlar = {};
-            filmler.forEach(function (f) { listedeOlanlar[f.id] = true; });
-
-            var bulunan = (tumFilmler || []).filter(function (f) {
-                return String(f.ad).toLowerCase().indexOf(q) !== -1;
-            }).slice(0, 20);
-
-            if (!bulunan.length) {
-                var yok = document.createElement('p');
-                yok.style.cssText = 'font-size:.82rem;color:#8b949e;margin:8px 0;';
-                yok.textContent = 'Eşleşen dizi bulunamadı.';
-                oneriler.appendChild(yok);
-                return;
-            }
-
-            bulunan.forEach(function (f) {
-                var dugme = document.createElement('button');
-                dugme.className = 'oneri';
-                dugme.type = 'button';
-
-                if (f.afis) {
-                    var im = document.createElement('img');
-                    im.src = f.afis;
-                    im.alt = '';
-                    im.loading = 'lazy';
-                    im.addEventListener('error', function () { im.style.visibility = 'hidden'; });
-                    dugme.appendChild(im);
-                }
-
-                var span = document.createElement('span');
-                span.textContent = f.ad + (f.yil ? ' (' + f.yil + ')' : '');
-                dugme.appendChild(span);
-
-                if (listedeOlanlar[f.id]) {
-                    var z = document.createElement('span');
-                    z.className = 'oneri-zaten';
-                    z.textContent = 'listede';
-                    dugme.appendChild(z);
-                    dugme.disabled = true;
-                } else {
-                    dugme.addEventListener('click', function () { ekle(f, dugme); });
-                }
-
-                oneriler.appendChild(dugme);
-            });
+            clearTimeout(araTimer);
+            var q = arama.value.trim();
+            if (q.length < 2) { oneriler.innerHTML = ''; return; }
+            araTimer = setTimeout(function () {
+                fetch('/api/muzik/liste-ara?limit=8&q=' + encodeURIComponent(q))
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (veri) {
+                        oneriler.innerHTML = '';
+                        if (!veri) return;
+                        var listedeOlanlar = {};
+                        filmler.forEach(function (f) { listedeOlanlar[f.id] = true; });
+                        var bulunan = []
+                            .concat(veri.sarkilar || [])
+                            .concat(veri.albumler || [])
+                            .concat(veri.sanatcilar || []);
+                        if (!bulunan.length) {
+                            var yok = document.createElement('p');
+                            yok.style.cssText = 'font-size:.82rem;color:#8b949e;margin:8px 0;';
+                            yok.textContent = 'Eşleşen şarkı, albüm, grup veya şarkıcı bulunamadı.';
+                            oneriler.appendChild(yok);
+                            return;
+                        }
+                        bulunan.slice(0, 24).forEach(function (f) {
+                            var dugme = document.createElement('button');
+                            dugme.className = 'oneri';
+                            dugme.type = 'button';
+                            if (f.afis) {
+                                var im = document.createElement('img');
+                                im.src = f.afis;
+                                im.alt = '';
+                                im.style.cssText = 'width:34px;height:34px;object-fit:cover;border-radius:6px;';
+                                im.loading = 'lazy';
+                                dugme.appendChild(im);
+                            }
+                            var span = document.createElement('span');
+                            span.textContent = '[' + (f.tipEtiket || 'Albüm') + '] ' + f.ad + (f.alt ? ' — ' + f.alt : '');
+                            dugme.appendChild(span);
+                            if (listedeOlanlar[f.id]) {
+                                var z = document.createElement('span');
+                                z.className = 'oneri-zaten';
+                                z.textContent = 'listede';
+                                dugme.appendChild(z);
+                                dugme.disabled = true;
+                            } else {
+                                dugme.addEventListener('click', function () { ekle(f, dugme); });
+                            }
+                            oneriler.appendChild(dugme);
+                        });
+                    }).catch(function () {});
+            }, 150);
         }
-
         arama.addEventListener('input', guncelle);
         return kutu;
     }
@@ -622,7 +614,7 @@ document.addEventListener('DOMContentLoaded', function () {
             yukle();
         }).catch(function (e) {
             dugme.disabled = false;
-            if (e.hataKodu === 'film_zaten_listede') CM.bildir('Bu dizi zaten listede', 'uyari');
+            if (e.hataKodu === 'film_zaten_listede') CM.bildir('Bu öğe zaten listede', 'uyari');
             else CM.bildir('Eklenemedi: ' + (e.message || ''), 'hata');
         });
     }
@@ -633,5 +625,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <script src="basa-don.js" defer></script>
+<script src="ml-nav.js"></script>
 </body>
 </html>

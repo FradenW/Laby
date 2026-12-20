@@ -46,7 +46,8 @@
                 '<a href="gruplar.html" class="' + aktifMi('gruplar.html').trim() + '"><span class="mb-ic">♫</span><span>Gruplar</span></a>' +
                 '<a href="sarkicilar.html" class="' + aktifMi('sarkicilar.html').trim() + '"><span class="mb-ic">★</span><span>Şarkıcılar</span></a>' +
                 '<a href="turler.html" class="' + aktifMi('turler.html').trim() + '"><span class="mb-ic">▤</span><span>Türler</span></a>' +
-                '<a href="hesap.html" class="' + aktifMi('hesap.html').trim() + '"><span class="mb-ic">●</span><span>Hesap</span></a>';
+                '<a href="hesap.html" class="' + aktifMi('hesap.html').trim() + '"><span class="mb-ic">●</span><span>Hesap</span></a>' +
+                '<a href="pro.html" class="ml-mb-pro' + aktifMi('pro.html') + '"><span class="mb-ic">✦</span><span>Pro</span></a>';
             document.body.appendChild(bar);
         }
 

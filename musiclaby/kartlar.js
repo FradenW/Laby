@@ -1,4 +1,4 @@
-// kartlar.js — MusicLaby 1:1 kare album karti ureteci + ozel kapak senkronizasyonu
+// kartlar.js — MusicLaby 1:1 HD kare album kartlari, sanatci/grup kartlari ve tum ogeler icin Listeye Ekle
 (function () {
     'use strict';
 
@@ -43,7 +43,7 @@
                         '</div>' +
                     '</div>' +
                 '</a>' +
-                '<button type="button" class="cm-ekle" data-film-id="' + kacis(album.id) + '" title="Listeye ekle" aria-label="Listeye ekle">＋</button>' +
+                '<button type="button" class="cm-ekle" data-film-id="' + kacis(album.id) + '" data-film-ad="' + kacis(album.ad) + '" title="Listeye ekle" aria-label="Listeye ekle">＋</button>' +
             '</div>'
         );
     }
@@ -51,24 +51,42 @@
     function sanatciHtml(s) {
         if (!s || !s.id) return '';
         var tipEtiket = s.tip === 'grup' ? 'Grup' : 'Şarkıcı';
+        var listeId = 'sanatci:' + s.id;
         return (
-            '<a class="sanatci-kart" href="sanatci.html?id=' + encodeURIComponent(s.id) + '">' +
-                '<div class="sanatci-foto">' +
-                    '<img src="' + kacis(s.foto || '') + '" alt="' + kacis(s.ad) + '" loading="lazy" decoding="async">' +
-                '</div>' +
-                '<h3 class="sanatci-ad">' + kacis(s.ad) + '</h3>' +
-                '<span class="sanatci-tur-hap">' + kacis(s.tur || tipEtiket) + '</span>' +
-                '<div class="sanatci-meta">' +
-                    kacis(s.ulke || '') + (s.albumSayisi ? ' · ' + s.albumSayisi + ' albüm' : '') +
-                '</div>' +
-            '</a>'
+            '<div class="sanatci-kart" data-film-id="' + kacis(listeId) + '">' +
+                '<a class="sanatci-kart-link" href="sanatci.html?id=' + encodeURIComponent(s.id) + '">' +
+                    '<div class="sanatci-foto">' +
+                        '<img src="' + kacis(s.foto || '') + '" alt="' + kacis(s.ad) + '" loading="lazy" decoding="async">' +
+                    '</div>' +
+                    '<h3 class="sanatci-ad">' + kacis(s.ad) + '</h3>' +
+                    '<span class="sanatci-tur-hap">' + kacis(s.tur || tipEtiket) + '</span>' +
+                    '<div class="sanatci-meta">' +
+                        kacis(s.ulke || '') + (s.albumSayisi ? ' · ' + s.albumSayisi + ' albüm' : '') +
+                    '</div>' +
+                '</a>' +
+                '<button type="button" class="cm-ekle" data-film-id="' + kacis(listeId) + '" data-film-ad="' + kacis(s.ad) + '" title="Listeye ekle" aria-label="Listeye ekle">＋</button>' +
+            '</div>'
         );
     }
 
+    // Tek noktadan tum album, sanatci, grup ve sarki Listeye Ekle (+) butonlarini calistir
+    document.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('.cm-ekle[data-film-id], .ml-liste-ekle-btn[data-film-id]') : null;
+        if (!btn) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        var fid = btn.getAttribute('data-film-id');
+        var fad = btn.getAttribute('data-film-ad') || '';
+        if (!fid) return;
+        if (window.CM && typeof window.CM.listeSecimAc === 'function') {
+            window.CM.listeSecimAc(fid, fad);
+        }
+    });
+
     function bagla(kap) {
         if (!kap) return;
-        if (window.CM && typeof window.CM.listeyeEkleDugmeleriBagla === 'function') {
-            window.CM.listeyeEkleDugmeleriBagla(kap);
+        if (window.CM && typeof window.CM.kartButonlariniBagla === 'function') {
+            window.CM.kartButonlariniBagla(kap);
         }
     }
 

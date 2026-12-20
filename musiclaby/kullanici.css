@@ -611,14 +611,14 @@ textarea:disabled,
     .movie-grid,
     .main-grid {
         display: grid !important;
-        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 14px !important;
     }
     .movie-card {
         width: auto !important;
         max-width: none !important;
     }
-    .movie-poster { height: 240px !important; }
+    .movie-poster { width: 100% !important; aspect-ratio: 1 / 1 !important; height: auto !important; }
 
     /* Hesap seridi: mobilde biraz kucultup saga yasla */
     .cm-serit { top: 6px; right: 6px; }
@@ -645,8 +645,8 @@ textarea:disabled,
 @media (max-width: 420px) {
     /* Cok dar ekran: tek sutun */
     .movie-grid,
-    .main-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
-    .movie-poster { height: 300px !important; }
+    .main-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; }
+    .movie-poster { width: 100% !important; aspect-ratio: 1 / 1 !important; height: auto !important; }
 
     .cm-yeni-liste { flex-direction: column; }
     .cm-kucuk-buton { width: 100%; }

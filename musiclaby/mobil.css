@@ -1161,13 +1161,13 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* Masaustunde gizli — orada ust menu var, bar gereksiz yer kaplar. */
-.cm-altbar {
+.cm-altbar { display: none !important; } .cm-altbar-eski {
     display: none;
 }
 
 @media screen and (max-width: 900px) {
 
-    .cm-altbar {
+    .cm-altbar { display: none !important; } .cm-altbar-eski {
         display: flex !important;
 
         /* ══ KRITIK: YATAY DUZEN ZORUNLU ══
@@ -1307,7 +1307,7 @@
 
     /* Modal acikken bar gizlenir: modal tam ekran bir katman ve altindaki
        bar gorsel karmasa yaratirdi. */
-    body.cm-modal-acik .cm-altbar {
+    body.cm-modal-acik .cm-altbar { display: none !important; } .cm-altbar-eski {
         display: none !important;
     }
 }

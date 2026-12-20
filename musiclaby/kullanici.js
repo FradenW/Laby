@@ -1446,6 +1446,11 @@
     }
 
     function altBarKur() {
+        // MusicLaby tum sayfalarda tek tip .ml-mobil-bar (ml-nav.js) kullanir
+        return;
+    }
+
+    function _eskiAltBarKurDevreDisi() {
         if (altBar) return;
         // Ayni sayfada iki kez cagrilirsa ikinci cubuk eklenmesin
         if (document.querySelector('.cm-altbar')) return;

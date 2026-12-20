@@ -178,8 +178,10 @@ a { color: var(--aksan); }
     position: relative;
     width: 100%;
     aspect-ratio: 1 / 1;
+    height: auto !important;
     background: #10241b;
     overflow: hidden;
+    flex-shrink: 0;
 }
 
 .movie-poster img {
@@ -257,6 +259,7 @@ a { color: var(--aksan); }
 }
 
 .sanatci-kart {
+    position: relative;
     background: linear-gradient(165deg, rgba(16, 36, 27, 0.92), rgba(10, 21, 16, 0.96));
     border: 1px solid var(--kart-kenar);
     border-radius: 14px;
@@ -269,6 +272,18 @@ a { color: var(--aksan); }
     text-align: center;
     gap: 10px;
     transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.sanatci-kart-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 9px;
+    text-decoration: none;
+    color: inherit;
+    width: 100%;
+    flex: 1;
 }
 
 .sanatci-kart:hover {
@@ -369,8 +384,8 @@ a { color: var(--aksan); }
     scrollbar-color: rgba(var(--aksan-rgb), 0.35) transparent;
 }
 
-.ml-serit .movie-card { flex: 0 0 176px; }
-.ml-serit .sanatci-kart { flex: 0 0 176px; }
+.ml-serit .movie-card { flex: 0 0 162px; width: 162px !important; }
+.ml-serit .sanatci-kart { flex: 0 0 162px; width: 162px !important; }
 
 /* ── Tur Haplari ────────────────────────────────────────────────────────── */
 .ml-tur-izgara {
@@ -427,43 +442,56 @@ a { color: var(--aksan); }
 
 @media (max-width: 780px) {
     .ml-linkler { display: none; }
-    .container { padding: 14px 12px 92px; }
+    .container { padding: 14px 10px 88px; }
     .movie-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 11px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
     }
+    .movie-info { padding: 7px 7px 8px; gap: 2px; }
+    .movie-title { font-size: 0.74rem; line-height: 1.25; }
+    .ml-kart-sanatci { font-size: 0.66rem; }
+    .ml-kart-meta { font-size: 0.61rem; padding-top: 2px; }
+    .ml-puan-rozet { font-size: 0.62rem; padding: 2px 5px; left: 5px; top: 5px; }
     .sanatci-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 11px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
     }
-    .sanatci-foto { width: 84px; height: 84px; }
-    .ml-serit .movie-card { flex: 0 0 144px; }
-    .ml-serit .sanatci-kart { flex: 0 0 144px; }
+    .sanatci-kart { padding: 11px 7px 10px; gap: 6px; border-radius: 11px; }
+    .sanatci-foto { width: 70px; height: 70px; }
+    .sanatci-ad { font-size: 0.78rem; }
+    .sanatci-tur-hap { font-size: 0.6rem; padding: 2px 6px; }
+    .sanatci-meta { font-size: 0.63rem; }
+    .ml-serit .movie-card { flex: 0 0 128px; width: 128px !important; }
+    .ml-serit .sanatci-kart { flex: 0 0 128px; width: 128px !important; }
     .ml-mobil-bar {
         display: flex;
         position: fixed;
         left: 0;
         right: 0;
         bottom: 0;
-        z-index: 950;
+        z-index: 10005;
         background: rgba(7, 17, 13, 0.96);
         backdrop-filter: blur(12px);
         border-top: 1px solid rgba(var(--aksan-rgb), 0.24);
-        padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+        padding: 5px 2px calc(5px + env(safe-area-inset-bottom, 0px));
         justify-content: space-around;
     }
     .ml-mobil-bar a {
         flex: 1;
+        min-width: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 2px;
         text-decoration: none;
         color: #93afa1;
-        font-size: 0.66rem;
+        font-size: 0.6rem;
         font-weight: 700;
-        padding: 4px 2px;
+        padding: 4px 1px;
+        white-space: nowrap;
     }
     .ml-mobil-bar a.aktif { color: var(--aksan); }
-    .ml-mobil-bar .mb-ic { font-size: 1.05rem; line-height: 1.1; }
+    .ml-mobil-bar a.ml-mb-pro { color: #ffd166; }
+    .ml-mobil-bar a.ml-mb-pro.aktif { color: #ffe799; }
+    .ml-mobil-bar .mb-ic { font-size: 1rem; line-height: 1.1; }
 }

@@ -87,7 +87,7 @@
                       background: #161b22; border: 1px solid #21262d;
                       border-radius: 10px; transition: border-color .2s; }
         .film-satir:hover { border-color: #30363d; }
-        .film-afis { width: 52px; height: 76px; object-fit: cover;
+        .film-afis { width: 56px; height: 56px; object-fit: cover;
                      border-radius: 5px; flex-shrink: 0; background: #21262d; }
         .film-bilgi { flex: 1; min-width: 0; }
         /* Başlık 2 satıra kadar sarar (20 Ekim 2026 — liste.html ile aynı;
@@ -333,6 +333,7 @@
 <script src="oy-bicim.js"></script>
 </head>
 <body>
+<header id="ml-ust-nav"></header>
 
 <div class="hesap-kap">
     <a class="geri" href="index.html">← Ana Sayfa</a>
@@ -1312,5 +1313,6 @@ document.addEventListener('DOMContentLoaded', function () {
     setTimeout(function () { clearInterval(bekleme); }, 3000);
 });
 </script>
+<script src="ml-nav.js"></script>
 </body>
 </html>

@@ -133,14 +133,28 @@
         }
         .ad-sarki-satir {
             display: grid;
-            grid-template-columns: 36px 34px 1fr auto;
+            grid-template-columns: 32px 32px 1fr auto 32px;
             align-items: center;
-            gap: 10px;
-            padding: 9px 10px;
+            gap: 8px;
+            padding: 9px 8px;
             border-radius: 10px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             transition: background 0.14s;
         }
+        .ad-sarki-ekle {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid rgba(var(--aksan-rgb), 0.35);
+            background: rgba(var(--aksan-rgb), 0.1);
+            color: #8affcb;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+        .ad-sarki-ekle:hover { background: var(--aksan); color: #05160e; }
         .ad-sarki-satir:last-child { border-bottom: 0; }
         .ad-sarki-satir:hover { background: rgba(var(--aksan-rgb), 0.08); }
         .ad-sarki-satir.caliyor { background: rgba(var(--aksan-rgb), 0.16); }
@@ -383,11 +397,12 @@
             window.FILM_KUTUPHANESI = window.FILM_KUTUPHANESI || [a];
             document.title = a.ad + ' — ' + (a.sanatci || '') + ' | MusicLaby';
 
-            // Kapak (Pro ozel kapagi varsa onu koru)
+            // Kapak (Pro ozel kapagi varsa onu koru; varsayilan Deezer kapagini 1000x1000 HD yukle)
             var afisEl = document.getElementById('film-afis');
+            var hdAfis = (a.afis || '').replace('/500x500-', '/1000x1000-');
             var ozel = (typeof window.__labyOzelPosterAl === 'function') ? window.__labyOzelPosterAl(a.id) : null;
-            afisEl.setAttribute('data-orig-src', a.afis || '');
-            afisEl.src = ozel || a.afis || '';
+            afisEl.setAttribute('data-orig-src', hdAfis);
+            afisEl.src = ozel || hdAfis;
             afisEl.alt = a.ad;
 
             document.getElementById('film-adi').textContent = a.ad;
@@ -414,9 +429,10 @@
                 return '<a href="turler.html?tur=' + encodeURIComponent(t) + '">' + kacis(t) + '</a>';
             }).join('');
 
-            // Dinleme linkleri
+            // Dinleme linkleri + Albümü Listeye Ekle
             var q = encodeURIComponent(a.sanatci + ' ' + a.ad);
             var dinleHtml =
+                '<button type="button" class="ad-dinle-btn ml-liste-ekle-btn" data-film-id="' + kacis(a.id) + '" data-film-ad="' + kacis(a.ad) + '" style="border-color:rgba(16,217,124,0.55);color:#8affcb;cursor:pointer;">＋ Listeye Ekle</button>' +
                 '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://open.spotify.com/search/' + q + '">Spotify\'da Ara</a>' +
                 '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://music.youtube.com/search?q=' + q + '">YouTube Music</a>' +
                 '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://music.apple.com/search?term=' + q + '">Apple Music</a>' +
@@ -432,12 +448,14 @@
                 document.getElementById('ad-sarki-ozet').textContent = sarkilar.length + ' şarkı · ' + toplamSureBicim(a.sureSn || sarkilar.reduce(function (s, x) { return s + (x.d || 0); }, 0));
                 var kap = document.getElementById('ad-sarki-liste');
                 kap.innerHTML = sarkilar.map(function (tr) {
+                    var sarkiListeId = 'sarki:' + a.id + ':' + tr.n;
                     return (
                         '<div class="ad-sarki-satir" data-track-no="' + kacis(tr.n) + '" data-track-ad="' + kacis(tr.t) + '">' +
                             '<span class="ad-sarki-no">' + kacis(tr.n) + '</span>' +
                             '<button type="button" class="ad-cal-btn" title="30 sn önizleme dinle">▶</button>' +
                             '<span class="ad-sarki-ad">' + kacis(tr.t) + '</span>' +
                             '<span class="ad-sarki-sure">' + sureBicim(tr.d) + '</span>' +
+                            '<button type="button" class="ad-sarki-ekle ml-liste-ekle-btn" data-film-id="' + kacis(sarkiListeId) + '" data-film-ad="' + kacis(tr.t) + '" title="Şarkıyı listeye ekle">＋</button>' +
                         '</div>'
                     );
                 }).join('');
