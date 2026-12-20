@@ -1,91 +1,75 @@
-// rozet.js — MusicLaby Pro rozetleri: dizi & televizyon dunyasina ozel cizim, renk ve tipografi.
-// TEK KAYNAK: header, yorumlar, listeler, profil ve pro.html burayi okur.
+// rozet.js — MusicLaby Pro profil rozetleri (100% muzik dunyasina ozel SVG rozetler)
 'use strict';
 (function (kok) {
   var ESKI_ESLE = {
-    sinema: 'ekran',
-    film: 'kumanda',
-    tac: 'emmy',
-    spot: 'anten',
-    yildiz: 'sezon',
-    elmas: 'koltuk',
-    parilti: 'kaset',
-    klaket: 'ekran',
-    kamera: 'kumanda',
-    oskar: 'emmy',
-    projektor: 'anten',
-    bilet: 'sezon',
-    makara: 'koltuk',
-    galaksi: 'kaset'
+    emmy: 'plak', oskar: 'plak', tac: 'plak',
+    ekran: 'nota', sinema: 'nota', klaket: 'nota',
+    kumanda: 'kulaklik', film: 'kulaklik', kamera: 'kulaklik',
+    anten: 'mikrofon', spot: 'mikrofon', projektor: 'mikrofon',
+    sezon: 'gitar', yildiz: 'gitar', bilet: 'gitar',
+    koltuk: 'ekolayzer', elmas: 'ekolayzer', makara: 'ekolayzer',
+    parilti: 'kaset', galaksi: 'kaset'
   };
 
   var SVG_ICERIK = {
-    emmy:
-      '<path d="M12 3l2.2 3.6 4.2.9-2.8 3.2.5 4.2-4.1-1.7-4.1 1.7.5-4.2-2.8-3.2 4.2-.9z" fill="currentColor" fill-opacity="0.24"/>' +
-      '<path d="M9 17.5h6M8 21h8M12 13.5v4"/>',
-    ekran:
-      '<rect x="3" y="7" width="18" height="12.5" rx="3" fill="currentColor" fill-opacity="0.2"/>' +
-      '<path d="M8.5 3.5L12 7l3.5-3.5M8 21.5h8"/>' +
-      '<path d="M10 11l4.8 2.4L10 15.8z" fill="currentColor" fill-opacity="0.5"/>',
-    kumanda:
-      '<rect x="7" y="2.5" width="10" height="19" rx="3" fill="currentColor" fill-opacity="0.18"/>' +
-      '<circle cx="12" cy="7.2" r="1.5" fill="currentColor"/>' +
-      '<circle cx="10" cy="12" r="0.9" fill="currentColor" stroke="none"/>' +
-      '<circle cx="14" cy="12" r="0.9" fill="currentColor" stroke="none"/>' +
-      '<circle cx="10" cy="15.2" r="0.9" fill="currentColor" stroke="none"/>' +
-      '<circle cx="14" cy="15.2" r="0.9" fill="currentColor" stroke="none"/>' +
-      '<path d="M10 18.2h4"/>',
-    anten:
-      '<circle cx="12" cy="10" r="2.1" fill="currentColor" fill-opacity="0.35"/>' +
-      '<path d="M8.2 6.8a5.2 5.2 0 0 0 0 6.4M15.8 6.8a5.2 5.2 0 0 1 0 6.4"/>' +
-      '<path d="M5.4 4.4a8.8 8.8 0 0 0 0 11.2M18.6 4.4a8.8 8.8 0 0 1 0 11.2"/>' +
-      '<path d="M12 12.2v8.8M8.5 21h7"/>',
-    sezon:
-      '<rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="currentColor" fill-opacity="0.16"/>' +
-      '<path d="M3.5 9.5h17M8 5v4.5M12 5v4.5M16 5v4.5"/>' +
-      '<path d="M9.8 12.2l5 2.3-5 2.3z" fill="currentColor" fill-opacity="0.45"/>',
-    koltuk:
-      '<path d="M4.5 11.5V8.5a2.5 2.5 0 0 1 2.5-2.5h10a2.5 2.5 0 0 1 2.5 2.5v3" fill="currentColor" fill-opacity="0.16"/>' +
-      '<path d="M3 13a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V13z" fill="currentColor" fill-opacity="0.24"/>' +
-      '<path d="M6 19v2M18 19v2"/>',
+    plak:
+      '<circle cx="12" cy="12" r="9.2" fill="currentColor" fill-opacity="0.22"/>' +
+      '<circle cx="12" cy="12" r="5.6" stroke-opacity="0.65"/>' +
+      '<circle cx="12" cy="12" r="2.2" fill="currentColor"/>',
+    nota:
+      '<path d="M9 17.5V6.5l10-2.2v11" fill="none"/>' +
+      '<circle cx="6.5" cy="17.5" r="2.6" fill="currentColor" fill-opacity="0.35"/>' +
+      '<circle cx="16.5" cy="15.3" r="2.6" fill="currentColor" fill-opacity="0.35"/>',
+    kulaklik:
+      '<path d="M4 13a8 8 0 0 1 16 0" fill="none"/>' +
+      '<rect x="3" y="13" width="4" height="7" rx="1.8" fill="currentColor" fill-opacity="0.28"/>' +
+      '<rect x="17" y="13" width="4" height="7" rx="1.8" fill="currentColor" fill-opacity="0.28"/>',
+    mikrofon:
+      '<rect x="9" y="3" width="6" height="10" rx="3" fill="currentColor" fill-opacity="0.28"/>' +
+      '<path d="M6 10.5a6 6 0 0 0 12 0M12 16.5V21M8.5 21h7"/>',
+    gitar:
+      '<path d="M12 3.2c4.4 0 7.6 2.8 7.6 6.4 0 4.8-5.4 10.2-7.6 11.4-2.2-1.2-7.6-6.6-7.6-11.4 0-3.6 3.2-6.4 7.6-6.4z" fill="currentColor" fill-opacity="0.24"/>' +
+      '<path d="M9.5 9.5l5 1.8-5 2.4z" fill="currentColor" stroke="none"/>',
+    ekolayzer:
+      '<path d="M4.5 14v5M8.2 9v10M12 5v14M15.8 10v9M19.5 7v12" stroke-width="2.2"/>',
     kaset:
-      '<rect x="2.5" y="6" width="19" height="12" rx="2.2" fill="currentColor" fill-opacity="0.18"/>' +
-      '<circle cx="8" cy="12" r="2.2"/><circle cx="16" cy="12" r="2.2"/>' +
-      '<path d="M8 14.2h8M6 6V8M18 6V8"/>'
+      '<rect x="2.5" y="6" width="19" height="12" rx="2.2" fill="currentColor" fill-opacity="0.2"/>' +
+      '<circle cx="8" cy="12" r="2.1"/><circle cx="16" cy="12" r="2.1"/>' +
+      '<path d="M8 14.1h8M6 6V8M18 6V8"/>'
   };
 
   var RENKLER = {
-    emmy:    ['#f5cf6b', 'rgba(245, 207, 107, 0.90)'],
-    ekran:   ['#c084fc', 'rgba(192, 132, 252, 0.88)'],
-    kumanda: ['#ff6b9d', 'rgba(255, 107, 157, 0.86)'],
-    anten:   ['#38bdf8', 'rgba(56, 189, 248, 0.86)'],
-    sezon:   ['#fbbf24', 'rgba(251, 191, 36, 0.86)'],
-    koltuk:  ['#34d399', 'rgba(52, 211, 153, 0.85)'],
-    kaset:   ['#f472b6', 'rgba(244, 114, 182, 0.88)']
+    plak:      ['#f5cf6b', 'rgba(245, 207, 107, 0.90)'],
+    nota:      ['#10d97c', 'rgba(16, 217, 124, 0.88)'],
+    kulaklik:  ['#38bdf8', 'rgba(56, 189, 248, 0.86)'],
+    mikrofon:  ['#ff6b9d', 'rgba(255, 107, 157, 0.86)'],
+    gitar:     ['#fb923c', 'rgba(251, 146, 60, 0.86)'],
+    ekolayzer: ['#c084fc', 'rgba(192, 132, 252, 0.88)'],
+    kaset:     ['#22d3ee', 'rgba(34, 211, 238, 0.88)']
   };
 
   var STILLER = {
-    emmy:    { font: "'Georgia', 'Cambria', serif", harf: '1px', stil: 'normal' },
-    ekran:   { font: "'Space Grotesk', 'Segoe UI', sans-serif", harf: '0.8px', stil: 'normal' },
-    kumanda: { font: "'Trebuchet MS', 'Segoe UI', sans-serif", harf: '0.7px', stil: 'normal' },
-    anten:   { font: "'Space Grotesk', 'Segoe UI', sans-serif", harf: '1px', stil: 'normal' },
-    sezon:   { font: "'Palatino Linotype', 'Georgia', serif", harf: '0.6px', stil: 'italic' },
-    koltuk:  { font: "'Georgia', 'Times New Roman', serif", harf: '0.5px', stil: 'normal' },
-    kaset:   { font: "'Courier New', monospace", harf: '0.9px', stil: 'normal' }
+    plak:      { font: "'Georgia', 'Cambria', serif", harf: '1px', stil: 'normal' },
+    nota:      { font: "'Space Grotesk', 'Segoe UI', sans-serif", harf: '0.8px', stil: 'normal' },
+    kulaklik:  { font: "'Trebuchet MS', 'Segoe UI', sans-serif", harf: '0.7px', stil: 'normal' },
+    mikrofon:  { font: "'Palatino Linotype', 'Georgia', serif", harf: '0.7px', stil: 'italic' },
+    gitar:     { font: "'Space Grotesk', 'Segoe UI', sans-serif", harf: '0.9px', stil: 'normal' },
+    ekolayzer: { font: "'Courier New', monospace", harf: '0.9px', stil: 'normal' },
+    kaset:     { font: "'Courier New', monospace", harf: '0.9px', stil: 'normal' }
   };
 
   var ADLAR = {
     yok: 'Rozetsiz',
-    emmy: 'Altın Emmy',
-    ekran: 'Prime Time',
-    kumanda: 'Maratoncu',
-    anten: 'Canlı Yayın',
-    sezon: 'Sezon Finali',
-    koltuk: 'Binge Ustası',
-    kaset: 'Kült Dizi'
+    plak: 'Altın Plak',
+    nota: 'Nota Ustası',
+    kulaklik: 'Stüdyo Kulaklığı',
+    mikrofon: 'Sahne Yıldızı',
+    gitar: 'Elektro Ritim',
+    ekolayzer: 'Ses Mühendisi',
+    kaset: 'Analog Kaset'
   };
 
-  var SIRA = ['yok', 'emmy', 'ekran', 'kumanda', 'anten', 'sezon', 'koltuk', 'kaset'];
+  var SIRA = ['yok', 'plak', 'nota', 'kulaklik', 'mikrofon', 'gitar', 'ekolayzer', 'kaset'];
 
   function coz(rozetId) {
     if (!rozetId || rozetId === 'yok') return 'yok';
@@ -113,15 +97,8 @@
     return span;
   }
 
-  function stilAl(rozetId) {
-    var id = coz(rozetId);
-    return STILLER[id] || null;
-  }
-
-  function renkAl(rozetId) {
-    var id = coz(rozetId);
-    return RENKLER[id] || null;
-  }
+  function stilAl(rozetId) { return STILLER[coz(rozetId)] || null; }
+  function renkAl(rozetId) { return RENKLER[coz(rozetId)] || null; }
 
   Object.keys(ESKI_ESLE).forEach(function (eski) {
     RENKLER[eski] = RENKLER[ESKI_ESLE[eski]];

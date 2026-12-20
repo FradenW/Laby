@@ -3,15 +3,7 @@ const { sorgu } = require('../veritabani');
 const filmler = require('../filmler');
 
 // Albüm avatar esikleri (izlenen dizi sayisina gore acilir)
-const AVATAR_ESIKLER = {
-  temel: 0,
-  kumandali: 5,
-  maratoncu: 15,
-  teorisyen: 35,
-  showrunner: 75,
-  primetime: 150,
-  efsane: 250,
-};
+const AVATAR_ESIKLER = { temel: 0, kulaklikli: 5, gececi: 15, koleksiyoner: 35, muhendis: 75, sahne: 150, efsane: 250 };
 const ESKI_AVATAR_ESLE = {
   seyirci: 'kumandali',
   elestirmen: 'maratoncu',

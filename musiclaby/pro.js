@@ -20,12 +20,12 @@
   // Önizleme renkleri: [zemin, aksan, aksan2, ışık1, ışık2].
   // pro-tema.js'teki TEMALAR ile AYNI değerler olmalı.
   var TEMA_RENK = {
-    'kizil-yayin':  ['#07110d', '#10d97c', '#ff9a62', 'rgba(16, 217, 124,0.42)',  'rgba(255,154,98,0.28)'],
-    'altin-emmy':   ['#140f06', '#f5c451', '#ffe59e', 'rgba(245,196,81,0.42)',  'rgba(255,229,158,0.28)'],
-    'buz-ekran':    ['#051219', '#22d3ee', '#a5f3fc', 'rgba(34,211,238,0.40)',  'rgba(165,243,252,0.26)'],
-    'bakir-drama':  ['#150b05', '#f97316', '#fdba74', 'rgba(249,115,22,0.42)',  'rgba(253,186,116,0.28)'],
-    'lavanta-gece': ['#0f0718', '#c06cff', '#ff85c8', 'rgba(192,108,255,0.42)', 'rgba(255,133,200,0.28)'],
-    'safir-studyo': ['#070918', '#6366f1', '#a5b4fc', 'rgba(99,102,241,0.42)',  'rgba(165,180,252,0.28)']
+    'studyo-zumrut':  ['#07110d', '#10d97c', '#ff9a62', 'rgba(16, 217, 124,0.42)',  'rgba(255,154,98,0.28)'],
+    'altin-plak':   ['#140f06', '#f5c451', '#ffe59e', 'rgba(245,196,81,0.42)',  'rgba(255,229,158,0.28)'],
+    'akustik-camgobegi':    ['#051219', '#22d3ee', '#a5f3fc', 'rgba(34,211,238,0.40)',  'rgba(165,243,252,0.26)'],
+    'analog-bakir':  ['#150b05', '#f97316', '#fdba74', 'rgba(249,115,22,0.42)',  'rgba(253,186,116,0.28)'],
+    'synthwave-gece': ['#0f0718', '#c06cff', '#ff85c8', 'rgba(192,108,255,0.42)', 'rgba(255,133,200,0.28)'],
+    'gece-cazi': ['#070918', '#6366f1', '#a5b4fc', 'rgba(99,102,241,0.42)',  'rgba(165,180,252,0.28)']
   };
 
   // Rozet secenekleri — kullanici adinin yaninda gorunen isaret.
@@ -67,14 +67,14 @@
   function yaz(anahtar, deger) {
     try { localStorage.setItem(anahtar, deger); } catch (_) {}
   }
-  function proMu() { return oku('tvlaby_pro', '') === '1'; }
+  function proMu() { return oku('musiclaby_pro', '') === '1'; }
 
   // ── Tema kartlari ──────────────────────────────────────────────────────
   function temaKartlariniKur() {
     var izgara = document.getElementById('pro-tema-izgara');
     if (!izgara) return;
     var temaMod = window.ProTema || window.CineLabyTema;
-    var varsayilan = (temaMod && temaMod.VARSAYILAN) || 'kizil-yayin';
+    var varsayilan = (temaMod && temaMod.VARSAYILAN) || 'studyo-zumrut';
     var secili = (temaMod && temaMod.oku()) || varsayilan;
 
     izgara.querySelectorAll('.pro-tema').forEach(function (kart) {
@@ -101,7 +101,7 @@
           durumYaz('Bu tema Pro üyelere özel. Önce Pro\'ya geçin.');
           return;
         }
-        yaz('tvlaby_tema', ad);
+        yaz('musiclaby_tema', ad);
         if (temaMod) temaMod.uygula(ad);
         izgara.querySelectorAll('.pro-tema').forEach(function (k) {
           k.classList.toggle('secili', k.getAttribute('data-tema') === ad);
@@ -120,7 +120,7 @@
   // degerini (pc) kabul ederiz — kullanicinin gordugu deger o idi.
   function izgaraOku() {
     try {
-      var j = JSON.parse(localStorage.getItem('tvlaby_izgara') || 'null');
+      var j = JSON.parse(localStorage.getItem('musiclaby_izgara') || 'null');
       if (j && typeof j.sayi === 'number') return Math.min(8, Math.max(1, j.sayi));
       if (j && typeof j.pc === 'number') return Math.min(8, Math.max(1, j.pc));
     } catch (_) {}
@@ -165,7 +165,7 @@
       if (!d) return;
       if (!proMu()) { durumYaz('Ekran yoğunluğu Pro üyelere özel.'); return; }
       MEVCUT_IZGARA = Number(d.getAttribute('data-sayi'));
-      yaz('tvlaby_izgara', JSON.stringify({ sayi: MEVCUT_IZGARA }));
+      yaz('musiclaby_izgara', JSON.stringify({ sayi: MEVCUT_IZGARA }));
       // ⚠️ ANINDA UYGULA: pro-uygula.js bu degiskenleri SAYFA YUKLENIRKEN
       // yazar; burada elle yazmazsak degisiklik ancak yenilemeden gorunur.
       var kok = document.documentElement;
@@ -183,7 +183,7 @@
   function rozetKur() {
     var kap = document.getElementById('pro-rozet-izgara');
     if (!kap) return;
-    var hamSecili = oku('tvlaby_rozet', 'yok');
+    var hamSecili = oku('musiclaby_rozet', 'yok');
     var secili = (window.Rozet && window.Rozet.coz) ? window.Rozet.coz(hamSecili) : hamSecili;
     var kadi = 'Fraden';   // onizlemede gorunen ornek ad
     try {
@@ -225,7 +225,7 @@
 
       d.addEventListener('click', function () {
         if (r.id !== 'yok' && !proMu()) { durumYaz('Rozetler Pro üyelere özel.'); return; }
-        yaz('tvlaby_rozet', r.id);
+        yaz('musiclaby_rozet', r.id);
         // Rozet HERKESE ACIK gorunur (12 Ekim 2026): secim sunucuya da
         // yazilir (yorum/liste/profil kartlarinda baskalari gorebilsin).
         // Giris yoksa yalnizca yerel kalir — sunucu 401 doner, sessiz gec.
@@ -273,7 +273,7 @@
   function rozetSenkronla() {
     var yerel = null, jeton = null;
     try {
-      yerel = localStorage.getItem('tvlaby_rozet');
+      yerel = localStorage.getItem('musiclaby_rozet');
       jeton = localStorage.getItem('cinemaze_jeton');
     } catch (_) {}
     if (!jeton || !yerel || yerel === 'yok') return;
@@ -352,12 +352,12 @@
 
 
   // ── Efekt seçimi (12 Ekim 2026) ────────────────────────────────────────
-  // `tvlaby_efekt` = 'acik' | 'kapali'. Varsayılan AÇIK (Pro'nun vaadi
+  // `musiclaby_efekt` = 'acik' | 'kapali'. Varsayılan AÇIK (Pro'nun vaadi
   // efektli deneyim), ama isteyen Sade'yi seçer ve sade varsayılan gibi
   // kalır. Seçim localStorage'da; sinema-efekt.js her sayfada okur.
   // ⚠️ Ücretsizde düğmeler KİLİTLİDİR (efekt zaten yok); seçim bir şey
   // değiştirmez ama kayıt da edilmez.
-  var EFEKT_ANAHTAR = 'tvlaby_efekt';
+  var EFEKT_ANAHTAR = 'musiclaby_efekt';
 
   function efektOku() {
     try {

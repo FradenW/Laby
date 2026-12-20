@@ -528,7 +528,7 @@
     //  okuyucular icin kartin kendisi zaten film detayina goturur.
     // ══════════════════════════════════════════════════════════════════════
 
-    var UZUN_BASMA_MS = 500;   // basili tutma suresi
+    var UZUN_BASMA_MS = 400;   // basili tutma suresi
     var KAYDIRMA_TOLERANS = 10; // bu kadar px kayarsa iptal (sayfa kaydirma)
 
     var basmaZamanlayici = null;
@@ -1122,21 +1122,21 @@
         try {
             var O = window.CineLabyOnizleme;
             var yonetici = !!(kul && kul.yonetici);
-            if (yonetici) localStorage.setItem('tvlaby_yonetici', '1');
-            else localStorage.removeItem('tvlaby_yonetici');
+            if (yonetici) localStorage.setItem('musiclaby_yonetici', '1');
+            else localStorage.removeItem('musiclaby_yonetici');
 
-            var k = localStorage.getItem('tvlaby_onizleme');
+            var k = localStorage.getItem('musiclaby_onizleme');
             var onizlemeAcik = (k === '1') ||
                 (k !== '0' && (yonetici || (O && O.yerelMi && O.yerelMi())));
 
             if ((kul && kul.pro) || onizlemeAcik) {
-                localStorage.setItem('tvlaby_pro', '1');
+                localStorage.setItem('musiclaby_pro', '1');
             } else {
-                localStorage.removeItem('tvlaby_pro');
+                localStorage.removeItem('musiclaby_pro');
             }
 
             if (kul && kul.rozet && kul.rozet !== 'yok') {
-                localStorage.setItem('tvlaby_rozet', kul.rozet);
+                localStorage.setItem('musiclaby_rozet', kul.rozet);
             }
         } catch (_) {}
     }
@@ -1144,11 +1144,11 @@
     // Cikis/yetkisiz otorumda cagrilir: bayragi gercekten temizle (manuel onizleme haric).
     function proBayraginiTemizle() {
         try {
-            localStorage.removeItem('tvlaby_yonetici');
-            if (localStorage.getItem('tvlaby_onizleme') !== '1') {
+            localStorage.removeItem('musiclaby_yonetici');
+            if (localStorage.getItem('musiclaby_onizleme') !== '1') {
                 var O = window.CineLabyOnizleme;
-                if (!O || !O.yerelMi || !O.yerelMi() || localStorage.getItem('tvlaby_onizleme') === '0') {
-                    localStorage.removeItem('tvlaby_pro');
+                if (!O || !O.yerelMi || !O.yerelMi() || localStorage.getItem('musiclaby_onizleme') === '0') {
+                    localStorage.removeItem('musiclaby_pro');
                 }
             }
         } catch (_) {}

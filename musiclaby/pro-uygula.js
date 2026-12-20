@@ -19,13 +19,13 @@
 'use strict';
 (function () {
   function oku(k, v) { try { var x = localStorage.getItem(k); return x === null ? v : x; } catch (_) { return v; } }
-  function proMu() { return oku('tvlaby_pro', '') === '1'; }
+  function proMu() { return oku('musiclaby_pro', '') === '1'; }
 
   // TEK SAYI (12 Ekim 2026). Eski {pc, mob} kaydı varsa masaüstü değeri
   // (pc) kabul edilir — bkz. pro.js izgaraOku notu.
   function izgaraOku() {
     try {
-      var j = JSON.parse(oku('tvlaby_izgara', 'null'));
+      var j = JSON.parse(oku('musiclaby_izgara', 'null'));
       if (j && typeof j.sayi === 'number') return j.sayi;
       if (j && typeof j.pc === 'number') return j.pc;
     } catch (_) {}
@@ -50,13 +50,13 @@
 
   try {
     window.addEventListener('storage', function (e) {
-      if (e.key === 'tvlaby_izgara' || e.key === 'tvlaby_pro') uygula();
+      if (e.key === 'musiclaby_izgara' || e.key === 'musiclaby_pro') uygula();
     });
   } catch (_) {}
 
   // kullanici.js rozet icin bunu okur
   window.CineLabyPro = {
     proMu: proMu,
-    rozet: function () { return oku('tvlaby_rozet', 'yok'); }
+    rozet: function () { return oku('musiclaby_rozet', 'yok'); }
   };
 })();

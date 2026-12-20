@@ -40,19 +40,18 @@
         .cm-header-marka {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             text-decoration: none;
-            color: #ffffff;
-            font-weight: 900;
-            font-size: 1.06rem;
+            color: #e4f2eb;
+            font-weight: 700;
+            font-size: 0.88rem;
             flex-shrink: 0;
         }
-        .cm-header-marka img { width: 28px; height: 28px; display: block; }
+        .cm-header-marka img { width: 22px; height: 22px; display: block; }
         .cm-header-marka span {
-            background: linear-gradient(120deg, #8affcb, var(--aksan), var(--aksan-2));
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
+            color: #e4f2eb;
+            background: none;
+            -webkit-text-fill-color: #e4f2eb;
         }
         .cm-header-arama {
             position: relative;
@@ -173,26 +172,65 @@
             color: var(--aksan);
         }
 
-        /* ── Kompakt Ana Sayfa Baslik ── */
+        /* ── Kompakt Ana Sayfa Baslik (Efektli & Renkli Ana MusicLaby) ── */
         .header-wrapper {
             text-align: center;
-            margin: 6px 0 14px;
+            margin: 2px 0 10px;
         }
         .site-logo {
             margin: 0;
-            font-size: clamp(1.5rem, 3.6vw, 2.2rem);
+            display: inline-block;
+            font-size: clamp(1.55rem, 4.2vw, 2.3rem);
             font-weight: 900;
-            letter-spacing: 0.06em;
-            background: linear-gradient(110deg, #8affcb, var(--aksan), var(--aksan-2));
+            letter-spacing: 0.07em;
+            background: linear-gradient(105deg, #8affcb 0%, var(--aksan, #10d97c) 36%, var(--aksan-2, #18d4c8) 68%, #ffb838 100%);
             -webkit-background-clip: text;
             background-clip: text;
+            -webkit-text-fill-color: transparent;
             color: transparent;
+            filter: drop-shadow(0 0 18px rgba(var(--aksan-rgb, 16, 217, 124), 0.45));
+            animation: mlLogoParla 4.5s ease-in-out infinite alternate;
+        }
+        @keyframes mlLogoParla {
+            0%   { filter: drop-shadow(0 0 12px rgba(var(--aksan-rgb, 16, 217, 124), 0.35)); }
+            100% { filter: drop-shadow(0 0 24px rgba(var(--aksan-rgb, 16, 217, 124), 0.68)); }
         }
         .site-slogan {
-            margin: 3px 0 0;
+            margin: 2px 0 0;
             color: #8ea89c;
-            font-size: 0.8rem;
+            font-size: 0.74rem;
         }
+
+        /* Acilabilir Gunun Muzik Bilgisi Butonu */
+        .ml-bilgi-btn {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(var(--aksan-rgb), 0.34);
+            background: rgba(13, 26, 20, 0.88);
+            color: #dff5ea;
+            font: inherit;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .ml-bilgi-btn:hover { border-color: var(--aksan); background: rgba(var(--aksan-rgb), 0.14); }
+        .ml-bilgi-icerik {
+            margin-top: 8px;
+            padding: 11px 14px;
+            border-radius: 11px;
+            background: rgba(10, 22, 17, 0.92);
+            border: 1px solid rgba(var(--aksan-rgb), 0.22);
+            font-size: 0.8rem;
+            color: #cde0d6;
+            line-height: 1.52;
+            display: none;
+        }
+        .ml-bilgi-icerik.acik { display: block; }
 
         /* ── Laby Ust Duzen: Solda 3'lu Gunun Muzikleri & Albumleri, Sagda 2 Kutu (3 Grup + 3 Sarkici) ── */
         .main-content-layout {
@@ -483,7 +521,6 @@
     </div>
     <div class="cm-header-son">
         <a class="cm-header-laby" href="https://laby-portal.onrender.com/" title="Laby Ana Sayfa">‹ Laby</a>
-        <a class="cm-header-pro" href="pro.html">✦ Pro</a>
         <div class="cm-header-hesap" id="cm-header-hesap"></div>
     </div>
 </header>
@@ -797,19 +834,25 @@
     }
     seritDoldur('vitrin-yeni', yeniListe);
 
-    // 4) Gunun Muzik Bilgisi
+    // 4) Gunun Muzik Bilgisi (Acilabilir Buton)
     var bilgEl = document.getElementById('gunluk-bilgi-alani');
     var bilgiler = window.GUNLUK_BILGILER || [];
     if (bilgEl && bilgiler.length) {
         var b = bilgiler[gunNo % bilgiler.length];
         bilgEl.innerHTML =
-            '<div style="padding:11px 14px;border-radius:12px;background:rgba(13,26,20,0.88);border:1px solid rgba(16,217,124,0.22);display:flex;gap:11px;align-items:flex-start;">' +
-                '<span style="font-size:1.15rem;line-height:1;color:#10d97c;">♪</span>' +
-                '<div>' +
-                    '<div style="font-size:0.7rem;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;color:#10d97c;margin-bottom:3px;">Günün Müzik Bilgisi · ' + kacis(b.baslik) + '</div>' +
-                    '<div style="font-size:0.82rem;color:#cde0d6;line-height:1.5;">' + kacis(b.metin) + '</div>' +
-                '</div>' +
-            '</div>';
+            '<button type="button" class="ml-bilgi-btn" id="ml-bilgi-ac-btn" aria-expanded="false">' +
+                '<span>♪ Günün Müzik Bilgisi · ' + kacis(b.baslik) + '</span>' +
+                '<span id="ml-bilgi-ok" style="color:var(--aksan);">▾</span>' +
+            '</button>' +
+            '<div class="ml-bilgi-icerik" id="ml-bilgi-icerik">' + kacis(b.metin) + '</div>';
+        var bBtn = document.getElementById('ml-bilgi-ac-btn');
+        var bIc = document.getElementById('ml-bilgi-icerik');
+        var bOk = document.getElementById('ml-bilgi-ok');
+        bBtn.addEventListener('click', function () {
+            var acik = bIc.classList.toggle('acik');
+            bBtn.setAttribute('aria-expanded', acik ? 'true' : 'false');
+            bOk.textContent = acik ? '▴' : '▾';
+        });
     }
 
     // 5) Ust Header Canli Arama (Sarki + Grup/Sarkici + Album dropdown)

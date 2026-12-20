@@ -435,9 +435,30 @@ a { color: var(--aksan); }
     transform: translateY(-2px);
 }
 
+.movie-card,
+.sanatci-kart,
+.gm-kart,
+.ry-satir,
+.movie-card a,
+.sanatci-kart a,
+.gm-kart a,
+.ry-satir a {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.cm-ekle { display: none !important; }
+
 /* ── Mobil Alt Gezinme Cubugu ───────────────────────────────────────────── */
 .ml-mobil-bar {
     display: none;
+}
+.ml-mobil-bar .mb-svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
 }
 
 @media (max-width: 780px) {
