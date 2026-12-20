@@ -1,0 +1,60 @@
+/* muzik-efekt.css — MusicLaby hafif akustik dalga & ekolayzer ambiyansi */
+.ml-efekt-katman {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.ml-dalga {
+    position: fixed;
+    border-radius: 50%;
+    border: 1px solid rgba(var(--aksan-rgb, 16, 217, 124), 0.14);
+    pointer-events: none;
+    animation: mlDalgaYayil 11s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+.ml-dalga-1 { width: 420px; height: 420px; top: -150px; left: -120px; animation-delay: 0s; }
+.ml-dalga-2 { width: 540px; height: 540px; bottom: -210px; right: -160px; animation-delay: -4.2s; border-color: rgba(24, 212, 200, 0.12); }
+.ml-dalga-3 { width: 320px; height: 320px; top: 38%; right: -120px; animation-delay: -7.5s; border-color: rgba(255, 184, 56, 0.08); }
+
+@keyframes mlDalgaYayil {
+    0%   { transform: scale(0.75); opacity: 0; }
+    25%  { opacity: 0.7; }
+    100% { transform: scale(1.45); opacity: 0; }
+}
+
+.ml-ekolayzer {
+    position: fixed;
+    left: 20px;
+    bottom: 14px;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 36px;
+    opacity: 0.24;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.ml-eq-bar {
+    width: 3px;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(to top, rgba(var(--aksan-rgb, 16, 217, 124), 0.85), rgba(24, 212, 200, 0.45));
+    animation: mlEqDans 1.7s ease-in-out infinite alternate;
+}
+
+@keyframes mlEqDans {
+    0%   { height: 6px; opacity: 0.5; }
+    50%  { height: 30px; opacity: 1; }
+    100% { height: 11px; opacity: 0.65; }
+}
+
+@media (max-width: 720px) {
+    .ml-ekolayzer { bottom: 68px; left: 10px; opacity: 0.16; height: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ml-dalga, .ml-eq-bar { animation: none; }
+}

@@ -1,0 +1,54 @@
+/* ikonlar.css — ikonlar.js'in urettigi SVG'lerin yerlesim kurallari.
+ *
+ * NEDEN AYRI DOSYA: ikonlar.js yalnizca sekli uretir; boyut/hiza/renk
+ * davranisi CSS'in isi. Boylece ayni ikon farkli baglamlarda (baslikta
+ * buyuk, dugmede kucuk, uyarida kirmizi) tek yerden ayarlanir.
+ *
+ * TEMEL KURAL: ikon bir METIN gibi davranmali. Bu yuzden display:inline-block
+ * + vertical-align:-0.155em. Sabit yukseklik verilirse baslik satirlarinda
+ * dikey hiza kayar (emoji'de yasanan sorunun aynisi).
+ */
+
+.cm-ikon {
+    display: inline-block;
+    /* -0.155em: ikonun optik merkezini metin taban cizgisine oturtur.
+       Degeri buyutmek ikonu asagi indirir. 1em ikonda denendi. */
+    vertical-align: -0.155em;
+    /* Emoji gibi renkli degil, metnin rengini alir (currentColor). */
+    flex: none;
+}
+
+/* Basliklarda metinle ayni hizada dursun, aralarinda nefes payi olsun. */
+.cm-ikonli {
+    display: inline-flex;
+    align-items: center;
+    gap: .5em;
+}
+
+/* data-ikon tasiyan sarmalayici: JS doldurana kadar yer kaplamasin.
+   NEDEN: sayfa acilirken ikon bir an gorunmez; sarmalayici da gorunmez
+   olsaydi baslik aniden kayardi. display:inline-flex ile yer ayirir. */
+[data-ikon] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+/* Metin icinde gecen kucuk ikonlar (uyari, onay, carpi) biraz daha kucuk
+   ve hafif dursun ki cumleyi bastirmasin. */
+.cm-ikon-metin {
+    vertical-align: -0.12em;
+    opacity: .85;
+}
+
+/* Uyari ucgini kirmizi/turuncu tonlarinda gostermek icin kanca.
+   Sayfa kendi rengini verir: style="color:#e5534b" da yeterli. */
+.cm-ikon-uyari { color: #e5534b; }
+.cm-ikon-onay  { color: #3fb950; }
+
+/* Baslik onundeki buyuk ikonlar (bolum basliklari) accent rengi alir. */
+.bolum-ikon {
+    color: var(--vurgu, #d9a441);
+    opacity: .9;
+}

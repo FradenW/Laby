@@ -1,0 +1,19 @@
+# robots.txt — Arama motoru tarayicilari icin kurallar
+# https://musiclaby.onrender.com/robots.txt
+
+User-agent: *
+Allow: /
+
+# API uclarinin taranmasina gerek yok — icerik dondurmezler, tarama
+# butcesini bosa harcarlar.
+Disallow: /api/
+
+# Arama sonuclarinda gorunmesi anlamsiz sayfalar
+Disallow: /hesap.html
+Disallow: /liste.html
+# Yonetim ve kisisel sayfalar (noindex meta'si da var)
+Disallow: /yonetim-yorum.html
+Disallow: /sanatci.html
+
+# Site haritasi
+Sitemap: https://musiclaby.onrender.com/sitemap.xml

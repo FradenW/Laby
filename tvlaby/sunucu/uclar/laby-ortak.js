@@ -17,9 +17,10 @@ const YONETICI_KADI = 'Fraden';
 const KADI_DESENI = /^[a-zA-Z0-9_ğüşıöçĞÜŞİÖÇ]+$/;
 
 const SITE_BILGI = [
-  { site: 'cinelaby', ad: 'CineLaby', renk: '#40a9ff', url: 'https://cinemaze.onrender.com' },
-  { site: 'tvlaby',   ad: 'TVLaby',   renk: '#ff4769', url: 'https://tvlaby.onrender.com' },
-  { site: 'gamelaby', ad: 'GameLaby', renk: '#ffb454', url: 'https://gamelaby.onrender.com' },
+  { site: 'cinelaby',  ad: 'CineLaby',  renk: '#40a9ff', url: 'https://cinemaze.onrender.com' },
+  { site: 'tvlaby',    ad: 'TVLaby',    renk: '#ff4769', url: 'https://tvlaby.onrender.com' },
+  { site: 'gamelaby',  ad: 'GameLaby',  renk: '#ffb454', url: 'https://gamelaby.onrender.com' },
+  { site: 'musiclaby', ad: 'MusicLaby', renk: '#10d97c', url: 'https://musiclaby.onrender.com' },
 ];
 
 const IZINLI_ORIGIN_RE = /^https?:\/\/(localhost(:\d+)?|127\.0\.0\.1(:\d+)?|[a-z0-9-]+\.onrender\.com)$/i;

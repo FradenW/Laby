@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Sanatçı Hikâyesi — MusicLaby</title>
+    <meta name="theme-color" content="#07110d">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script src="pro-onizleme.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="muzik-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <link rel="stylesheet" href="dehliz-robot.css">
+    <link rel="stylesheet" href="ikonlar.css">
+    <style>
+        .sn-geri {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--metin-soluk);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+        .sn-geri:hover { color: var(--aksan); }
+
+        .sn-hero {
+            display: flex;
+            gap: 26px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 26px;
+            border-radius: 18px;
+            background:
+                radial-gradient(ellipse 75% 85% at 15% 15%, rgba(var(--aksan-rgb), 0.16), transparent 65%),
+                linear-gradient(155deg, rgba(13, 28, 21, 0.96), rgba(7, 17, 13, 0.98));
+            border: 1px solid rgba(var(--aksan-rgb), 0.28);
+            margin-bottom: 24px;
+        }
+        .sn-portre {
+            width: 190px;
+            height: 190px;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid rgba(var(--aksan-rgb), 0.45);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+            background: #10261d;
+            flex-shrink: 0;
+        }
+        .sn-portre img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .sn-hero-bilgi { flex: 1; min-width: 240px; }
+        .sn-tip-rozet {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: rgba(var(--aksan-rgb), 0.16);
+            border: 1px solid rgba(var(--aksan-rgb), 0.45);
+            color: #8affcb;
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .sn-hero h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.8rem, 4.5vw, 2.7rem);
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.12;
+        }
+        .sn-alt-satir {
+            color: #a6c4b6;
+            font-size: 0.94rem;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+        }
+        .sn-turler {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 14px;
+        }
+        .sn-turler a {
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #dff5ea;
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .sn-turler a:hover { border-color: var(--aksan); color: var(--aksan); }
+
+        .sn-sayilar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .sn-sayi-kutu {
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: rgba(7, 17, 13, 0.75);
+            border: 1px solid var(--kart-kenar);
+        }
+        .sn-sayi-kutu strong { display: block; font-size: 1.08rem; color: var(--aksan); }
+        .sn-sayi-kutu span { font-size: 0.72rem; color: var(--metin-soluk); }
+
+        /* Detayli Kunye Gridi */
+        .sn-kunye-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+        .sn-kunye-kart {
+            padding: 14px 16px;
+            border-radius: 13px;
+            background: var(--kart-zemin);
+            border: 1px solid var(--kart-kenar);
+        }
+        .sn-kunye-etiket {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--aksan);
+            margin-bottom: 6px;
+        }
+        .sn-kunye-deger {
+            font-size: 0.9rem;
+            color: #e4f2eb;
+            line-height: 1.5;
+        }
+        .sn-uye-liste {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .sn-uye-hap {
+            padding: 3px 9px;
+            border-radius: 8px;
+            background: rgba(var(--aksan-rgb), 0.1);
+            border: 1px solid rgba(var(--aksan-rgb), 0.24);
+            color: #d5f5e5;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .sn-uye-hap.eski {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #9bb3a7;
+        }
+
+        /* Detayli Hikaye & Biyografi */
+        .sn-hikaye-alan {
+            padding: 24px 26px;
+            border-radius: 16px;
+            background: linear-gradient(165deg, rgba(13, 26, 20, 0.96), rgba(8, 18, 14, 0.98));
+            border: 1px solid rgba(var(--aksan-rgb), 0.24);
+            margin-bottom: 30px;
+        }
+        .sn-hikaye-ozet {
+            margin: 0 0 20px;
+            padding: 16px 18px;
+            border-left: 3px solid var(--aksan);
+            border-radius: 0 12px 12px 0;
+            background: rgba(var(--aksan-rgb), 0.06);
+            color: #e9f6ef;
+            font-size: 1rem;
+            line-height: 1.72;
+        }
+        .sn-bolum-sekmeler {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .sn-bolum-sekme {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(var(--aksan-rgb), 0.28);
+            background: rgba(7, 17, 13, 0.7);
+            color: #b7d4c6;
+            font: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+        .sn-bolum-sekme.aktif,
+        .sn-bolum-sekme:hover {
+            background: rgba(var(--aksan-rgb), 0.2);
+            border-color: var(--aksan);
+            color: #ffffff;
+        }
+        .sn-bolum-kart {
+            padding: 16px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .sn-bolum-kart:first-of-type { border-top: 0; padding-top: 4px; }
+        .sn-bolum-kart h3 {
+            margin: 0 0 10px;
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: #8affcb;
+        }
+        .sn-bolum-kart p {
+            margin: 0;
+            color: #cde0d6;
+            font-size: 0.94rem;
+            line-height: 1.75;
+        }
+
+        .sn-disko-ust {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 720px) {
+            .sn-hero { padding: 18px 15px; gap: 16px; }
+            .sn-portre { width: 124px; height: 124px; border-radius: 14px; }
+            .sn-hikaye-alan { padding: 18px 15px; }
+        }
+    </style>
+</head>
+<body>
+<header id="ml-ust-nav"></header>
+
+<main class="container">
+    <a class="sn-geri" id="sn-geri-link" href="gruplar.html">← Listeye Dön</a>
+    <div id="sanatci-govde">
+        <p style="color:#8ea89c;">Sanatçı hikâyesi yükleniyor…</p>
+    </div>
+</main>
+
+<script src="ml-nav.js"></script>
+<script src="kartlar.js"></script>
+<script src="muzik-efekt.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="pro-tema.js" defer></script>
+<script src="pro-uygula.js" defer></script>
+<script>
+(function () {
+    'use strict';
+
+    function kacis(s) {
+        return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    var id = new URLSearchParams(location.search).get('id');
+    var govde = document.getElementById('sanatci-govde');
+    if (!id) {
+        govde.innerHTML = '<p style="color:#f87171;">Sanatçı belirtilmedi.</p>';
+        return;
+    }
+
+    fetch('/api/sanatci/' + encodeURIComponent(id))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (veri) {
+            if (!veri || !veri.sanatci) {
+                govde.innerHTML = '<p style="color:#f87171;">Sanatçı bulunamadı.</p>';
+                return;
+            }
+            ciz(veri.sanatci, veri.albumler || []);
+        })
+        .catch(function () {
+            govde.innerHTML = '<p style="color:#f87171;">Sanatçı bilgisi alınamadı.</p>';
+        });
+
+    function ciz(s, albumler) {
+        document.title = s.ad + ' — Hikâyesi & Diskografisi | MusicLaby';
+        var geri = document.getElementById('sn-geri-link');
+        if (geri) {
+            geri.href = s.tip === 'grup' ? 'gruplar.html' : 'sarkicilar.html';
+            geri.textContent = s.tip === 'grup' ? '← Tüm Gruplara Dön' : '← Tüm Şarkıcılara Dön';
+        }
+
+        var tipYazi = s.tip === 'grup' ? '♫ Müzik Grubu' : '★ Solo Sanatçı';
+        var toplamParca = albumler.reduce(function (acc, a) { return acc + (a.parcaSayisi || 0); }, 0);
+        var ortPuan = albumler.length
+            ? (albumler.reduce(function (acc, a) { return acc + (Number(a.imdb) || 0); }, 0) / albumler.length).toFixed(1)
+            : '—';
+        var turler = (s.turler && s.turler.length) ? s.turler : (s.tur ? [s.tur] : []);
+
+        // Kunye kartlari
+        var kunyeKartlar = [];
+        if (s.koken || s.ulke) {
+            kunyeKartlar.push('<div class="sn-kunye-kart"><div class="sn-kunye-etiket">Köken / Memleket</div><div class="sn-kunye-deger">' + kacis(s.koken || s.ulke) + '</div></div>');
+        }
+        if (s.aktifYillar) {
+            kunyeKartlar.push('<div class="sn-kunye-kart"><div class="sn-kunye-etiket">Aktif Dönem</div><div class="sn-kunye-deger">' + kacis(s.aktifYillar) + '</div></div>');
+        }
+        if (s.dogum) {
+            kunyeKartlar.push('<div class="sn-kunye-kart"><div class="sn-kunye-etiket">' + (s.olum ? 'Doğum – Vefat' : 'Doğum Tarihi') + '</div><div class="sn-kunye-deger">' + kacis(s.dogum + (s.olum ? ' – ' + s.olum : '')) + '</div></div>');
+        }
+        if (s.plak) {
+            kunyeKartlar.push('<div class="sn-kunye-kart"><div class="sn-kunye-etiket">Plak Şirketleri</div><div class="sn-kunye-deger">' + kacis(s.plak) + '</div></div>');
+        }
+        if (s.calgilar && s.tip !== 'grup') {
+            kunyeKartlar.push('<div class="sn-kunye-kart"><div class="sn-kunye-etiket">Enstrüman &amp; Rol</div><div class="sn-kunye-deger">' + kacis(s.calgilar) + '</div></div>');
+        }
+        if (s.uyeler && s.uyeler.length) {
+            kunyeKartlar.push(
+                '<div class="sn-kunye-kart" style="grid-column:span 2;"><div class="sn-kunye-etiket">Grup Üyeleri</div><div class="sn-uye-liste">' +
+                s.uyeler.map(function (u) { return '<span class="sn-uye-hap">' + kacis(u) + '</span>'; }).join('') +
+                '</div></div>'
+            );
+        }
+        if (s.eskiUyeler && s.eskiUyeler.length) {
+            kunyeKartlar.push(
+                '<div class="sn-kunye-kart"><div class="sn-kunye-etiket">Eski / Kurucu Üyeler</div><div class="sn-uye-liste">' +
+                s.eskiUyeler.map(function (u) { return '<span class="sn-uye-hap eski">' + kacis(u) + '</span>'; }).join('') +
+                '</div></div>'
+            );
+        }
+
+        // Hikaye bolumleri
+        var bolumler = Array.isArray(s.bolumler) ? s.bolumler : [];
+        var sekmeHtml = bolumler.length > 1
+            ? '<div class="sn-bolum-sekmeler">' +
+                '<button type="button" class="sn-bolum-sekme aktif" data-b="tumu">Tüm Hikâye</button>' +
+                bolumler.map(function (b, idx) {
+                    return '<button type="button" class="sn-bolum-sekme" data-b="' + idx + '">' + kacis(b.baslik) + '</button>';
+                }).join('') +
+              '</div>'
+            : '';
+
+        var bolumHtml = bolumler.map(function (b, idx) {
+            return '<article class="sn-bolum-kart" data-bolum-idx="' + idx + '"><h3>' + kacis(b.baslik) + '</h3><p>' + kacis(b.metin) + '</p></article>';
+        }).join('');
+
+        var siraDisko = 'eski';
+
+        govde.innerHTML =
+            '<section class="sn-hero">' +
+                '<div class="sn-portre"><img src="' + kacis(s.foto || '') + '" alt="' + kacis(s.ad) + '"></div>' +
+                '<div class="sn-hero-bilgi">' +
+                    '<div class="sn-tip-rozet">' + tipYazi + '</div>' +
+                    '<h1>' + kacis(s.ad) + '</h1>' +
+                    '<div class="sn-alt-satir">' +
+                        (s.koken || s.ulke ? '<span>📍 ' + kacis(s.koken || s.ulke) + '</span>' : '') +
+                        (s.aktifYillar ? '<span>🗓 ' + kacis(s.aktifYillar) + '</span>' : '') +
+                        (s.hayran ? '<span>♥ ' + Number(s.hayran).toLocaleString('tr-TR') + ' takipçi</span>' : '') +
+                    '</div>' +
+                    '<div class="sn-turler">' +
+                        turler.map(function (t) { return '<a href="turler.html?tur=' + encodeURIComponent(t) + '">' + kacis(t) + '</a>'; }).join('') +
+                    '</div>' +
+                    '<div class="sn-sayilar">' +
+                        '<div class="sn-sayi-kutu"><strong>' + albumler.length + '</strong><span>Albüm</span></div>' +
+                        '<div class="sn-sayi-kutu"><strong>' + toplamParca + '</strong><span>Şarkı</span></div>' +
+                        '<div class="sn-sayi-kutu"><strong>★ ' + ortPuan + '</strong><span>Ort. Puan</span></div>' +
+                    '</div>' +
+                '</div>' +
+            '</section>' +
+
+            (kunyeKartlar.length ? '<section class="sn-kunye-grid">' + kunyeKartlar.join('') + '</section>' : '') +
+
+            '<section class="sn-hikaye-alan">' +
+                '<h2 class="section-title" style="margin-bottom:14px;">' + (s.tip === 'grup' ? 'Grubun Hikâyesi &amp; Müzikal Mirası' : 'Hayatı, Hikâyesi &amp; Müzikal Yolculuğu') + '</h2>' +
+                '<p class="sn-hikaye-ozet">' + kacis(s.ozet || '') + '</p>' +
+                sekmeHtml +
+                '<div id="sn-bolum-kap">' + bolumHtml + '</div>' +
+            '</section>' +
+
+            '<section>' +
+                '<div class="sn-disko-ust">' +
+                    '<h2 class="section-title" style="margin:0;flex:1;">Diskografi (' + albumler.length + ' Albüm)</h2>' +
+                    '<select class="ml-secim" id="disko-sira" aria-label="Diskografi sıralama">' +
+                        '<option value="eski">Kronolojik (Eskiden Yeniye)</option>' +
+                        '<option value="yeni">Yeniden Eskiye</option>' +
+                        '<option value="pop">En Popüler</option>' +
+                    '</select>' +
+                '</div>' +
+                '<div class="movie-grid" id="sn-disko-grid"></div>' +
+            '</section>';
+
+        // Bolum sekmeleri filtresi
+        govde.querySelectorAll('[data-b]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                govde.querySelectorAll('[data-b]').forEach(function (x) { x.classList.remove('aktif'); });
+                btn.classList.add('aktif');
+                var sec = btn.getAttribute('data-b');
+                govde.querySelectorAll('[data-bolum-idx]').forEach(function (el) {
+                    el.style.display = (sec === 'tumu' || el.getAttribute('data-bolum-idx') === sec) ? '' : 'none';
+                });
+            });
+        });
+
+        function diskoCiz() {
+            var kopya = albumler.slice();
+            if (siraDisko === 'eski') kopya.sort(function (a, b) { return (a.yil || 9999) - (b.yil || 9999); });
+            else if (siraDisko === 'yeni') kopya.sort(function (a, b) { return (b.yil || 0) - (a.yil || 0); });
+            else kopya.sort(function (a, b) { return (b.imdb_oy || 0) - (a.imdb_oy || 0); });
+            var grid = document.getElementById('sn-disko-grid');
+            grid.innerHTML = kopya.map(CMKart.html).join('');
+            CMKart.bagla(grid);
+        }
+
+        document.getElementById('disko-sira').addEventListener('change', function (e) {
+            siraDisko = e.target.value;
+            diskoCiz();
+        });
+        diskoCiz();
+    }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+/* ==========================================================================
+   MusicLaby ANA TASARIM SABLONU (Neon Zumrut + 1:1 Kare Album Kapaklari)
+   ========================================================================== */
+:root {
+    --aksan: #10d97c;
+    --aksan-rgb: 16, 217, 124;
+    --aksan-2: #18d4c8;
+    --altin: #ffb838;
+    --zemin: #07110d;
+    --kart-zemin: #0d1a14;
+    --kart-kenar: #1e3329;
+    --metin: #edf6f1;
+    --metin-soluk: #8ea89c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    background-color: var(--zemin);
+    color: var(--metin);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+}
+
+a { color: var(--aksan); }
+
+/* ── Ust Gezinme Cubugu ─────────────────────────────────────────────────── */
+.ml-nav {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    background: rgba(7, 17, 13, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(var(--aksan-rgb), 0.18);
+}
+
+.ml-nav-ic {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.ml-marka {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 1.24rem;
+    letter-spacing: 0.03em;
+}
+
+.ml-marka img {
+    width: 34px;
+    height: 34px;
+    display: block;
+}
+
+.ml-marka span {
+    background: linear-gradient(120deg, #8affcb, var(--aksan), var(--aksan-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.ml-linkler {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.ml-linkler a {
+    padding: 7px 12px;
+    border-radius: 9px;
+    color: #cbe0d5;
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: background 0.16s, color 0.16s;
+}
+
+.ml-linkler a:hover,
+.ml-linkler a.aktif {
+    background: rgba(var(--aksan-rgb), 0.14);
+    color: var(--aksan);
+}
+
+.ml-linkler a.ml-pro-link {
+    background: linear-gradient(135deg, rgba(255, 184, 56, 0.16), rgba(var(--aksan-rgb), 0.14));
+    border: 1px solid rgba(255, 184, 56, 0.4);
+    color: #ffe599;
+}
+
+.ml-nav-sag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ── Ana Konteyner ──────────────────────────────────────────────────────── */
+.container {
+    position: relative;
+    z-index: 2;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 22px 18px 80px;
+}
+
+.section-title {
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(var(--aksan-rgb), 0.22);
+    color: var(--aksan);
+    font-size: 1.28rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.section-title a {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--metin-soluk);
+}
+
+.section-title a:hover { color: var(--aksan); }
+
+/* ── 1:1 Kare Album Kartlari ────────────────────────────────────────────── */
+.movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.movie-card {
+    position: relative;
+    background: var(--kart-zemin);
+    border: 1px solid var(--kart-kenar);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+}
+
+.movie-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(var(--aksan-rgb), 0.18);
+    border-color: rgba(var(--aksan-rgb), 0.6);
+}
+
+.movie-card-link {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    text-decoration: none;
+    color: inherit;
+}
+
+.movie-poster {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #10241b;
+    overflow: hidden;
+}
+
+.movie-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.movie-card:hover .movie-poster img {
+    transform: scale(1.04);
+}
+
+.ml-puan-rozet {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: rgba(7, 17, 13, 0.86);
+    border: 1px solid rgba(var(--aksan-rgb), 0.45);
+    color: #8affcb;
+    font-size: 0.72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.movie-info {
+    padding: 11px 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+.movie-title {
+    margin: 0;
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.ml-kart-sanatci {
+    font-size: 0.8rem;
+    color: #9dd4ba;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ml-kart-meta {
+    margin-top: auto;
+    padding-top: 4px;
+    font-size: 0.74rem;
+    color: var(--metin-soluk);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+/* ── Sanatci & Grup Kartlari ────────────────────────────────────────────── */
+.sanatci-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.sanatci-kart {
+    background: linear-gradient(165deg, rgba(16, 36, 27, 0.92), rgba(10, 21, 16, 0.96));
+    border: 1px solid var(--kart-kenar);
+    border-radius: 14px;
+    padding: 16px 14px 14px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.sanatci-kart:hover {
+    transform: translateY(-5px);
+    border-color: rgba(var(--aksan-rgb), 0.65);
+    box-shadow: 0 12px 28px rgba(var(--aksan-rgb), 0.16);
+}
+
+.sanatci-foto {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(var(--aksan-rgb), 0.35);
+    background: #10261d;
+    flex-shrink: 0;
+}
+
+.sanatci-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sanatci-ad {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+}
+
+.sanatci-meta {
+    font-size: 0.76rem;
+    color: var(--metin-soluk);
+    line-height: 1.4;
+}
+
+.sanatci-tur-hap {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(var(--aksan-rgb), 0.12);
+    border: 1px solid rgba(var(--aksan-rgb), 0.28);
+    color: #8affcb;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+/* ── Filtre & Arama Cubugu ──────────────────────────────────────────────── */
+.ml-filtre-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(13, 26, 20, 0.85);
+    border: 1px solid var(--kart-kenar);
+}
+
+.ml-arama-girdi,
+.ml-secim {
+    padding: 9px 13px;
+    border-radius: 9px;
+    border: 1px solid rgba(var(--aksan-rgb), 0.25);
+    background: #07110d;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.88rem;
+    outline: none;
+}
+
+.ml-arama-girdi { flex: 1; min-width: 200px; }
+.ml-arama-girdi:focus, .ml-secim:focus { border-color: var(--aksan); }
+
+.ml-sayac {
+    font-size: 0.82rem;
+    color: var(--metin-soluk);
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── Yatay Seritler (Ana Sayfa) ─────────────────────────────────────────── */
+.ml-serit-sarici {
+    position: relative;
+    margin-bottom: 34px;
+}
+
+.ml-serit {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: 6px 2px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--aksan-rgb), 0.35) transparent;
+}
+
+.ml-serit .movie-card { flex: 0 0 176px; }
+.ml-serit .sanatci-kart { flex: 0 0 176px; }
+
+/* ── Tur Haplari ────────────────────────────────────────────────────────── */
+.ml-tur-izgara {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.ml-tur-kart {
+    padding: 9px 15px;
+    border-radius: 999px;
+    background: rgba(13, 26, 20, 0.9);
+    border: 1px solid var(--kart-kenar);
+    color: #d6efe2;
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 700;
+    transition: border-color 0.16s, background 0.16s, transform 0.15s;
+}
+
+.ml-tur-kart:hover,
+.ml-tur-kart.aktif {
+    border-color: var(--aksan);
+    background: rgba(var(--aksan-rgb), 0.16);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.ml-daha-btn {
+    display: block;
+    margin: 26px auto 0;
+    padding: 11px 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--aksan-rgb), 0.45);
+    background: rgba(var(--aksan-rgb), 0.14);
+    color: #8affcb;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.15s;
+}
+
+.ml-daha-btn:hover {
+    background: rgba(var(--aksan-rgb), 0.25);
+    transform: translateY(-2px);
+}
+
+/* ── Mobil Alt Gezinme Cubugu ───────────────────────────────────────────── */
+.ml-mobil-bar {
+    display: none;
+}
+
+@media (max-width: 780px) {
+    .ml-linkler { display: none; }
+    .container { padding: 14px 12px 92px; }
+    .movie-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+    }
+    .sanatci-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+    }
+    .sanatci-foto { width: 84px; height: 84px; }
+    .ml-serit .movie-card { flex: 0 0 144px; }
+    .ml-serit .sanatci-kart { flex: 0 0 144px; }
+    .ml-mobil-bar {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 950;
+        background: rgba(7, 17, 13, 0.96);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(var(--aksan-rgb), 0.24);
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+        justify-content: space-around;
+    }
+    .ml-mobil-bar a {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        text-decoration: none;
+        color: #93afa1;
+        font-size: 0.66rem;
+        font-weight: 700;
+        padding: 4px 2px;
+    }
+    .ml-mobil-bar a.aktif { color: var(--aksan); }
+    .ml-mobil-bar .mb-ic { font-size: 1.05rem; line-height: 1.1; }
+}

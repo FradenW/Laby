@@ -1,0 +1,29 @@
+<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ml-emerald" x1="8" y1="24" x2="62" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8affcb"/>
+      <stop offset="50%" stop-color="#10d97c"/>
+      <stop offset="100%" stop-color="#077a47"/>
+    </linearGradient>
+    <linearGradient id="ml-cyan" x1="36" y1="18" x2="92" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a8fff5"/>
+      <stop offset="50%" stop-color="#18d4c8"/>
+      <stop offset="100%" stop-color="#0b7285"/>
+    </linearGradient>
+    <linearGradient id="ml-gold" x1="66" y1="24" x2="120" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff0a6"/>
+      <stop offset="50%" stop-color="#ffb838"/>
+      <stop offset="100%" stop-color="#c46b0c"/>
+    </linearGradient>
+    <clipPath id="ml-cl"><circle cx="38" cy="64" r="30"/></clipPath>
+    <clipPath id="ml-cr"><circle cx="90" cy="64" r="30"/></clipPath>
+  </defs>
+  <circle cx="38" cy="64" r="30" fill="url(#ml-emerald)"/>
+  <circle cx="64" cy="64" r="36" fill="url(#ml-cyan)"/>
+  <circle cx="90" cy="64" r="30" fill="url(#ml-gold)"/>
+  <g clip-path="url(#ml-cl)"><circle cx="64" cy="64" r="36" fill="#ebfff6"/></g>
+  <g clip-path="url(#ml-cr)"><circle cx="64" cy="64" r="36" fill="#fffbeb"/></g>
+  <path d="M58 80 V48 L80 43 V74" stroke="#061710" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="52.5" cy="80" r="6.8" fill="#061710"/>
+  <circle cx="74.5" cy="74" r="6.8" fill="#061710"/>
+</svg>

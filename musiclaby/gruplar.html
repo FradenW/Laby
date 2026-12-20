@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Müzik Grupları — MusicLaby</title>
+    <meta name="theme-color" content="#07110d">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script src="pro-onizleme.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="muzik-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <link rel="stylesheet" href="dehliz-robot.css">
+    <link rel="stylesheet" href="ikonlar.css">
+</head>
+<body>
+<header id="ml-ust-nav"></header>
+
+<main class="container">
+    <h1 class="section-title">
+        <span>Müzik Grupları &amp; Detaylı Hikâyeleri</span>
+        <span class="ml-sayac" id="grup-sayac">Yükleniyor…</span>
+    </h1>
+
+    <div class="ml-filtre-bar">
+        <input type="search" class="ml-arama-girdi" id="grup-arama" placeholder="Grup adı, ülke veya tür ara... (örn: Pink Floyd, Duman, Metallica)">
+        <select class="ml-secim" id="harf-sec" aria-label="Harfe göre sırala">
+            <option value="">Harf: Tümü</option>
+        </select>
+        <select class="ml-secim" id="bolge-sec" aria-label="Bölge">
+            <option value="">Tümü (Dünya + Türkiye)</option>
+            <option value="tr">Türkiye Grupları</option>
+            <option value="dunya">Dünya Grupları</option>
+        </select>
+        <select class="ml-secim" id="tur-sec" aria-label="Tür">
+            <option value="">Tüm Türler</option>
+        </select>
+        <select class="ml-secim" id="sira-sec" aria-label="Sıralama">
+            <option value="pop">En Popüler</option>
+            <option value="album">En Çok Albüm</option>
+            <option value="az">A → Z</option>
+        </select>
+    </div>
+
+    <div class="sanatci-grid" id="grup-izgara"></div>
+</main>
+
+<script src="ml-nav.js"></script>
+<script src="veriler-sanatci.js"></script>
+<script src="kartlar.js"></script>
+<script src="muzik-efekt.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="pro-tema.js" defer></script>
+<script src="pro-uygula.js" defer></script>
+<script>
+(function () {
+    'use strict';
+    var hepsi = (window.SANATCI_KUTUPHANESI || []).filter(function (s) { return s.tip === 'grup'; });
+    var HARFLER = ['A','B','C','Ç','D','E','F','G','H','I','İ','J','K','L','M','N','O','Ö','P','Q','R','S','Ş','T','U','Ü','V','W','X','Y','Z'];
+
+    var aramaEl = document.getElementById('grup-arama');
+    var harfEl = document.getElementById('harf-sec');
+    var bolgeEl = document.getElementById('bolge-sec');
+    var turEl = document.getElementById('tur-sec');
+    var siraEl = document.getElementById('sira-sec');
+    var izgara = document.getElementById('grup-izgara');
+    var sayac = document.getElementById('grup-sayac');
+
+    HARFLER.forEach(function (h) {
+        var o = document.createElement('option');
+        o.value = h;
+        o.textContent = h + ' → Z';
+        harfEl.appendChild(o);
+    });
+
+    var turSay = {};
+    hepsi.forEach(function (s) { if (s.tur) turSay[s.tur] = (turSay[s.tur] || 0) + 1; });
+    Object.keys(turSay).sort(function (a, b) { return turSay[b] - turSay[a]; }).forEach(function (t) {
+        var o = document.createElement('option');
+        o.value = t;
+        o.textContent = t + ' (' + turSay[t] + ')';
+        turEl.appendChild(o);
+    });
+
+    function uygula() {
+        var q = aramaEl.value.trim().toLocaleLowerCase('tr');
+        var harf = harfEl.value;
+        var bolge = bolgeEl.value;
+        var tur = turEl.value;
+        var sira = siraEl.value;
+
+        var liste = hepsi.filter(function (s) {
+            var trMi = (s.ulke || '').indexOf('Türkiye') !== -1;
+            if (bolge === 'tr' && !trMi) return false;
+            if (bolge === 'dunya' && trMi) return false;
+            if (tur && s.tur !== tur) return false;
+            if (q) {
+                var metin = (s.ad + ' ' + (s.ulke || '') + ' ' + (s.tur || '')).toLocaleLowerCase('tr');
+                if (metin.indexOf(q) === -1) return false;
+            }
+            if (harf && s.ad.toLocaleUpperCase('tr').localeCompare(harf, 'tr') < 0) return false;
+            return true;
+        });
+
+        if (harf || sira === 'az') {
+            liste.sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
+        } else if (sira === 'album') {
+            liste.sort(function (a, b) { return (b.albumSayisi || 0) - (a.albumSayisi || 0) || (b.hayran || 0) - (a.hayran || 0); });
+        } else {
+            liste.sort(function (a, b) { return (b.hayran || 0) - (a.hayran || 0); });
+        }
+
+        sayac.textContent = liste.length.toLocaleString('tr-TR') + ' grup';
+        izgara.innerHTML = liste.length
+            ? liste.map(CMKart.sanatciHtml).join('')
+            : '<p style="color:#8ea89c;grid-column:1/-1;">Grup bulunamadı.</p>';
+    }
+
+    var t = null;
+    aramaEl.addEventListener('input', function () { clearTimeout(t); t = setTimeout(uygula, 100); });
+    harfEl.addEventListener('change', uygula);
+    bolgeEl.addEventListener('change', uygula);
+    turEl.addEventListener('change', uygula);
+    siraEl.addEventListener('change', uygula);
+    uygula();
+})();
+</script>
+</body>
+</html>

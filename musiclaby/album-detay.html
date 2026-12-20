@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Albüm Detayı — MusicLaby</title>
+    <meta name="theme-color" content="#07110d">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script src="pro-onizleme.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="muzik-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <link rel="stylesheet" href="poster-sec.css">
+    <link rel="stylesheet" href="dehliz-robot.css">
+    <link rel="stylesheet" href="ikonlar.css">
+    <style>
+        .ad-ust {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            margin-bottom: 28px;
+        }
+        .film-afis-alani {
+            width: 260px;
+            flex-shrink: 0;
+        }
+        .film-afis-alani img {
+            width: 260px;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 14px;
+            box-shadow: 0 12px 38px rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(var(--aksan-rgb), 0.3);
+            display: block;
+            background: #10241b;
+        }
+        .ad-bilgi { flex: 1; min-width: 260px; }
+        .ad-bilgi h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.65rem, 4vw, 2.4rem);
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.15;
+        }
+        .ad-sanatci-bag {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 14px 7px 8px;
+            border-radius: 999px;
+            background: rgba(var(--aksan-rgb), 0.12);
+            border: 1px solid rgba(var(--aksan-rgb), 0.34);
+            color: #8affcb;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.94rem;
+            margin-bottom: 14px;
+            transition: background 0.16s, transform 0.15s;
+        }
+        .ad-sanatci-bag:hover {
+            background: rgba(var(--aksan-rgb), 0.22);
+            transform: translateY(-1px);
+        }
+        .ad-sanatci-bag img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .ad-meta-satir {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            color: #a6c4b6;
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+        }
+        .ad-turler {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 16px;
+        }
+        .ad-turler a {
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #dff5ea;
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .ad-turler a:hover { border-color: var(--aksan); color: var(--aksan); }
+
+        .ad-dinle-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .ad-dinle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--kart-kenar);
+            background: var(--kart-zemin);
+            color: #e6f4ec;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: border-color 0.16s, background 0.16s;
+        }
+        .ad-dinle-btn:hover { border-color: var(--aksan); background: rgba(var(--aksan-rgb), 0.14); }
+        .ad-ozet {
+            color: #cbe0d5;
+            font-size: 0.95rem;
+            line-height: 1.68;
+            margin: 0 0 16px;
+        }
+
+        /* Tam Sarki Listesi (Tracklist) */
+        .ad-sarki-kutu {
+            padding: 20px 22px;
+            border-radius: 16px;
+            background: var(--kart-zemin);
+            border: 1px solid var(--kart-kenar);
+            margin-bottom: 26px;
+        }
+        .ad-sarki-satir {
+            display: grid;
+            grid-template-columns: 36px 34px 1fr auto;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            border-radius: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.14s;
+        }
+        .ad-sarki-satir:last-child { border-bottom: 0; }
+        .ad-sarki-satir:hover { background: rgba(var(--aksan-rgb), 0.08); }
+        .ad-sarki-satir.caliyor { background: rgba(var(--aksan-rgb), 0.16); }
+        .ad-sarki-no {
+            color: var(--metin-soluk);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+        .ad-cal-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid rgba(var(--aksan-rgb), 0.45);
+            background: rgba(var(--aksan-rgb), 0.12);
+            color: #8affcb;
+            font-size: 0.78rem;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: background 0.15s, transform 0.12s;
+        }
+        .ad-cal-btn:hover { background: var(--aksan); color: #061710; transform: scale(1.06); }
+        .ad-sarki-satir.caliyor .ad-cal-btn { background: var(--aksan); color: #061710; }
+        .ad-sarki-ad {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #f0f8f4;
+        }
+        .ad-sarki-sure {
+            font-size: 0.82rem;
+            color: var(--metin-soluk);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Sanatci Hikaye Onizleme Karti */
+        .ad-sanatci-hikaye-kart {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 18px 20px;
+            border-radius: 15px;
+            background: linear-gradient(155deg, rgba(16, 36, 27, 0.9), rgba(8, 19, 14, 0.96));
+            border: 1px solid rgba(var(--aksan-rgb), 0.28);
+            margin-bottom: 26px;
+        }
+        .ad-sanatci-hikaye-kart img {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(var(--aksan-rgb), 0.4);
+            flex-shrink: 0;
+        }
+        .ad-sanatci-hikaye-kart .sh-metin { flex: 1; min-width: 220px; }
+        .ad-sanatci-hikaye-kart h3 { margin: 0 0 6px; font-size: 1.05rem; color: #ffffff; }
+        .ad-sanatci-hikaye-kart p { margin: 0 0 10px; font-size: 0.86rem; color: #b5cfc2; line-height: 1.55; }
+        .ad-hikaye-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(var(--aksan-rgb), 0.16);
+            border: 1px solid rgba(var(--aksan-rgb), 0.45);
+            color: #8affcb;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 800;
+        }
+
+        /* Mini Onizleme Oynatici */
+        .ml-mini-player {
+            position: fixed;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%);
+            z-index: 980;
+            width: min(520px, calc(100vw - 24px));
+            padding: 11px 16px;
+            border-radius: 14px;
+            background: rgba(9, 22, 17, 0.96);
+            border: 1px solid rgba(var(--aksan-rgb), 0.55);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            gap: 12px;
+        }
+        .ml-mini-player.acik { display: flex; }
+        .ml-mp-bilgi { flex: 1; min-width: 0; }
+        .ml-mp-baslik { font-size: 0.86rem; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ml-mp-alt { font-size: 0.74rem; color: #8ea89c; }
+        .ml-mp-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.12); margin-top: 6px; overflow: hidden; }
+        .ml-mp-bar i { display: block; height: 100%; width: 0%; background: var(--aksan); transition: width 0.15s linear; }
+
+        @media (max-width: 720px) {
+            .film-afis-alani { width: 168px; margin: 0 auto; }
+            .film-afis-alani img { width: 168px; }
+            .ml-mini-player { bottom: 68px; }
+        }
+    </style>
+</head>
+<body>
+<header id="ml-ust-nav"></header>
+
+<main class="container">
+    <a class="sn-geri" href="tumalbumler.html" style="display:inline-block;margin-bottom:16px;color:#8ea89c;text-decoration:none;font-size:0.85rem;font-weight:700;">← Tüm Albümlere Dön</a>
+
+    <section class="ad-ust">
+        <div class="film-afis-alani">
+            <img id="film-afis" src="" alt="Albüm kapağı">
+        </div>
+        <div class="ad-bilgi">
+            <h1 id="film-adi">Yükleniyor…</h1>
+            <a class="ad-sanatci-bag" id="ad-sanatci-bag" href="#" style="display:none;">
+                <img id="ad-sanatci-foto" src="" alt="">
+                <span id="ad-sanatci-ad"></span>
+            </a>
+            <div class="ad-meta-satir" id="ad-meta"></div>
+            <div class="ad-turler" id="ad-turler"></div>
+            <div class="ad-dinle-bar" id="ad-dinle-bar"></div>
+            <p class="ad-ozet" id="ad-ozet"></p>
+            <div id="dehliz-puan-alani"></div>
+        </div>
+    </section>
+
+    <!-- Tam Sarki Listesi -->
+    <section class="ad-sarki-kutu" id="ad-sarki-kutu" style="display:none;">
+        <h2 class="section-title" style="margin-bottom:12px;">
+            <span>Şarkı Listesi (30sn Önizlemeli)</span>
+            <span style="font-size:0.78rem;color:#8ea89c;font-weight:600;" id="ad-sarki-ozet"></span>
+        </h2>
+        <div id="ad-sarki-liste"></div>
+    </section>
+
+    <!-- Sanatci Detayli Hikaye Karti -->
+    <section id="ad-sanatci-hikaye-alani"></section>
+
+    <!-- Yorumlar -->
+    <section id="yorumlar-alani" style="margin-bottom:28px;"></section>
+
+    <!-- Benzer Albumler -->
+    <section id="benzer-bolum" style="display:none;">
+        <h2 class="section-title">Benzer Albümler</h2>
+        <div class="ml-serit" id="benzer-serit"></div>
+    </section>
+</main>
+
+<!-- Mini Ses Onizleme Cubugu -->
+<div class="ml-mini-player" id="ml-mini-player">
+    <button type="button" class="ad-cal-btn" id="ml-mp-toggle" aria-label="Duraklat / Oynat">❚❚</button>
+    <div class="ml-mp-bilgi">
+        <div class="ml-mp-baslik" id="ml-mp-baslik"></div>
+        <div class="ml-mp-alt" id="ml-mp-alt">30 saniyelik önizleme</div>
+        <div class="ml-mp-bar"><i id="ml-mp-ilerleme"></i></div>
+    </div>
+    <button type="button" class="ad-cal-btn" id="ml-mp-kapat" aria-label="Kapat">✕</button>
+</div>
+
+<script src="ml-nav.js"></script>
+<script src="kartlar.js"></script>
+<script src="muzik-efekt.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="poster-sec.js" defer></script>
+<script src="dehliz-puan.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="pro-tema.js" defer></script>
+<script src="pro-uygula.js" defer></script>
+<script>
+(function () {
+    'use strict';
+
+    function kacis(s) {
+        return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function sureBicim(sn) {
+        sn = Math.max(0, Math.floor(Number(sn) || 0));
+        var d = Math.floor(sn / 60);
+        var s = sn % 60;
+        return d + ':' + (s < 10 ? '0' + s : s);
+    }
+    function toplamSureBicim(sn) {
+        sn = Math.max(0, Math.floor(Number(sn) || 0));
+        var s = Math.floor(sn / 3600);
+        var d = Math.floor((sn % 3600) / 60);
+        return s > 0 ? (s + ' sa ' + d + ' dk') : (d + ' dk');
+    }
+
+    var id = new URLSearchParams(location.search).get('id');
+    if (!id) return;
+
+    // 30sn onizleme oynatici durumu
+    var ses = new Audio();
+    var onizlemeHarita = null;
+    var calanSatir = null;
+    var mpEl = document.getElementById('ml-mini-player');
+    var mpBaslik = document.getElementById('ml-mp-baslik');
+    var mpAlt = document.getElementById('ml-mp-alt');
+    var mpToggle = document.getElementById('ml-mp-toggle');
+    var mpIlerleme = document.getElementById('ml-mp-ilerleme');
+    var mpKapat = document.getElementById('ml-mp-kapat');
+
+    function oynaticiSifirla() {
+        ses.pause();
+        ses.src = '';
+        if (calanSatir) {
+            calanSatir.classList.remove('caliyor');
+            var b = calanSatir.querySelector('.ad-cal-btn');
+            if (b) b.textContent = '▶';
+            calanSatir = null;
+        }
+        mpEl.classList.remove('acik');
+        mpIlerleme.style.width = '0%';
+    }
+
+    mpToggle.addEventListener('click', function () {
+        if (ses.paused) { ses.play().catch(function () {}); mpToggle.textContent = '❚❚'; }
+        else { ses.pause(); mpToggle.textContent = '▶'; }
+    });
+    mpKapat.addEventListener('click', oynaticiSifirla);
+    ses.addEventListener('timeupdate', function () {
+        if (ses.duration) mpIlerleme.style.width = Math.min(100, (ses.currentTime / ses.duration) * 100) + '%';
+    });
+    ses.addEventListener('ended', oynaticiSifirla);
+
+    fetch('/api/album/' + encodeURIComponent(id))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (veri) {
+            if (!veri || !veri.film) {
+                document.getElementById('film-adi').textContent = 'Albüm bulunamadı';
+                return;
+            }
+            var a = veri.film;
+            var san = veri.sanatci;
+            window.FILM_KUTUPHANESI = window.FILM_KUTUPHANESI || [a];
+            document.title = a.ad + ' — ' + (a.sanatci || '') + ' | MusicLaby';
+
+            // Kapak (Pro ozel kapagi varsa onu koru)
+            var afisEl = document.getElementById('film-afis');
+            var ozel = (typeof window.__labyOzelPosterAl === 'function') ? window.__labyOzelPosterAl(a.id) : null;
+            afisEl.setAttribute('data-orig-src', a.afis || '');
+            afisEl.src = ozel || a.afis || '';
+            afisEl.alt = a.ad;
+
+            document.getElementById('film-adi').textContent = a.ad;
+
+            if (a.sanatciId) {
+                var sb = document.getElementById('ad-sanatci-bag');
+                sb.style.display = 'inline-flex';
+                sb.href = 'sanatci.html?id=' + encodeURIComponent(a.sanatciId);
+                document.getElementById('ad-sanatci-ad').textContent = a.sanatci + ' · Hikâyesini Gör →';
+                var sf = document.getElementById('ad-sanatci-foto');
+                if (san && san.foto) sf.src = san.foto;
+                else sf.style.display = 'none';
+            }
+
+            var meta = [];
+            if (a.yil) meta.push('🗓 ' + a.yil);
+            if (a.imdb) meta.push('★ ' + a.imdb);
+            if (a.parcaSayisi) meta.push('♫ ' + a.parcaSayisi + ' parça');
+            if (a.sureSn) meta.push('⏱ ' + toplamSureBicim(a.sureSn));
+            if (a.plak) meta.push('💿 ' + a.plak);
+            document.getElementById('ad-meta').innerHTML = meta.map(function (m) { return '<span>' + kacis(m) + '</span>'; }).join('');
+
+            document.getElementById('ad-turler').innerHTML = (a.turler || []).map(function (t) {
+                return '<a href="turler.html?tur=' + encodeURIComponent(t) + '">' + kacis(t) + '</a>';
+            }).join('');
+
+            // Dinleme linkleri
+            var q = encodeURIComponent(a.sanatci + ' ' + a.ad);
+            var dinleHtml =
+                '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://open.spotify.com/search/' + q + '">Spotify\'da Ara</a>' +
+                '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://music.youtube.com/search?q=' + q + '">YouTube Music</a>' +
+                '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://music.apple.com/search?term=' + q + '">Apple Music</a>' +
+                (a.deezerId ? '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://www.deezer.com/album/' + encodeURIComponent(a.deezerId) + '">Deezer</a>' : '');
+            document.getElementById('ad-dinle-bar').innerHTML = dinleHtml;
+
+            document.getElementById('ad-ozet').textContent = a.ozet || '';
+
+            // Tam Sarki Listesi
+            var sarkilar = Array.isArray(a.sarkilar) ? a.sarkilar : [];
+            if (sarkilar.length) {
+                document.getElementById('ad-sarki-kutu').style.display = 'block';
+                document.getElementById('ad-sarki-ozet').textContent = sarkilar.length + ' şarkı · ' + toplamSureBicim(a.sureSn || sarkilar.reduce(function (s, x) { return s + (x.d || 0); }, 0));
+                var kap = document.getElementById('ad-sarki-liste');
+                kap.innerHTML = sarkilar.map(function (tr) {
+                    return (
+                        '<div class="ad-sarki-satir" data-track-no="' + kacis(tr.n) + '" data-track-ad="' + kacis(tr.t) + '">' +
+                            '<span class="ad-sarki-no">' + kacis(tr.n) + '</span>' +
+                            '<button type="button" class="ad-cal-btn" title="30 sn önizleme dinle">▶</button>' +
+                            '<span class="ad-sarki-ad">' + kacis(tr.t) + '</span>' +
+                            '<span class="ad-sarki-sure">' + sureBicim(tr.d) + '</span>' +
+                        '</div>'
+                    );
+                }).join('');
+
+                kap.querySelectorAll('.ad-cal-btn').forEach(function (btn) {
+                    btn.addEventListener('click', async function () {
+                        var satir = btn.closest('.ad-sarki-satir');
+                        var no = satir.getAttribute('data-track-no');
+                        var ad = satir.getAttribute('data-track-ad');
+                        if (calanSatir === satir && !ses.paused) {
+                            oynaticiSifirla();
+                            return;
+                        }
+                        if (!onizlemeHarita && a.deezerId) {
+                            btn.textContent = '…';
+                            try {
+                                var r = await fetch('/api/muzik/onizleme/' + encodeURIComponent(a.deezerId));
+                                var j = await r.json();
+                                onizlemeHarita = (j && j.onizlemeler) || {};
+                            } catch (_) { onizlemeHarita = {}; }
+                        }
+                        var mp3 = onizlemeHarita && onizlemeHarita[no];
+                        if (!mp3) {
+                            btn.textContent = '▶';
+                            if (window.CM && window.CM.bildir) window.CM.bildir('Bu parça için 30 sn önizleme şu an mevcut değil', 'uyari');
+                            return;
+                        }
+                        oynaticiSifirla();
+                        calanSatir = satir;
+                        satir.classList.add('caliyor');
+                        btn.textContent = '❚❚';
+                        mpBaslik.textContent = ad;
+                        mpAlt.textContent = a.sanatci + ' · ' + a.ad;
+                        mpToggle.textContent = '❚❚';
+                        mpEl.classList.add('acik');
+                        ses.src = mp3;
+                        ses.play().catch(function () {});
+                    });
+                });
+            }
+
+            // Sanatci detayli hikaye onizleme karti
+            if (san) {
+                document.getElementById('ad-sanatci-hikaye-alani').innerHTML =
+                    '<div class="ad-sanatci-hikaye-kart">' +
+                        (san.foto ? '<img src="' + kacis(san.foto) + '" alt="' + kacis(san.ad) + '">' : '') +
+                        '<div class="sh-metin">' +
+                            '<h3>' + kacis(san.ad) + ' — ' + (san.tip === 'grup' ? 'Grubun Hikâyesi' : 'Sanatçının Hikâyesi') + '</h3>' +
+                            '<p>' + kacis((san.ozet || '').slice(0, 280)) + ((san.ozet || '').length > 280 ? '…' : '') + '</p>' +
+                            '<a class="ad-hikaye-btn" href="sanatci.html?id=' + encodeURIComponent(san.id) + '">Detaylı Hikâyeyi &amp; Tüm Diskografiyi Gör (' + (san.albumSayisi || 0) + ' Albüm) →</a>' +
+                        '</div>' +
+                    '</div>';
+            }
+
+            // Benzer albumler
+            if (Array.isArray(veri.benzerler) && veri.benzerler.length) {
+                document.getElementById('benzer-bolum').style.display = 'block';
+                var bs = document.getElementById('benzer-serit');
+                bs.innerHTML = veri.benzerler.map(CMKart.html).join('');
+                CMKart.bagla(bs);
+            }
+
+            document.dispatchEvent(new Event('film-detay-hazir'));
+        });
+})();
+</script>
+</body>
+</html>

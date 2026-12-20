@@ -1,0 +1,15 @@
+# ads.txt — Yetkili dijital satıcılar (Authorized Digital Sellers)
+#
+# Google AdSense, bu dosyayı ister: hangi satıcıların bu sitedeki reklam
+# envanterini satmaya yetkili olduğunu bildirir. Aksi halde gelir düşer.
+#
+# ⚠️ YAYINCIDAN SONRA DOLDURULACAK: Google AdSense hesabını açıp siteyi
+# ekledikten sonra AdSense paneli sana bir YAYINCI KİMLİĞİ verir
+# (pub-XXXXXXXXXXXXXXXX). Aşağıdaki satırı onunla değiştir ve yorumdan çıkar:
+#
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+#
+# (f08c47fec0942fa0 sabittir — Google'ın ads.txt sertifika yetkilisi kimliği.)
+#
+# Bu dosya yayında olmalı: https://musiclaby.onrender.com/ads.txt
+# ⚠️ AdSense başvurusu SIRASINDA bile bu dosyanın erişilebilir olması iyi olur.

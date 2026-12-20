@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Seçkin Müzik Listeleri — MusicLaby</title>
+    <meta name="theme-color" content="#07110d">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script src="pro-onizleme.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="muzik-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <link rel="stylesheet" href="dehliz-robot.css">
+    <link rel="stylesheet" href="ikonlar.css">
+    <style>
+        .lst-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 18px;
+            margin-top: 16px;
+        }
+        .lst-kart {
+            background: var(--kart-zemin);
+            border: 1px solid var(--kart-kenar);
+            border-radius: 14px;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .lst-kart:hover {
+            transform: translateY(-4px);
+            border-color: var(--aksan);
+            box-shadow: 0 12px 28px rgba(var(--aksan-rgb), 0.16);
+        }
+        .lst-kolaj {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 2px;
+            aspect-ratio: 16 / 10;
+            background: #07110d;
+        }
+        .lst-kolaj img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .lst-govde { padding: 14px 16px 16px; }
+        .lst-govde h3 { margin: 0 0 6px; font-size: 1.04rem; font-weight: 800; color: #ffffff; }
+        .lst-govde p { margin: 0; font-size: 0.82rem; color: var(--metin-soluk); line-height: 1.48; }
+        .lst-ust-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .lst-kesfet-btn {
+            padding: 8px 15px;
+            border-radius: 999px;
+            background: rgba(var(--aksan-rgb), 0.14);
+            border: 1px solid rgba(var(--aksan-rgb), 0.4);
+            color: #8affcb;
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+<header id="ml-ust-nav"></header>
+
+<main class="container">
+    <div id="lst-kok"></div>
+</main>
+
+<script src="ml-nav.js"></script>
+<script src="veriler-liste.js"></script>
+<script src="kartlar.js"></script>
+<script src="muzik-efekt.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="pro-tema.js" defer></script>
+<script src="pro-uygula.js" defer></script>
+<script>
+(function () {
+    'use strict';
+    var hepsi = window.FILM_KUTUPHANESI || [];
+
+    function benzersizSec(filtre, limit) {
+        var gor = {};
+        var res = [];
+        var list = hepsi.filter(filtre).sort(function (a, b) { return (b.imdb_oy || 0) - (a.imdb_oy || 0); });
+        for (var i = 0; i < list.length && res.length < limit; i++) {
+            if (gor[list[i].sanatciId]) continue;
+            gor[list[i].sanatciId] = true;
+            res.push(list[i]);
+        }
+        return res;
+    }
+
+    var LISTELER = [
+        {
+            id: 'tum-zamanlar',
+            ad: 'Tüm Zamanların En Efsane Albümleri',
+            aciklama: 'Müzik tarihine yön veren, kuşaklar boyu dinlenen kült başyapıtlar.',
+            sec: function () { return benzersizSec(function () { return true; }, 40); }
+        },
+        {
+            id: 'anadolu-ve-turkce-rock',
+            ad: 'Anadolu Rock & Türkçe Rock Efsaneleri',
+            aciklama: 'Barış Manço ve Cem Karaca\'dan Duman ve Mor ve Ötesi\'ne Türkçe rock mirası.',
+            sec: function () { return benzersizSec(function (a) { return a.turkce && (a.turler.indexOf('Anadolu Rock') !== -1 || a.turler.indexOf('Türkçe Rock') !== -1); }, 36); }
+        },
+        {
+            id: 'turkce-rap-klasikleri',
+            ad: 'Türkçe Rap\'in Temel Taşları',
+            aciklama: 'Ceza, Sagopa Kajmer, Ezhel ve Türkçe rap sahnesinin unutulmaz albümleri.',
+            sec: function () { return benzersizSec(function (a) { return a.turler.indexOf('Türkçe Rap') !== -1; }, 32); }
+        },
+        {
+            id: 'metal-zirvesi',
+            ad: 'Heavy Metal & Hard Rock Zirvesi',
+            aciklama: 'Black Sabbath, Metallica, Iron Maiden, Tool ve metal tarihinin ağır topları.',
+            sec: function () { return benzersizSec(function (a) { return a.turler.indexOf('Metal') !== -1 || a.turler.indexOf('Hard Rock') !== -1; }, 36); }
+        },
+        {
+            id: 'hip-hop-klasikleri',
+            ad: 'Dünya Hip-Hop & Rap Klasikleri',
+            aciklama: '2Pac ve Nas\'tan Kendrick Lamar, Eminem ve Kanye West\'e efsane albümler.',
+            sec: function () { return benzersizSec(function (a) { return a.turler.indexOf('Hip-Hop / Rap') !== -1; }, 36); }
+        },
+        {
+            id: 'progressive-psychedelic',
+            ad: 'Progressive & Psychedelic Yolculuk',
+            aciklama: 'Pink Floyd, King Crimson, Tool, Tame Impala ve konsept albüm başyapıtları.',
+            sec: function () { return benzersizSec(function (a) { return a.turler.indexOf('Progressive Rock') !== -1 || a.turler.indexOf('Psychedelic Rock') !== -1; }, 30); }
+        },
+        {
+            id: 'gece-alternatif',
+            ad: 'Gece Dinlenecek Alternatif & Indie Albümler',
+            aciklama: 'Radiohead, Arctic Monkeys, Lana Del Rey, Cigarettes After Sex ve derin atmosferler.',
+            sec: function () { return benzersizSec(function (a) { return a.turler.indexOf('Alternatif') !== -1 || a.turler.indexOf('Indie Rock') !== -1; }, 36); }
+        },
+        {
+            id: 'caz-ve-soul',
+            ad: 'Caz & Soul Başyapıtları',
+            aciklama: 'Miles Davis, John Coltrane, Amy Winehouse, Frank Ocean ve zamansız kayıtlar.',
+            sec: function () { return benzersizSec(function (a) { return a.turler.indexOf('Caz') !== -1 || a.turler.indexOf('R&B / Soul') !== -1; }, 32); }
+        }
+    ];
+
+    var kok = document.getElementById('lst-kok');
+    var secId = new URLSearchParams(location.search).get('id');
+
+    if (secId) {
+        var bul = LISTELER.find(function (l) { return l.id === secId; });
+        if (!bul) { kok.innerHTML = '<p style="color:#f87171;">Liste bulunamadı.</p>'; return; }
+        var albumler = bul.sec();
+        document.title = bul.ad + ' — MusicLaby';
+        kok.innerHTML =
+            '<a href="listeler.html" style="display:inline-block;margin-bottom:14px;color:#8ea89c;text-decoration:none;font-weight:700;font-size:0.85rem;">← Tüm Listelere Dön</a>' +
+            '<h1 class="section-title"><span>' + bul.ad + '</span><span class="ml-sayac">' + albumler.length + ' albüm</span></h1>' +
+            '<p style="color:#a6c4b6;margin:0 0 18px;font-size:0.92rem;">' + bul.aciklama + '</p>' +
+            '<div class="movie-grid" id="tek-lst-grid">' + albumler.map(CMKart.html).join('') + '</div>';
+        CMKart.bagla(document.getElementById('tek-lst-grid'));
+    } else {
+        kok.innerHTML =
+            '<div class="lst-ust-bar">' +
+                '<h1 class="section-title" style="margin:0;flex:1;">Seçkin Müzik Listeleri</h1>' +
+                '<a class="lst-kesfet-btn" href="kesfet.html">Topluluk Listelerini Keşfet →</a>' +
+            '</div>' +
+            '<div class="lst-grid">' +
+                LISTELER.map(function (l) {
+                    var al = l.sec();
+                    var imgs = al.slice(0, 4).map(function (a) { return '<img src="' + a.afis + '" alt="" loading="lazy">'; }).join('');
+                    return (
+                        '<a class="lst-kart" href="listeler.html?id=' + encodeURIComponent(l.id) + '">' +
+                            '<div class="lst-kolaj">' + imgs + '</div>' +
+                            '<div class="lst-govde">' +
+                                '<h3>' + l.ad + '</h3>' +
+                                '<p>' + l.aciklama + ' (' + al.length + ' albüm)</p>' +
+                            '</div>' +
+                        '</a>'
+                    );
+                }).join('') +
+            '</div>';
+    }
+})();
+</script>
+</body>
+</html>

@@ -37,13 +37,15 @@
             --metin: #e8eef6;
             --metin-soluk: #8b98a9;
 
-            /* Üç alt sitenin imza renkleri */
+            /* Dört alt sitenin imza renkleri */
             --sinema: #40a9ff;
             --sinema-rgb: 64, 169, 255;
             --oyun: #ffb454;
             --oyun-rgb: 255, 180, 84;
             --dizi: #ff4769;
             --dizi-rgb: 255, 71, 105;
+            --muzik: #10d97c;
+            --muzik-rgb: 16, 217, 124;
 
             --labirent: #7c5cff;
         }
@@ -153,10 +155,10 @@
         /* ── Alt site kartları ───────────────────────────────────────────── */
         .siteler {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 18px;
             width: 100%;
-            max-width: 1060px;
+            max-width: 980px;
         }
 
         .yakinda {
@@ -281,6 +283,16 @@
             box-shadow: 0 14px 40px -14px rgba(var(--dizi-rgb), 0.48);
         }
 
+        .site-kart.laby-muzik::before { background: linear-gradient(90deg, transparent, var(--muzik), transparent); }
+        .site-kart.laby-muzik::after  {
+            background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(var(--muzik-rgb), 0.18), transparent 70%);
+        }
+        .site-kart.laby-muzik:hover,
+        .site-kart.laby-muzik:focus-visible {
+            border-color: rgba(var(--muzik-rgb), 0.48);
+            box-shadow: 0 14px 40px -14px rgba(var(--muzik-rgb), 0.48);
+        }
+
         .site-ust {
             display: flex;
             align-items: center;
@@ -300,6 +312,7 @@
         .laby-sinema .site-ikon { background: rgba(var(--sinema-rgb), 0.10); color: var(--sinema); }
         .laby-oyun   .site-ikon { background: rgba(var(--oyun-rgb), 0.10);   color: var(--oyun); }
         .laby-dizi   .site-ikon { background: rgba(var(--dizi-rgb), 0.12);   color: var(--dizi); }
+        .laby-muzik  .site-ikon { background: rgba(var(--muzik-rgb), 0.12);  color: var(--muzik); }
 
         .site-ikon svg { width: 30px; height: 30px; }
 
@@ -355,6 +368,7 @@
         .laby-sinema .site-gir { color: var(--sinema); }
         .laby-oyun   .site-gir { color: var(--oyun); }
         .laby-dizi   .site-gir { color: var(--dizi); }
+        .laby-muzik  .site-gir { color: var(--muzik); }
 
         .site-kart:hover .site-gir,
         .site-kart:focus-visible .site-gir { gap: 12px; }
@@ -382,9 +396,6 @@
             .siteler {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 10px;
-            }
-            .site-kart.laby-dizi {
-                grid-column: 1 / -1;
             }
             .site-kart {
                 padding: 15px 12px 13px;
@@ -805,6 +816,65 @@
             </div>
         </a>
 
+        <!-- MusicLaby -->
+        <a class="site-kart laby-muzik" id="kart-musiclaby"
+           href="https://musiclaby.onrender.com" target="_blank" rel="noopener">
+            <div class="site-ust">
+                <span class="site-ikon" aria-hidden="true">
+                    <!-- MusicLaby logosu: 3 kesişen parlak plak ve nota -->
+                    <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="ml-p-em" x1="8" y1="24" x2="62" y2="104" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#8affcb"/>
+                                <stop offset="50%" stop-color="#10d97c"/>
+                                <stop offset="100%" stop-color="#077a47"/>
+                            </linearGradient>
+                            <linearGradient id="ml-p-cy" x1="36" y1="18" x2="92" y2="110" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#a8fff5"/>
+                                <stop offset="50%" stop-color="#18d4c8"/>
+                                <stop offset="100%" stop-color="#0b7285"/>
+                            </linearGradient>
+                            <linearGradient id="ml-p-go" x1="66" y1="24" x2="120" y2="104" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fff0a6"/>
+                                <stop offset="50%" stop-color="#ffb838"/>
+                                <stop offset="100%" stop-color="#c46b0c"/>
+                            </linearGradient>
+                            <clipPath id="ml-p-cl"><circle cx="38" cy="64" r="30"/></clipPath>
+                            <clipPath id="ml-p-cr"><circle cx="90" cy="64" r="30"/></clipPath>
+                        </defs>
+                        <circle cx="38" cy="64" r="30" fill="url(#ml-p-em)"/>
+                        <circle cx="64" cy="64" r="36" fill="url(#ml-p-cy)"/>
+                        <circle cx="90" cy="64" r="30" fill="url(#ml-p-go)"/>
+                        <g clip-path="url(#ml-p-cl)"><circle cx="64" cy="64" r="36" fill="#ebfff6"/></g>
+                        <g clip-path="url(#ml-p-cr)"><circle cx="64" cy="64" r="36" fill="#fffbeb"/></g>
+                        <path d="M58 80 V48 L80 43 V74" stroke="#061710" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <circle cx="52.5" cy="80" r="6.8" fill="#061710"/>
+                        <circle cx="74.5" cy="74" r="6.8" fill="#061710"/>
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="site-ad">MusicLaby</h2>
+                    <span class="site-tur">Müzik</span>
+                </div>
+            </div>
+
+            <p class="site-aciklama">
+                Albümleri, müzik gruplarını ve şarkıcıları detaylı hayat hikâyeleri,
+                tam şarkı listeleri ve önizlemelerle keşfeden müzik arşivi.
+            </p>
+
+            <div class="site-alt">
+                <span class="site-sayi">4.500+ albüm · 450 sanatçı</span>
+                <span class="site-gir">
+                    Arşive gir
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </span>
+            </div>
+        </a>
+
     </nav>
 
     <!-- ── Yakında gelenler ─────────────────────────────────────────────
@@ -818,11 +888,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
                  stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Kitap
-        </span>
-        <span class="yakinda-etiket">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-                 stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            Müzik
         </span>
         <span class="yakinda-etiket">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
@@ -875,8 +940,8 @@
 
     var JETON_KEY = 'laby_ortak_jeton';
     var API_TABANLAR = (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
-        ? ['http://localhost:3000', 'https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com']
-        : ['https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com'];
+        ? ['http://localhost:3000', 'https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com', 'https://musiclaby.onrender.com']
+        : ['https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com', 'https://musiclaby.onrender.com'];
 
     if (location.protocol === 'file:') {
         var gl = document.getElementById('kart-gamelaby');
@@ -1053,7 +1118,7 @@
     });
 
     // Girisli kullanici bir alt site kartina tikladiginda tek kullanimlik SSO ile otomatik giris yap!
-    ['kart-cinelaby', 'kart-gamelaby', 'kart-tvlaby'].forEach(function (id) {
+    ['kart-cinelaby', 'kart-gamelaby', 'kart-tvlaby', 'kart-musiclaby'].forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('click', async function (ev) {

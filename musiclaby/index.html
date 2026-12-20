@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>MusicLaby — Albümler, Gruplar, Şarkıcılar ve Müzik Hikâyeleri</title>
+    <meta name="description" content="MusicLaby: binlerce albüm, müzik grubu ve şarkıcı için detaylı hikâyeler, tam şarkı listeleri, 30 saniyelik önizlemeler ve günlük müzik quizi.">
+    <meta name="theme-color" content="#07110d">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <script src="pro-onizleme.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="muzik-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <link rel="stylesheet" href="gunluk-quiz.css">
+    <link rel="stylesheet" href="gunluk-bilgi.css">
+    <link rel="stylesheet" href="dehliz-robot.css">
+    <link rel="stylesheet" href="ikonlar.css">
+    <style>
+        .ml-hero {
+            padding: 26px 24px;
+            border-radius: 18px;
+            background:
+                radial-gradient(ellipse 70% 90% at 10% 0%, rgba(16, 217, 124, 0.16), transparent 65%),
+                radial-gradient(ellipse 60% 80% at 95% 100%, rgba(24, 212, 200, 0.12), transparent 65%),
+                linear-gradient(155deg, rgba(14, 30, 22, 0.94), rgba(7, 17, 13, 0.96));
+            border: 1px solid rgba(16, 217, 124, 0.25);
+            margin-bottom: 24px;
+        }
+        .ml-hero-ust {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+        .ml-hero h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.55rem, 4vw, 2.3rem);
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.15;
+        }
+        .ml-hero h1 span { color: var(--aksan); }
+        .ml-hero p {
+            margin: 0;
+            color: #a6c4b6;
+            font-size: 0.95rem;
+            max-width: 58ch;
+            line-height: 1.55;
+        }
+        .ml-hero-istatistik {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .ml-stat-kutu {
+            padding: 10px 15px;
+            border-radius: 12px;
+            background: rgba(7, 17, 13, 0.72);
+            border: 1px solid rgba(16, 217, 124, 0.24);
+            text-align: center;
+            min-width: 96px;
+        }
+        .ml-stat-sayi {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--aksan);
+            font-variant-numeric: tabular-nums;
+        }
+        .ml-stat-etiket {
+            font-size: 0.72rem;
+            color: var(--metin-soluk);
+            font-weight: 700;
+            margin-top: 2px;
+        }
+        .ml-hizli-arama {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .ml-hizli-arama input {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px 15px;
+            border-radius: 11px;
+            border: 1px solid rgba(16, 217, 124, 0.34);
+            background: rgba(7, 17, 13, 0.88);
+            color: #ffffff;
+            font: inherit;
+            font-size: 0.94rem;
+            outline: none;
+        }
+        .ml-hizli-arama input:focus { border-color: var(--aksan); }
+        .ml-hizli-sonuc {
+            margin-top: 12px;
+            display: none;
+        }
+        .ml-hizli-sonuc.acik { display: block; }
+        .ml-hizli-butonlar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .ml-hizli-butonlar a {
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(16, 217, 124, 0.11);
+            border: 1px solid rgba(16, 217, 124, 0.28);
+            color: #c8f7e0;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: background 0.16s, transform 0.15s;
+        }
+        .ml-hizli-butonlar a:hover {
+            background: rgba(16, 217, 124, 0.22);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body data-site="musiclaby">
+<header id="ml-ust-nav"></header>
+
+<main class="container">
+    <section class="ml-hero">
+        <div class="ml-hero-ust">
+            <div>
+                <h1>Müziğin Dehlizine Gir: <span>MusicLaby</span></h1>
+                <p>Efsane albümleri, grupları ve şarkıcıları detaylı biyografileri, tam şarkı listeleri ve 30 saniyelik önizlemeleriyle keşfet.</p>
+            </div>
+            <div class="ml-hero-istatistik">
+                <div class="ml-stat-kutu">
+                    <div class="ml-stat-sayi" id="stat-album">—</div>
+                    <div class="ml-stat-etiket">Albüm</div>
+                </div>
+                <div class="ml-stat-kutu">
+                    <div class="ml-stat-sayi" id="stat-grup">—</div>
+                    <div class="ml-stat-etiket">Grup</div>
+                </div>
+                <div class="ml-stat-kutu">
+                    <div class="ml-stat-sayi" id="stat-sarkici">—</div>
+                    <div class="ml-stat-etiket">Şarkıcı</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ml-hizli-arama">
+            <input type="search" id="ana-arama" placeholder="Albüm, grup veya şarkıcı ara... (örn: Pink Floyd, Duman, Kendrick Lamar, Barış Manço)">
+        </div>
+        <div class="ml-hizli-sonuc" id="ana-arama-sonuc"></div>
+
+        <div class="ml-hizli-butonlar">
+            <a href="tumalbumler.html">◉ Tüm Albümler</a>
+            <a href="gruplar.html">♫ Müzik Grupları</a>
+            <a href="sarkicilar.html">★ Solo Şarkıcılar</a>
+            <a href="turler.html">▤ Türlere Göre</a>
+            <a href="quiz.html">✦ Günün Müzik Quizi</a>
+            <a href="listeler.html">☰ Listeler</a>
+        </div>
+    </section>
+
+    <!-- Gunun Muzik Quizi & Bilgisi -->
+    <section id="gunluk-quiz-bolumu" style="margin-bottom:20px;"></section>
+    <section id="gunluk-bilgi-alani" style="margin-bottom:26px;"></section>
+
+    <!-- Efsane Albumler Vitrini -->
+    <section class="ml-serit-sarici">
+        <h2 class="section-title">
+            <span>Efsane &amp; En Popüler Albümler</span>
+            <a href="tumalbumler.html">Tümünü Gör →</a>
+        </h2>
+        <div class="ml-serit" id="vitrin-efsane"></div>
+    </section>
+
+    <!-- Turkce Muzigin Efsaneleri -->
+    <section class="ml-serit-sarici">
+        <h2 class="section-title">
+            <span>Türkçe Müziğin Başyapıtları</span>
+            <a href="tumalbumler.html?tur=T%C3%BCrk%C3%A7e%20Rock">Daha Fazla →</a>
+        </h2>
+        <div class="ml-serit" id="vitrin-turkce"></div>
+    </section>
+
+    <!-- Detayli Hikayeleriyle One Cikan Gruplar -->
+    <section class="ml-serit-sarici">
+        <h2 class="section-title">
+            <span>Hikâyeleriyle Öne Çıkan Gruplar</span>
+            <a href="gruplar.html">Tüm Gruplar →</a>
+        </h2>
+        <div class="ml-serit" id="vitrin-gruplar"></div>
+    </section>
+
+    <!-- Detayli Hikayeleriyle One Cikan Sarkicilar -->
+    <section class="ml-serit-sarici">
+        <h2 class="section-title">
+            <span>Hikâyeleriyle Öne Çıkan Şarkıcılar</span>
+            <a href="sarkicilar.html">Tüm Şarkıcılar →</a>
+        </h2>
+        <div class="ml-serit" id="vitrin-sarkicilar"></div>
+    </section>
+
+    <!-- Son Yillarin Dikkat Ceken Albumleri -->
+    <section class="ml-serit-sarici">
+        <h2 class="section-title">
+            <span>Son Yılların Öne Çıkan Albümleri</span>
+            <a href="tumalbumler.html?sira=yeni">Yenilere Bak →</a>
+        </h2>
+        <div class="ml-serit" id="vitrin-yeni"></div>
+    </section>
+
+    <!-- Turler -->
+    <section class="ml-serit-sarici">
+        <h2 class="section-title">
+            <span>Müzik Türleri</span>
+            <a href="turler.html">Tüm Türler →</a>
+        </h2>
+        <div class="ml-tur-izgara" id="ana-turler"></div>
+    </section>
+</main>
+
+<script src="ml-nav.js"></script>
+<script src="veriler-liste.js"></script>
+<script src="veriler-sanatci.js"></script>
+<script src="veriler-bilgi.js"></script>
+<script src="kartlar.js"></script>
+<script src="muzik-efekt.js" defer></script>
+<script src="kullanici.js" defer></script>
+<script src="gunluk-quiz.js" defer></script>
+<script src="dehliz-robot.js" defer></script>
+<script src="ikonlar.js" defer></script>
+<script src="pro-tema.js" defer></script>
+<script src="pro-uygula.js" defer></script>
+<script>
+(function () {
+    'use strict';
+    var albumler = window.FILM_KUTUPHANESI || [];
+    var sanatcilar = window.SANATCI_KUTUPHANESI || [];
+    var gruplar = sanatcilar.filter(function (s) { return s.tip === 'grup'; });
+    var sarkicilar = sanatcilar.filter(function (s) { return s.tip === 'sarkici'; });
+
+    var sAlb = document.getElementById('stat-album');
+    var sGrp = document.getElementById('stat-grup');
+    var sSar = document.getElementById('stat-sarkici');
+    if (sAlb) sAlb.textContent = albumler.length.toLocaleString('tr-TR');
+    if (sGrp) sGrp.textContent = gruplar.length.toLocaleString('tr-TR');
+    if (sSar) sSar.textContent = sarkicilar.length.toLocaleString('tr-TR');
+
+    function seritDoldur(id, liste, sanatciMi) {
+        var kap = document.getElementById(id);
+        if (!kap || !window.CMKart) return;
+        kap.innerHTML = liste.map(sanatciMi ? CMKart.sanatciHtml : CMKart.html).join('');
+        if (!sanatciMi) CMKart.bagla(kap);
+    }
+
+    // 1) En populer / efsane albumler (her sanatcidan en fazla 1 tane vitrinde)
+    var gorulenS = {};
+    var efsane = [];
+    var siraliPop = albumler.slice().sort(function (a, b) { return (b.imdb_oy || 0) - (a.imdb_oy || 0); });
+    for (var i = 0; i < siraliPop.length && efsane.length < 18; i++) {
+        var al = siraliPop[i];
+        if (gorulenS[al.sanatciId]) continue;
+        gorulenS[al.sanatciId] = true;
+        efsane.push(al);
+    }
+    seritDoldur('vitrin-efsane', efsane, false);
+
+    // 2) Turkce muzigin basyapitlari
+    var trGor = {};
+    var trListe = [];
+    for (var j = 0; j < siraliPop.length && trListe.length < 18; j++) {
+        var a2 = siraliPop[j];
+        if (!a2.turkce || trGor[a2.sanatciId]) continue;
+        trGor[a2.sanatciId] = true;
+        trListe.push(a2);
+    }
+    seritDoldur('vitrin-turkce', trListe, false);
+
+    // 3) Gruplar & Sarkicilar (en populer + detayli hikayeli)
+    var gTop = gruplar.slice().sort(function (a, b) { return (b.hayran || 0) - (a.hayran || 0); }).slice(0, 16);
+    var sTop = sarkicilar.slice().sort(function (a, b) { return (b.hayran || 0) - (a.hayran || 0); }).slice(0, 16);
+    seritDoldur('vitrin-gruplar', gTop, true);
+    seritDoldur('vitrin-sarkicilar', sTop, true);
+
+    // 4) Son yillarin one cikanlari (2020+)
+    var yeniGor = {};
+    var yeniListe = [];
+    var sonYillar = albumler.filter(function (a) { return (a.yil || 0) >= 2020; })
+        .sort(function (a, b) { return (b.imdb_oy || 0) - (a.imdb_oy || 0); });
+    for (var k = 0; k < sonYillar.length && yeniListe.length < 18; k++) {
+        var a3 = sonYillar[k];
+        if (yeniGor[a3.sanatciId]) continue;
+        yeniGor[a3.sanatciId] = true;
+        yeniListe.push(a3);
+    }
+    seritDoldur('vitrin-yeni', yeniListe, false);
+
+    // 5) Turler
+    var turSay = {};
+    albumler.forEach(function (a) {
+        (a.turler || []).forEach(function (t) { turSay[t] = (turSay[t] || 0) + 1; });
+    });
+    var turEl = document.getElementById('ana-turler');
+    if (turEl) {
+        turEl.innerHTML = Object.keys(turSay)
+            .sort(function (a, b) { return turSay[b] - turSay[a]; })
+            .slice(0, 20)
+            .map(function (t) {
+                return '<a class="ml-tur-kart" href="turler.html?tur=' + encodeURIComponent(t) + '">' + t + ' <span style="opacity:0.65;font-weight:600;">(' + turSay[t] + ')</span></a>';
+            }).join('');
+    }
+
+    // 5b) Gunun Muzik Bilgisi (gunluk deterministik)
+    var bilgEl = document.getElementById('gunluk-bilgi-alani');
+    var bilgiler = window.GUNLUK_BILGILER || [];
+    if (bilgEl && bilgiler.length) {
+        var bugun = new Date();
+        var gunNo = Math.floor((bugun - new Date(bugun.getFullYear(), 0, 0)) / 86400000);
+        var b = bilgiler[gunNo % bilgiler.length];
+        bilgEl.innerHTML =
+            '<div style="padding:14px 18px;border-radius:14px;background:rgba(13,26,20,0.88);border:1px solid rgba(16,217,124,0.24);display:flex;gap:14px;align-items:flex-start;">' +
+                '<span style="font-size:1.35rem;line-height:1;color:#10d97c;">♪</span>' +
+                '<div>' +
+                    '<div style="font-size:0.72rem;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;color:#10d97c;margin-bottom:4px;">Günün Müzik Bilgisi · ' + b.baslik + '</div>' +
+                    '<div style="font-size:0.88rem;color:#cde0d6;line-height:1.55;">' + b.metin + '</div>' +
+                '</div>' +
+            '</div>';
+    }
+
+    // 6) Canli ana sayfa hizli arama (hem sanatci/grup hem album)
+    var girdi = document.getElementById('ana-arama');
+    var sonucKap = document.getElementById('ana-arama-sonuc');
+    if (girdi && sonucKap) {
+        var timer = null;
+        girdi.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                var q = girdi.value.trim().toLocaleLowerCase('tr');
+                if (q.length < 2) {
+                    sonucKap.classList.remove('acik');
+                    sonucKap.innerHTML = '';
+                    return;
+                }
+                var sHit = sanatcilar.filter(function (s) {
+                    return s.ad.toLocaleLowerCase('tr').indexOf(q) !== -1;
+                }).slice(0, 6);
+                var aHit = albumler.filter(function (a) {
+                    return a.ad.toLocaleLowerCase('tr').indexOf(q) !== -1 || (a.sanatci || '').toLocaleLowerCase('tr').indexOf(q) !== -1;
+                }).slice(0, 8);
+                if (!sHit.length && !aHit.length) {
+                    sonucKap.innerHTML = '<p style="color:#8ea89c;font-size:0.86rem;margin:6px 0 0;">Sonuç bulunamadı.</p>';
+                    sonucKap.classList.add('acik');
+                    return;
+                }
+                var parcalar = [];
+                if (sHit.length) {
+                    parcalar.push('<div style="font-size:0.78rem;color:#8affcb;font-weight:800;margin:8px 0 6px;">SANATÇILAR &amp; GRUPLAR</div><div class="ml-serit">' + sHit.map(CMKart.sanatciHtml).join('') + '</div>');
+                }
+                if (aHit.length) {
+                    parcalar.push('<div style="font-size:0.78rem;color:#8affcb;font-weight:800;margin:10px 0 6px;">ALBÜMLER</div><div class="ml-serit">' + aHit.map(CMKart.html).join('') + '</div>');
+                }
+                sonucKap.innerHTML = parcalar.join('');
+                CMKart.bagla(sonucKap);
+                sonucKap.classList.add('acik');
+            }, 140);
+        });
+    }
+})();
+</script>
+</body>
+</html>

@@ -50,6 +50,15 @@ const UNVANLAR = {
     [3,  'Görev Avcısı'],
     [1,  'Çaylak Oyuncu'],
   ],
+  musiclaby: [
+    [20, 'Müzik Efsanesi'],
+    [16, 'Ses Bilgesi'],
+    [12, 'Altın Plak'],
+    [8,  'Albüm Gurmesi'],
+    [5,  'Ritim Ustası'],
+    [3,  'Plak Avcısı'],
+    [1,  'Melodi Yolcusu'],
+  ],
 };
 
 let havuzOnbellek = null;
