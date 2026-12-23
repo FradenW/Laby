@@ -414,7 +414,7 @@
 
     <!-- ── AVATARLAR & İZLEDIKLERIM ─────────────────────────────────── -->
     <div class="panel" id="panel-avatar">
-        <p class="avatar-aciklama">Albüm sayfalarındaki <strong>Dinledim</strong> butonuna bastıkça dizi karakterin evrimleşir ve kullanıcı adının solundaki ikon değişir. Açtığın herhangi bir karakteri aşağıdan seçebilirsin.</p>
+        <p class="avatar-aciklama">Albüm sayfalarındaki <strong>Dinledim</strong> butonuna bastıkça müzik karakterin evrimleşir ve kullanıcı adının solundaki ikon değişir. Açtığın herhangi bir karakteri aşağıdan seçebilirsin.</p>
         <div id="avatar-galeri-kap"></div>
     </div>
 
@@ -574,7 +574,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function mesajCevir(e) {
         if (e && e.hataKodu && HATA_MESAJLARI[e.hataKodu]) return HATA_MESAJLARI[e.hataKodu];
-        if (e && (e.message === 'Failed to fetch' || e.name === 'TypeError')) {
+        if (e && (e.message === 'Failed to fetch' || /NetworkError|Load failed/i.test(e.message || ''))) {
             return HATA_MESAJLARI.ag_hatasi;
         }
         return (e && e.message) || 'Bir hata oluştu';

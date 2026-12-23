@@ -1125,15 +1125,22 @@
             if (!aktifHesap || !jetonAl()) return;
             ev.preventDefault();
             var hedef = el.href;
+            // Popup engelleyicisine takilmamak icin yeni sekmeyi tiklama aninda senkron ac
+            var yeniSekme = null;
+            try { yeniSekme = window.open('about:blank', '_blank'); } catch (_) {}
+            var sonUrl = hedef;
             try {
                 var r = await labyApi('/api/laby/sso-olustur', { yontem: 'POST' });
                 if (r && r.kod) {
                     var ayirac = hedef.indexOf('?') >= 0 ? '&' : '?';
-                    window.open(hedef + ayirac + 'laby_sso=' + encodeURIComponent(r.kod), '_blank', 'noopener');
-                    return;
+                    sonUrl = hedef + ayirac + 'laby_sso=' + encodeURIComponent(r.kod);
                 }
             } catch (_) {}
-            window.open(hedef, '_blank', 'noopener');
+            if (yeniSekme && !yeniSekme.closed) {
+                yeniSekme.location.href = sonUrl;
+            } else {
+                window.location.href = sonUrl;
+            }
         });
     });
 

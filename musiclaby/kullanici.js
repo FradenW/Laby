@@ -147,7 +147,7 @@
         if (kullanici) {
             // Evrimlesen karakter avatari (avatar.js); henuz yuklenmediyse varsayilan ikon.
             dugme.textContent = '';
-            if (window.CMAvatar) {
+            if (window.CMAvatar && typeof window.CMAvatar.svgHtml === 'function') {
                 dugme.innerHTML = window.CMAvatar.svgHtml(kullanici, 18) + ' ';
             } else if (window.CMIkon) {
                 dugme.innerHTML = CMIkon.html('kullanici', 16) + ' ';

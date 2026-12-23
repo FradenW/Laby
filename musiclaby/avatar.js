@@ -143,12 +143,22 @@
     return span;
   }
 
-  kok.CMAvatar = {
+  function svgHtml(kullaniciVeyaId, boyut, sayi) {
+    var av = coz(kullaniciVeyaId, sayi);
+    var b = boyut || 18;
+    var parlama = av.id === 'temel' ? '' : 'filter:drop-shadow(0 0 4px ' + av.isik + ');';
+    return '<span class="cm-avatar cm-avatar-' + av.id + '" title="' + av.ad + '" style="display:inline-flex;align-items:center;justify-content:center;color:' + av.renk + ';' + parlama + 'vertical-align:middle;line-height:0">' +
+      '<svg viewBox="0 0 24 24" width="' + b + '" height="' + b + '" fill="none" aria-hidden="true">' + av.svg + '</svg>' +
+      '</span>';
+  }
+
+  kok.CMAvatar = kok.Avatar = {
     SEVIYELER: SEVIYELER,
     HARITA: HARITA,
     enYuksekAcik: enYuksekAcik,
     sonrakiSeviye: sonrakiSeviye,
     coz: coz,
-    svg: svgEleman
+    svg: svgEleman,
+    svgHtml: svgHtml
   };
 })(typeof window !== 'undefined' ? window : globalThis);
