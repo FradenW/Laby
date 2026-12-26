@@ -1,4 +1,4 @@
-// rastgele-sec.js — Evrensel yerinde "Rastgele Sec" filtresi (ana sayfa haric)
+// rastgele-sec.js — Yerinde tek kart gosteren "Rastgele Sec" filtresi (ana sayfa haric)
 (function () {
   'use strict';
   if (window.__labyRastgeleKuruldu) return;
@@ -27,19 +27,18 @@
         return { kap: kap, kartlar: Array.prototype.slice.call(kap.children) };
       }
     }
-    // Otomatik algilama: icinde en az 2 tane kart benzeri cocuk olan ilk gorunur grid/kapsayici
     var adaylar = document.querySelectorAll('main div, main section, .kap div, .container div, body > div div');
     var enIyi = null;
     for (var j = 0; j < adaylar.length; j++) {
       var el = adaylar[j];
-      if (!gorunurMu(el) || el.id === 'laby-rastgele-sar' || el.id === 'laby-rastgele-sonuc') continue;
+      if (!gorunurMu(el) || el.id === 'laby-rastgele-sar') continue;
       if (el.closest && (el.closest('header') || el.closest('nav') || el.closest('footer') || el.closest('.sekmeler'))) continue;
       var cocuklar = Array.prototype.filter.call(el.children || [], function (c) {
         var tag = c.tagName;
         if (tag !== 'A' && tag !== 'DIV' && tag !== 'ARTICLE' && tag !== 'LI') return false;
         return !!(c.querySelector('img, h2, h3, h4, .director-name, .movie-title, .kart-ad') || (tag === 'A' && c.getAttribute('href')));
       });
-      if (cocuklar.length >= 3 && (!enIyi || cocuklar.length > enIyi.kartlar.length)) {
+      if (cocuklar.length >= 2 && (!enIyi || cocuklar.length > enIyi.kartlar.length)) {
         enIyi = { kap: el, kartlar: cocuklar };
       }
     }
@@ -72,8 +71,6 @@
   }
 
   function tumunuGoster(temizleBtn) {
-    var sonuc = document.getElementById('laby-rastgele-sonuc');
-    if (sonuc) sonuc.remove();
     document.querySelectorAll('[data-laby-rastgele-gizli="1"]').forEach(function (el) {
       el.style.display = '';
       el.removeAttribute('data-laby-rastgele-gizli');
@@ -108,26 +105,31 @@
       if (!bulunan || !bulunan.kartlar.length) return;
       var secilen = bulunan.kartlar[Math.floor(Math.random() * bulunan.kartlar.length)];
 
-      // Diger tum kartlari ve sayfalama/harf bloklarini gizle; secileni en uste tek basina koy
-      bulunan.kap.style.display = 'none';
-      bulunan.kap.setAttribute('data-laby-rastgele-gizli', '1');
-      document.querySelectorAll('.sayfalama, .daha-fazla, #daha-fazla, .harf-filtre-cubugu, .pagination').forEach(function (x) {
+      // Kendi izgarasi icinde diger tum kartlari gizle -> boyut ayni kalir, sadece secilen en ustte kalir
+      bulunan.kartlar.forEach(function (k) {
+        if (k !== secilen) {
+          k.style.display = 'none';
+          k.setAttribute('data-laby-rastgele-gizli', '1');
+        }
+      });
+
+      // Sayfanin altindaki sayfalama / harf / ekstra bolumleri gizle ki asagi kaydirilamasin
+      var kapSonrasi = bulunan.kap.nextElementSibling;
+      while (kapSonrasi) {
+        if (kapSonrasi.tagName !== 'SCRIPT' && kapSonrasi.tagName !== 'STYLE' && kapSonrasi.style.display !== 'none') {
+          kapSonrasi.style.display = 'none';
+          kapSonrasi.setAttribute('data-laby-rastgele-gizli', '1');
+        }
+        kapSonrasi = kapSonrasi.nextElementSibling;
+      }
+      document.querySelectorAll('.sayfalama, .daha-fazla, #daha-fazla, .harf-filtre-cubugu, .pagination, footer').forEach(function (x) {
         if (x && x.style.display !== 'none') {
           x.style.display = 'none';
           x.setAttribute('data-laby-rastgele-gizli', '1');
         }
       });
 
-      var sonuc = document.createElement('div');
-      sonuc.id = 'laby-rastgele-sonuc';
-      sonuc.style.cssText = 'display:grid;grid-template-columns:minmax(180px,240px);gap:12px;margin:10px 0 24px;';
-      var klon = secilen.cloneNode(true);
-      klon.style.display = '';
-      sonuc.appendChild(klon);
-
-      sar.insertAdjacentElement('afterend', sonuc);
       temizleBtn.style.display = 'inline-flex';
-      try { sar.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
     });
 
     temizleBtn.addEventListener('click', function () { tumunuGoster(temizleBtn); });
