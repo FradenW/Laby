@@ -253,8 +253,8 @@
             ? (kacis(eserAdi) + ' · Spoiler Korumalı Sahne')
             : (kacis(eserAdi) + ' — ' + kacis(ilk.sahne));
         var altMetin = isPro
-            ? 'Reels akışında bugünün ' + bugunku.length + ' Türkçe altyazı öncelikli filigransız sinema sahnesini kaydırarak izle.'
-            : 'Bugünün kısa müzik klibisi hazır. Pro ile kaydırarak günde ' + PRO_GUNLUK_ADET + ' kesit izle.';
+            ? 'Reels akışında bugünün ' + bugunku.length + ' seçkin müzik klibini kaydırarak izle.'
+            : 'Bugünün kısa müzik klibi hazır. Pro ile kaydırarak günde ' + PRO_GUNLUK_ADET + ' kesit izle.';
 
         kutu.innerHTML =
             '<div class="gk-kart">' +
@@ -884,7 +884,7 @@
                     ? '<div class="kr-son-kart">' +
                           '<div class="kr-son-ikon" aria-hidden="true">✓</div>' +
                           '<h3 class="kr-son-baslik">Bugünlük Kesitler Bitti!</h3>' +
-                          '<p class="kr-son-yazi">Bugünün ' + kesitSayisi + ' müzik klibisini tamamladın. Gece yarısından sonra yepyeni kesitler seni bekliyor.</p>' +
+                          '<p class="kr-son-yazi">Bugünün ' + kesitSayisi + ' müzik klibini tamamladın. Gece yarısından sonra yepyeni kesitler seni bekliyor.</p>' +
                           '<div class="kr-son-butonlar">' +
                               '<button type="button" class="kr-son-cta" data-kr-basa="1">Başa Dön ↑</button>' +
                               '<button type="button" class="kr-son-ikincil" data-kr-kapat="1">Kapat</button>' +
