@@ -1,4 +1,4 @@
-// rastgele-sec.js — Yerinde tek kart gosteren "Rastgele Sec" filtresi (her zaman en ust solda)
+// rastgele-sec.js — Kararli, ayni boyutta, en ust solda tek kart gosteren "Rastgele Sec"
 (function () {
   'use strict';
   if (window.__labyRastgeleKuruldu) return;
@@ -14,7 +14,8 @@
     '.yonetmen-izgara', '.oyuncu-izgara', '.tur-izgara', '.kartlar', '#sonuclar'
   ];
 
-  var tasinan = null; // { kart, eskiKap, sonraki }
+  var aktifRastgele = false;
+  var gizliKaplar = [];
 
   function gorunurMu(el) {
     if (!el || !el.getBoundingClientRect) return false;
@@ -22,29 +23,34 @@
     return st.display !== 'none' && st.visibility !== 'hidden';
   }
 
+  function ustteMi(a, b) {
+    return a !== b && (a.contains(b) || b.contains(a));
+  }
+
   function tumKaplariBul() {
     var kaplar = [];
+    function ekle(el) {
+      if (!gorunurMu(el) || el.id === 'laby-rastgele-sar' || el.id === 'laby-rastgele-kap') return;
+      if (el.closest && (el.closest('header') || el.closest('nav') || el.closest('footer') || el.closest('.sekmeler'))) return;
+      if (kaplar.some(function (k) { return k === el || ustteMi(k, el); })) return;
+      kaplar.push(el);
+    }
+
     for (var i = 0; i < BILINEN_KAPLAR.length; i++) {
       document.querySelectorAll(BILINEN_KAPLAR[i]).forEach(function (k) {
-        if (gorunurMu(k) && k.children && k.children.length >= 2 && kaplar.indexOf(k) < 0) {
-          kaplar.push(k);
-        }
+        if (k.children && k.children.length >= 2) ekle(k);
       });
     }
     if (!kaplar.length) {
       var adaylar = document.querySelectorAll('main div, main section, .kap div, .container div, body > div div');
       for (var j = 0; j < adaylar.length; j++) {
         var el = adaylar[j];
-        if (!gorunurMu(el) || el.id === 'laby-rastgele-sar') continue;
-        if (el.closest && (el.closest('header') || el.closest('nav') || el.closest('footer') || el.closest('.sekmeler'))) continue;
         var cocuklar = Array.prototype.filter.call(el.children || [], function (c) {
           var tag = c.tagName;
           if (tag !== 'A' && tag !== 'DIV' && tag !== 'ARTICLE' && tag !== 'LI') return false;
           return !!(c.querySelector('img, h2, h3, h4, .director-name, .movie-title, .kart-ad') || (tag === 'A' && c.getAttribute('href')));
         });
-        if (cocuklar.length >= 2 && kaplar.indexOf(el) < 0) {
-          kaplar.push(el);
-        }
+        if (cocuklar.length >= 2) ekle(el);
       }
     }
     return kaplar;
@@ -76,19 +82,24 @@
   }
 
   function tumunuGoster(temizleBtn) {
-    if (tasinan && tasinan.kart && tasinan.eskiKap) {
-      if (tasinan.sonraki && tasinan.sonraki.parentNode === tasinan.eskiKap) {
-        tasinan.eskiKap.insertBefore(tasinan.kart, tasinan.sonraki);
-      } else {
-        tasinan.eskiKap.appendChild(tasinan.kart);
-      }
-      tasinan = null;
-    }
+    aktifRastgele = false;
+    gizliKaplar = [];
+    var rKap = document.getElementById('laby-rastgele-kap');
+    if (rKap) rKap.remove();
     document.querySelectorAll('[data-laby-rastgele-gizli="1"]').forEach(function (el) {
       el.style.display = '';
       el.removeAttribute('data-laby-rastgele-gizli');
     });
     if (temizleBtn) temizleBtn.style.display = 'none';
+  }
+
+  function gizliTut(el) {
+    if (!el || el.id === 'laby-rastgele-sar' || el.id === 'laby-rastgele-kap') return;
+    if (el.contains && (el.contains(document.getElementById('laby-rastgele-sar')) || el.contains(document.getElementById('laby-rastgele-kap')))) return;
+    if (el.style.display !== 'none') {
+      el.style.display = 'none';
+      el.setAttribute('data-laby-rastgele-gizli', '1');
+    }
   }
 
   function kur() {
@@ -128,57 +139,45 @@
       if (!tumKartlar.length) return;
 
       var secim = tumKartlar[Math.floor(Math.random() * tumKartlar.length)];
-      var ilkKap = kaplar[0];
+      var st = getComputedStyle(secim.kap);
 
-      // Secileni her zaman en ustteki ilk izgaranin en soluna al (boylece yer degistirmez)
-      if (secim.kap !== ilkKap || secim.kart !== ilkKap.firstElementChild) {
-        tasinan = {
-          kart: secim.kart,
-          eskiKap: secim.kap,
-          sonraki: secim.kart.nextSibling
-        };
-        ilkKap.insertBefore(secim.kart, ilkKap.firstChild);
+      // Orijinal izgara sinifini ve sutun olcusunu birebir kopyalayan sabit ust kap
+      var rKap = document.createElement('div');
+      rKap.id = 'laby-rastgele-kap';
+      rKap.className = secim.kap.className || '';
+      rKap.style.display = st.display === 'grid' ? 'grid' : 'grid';
+      if (st.gridTemplateColumns && st.gridTemplateColumns !== 'none') {
+        rKap.style.gridTemplateColumns = st.gridTemplateColumns;
       }
+      if (st.gap) rKap.style.gap = st.gap;
+      rKap.style.marginTop = '8px';
 
-      tumKartlar.forEach(function (item) {
-        if (item.kart !== secim.kart) {
-          item.kart.style.display = 'none';
-          item.kart.setAttribute('data-laby-rastgele-gizli', '1');
-        }
-      });
-      kaplar.forEach(function (kap) {
-        if (kap !== ilkKap) {
-          kap.style.display = 'none';
-          kap.setAttribute('data-laby-rastgele-gizli', '1');
-          var sec = kap.closest && kap.closest('section');
-          if (sec && !sec.contains(ilkKap) && sec.style.display !== 'none') {
-            sec.style.display = 'none';
-            sec.setAttribute('data-laby-rastgele-gizli', '1');
-          }
-        }
-      });
+      var klon = secim.kart.cloneNode(true);
+      klon.style.display = '';
+      rKap.appendChild(klon);
 
-      document.querySelectorAll('h2, h3').forEach(function (hb) {
-        if (hb.closest && hb.closest('header, footer, nav')) return;
-        if (hb.contains(secim.kart)) return;
-        var sec = hb.closest && hb.closest('section');
-        if (sec && sec.contains(ilkKap)) return;
-        if (!sec && hb.nextElementSibling === ilkKap) return;
-        if (hb.style.display !== 'none') {
-          hb.style.display = 'none';
-          hb.setAttribute('data-laby-rastgele-gizli', '1');
-        }
-      });
+      sar.insertAdjacentElement('afterend', rKap);
 
-      document.querySelectorAll('.sayfalama, .daha-fazla, #daha-fazla, .harf-filtre-cubugu, .pagination, footer').forEach(function (x) {
-        if (x && x.style.display !== 'none') {
-          x.style.display = 'none';
-          x.setAttribute('data-laby-rastgele-gizli', '1');
-        }
+      // Tum orijinal kaplari, basliklari, sayfalamayi ve footer'i gizle
+      aktifRastgele = true;
+      gizliKaplar = kaplar.slice();
+      kaplar.forEach(gizliTut);
+      document.querySelectorAll('h2, h3, .sayfalama, .daha-fazla, #daha-fazla, .harf-filtre-cubugu, .pagination, footer').forEach(function (x) {
+        if (x.closest && (x.closest('#laby-rastgele-kap') || x.closest('header') || x.closest('nav'))) return;
+        gizliTut(x);
       });
 
       temizleBtn.style.display = 'inline-flex';
     });
+
+    // Oyuncular sayfasi gibi asenkron yeniden cizim yapan sayfalarda kap tekrar acilirsa gizli tut
+    var korumaSayac = 0;
+    setInterval(function () {
+      if (!aktifRastgele) return;
+      korumaSayac++;
+      if (korumaSayac > 40) return;
+      gizliKaplar.forEach(gizliTut);
+    }, 250);
 
     temizleBtn.addEventListener('click', function () { tumunuGoster(temizleBtn); });
 
