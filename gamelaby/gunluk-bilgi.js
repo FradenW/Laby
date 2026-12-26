@@ -207,9 +207,9 @@
     }
 
     // ── Pro yenileme ────────────────────────────────────────────────────
-    // Pro üye günde 15 kez bilgiyi yenileyebilir (toplam 16 yeni bilgi/gün).
+    // Pro üye günde 9 kez bilgiyi yenileyebilir (toplam 10 yeni bilgi/gün).
     // Sayaç localStorage'da {tarih, adet, ek} tutulur; gece yarısı sıfırlanır.
-    var PRO_EN_COK = 15;
+    var PRO_EN_COK = 9;
     var PRO_ANAHTAR = 'gamelaby_bilgi_yenileme';
     var gununIndeks = 0;   // bugünün taban indeksi (basla'da hesaplanır)
 

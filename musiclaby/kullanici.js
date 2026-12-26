@@ -544,7 +544,16 @@
         menuKapat();
 
         var filmId = kart.getAttribute('data-film-id');
-        var filmAd = kart.getAttribute('data-film-ad') || '';
+        if (!filmId) {
+            var href = kart.getAttribute('href') || '';
+            var hm = href.match(/[?&]id=([^&]+)/);
+            if (hm) filmId = decodeURIComponent(hm[1]);
+        }
+        var filmAd = kart.getAttribute('data-film-ad') || kart.getAttribute('title') || '';
+        if (!filmAd) {
+            var adEl = kart.querySelector('.laby-ls-kart-ad, .benzer-ad, .film-ad, h3, h4, .ad, .kart-ad');
+            if (adEl) filmAd = (adEl.textContent || '').trim();
+        }
         if (!filmId) return;
 
         var menu = cmEleman('div', 'cm-menu');
@@ -838,6 +847,62 @@
 
     // Geriye uyumluluk: eski cagrilar artik uzun basma baglar.
     // (kartlar.js "kartButonlariniBagla" adiyla cagiriyor.)
+    
+    // Evrensel uzun basma / sag tik delegasyonu (benzer icerikler, liste seritleri, tum kartlar)
+    if (!window.__labyEvrenselUb) {
+        window.__labyEvrenselUb = true;
+        var __ubSecici = '.movie-card, .satir, .film-satir, .benzer-kart, .laby-ls-kart, a[href*="detay.html?id="], [data-film-id]';
+        var __ubHedef = null;
+        function __ubKartBul(t) {
+            if (!t || !t.closest) return null;
+            var k = t.closest(__ubSecici);
+            if (!k || k.dataset.ubBagli === '1') return null;
+            return k;
+        }
+        document.addEventListener('touchstart', function (e) {
+            var k = __ubKartBul(e.target);
+            if (!k || !e.touches || !e.touches[0]) return;
+            __ubHedef = k;
+            baslangicX = e.touches[0].clientX;
+            baslangicY = e.touches[0].clientY;
+            basmaZamanlayici = setTimeout(function () {
+                basmaZamanlayici = null;
+                k.dataset.ubAcildi = '1';
+                menuAc(k, baslangicX, baslangicY);
+            }, UZUN_BASMA_MS);
+        }, { passive: true });
+        document.addEventListener('touchmove', function (e) {
+            if (!basmaZamanlayici || !__ubHedef || !e.touches || !e.touches[0]) return;
+            if (Math.abs(e.touches[0].clientX - baslangicX) > KAYDIRMA_TOLERANS ||
+                Math.abs(e.touches[0].clientY - baslangicY) > KAYDIRMA_TOLERANS) {
+                clearTimeout(basmaZamanlayici);
+                basmaZamanlayici = null;
+            }
+        }, { passive: true });
+        document.addEventListener('touchend', function (e) {
+            if (basmaZamanlayici) { clearTimeout(basmaZamanlayici); basmaZamanlayici = null; }
+            if (__ubHedef && __ubHedef.dataset.ubAcildi === '1') {
+                e.preventDefault();
+                __ubHedef.dataset.ubAcildi = '';
+            }
+            __ubHedef = null;
+        });
+        document.addEventListener('contextmenu', function (e) {
+            var k = __ubKartBul(e.target);
+            if (!k) return;
+            e.preventDefault();
+            menuAc(k, e.clientX, e.clientY);
+        });
+    }
+    // Rastgele sec modulu (tum veri havuzu sayfalarinda otomatik)
+    if (!document.getElementById('laby-rastgele-js')) {
+        var rsc = document.createElement('script');
+        rsc.id = 'laby-rastgele-js';
+        rsc.src = 'rastgele-sec.js?v=1';
+        rsc.defer = true;
+        document.head.appendChild(rsc);
+    }
+
     function kartButonlariniBagla(kap) {
         uzunBasmaBagla(kap);
     }

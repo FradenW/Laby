@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Şarkıcılar — MusicLaby</title>
+    <title>Müzisyenler — MusicLaby</title>
     <meta name="theme-color" content="#07110d">
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     <script src="pro-onizleme.js"></script>
@@ -19,7 +19,7 @@
 
 <main class="container">
     <h1 class="section-title">
-        <span>Şarkıcılar &amp; Detaylı Hayat Hikâyeleri</span>
+        <span>Müzisyenler &amp; Detaylı Hayat Hikâyeleri</span>
         <span class="ml-sayac" id="sarkici-sayac">Yükleniyor…</span>
     </h1>
 
@@ -48,6 +48,7 @@
 
 <script src="ml-nav.js"></script>
 <script src="veriler-sanatci.js"></script>
+<script src="veriler-uyeler.js"></script>
 <script src="kartlar.js"></script>
 <script src="muzik-efekt.js" defer></script>
 <script src="kullanici.js" defer></script>
@@ -56,6 +57,23 @@
 <script src="pro-tema.js" defer></script>
 <script src="pro-uygula.js" defer></script>
 <script>
+function __labyHarfNorm(s) {
+  return String(s || '')
+    .replace(/[İIı]/g, 'i')
+    .replace(/[Ğğ]/g, 'g')
+    .replace(/[Üü]/g, 'u')
+    .replace(/[Şş]/g, 's')
+    .replace(/[Öö]/g, 'o')
+    .replace(/[Çç]/g, 'c')
+    .replace(/[øØ]/g, 'o')
+    .replace(/[æÆ]/g, 'ae')
+    .replace(/ß/g, 'ss')
+    .replace(/[łŁ]/g, 'l')
+    .replace(/[đĐ]/g, 'd')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
 (function () {
     'use strict';
     var hepsi = (window.SANATCI_KUTUPHANESI || []).filter(function (s) { return s.tip === 'sarkici'; });
@@ -86,7 +104,7 @@
     });
 
     function uygula() {
-        var q = aramaEl.value.trim().toLocaleLowerCase('tr');
+        var q = __labyHarfNorm(aramaEl.value.trim());
         var harf = harfEl.value;
         var bolge = bolgeEl.value;
         var tur = turEl.value;
@@ -113,7 +131,7 @@
             liste.sort(function (a, b) { return (b.hayran || 0) - (a.hayran || 0); });
         }
 
-        sayac.textContent = liste.length.toLocaleString('tr-TR') + ' şarkıcı';
+        sayac.textContent = liste.length.toLocaleString('tr-TR') + ' müzisyen';
         izgara.innerHTML = liste.length
             ? liste.map(CMKart.sanatciHtml).join('')
             : '<p style="color:#8ea89c;grid-column:1/-1;">Şarkıcı bulunamadı.</p>';

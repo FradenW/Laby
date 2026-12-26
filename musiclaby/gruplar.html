@@ -56,6 +56,23 @@
 <script src="pro-tema.js" defer></script>
 <script src="pro-uygula.js" defer></script>
 <script>
+function __labyHarfNorm(s) {
+  return String(s || '')
+    .replace(/[İIı]/g, 'i')
+    .replace(/[Ğğ]/g, 'g')
+    .replace(/[Üü]/g, 'u')
+    .replace(/[Şş]/g, 's')
+    .replace(/[Öö]/g, 'o')
+    .replace(/[Çç]/g, 'c')
+    .replace(/[øØ]/g, 'o')
+    .replace(/[æÆ]/g, 'ae')
+    .replace(/ß/g, 'ss')
+    .replace(/[łŁ]/g, 'l')
+    .replace(/[đĐ]/g, 'd')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
 (function () {
     'use strict';
     var hepsi = (window.SANATCI_KUTUPHANESI || []).filter(function (s) { return s.tip === 'grup'; });
@@ -86,7 +103,7 @@
     });
 
     function uygula() {
-        var q = aramaEl.value.trim().toLocaleLowerCase('tr');
+        var q = __labyHarfNorm(aramaEl.value.trim());
         var harf = harfEl.value;
         var bolge = bolgeEl.value;
         var tur = turEl.value;

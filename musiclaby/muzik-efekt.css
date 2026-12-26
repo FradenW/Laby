@@ -3,7 +3,7 @@
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 0;
+    z-index: 1;
     overflow: hidden;
     background:
         radial-gradient(ellipse 68% 48% at 14% 10%, rgba(var(--aksan-rgb, 16, 217, 124), 0.17), transparent 68%),
@@ -16,7 +16,7 @@
     position: fixed;
     border-radius: 50%;
     pointer-events: none;
-    opacity: 0.18;
+    opacity: 0.36;
     background: repeating-radial-gradient(
         circle at center,
         transparent 0px,
@@ -33,7 +33,7 @@
     height: 280px;
     bottom: 20px;
     left: -100px;
-    opacity: 0.14;
+    opacity: 0.28;
     animation-duration: 62s;
     animation-direction: reverse;
 }
@@ -47,8 +47,8 @@
 .ml-nota {
     position: fixed;
     bottom: -40px;
-    font-size: 1.25rem;
-    color: rgba(var(--aksan-rgb, 16, 217, 124), 0.36);
+    font-size: 1.55rem;
+    color: rgba(var(--aksan-rgb, 16, 217, 124), 0.58);
     text-shadow: 0 0 14px rgba(var(--aksan-rgb, 16, 217, 124), 0.45);
     pointer-events: none;
     user-select: none;
@@ -71,8 +71,8 @@
     display: flex;
     align-items: flex-end;
     gap: 4px;
-    height: 40px;
-    opacity: 0.34;
+    height: 52px;
+    opacity: 0.62;
     pointer-events: none;
 }
 
@@ -108,3 +108,5 @@
 @media (prefers-reduced-motion: reduce) {
     .ml-vinil, .ml-nota, .ml-eq-bar { animation: none; }
 }
+
+main, header, footer, .kap, .sn-kap, .ad-kap { position: relative; z-index: 2; }

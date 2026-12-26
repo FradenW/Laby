@@ -250,7 +250,35 @@
                 line-height: 1.25;
             }
         }
-    </style>
+    
+/* 4'lu kompakt liste izgarasi + dinamik tasmayan yazi */
+.izgara { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 11px !important; }
+.filmler, .filmler-izgara { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 10px !important; }
+.kart .bilgi h3, .satir .ad, .film-satir .film-ad {
+  font-size: 0.8rem !important;
+  line-height: 1.25 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  white-space: normal !important;
+}
+.kart .bilgi p, .satir .alt, .film-satir .film-yan {
+  font-size: 0.7rem !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 720px) {
+  .izgara { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .filmler, .filmler-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .kart .bilgi { padding: 8px 9px 10px !important; }
+  .kart .bilgi h3, .satir .ad, .film-satir .film-ad { font-size: 0.74rem !important; }
+}
+
+</style>
     <link rel="stylesheet" href="dizi-efekt.css">
     <link rel="stylesheet" href="kullanici.css">
     <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>

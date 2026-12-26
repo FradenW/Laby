@@ -428,7 +428,12 @@ document.addEventListener("film-detay-hazir", () => {
         var fragKutu = document.getElementById('fragman-alani');
         var iframe   = document.getElementById('film-fragman');
         var ytLink   = document.getElementById('youtube-link');
-        if (!fragKutu || !iframe || !film.youtubeId) return;
+        if (!fragKutu || !iframe) return;
+        if (!film.youtubeId || !/^[A-Za-z0-9_-]{11}$/.test(String(film.youtubeId))) {
+            fragKutu.style.display = 'block';
+            fragKutu.innerHTML = '<div style="padding:18px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.16);color:#9ca3af;text-align:center;font-size:0.88rem;">🎬 Fragman bulunamadı.</div>';
+            return;
+        }
 
         // Kalite parametreleri: vq=hd1080 yuksek cozunurluk ister,
         // rel=0 benzer videolari kisitlar, modestbranding YouTube logosunu azaltir.
@@ -449,6 +454,9 @@ document.addEventListener("film-detay-hazir", () => {
             }
         };
         kontrol.onerror = function () {
+                if (fragKutu) {
+                    fragKutu.innerHTML = '<div style="padding:18px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.16);color:#9ca3af;text-align:center;font-size:0.88rem;">🎬 Fragman bulunamadı.</div>';
+                }
             // Kapak bile yoksa video oynatilamaz; bolumu gizle
             fragKutu.style.display = 'none';
         };

@@ -154,9 +154,9 @@
 
     function karsilama() {
         baloncukEkle('robot',
-            'Merhaba. MusicLaby kütüphanesindeki albümleri, oyuncuları, ' +
-            'yönetmenleri ve yılları sorabilirsin.\n\n' +
-            'Örnek: "Natalie Portman başka hangi albümlerde oynadı?"');
+            'Merhaba. MusicLaby kütüphanesindeki albümleri, müzisyenleri, ' +
+            'grupları, türleri ve yılları sorabilirsin.\n\n' +
+            'Örnek: "Metallica en çok hangi albümleriyle tanınır?"');
     }
 
     // ── Mesaj baloncuklari ───────────────────────────────────────────────

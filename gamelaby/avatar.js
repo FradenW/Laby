@@ -97,6 +97,58 @@
         '<path d="M7.8 7.4a4.2 4.2 0 0 1 8.4 0v3.2c0 2-1.8 3.4-4.2 3.9-2.4-.5-4.2-1.9-4.2-3.9V7.4z" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.5"/>' +
         '<path d="M9.6 9.1l1.5.5M14.4 9.1l-1.5.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>' +
         '<path d="M4 21l2-5.6 3.4-1.3 2.6 1.8 2.6-1.8 3.4 1.3L20 21" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+    },
+    {
+      id: 'imparator',
+      ad: 'Sibernetik İmparator',
+      esik: 350,
+      renk: '#38bdf8',
+      isik: 'rgba(56, 189, 248, 0.95)',
+      aciklama: '350 oyun oynandı · Buz mavisi enerji kalkanı ve plazma kılıçlar!',
+      svg:
+        '<circle cx="12" cy="10" r="8" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 2"/>' +
+        '<path d="M6.4 6.2L8.4 2l3.6 2.4L15.6 2l2 4.2" fill="#bae6fd" fill-opacity="0.38" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<circle cx="12" cy="9.6" r="3.5" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/>' +
+        '<path d="M4.6 21c.4-3.7 3.3-5.8 7.4-5.8s7 2.1 7.4 5.8" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6"/>'
+    },
+    {
+      id: 'kral',
+      ad: 'Oyun Hükümdarı',
+      esik: 500,
+      renk: '#fb7185',
+      isik: 'rgba(251, 113, 133, 0.96)',
+      aciklama: '500 oyun oynandı · Yakut ejderha miğferi ve zafer nişanı!',
+      svg:
+        '<path d="M3.5 11.5C2.5 8 4 4.5 7 3M20.5 11.5C21.5 8 20 4.5 17 3" stroke="#fda4af" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<path d="M7.5 6.4L9.2 2.4l2.8 2.2 2.8-2.2 1.7 4" fill="#fb7185" fill-opacity="0.45" stroke="#fecdd3" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<circle cx="12" cy="9.8" r="3.4" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/>' +
+        '<path d="M4.2 21.2l2.2-5.4 3.1-1.1L12 17l2.5-2.3 3.1 1.1 2.2 5.4" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+    },
+    {
+      id: 'kozmik',
+      ad: 'Kozmik Oyuncu',
+      esik: 750,
+      renk: '#c084fc',
+      isik: 'rgba(192, 132, 252, 0.98)',
+      aciklama: '750 oyun oynandı · Galaktik evren vizörü ve sonsuz XP halesi!',
+      svg:
+        '<ellipse cx="12" cy="10.2" rx="9" ry="4.5" transform="rotate(-18 12 10.2)" stroke="#e9d5ff" stroke-width="1" stroke-dasharray="2.5 1.8"/>' +
+        '<circle cx="12" cy="9.5" r="3.5" fill="currentColor" fill-opacity="0.36" stroke="currentColor" stroke-width="1.6"/>' +
+        '<path d="M12 6.8l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#fff"/>' +
+        '<path d="M4.5 21.2c.4-3.8 3.4-6 7.5-6s7.1 2.2 7.5 6" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.6"/>'
+    },
+    {
+      id: 'olumsuz',
+      ad: 'Ölümsüz Tanrı-Oyuncu',
+      esik: 1000,
+      renk: '#fde047',
+      isik: 'rgba(253, 224, 71, 1)',
+      aciklama: '1000 oyun oynandı · Zirve! Kanatlı altın taç ve efsanevi şövalye zırhı!',
+      svg:
+        '<path d="M2.5 11.5c1.2-3.5 3.4-5.5 5.6-6.2M21.5 11.5c-1.2-3.5-3.4-5.5-5.6-6.2" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M7 6.2L9 1.8l3 2.4 3-2.4 2 4.4" fill="#fde047" fill-opacity="0.55" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/>' +
+        '<circle cx="12" cy="9.8" r="3.4" fill="currentColor" fill-opacity="0.4" stroke="#ffffff" stroke-width="1.4"/>' +
+        '<path d="M4 21.4l2.4-5.6 3.2-1.2L12 17.2l2.4-2.6 3.2 1.2 2.4 5.6" fill="currentColor" fill-opacity="0.42" stroke="#fef08a" stroke-width="1.6" stroke-linejoin="round"/>'
     }
   ];
 

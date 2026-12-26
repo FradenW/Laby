@@ -363,14 +363,14 @@
         if (s.uyeler && s.uyeler.length) {
             kunyeKartlar.push(
                 '<div class="sn-kunye-kart sn-kunye-genis"><div class="sn-kunye-etiket">Grup Üyeleri</div><div class="sn-uye-liste">' +
-                s.uyeler.map(function (u) { return '<span class="sn-uye-hap">' + kacis(u) + '</span>'; }).join('') +
+                s.uyeler.map(function (u) { var uid = String(u).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return '<a class="sn-uye-hap" style="text-decoration:none;cursor:pointer;" href="sanatci.html?id=' + encodeURIComponent(uid) + '">' + kacis(u) + ' →</a>'; }).join('') +
                 '</div></div>'
             );
         }
         if (s.eskiUyeler && s.eskiUyeler.length) {
             kunyeKartlar.push(
                 '<div class="sn-kunye-kart"><div class="sn-kunye-etiket">Eski / Kurucu Üyeler</div><div class="sn-uye-liste">' +
-                s.eskiUyeler.map(function (u) { return '<span class="sn-uye-hap eski">' + kacis(u) + '</span>'; }).join('') +
+                s.eskiUyeler.map(function (u) { var uid = String(u).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return '<a class="sn-uye-hap eski" style="text-decoration:none;cursor:pointer;" href="sanatci.html?id=' + encodeURIComponent(uid) + '">' + kacis(u) + ' →</a>'; }).join('') +
                 '</div></div>'
             );
         }
@@ -494,6 +494,27 @@
         diskoCiz();
     }
 })();
+
+    if (mDetay && (mDetay.calgilarDetay || mDetay.ilgincHikayeler)) {
+        var ekKutu = document.createElement('section');
+        ekKutu.style.cssText = 'margin:24px 0;display:grid;gap:16px;';
+        if (mDetay.calgilarDetay && mDetay.calgilarDetay.length) {
+            ekKutu.innerHTML += '<div class="sn-hikaye-alan" style="display:block;"><h3 style="margin:0 0 12px;color:var(--aksan,#10d97c);">🎸 Çaldığı Enstrümanlar &amp; Ekipmanlar</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;">' +
+                mDetay.calgilarDetay.map(function (c) {
+                    return '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;overflow:hidden;">' +
+                        (c.foto ? '<img src="' + kacis(c.foto) + '" alt="" style="width:100%;height:130px;object-fit:cover;background:#0a1610;" onerror="this.style.display=\'none\'">' : '') +
+                        '<div style="padding:10px;"><strong style="display:block;font-size:0.86rem;color:#fff;margin-bottom:4px;">' + kacis(c.ad) + '</strong><span style="font-size:0.76rem;color:#9ec0b0;">' + kacis(c.not || '') + '</span></div></div>';
+                }).join('') + '</div></div>';
+        }
+        if (mDetay.ilgincHikayeler && mDetay.ilgincHikayeler.length) {
+            ekKutu.innerHTML += '<div class="sn-hikaye-alan" style="display:block;"><h3 style="margin:0 0 10px;color:#fbbf24;">⚡ İlginç &amp; Garip Hikayeler</h3><ul style="margin:0;padding-left:18px;color:#d8f2e4;line-height:1.55;font-size:0.88rem;">' +
+                mDetay.ilgincHikayeler.map(function (h) { return '<li style="margin-bottom:6px;">' + kacis(h) + '</li>'; }).join('') + '</ul></div>';
+        }
+        var anaEl = document.querySelector('main') || document.querySelector('.sn-kap');
+        if (anaEl) anaEl.appendChild(ekKutu);
+    }
+
 </script>
+<script src="hesap-filtre-ve-reels.js" defer></script>
 </body>
 </html>

@@ -222,6 +222,23 @@
     <script src="harf-filtre.js"></script>
 
     <script>
+function __labyHarfNorm(s) {
+  return String(s || '')
+    .replace(/[İIı]/g, 'i')
+    .replace(/[Ğğ]/g, 'g')
+    .replace(/[Üü]/g, 'u')
+    .replace(/[Şş]/g, 's')
+    .replace(/[Öö]/g, 'o')
+    .replace(/[Çç]/g, 'c')
+    .replace(/[øØ]/g, 'o')
+    .replace(/[æÆ]/g, 'ae')
+    .replace(/ß/g, 'ss')
+    .replace(/[łŁ]/g, 'l')
+    .replace(/[đĐ]/g, 'd')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
     // Dinamik olarak veriler.js içindeki FILM_KUTUPHANESI'ni çekiyoruz
     // Eğer FILM_KUTUPHANESI yoksa boş array ata
     // ⚠️ `VITRIN_FILMLERI` öncelikli (veriler-vitrin.js — bu sayfanın

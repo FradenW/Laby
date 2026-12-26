@@ -472,6 +472,31 @@
                     if (!pl.isMuted || !pl.isMuted()) pl.mute();
                     pl.playVideo();
                     sesDugmesiGuncelle();
+        kaydetDugmeGuncelle();
+        var yForm = katman.querySelector('#kr-yorum-form');
+        if (yForm) {
+            yForm.addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                var k = seciliListe[aktifIndeks];
+                var inp = katman.querySelector('#kr-yorum-girdi');
+                var metin = inp && inp.value.trim();
+                if (!k || !metin) return;
+                if (!window.CM || !window.CM.api || !window.CM.kullaniciAl || !window.CM.kullaniciAl()) {
+                    tostGoster('Yorum yazmak için giriş yapmalısın');
+                    return;
+                }
+                window.CM.api('/api/yorumlar', {
+                    yontem: 'POST',
+                    govde: { filmId: 'reel:' + k.yt, metin: metin }
+                }).then(function () {
+                    inp.value = '';
+                    reelYorumAc();
+                    tostGoster('Yorum gönderildi');
+                }).catch(function () {
+                    tostGoster('Yorum gönderilemedi');
+                });
+            });
+        }
                 } catch (_) {}
             }
         }, 1500);
@@ -505,6 +530,78 @@
         }
     }
 
+    
+    var KAYIT_KEY = 'laby_kaydedilen_reels';
+    function kayitliReelsOku() {
+        try { return JSON.parse(localStorage.getItem(KAYIT_KEY) || '[]') || []; } catch (_) { return []; }
+    }
+    function kayitliReelsYaz(dizi) {
+        try { localStorage.setItem(KAYIT_KEY, JSON.stringify(dizi.slice(0, 100))); } catch (_) {}
+    }
+    function reelKayitliMi(yt) {
+        return kayitliReelsOku().some(function (r) { return r && r.yt === yt; });
+    }
+    function kaydetDugmeGuncelle() {
+        if (!katman) return;
+        var btn = katman.querySelector('[data-kr-kaydet]');
+        var k = seciliListe[aktifIndeks];
+        if (!btn || !k) return;
+        var varMi = reelKayitliMi(k.yt);
+        btn.classList.toggle('kr-kayitli', varMi);
+        btn.textContent = varMi ? '★' : '☆';
+        var et = katman.querySelector('[data-kr-kaydet-etiket]');
+        if (et) et.textContent = varMi ? 'Kaydedildi' : 'Kaydet';
+    }
+    function aktifReelKaydet() {
+        var k = seciliListe[aktifIndeks];
+        if (!k) return;
+        var liste = kayitliReelsOku();
+        var idx = liste.findIndex(function (r) { return r && r.yt === k.yt; });
+        if (idx >= 0) {
+            liste.splice(idx, 1);
+            tostGoster('Reels kayıtlardan çıkarıldı');
+        } else {
+            var eser = eserBul(k.id);
+            liste.unshift({
+                yt: k.yt,
+                id: k.id,
+                ad: (eser && eser.ad) || k.id,
+                sahne: k.sahne || '',
+                aciklama: k.aciklama || '',
+                url: DETAY_SAYFA + '?id=' + encodeURIComponent(k.id),
+                site: SITE_AD,
+                tarih: new Date().toISOString().slice(0, 10)
+            });
+            tostGoster('Reels hesabına kaydedildi');
+        }
+        kayitliReelsYaz(liste);
+        kaydetDugmeGuncelle();
+    }
+    function reelYorumAc() {
+        if (!katman) return;
+        var k = seciliListe[aktifIndeks];
+        if (!k) return;
+        var cek = katman.querySelector('#kr-yorum-cekmecesi');
+        if (!cek) return;
+        cek.classList.add('acik');
+        var listeEl = cek.querySelector('#kr-yorum-liste');
+        listeEl.innerHTML = '<div style="color:#8b949e;font-size:0.8rem;">Yorumlar yükleniyor...</div>';
+        var reelFilmId = 'reel:' + k.yt;
+        var apiFn = window.CM && window.CM.api;
+        if (apiFn) {
+            apiFn('/api/yorumlar?filmId=' + encodeURIComponent(reelFilmId)).then(function (v) {
+                var arr = (v && v.yorumlar) || [];
+                listeEl.innerHTML = arr.length ? arr.map(function (y) {
+                    return '<div class="kr-yorum-oge"><strong>' + kacis(y.kadi || y.kullanici_adi || 'Üye') + '</strong>' + kacis(y.metin) + '</div>';
+                }).join('') : '<div style="color:#8b949e;font-size:0.8rem;">Henüz yorum yok. İlk yorumu sen yaz!</div>';
+            }).catch(function () {
+                listeEl.innerHTML = '<div style="color:#8b949e;font-size:0.8rem;">Henüz yorum yok.</div>';
+            });
+        } else {
+            listeEl.innerHTML = '<div style="color:#8b949e;font-size:0.8rem;">Yorumlar için giriş yapmalısın.</div>';
+        }
+    }
+
     function oynatDuraklat() {
         var pl = aktifPl();
         if (!pl) return;
@@ -516,10 +613,12 @@
         try { durum = pl.getPlayerState(); } catch (_) {}
         if (durum === 1 || durum === 3) {
             duraklatildi = true;
+            if (katman) katman.classList.add('kr-duraklatildi');
             try { pl.pauseVideo(); } catch (_) {}
             durumIkonGoster(IKON_DURAKLAT);
         } else {
             duraklatildi = false;
+            if (katman) katman.classList.remove('kr-duraklatildi');
             try { pl.playVideo(); } catch (_) {}
             durumIkonGoster(IKON_OYNAT);
         }
@@ -749,6 +848,10 @@
             detayBtn.href = DETAY_SAYFA + '?id=' + encodeURIComponent(aktifKayit.id);
         }
         if (paylasBtn) paylasBtn.style.display = aktifKayit ? '' : 'none';
+        if (katman) katman.classList.remove('kr-duraklatildi');
+        kaydetDugmeGuncelle();
+        var ycek = katman && katman.querySelector('#kr-yorum-cekmecesi');
+        if (ycek) ycek.classList.remove('acik');
     }
 
     function altHudGuncelle(idx) {
@@ -1061,11 +1164,24 @@
                         '<span class="kr-ray-etiket">' + ESER_ETIKET + '</span>' +
                     '</div>' +
                     '<div class="kr-ray-oge">' +
+                        '<button type="button" class="kr-ray-btn" data-kr-kaydet="1" aria-label="Kaydet">☆</button>' +
+                        '<span class="kr-ray-etiket" data-kr-kaydet-etiket="1">Kaydet</span>' +
+                    '</div>' +
+                    '<div class="kr-ray-oge">' +
+                        '<button type="button" class="kr-ray-btn" data-kr-yorum="1" aria-label="Yorumlar">💬</button>' +
+                        '<span class="kr-ray-etiket">Yorum</span>' +
+                    '</div>' +
+                    '<div class="kr-ray-oge">' +
                         '<button type="button" class="kr-ray-btn" data-kr-paylas="1" aria-label="Paylaş">' + IKON_PAYLAS + '</button>' +
                         '<span class="kr-ray-etiket">Paylaş</span>' +
                     '</div>' +
                 '</div>' +
                 '<div class="kr-alt-hud" id="kr-alt-hud"></div>' +
+                '<div class="kr-yorum-cekmecesi" id="kr-yorum-cekmecesi">' +
+                    '<div class="kr-yorum-ust"><span>Reels Yorumları</span><button type="button" class="kr-yorum-kapat" data-kr-yorum-kapat="1">✕</button></div>' +
+                    '<div class="kr-yorum-liste" id="kr-yorum-liste"></div>' +
+                    '<form class="kr-yorum-form" id="kr-yorum-form"><input type="text" id="kr-yorum-girdi" placeholder="Yorum yaz..." maxlength="400" required><button type="submit">Gönder</button></form>' +
+                '</div>' +
                 '<div class="kr-zaman-cubuk" aria-hidden="true"><div class="kr-zaman-dolgu" id="kr-zaman-dolgu"></div></div>' +
             '</div>' +
             '<div class="kr-masaustu-oklar">' +
@@ -1085,6 +1201,9 @@
             if (e.target.closest('[data-kr-kapat]')) { reelsKapat(); return; }
             if (e.target.closest('[data-kr-basa]')) { animasyonluGecis(0); return; }
             if (e.target.closest('[data-kr-paylas]')) { aktifKesitPaylas(); return; }
+            if (e.target.closest('[data-kr-kaydet]')) { aktifReelKaydet(); return; }
+            if (e.target.closest('[data-kr-yorum]')) { reelYorumAc(); return; }
+            if (e.target.closest('[data-kr-yorum-kapat]')) { var yc = katman.querySelector('#kr-yorum-cekmecesi'); if (yc) yc.classList.remove('acik'); return; }
             if (e.target.closest('[data-kr-ses-ac]')) { sesiAc(); return; }
             if (e.target.closest('[data-kr-ses]')) { sesDegistir(); return; }
             if (e.target.closest('[data-kr-ambiyans]')) {

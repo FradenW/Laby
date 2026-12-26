@@ -16,10 +16,10 @@
     <link rel="stylesheet" href="ikonlar.css">
     <style>
         .ad-ust {
-            display: flex;
+            display: grid;
+            grid-template-columns: 260px minmax(0, 1fr);
             gap: 28px;
-            flex-wrap: wrap;
-            align-items: flex-start;
+            align-items: start;
             margin-bottom: 28px;
         }
         .film-afis-alani {
@@ -260,7 +260,13 @@
             .film-afis-alani img { width: 168px; }
             .ml-mini-player { bottom: 68px; }
         }
-    </style>
+    @media (max-width: 720px) {
+  .ad-ust { grid-template-columns: 1fr; gap: 18px; text-align: center; }
+  .film-afis-alani { margin: 0 auto; width: 220px; }
+  .film-afis-alani img { width: 220px; }
+  .ad-meta-satir, .ad-turler, .ad-dinle-bar { justify-content: center; }
+}
+</style>
 </head>
 <body>
 <header id="ml-ust-nav"></header>

@@ -26,7 +26,7 @@
     var aktifSira = 'tarih';  // varsayilan: en yakin tarihten en uzaga
     try {
         var kayitli = sessionStorage.getItem(SIRA_ANAHTAR);
-        if (kayitli === 'populer' || kayitli === 'tarih' || kayitli === 'yakinda') aktifSira = kayitli;
+        if (kayitli === 'populer' || kayitli === 'tarih' || kayitli === 'yakinda' || kayitli === 'devameden') aktifSira = kayitli;
     } catch (_) {}
 
     function siralaSecenekKur(bolum) {
@@ -53,7 +53,8 @@
             [
                 { id: 'tarih', ad: 'Tarihe göre' },
                 { id: 'populer', ad: 'Popülerliğe göre' },
-                { id: 'yakinda', ad: 'Yakında' }
+                { id: 'yakinda', ad: 'Yakında' },
+                { id: 'devameden', ad: 'Devam Eden' }
             ].forEach(function (s) {
                 var b = document.createElement('button');
                 b.type = 'button';
@@ -240,7 +241,41 @@
         }
 
         var html = '';
-        var eklenen = {};        // id tekrarını engelle
+        var eklenen = {};
+
+        if (aktifSira === 'devameden') {
+            var kaynak = (typeof FILM_KUTUPHANESI !== 'undefined' && FILM_KUTUPHANESI.length)
+                ? FILM_KUTUPHANESI
+                : (typeof VITRIN_FILMLERI !== 'undefined' ? VITRIN_FILMLERI : []);
+            var devamListe = kaynak.filter(function (f) {
+                if (!f || !f.id) return false;
+                var y = Number(f.yil) || 0;
+                return y >= 2022 || /devam|ongoing|günümüz/i.test(String(f.sure || '') + ' ' + String(f.durum || ''));
+            }).sort(function (a, b) {
+                return (parseFloat(b.imdb) || 0) - (parseFloat(a.imdb) || 0) || (Number(b.imdb_oy) || 0) - (Number(a.imdb_oy) || 0);
+            }).slice(0, EN_COK);
+
+            devamListe.forEach(function (film) {
+                var sMatch = String(film.sure || '').match(/(\d+)\s*Sezon/i);
+                var sezonNo = sMatch ? sMatch[1] : '1';
+                var bolumNo = film.sonBolum || ((parseInt(sezonNo, 10) > 1) ? '8' : '1');
+                var etiket = 'S' + String(sezonNo).padStart(2, '0') + ' · E' + String(bolumNo).padStart(2, '0') + ' · Devam Ediyor';
+                html += '<div class="yf-hucre">' + CMKart.html(film, {
+                    sinif: 'yf-kart yf-kart-vizyon',
+                    etiketler: false,
+                    icerikHtml: '<span class="yf-rozet yf-rozet-vizyon">DEVAM EDİYOR</span><div class="movie-info"><h3 class="movie-title">' + CMKart.kacis(film.ad) + '</h3></div>'
+                }) + '<p class="yf-hucre-alt">' + CMKart.kacis(etiket) + '</p></div>';
+            });
+            if (!html) { bolum.hidden = true; return; }
+            serit.innerHTML = html;
+            bolum.hidden = false;
+            siralaSecenekKur(bolum);
+            if (typeof CMKart.bagla === 'function') CMKart.bagla(serit);
+            if (typeof window.__labyOzelPosterUygula === 'function') window.__labyOzelPosterUygula(serit);
+            if (typeof Serit !== 'undefined' && Serit.kaydirmaKur) Serit.kaydirmaKur(serit, 'yf-geri', 'yf-ileri');
+            return;
+        }
+        // id tekrarını engelle
         var vSayi = 0, ySayi = 0;
 
         function grup(liste, tur) {
@@ -268,6 +303,8 @@
                 var alt = (tur === 'yakinda-vizyon' || tur === 'yakinda-platform')
                     ? yakindaAltMetni(gun, k, tur)
                     : (tur === 'vizyon' ? gunMetni(gun, k) : platformMetni(k.platform));
+                var bolumEt = k.bolum ? k.bolum : (k.sezon ? k.sezon + ' · 1. Bölüm' : (tur === 'vizyon' ? '1. Bölüm' : ''));
+                if (bolumEt && alt.indexOf('Bölüm') < 0) alt = bolumEt + ' · ' + alt;
 
                 html += '<div class="yf-hucre">' + kartHtml(film, k, tur) +
                         '<p class="yf-hucre-alt">' + CMKart.kacis(alt) + '</p></div>';

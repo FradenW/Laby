@@ -1938,8 +1938,8 @@
             const gorulenOyun = {};
             const matchingFilmler = tumOyunHavuzu.filter(f => {
                 if (!f || !f.id || gorulenOyun[f.id]) return false;
-                const eslesti = (f.ad && f.ad.toLowerCase().includes(query)) ||
-                    (f.ad_tr && f.ad_tr.toLowerCase().includes(query));
+                const eslesti = (f.ad && __labyHarfNorm(f.ad).includes(query)) ||
+                    (f.ad_tr && __labyHarfNorm(f.ad_tr).includes(query));
                 if (eslesti) gorulenOyun[f.id] = 1;
                 return eslesti;
             });
@@ -1951,7 +1951,7 @@
             }
 
             // 2. Geliştiricilerde Arama
-            const matchingYonetmenler = YONETMEN_KUTUPHANESI.filter(y => y.ad.toLowerCase().includes(query));
+            const matchingYonetmenler = YONETMEN_KUTUPHANESI.filter(y => __labyHarfNorm(y.ad).includes(query));
             if (matchingYonetmenler.length > 0) {
                 htmlContent += `<div style="padding: 8px 12px; background: #21262d; color: var(--aksan); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">Geliştiriciler</div>`;
                 matchingYonetmenler.forEach(y => {
@@ -1964,7 +1964,7 @@
             FILM_KUTUPHANESI.forEach(f => {
                 if (f.oyuncular) {
                     f.oyuncular.split(',').map(o => o.trim()).forEach(o => {
-                        if (o.toLowerCase().includes(query) && !matchingOyuncular.includes(o)) {
+                        if (__labyHarfNorm(o).includes(query) && !matchingOyuncular.includes(o)) {
                             matchingOyuncular.push(o);
                         }
                     });

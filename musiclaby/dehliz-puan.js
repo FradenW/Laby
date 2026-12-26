@@ -451,3 +451,22 @@
         basla();
     }
 })();
+
+
+    document.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest && ev.target.closest('[data-yorum-sikayet]');
+        if (!btn) return;
+        var yId = btn.getAttribute('data-yorum-sikayet');
+        var sebep = prompt('Şikayet sebebini kısaca yazar mısın? (Spam, hakaret, spoiler vb.)');
+        if (!sebep || !sebep.trim()) return;
+        if (window.CM && window.CM.api) {
+            window.CM.api('/api/geri-bildirim', {
+                yontem: 'POST',
+                govde: { tur: 'yorum_sikayet', mesaj: 'Yorum #' + yId + ': ' + sebep.trim() }
+            }).then(function () {
+                if (window.CM.bildir) window.CM.bildir('Şikayetiniz moderasyona iletildi');
+            }).catch(function () {
+                if (window.CM.bildir) window.CM.bildir('Şikayet gönderilemedi');
+            });
+        }
+    });

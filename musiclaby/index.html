@@ -506,6 +506,7 @@
             .ml-mini-player { bottom: 66px; }
         }
     </style>
+    <link rel="stylesheet" href="gunluk-kesit.css">
 </head>
 <body class="ana-sayfa" data-site="musiclaby">
 
@@ -529,7 +530,7 @@
     <a href="index.html" class="aktif">Ana Sayfa</a>
     <a href="tumalbumler.html">Albümler</a>
     <a href="gruplar.html">Gruplar</a>
-    <a href="sarkicilar.html">Şarkıcılar</a>
+    <a href="sarkicilar.html">Müzisyenler</a>
     <a href="turler.html">Türler</a>
     <a href="listeler.html">Listeler</a>
     <a href="hesap.html">Hesap</a>
@@ -568,7 +569,7 @@
                 </ul>
             </div>
             <div class="sidebar-box">
-                <h3>★ Günün Şarkıcıları</h3>
+                <h3>★ Günün Müzisyenlerı</h3>
                 <ul class="sidebar-links" id="dailySingers">
                     <li>Yükleniyor...</li>
                 </ul>
@@ -967,7 +968,7 @@
                         if (!veri) return;
                         var html = '';
                         if (veri.sanatcilar && veri.sanatcilar.length) {
-                            html += '<div class="sr-grup-bas">Gruplar &amp; Şarkıcılar</div>' + veri.sanatcilar.map(function (s) {
+                            html += '<div class="sr-grup-bas">Gruplar &amp; Müzisyenler</div>' + veri.sanatcilar.map(function (s) {
                                 return '<a class="sr-satir yuvarlak" href="' + s.url + '"><img src="' + kacis(s.afis) + '" alt=""><span><span class="sr-ad">' + kacis(s.ad) + '</span><span class="sr-alt">' + kacis(s.alt) + '</span></span></a>';
                             }).join('');
                         }

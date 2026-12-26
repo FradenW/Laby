@@ -1,6 +1,23 @@
+function __labyHarfNorm(s) {
+  return String(s || '')
+    .replace(/[İIı]/g, 'i')
+    .replace(/[Ğğ]/g, 'g')
+    .replace(/[Üü]/g, 'u')
+    .replace(/[Şş]/g, 's')
+    .replace(/[Öö]/g, 'o')
+    .replace(/[Çç]/g, 'c')
+    .replace(/[øØ]/g, 'o')
+    .replace(/[æÆ]/g, 'ae')
+    .replace(/ß/g, 'ss')
+    .replace(/[łŁ]/g, 'l')
+    .replace(/[đĐ]/g, 'd')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
 // arama.js
 document.getElementById('ana-arama').addEventListener('input', function(e) {
-    const sorgu = e.target.value.toLowerCase();
+    const sorgu = __labyHarfNorm(e.target.value);
     const sonucAlani = document.getElementById('arama-sonuclari');
     
     if (sorgu.length < 2) {
@@ -13,21 +30,21 @@ document.getElementById('ana-arama').addEventListener('input', function(e) {
 
     // 1. Oyun Arama
     FILM_KUTUPHANESI.forEach(film => {
-        if (film.ad.toLowerCase().includes(sorgu)) {
+        if (__labyHarfNorm(film.ad).includes(sorgu)) {
             ekleSonuc(sonucAlani, `Film: ${film.ad}`, `oyun-detay.html?id=${film.id}`);
         }
     });
 
     // 2. Oyuncu Arama
     FILM_KUTUPHANESI.forEach(film => {
-        if (film.oyuncular.toLowerCase().includes(sorgu)) {
+        if (__labyHarfNorm(film.oyuncular).includes(sorgu)) {
             ekleSonuc(sonucAlani, `Oyuncu: ${sorgu.toUpperCase()}`, `#`); // Burayı kendi oyuncu listene göre yönlendirebilirsin
         }
     });
 
     // 3. Geliştirici Arama
     YONETMEN_KUTUPHANESI.forEach(yonetmen => {
-        if (yonetmen.ad.toLowerCase().includes(sorgu)) {
+        if (__labyHarfNorm(yonetmen.ad).includes(sorgu)) {
             ekleSonuc(sonucAlani, `Geliştirici: ${yonetmen.ad}`, `yonetmen-detay.html?id=${yonetmen.id}`);
         }
     });
@@ -35,7 +52,7 @@ document.getElementById('ana-arama').addEventListener('input', function(e) {
     // 4. Tema Arama
     FILM_KUTUPHANESI.forEach(film => {
         film.temalar.forEach(tema => {
-            if (tema.toLowerCase().includes(sorgu.replace('#', ''))) {
+            if (__labyHarfNorm(tema).includes(sorgu.replace('#', ''))) {
                 ekleSonuc(sonucAlani, `Tür: ${tema}`, `${slugify(tema)}.html`);
             }
         });
