@@ -20,29 +20,32 @@
     return st.display !== 'none' && st.visibility !== 'hidden';
   }
 
-  function kapVeKartlariBul() {
+  function tumKaplariBul() {
+    var kaplar = [];
     for (var i = 0; i < BILINEN_KAPLAR.length; i++) {
-      var kap = document.querySelector(BILINEN_KAPLAR[i]);
-      if (kap && gorunurMu(kap) && kap.children && kap.children.length >= 2) {
-        return { kap: kap, kartlar: Array.prototype.slice.call(kap.children) };
-      }
-    }
-    var adaylar = document.querySelectorAll('main div, main section, .kap div, .container div, body > div div');
-    var enIyi = null;
-    for (var j = 0; j < adaylar.length; j++) {
-      var el = adaylar[j];
-      if (!gorunurMu(el) || el.id === 'laby-rastgele-sar') continue;
-      if (el.closest && (el.closest('header') || el.closest('nav') || el.closest('footer') || el.closest('.sekmeler'))) continue;
-      var cocuklar = Array.prototype.filter.call(el.children || [], function (c) {
-        var tag = c.tagName;
-        if (tag !== 'A' && tag !== 'DIV' && tag !== 'ARTICLE' && tag !== 'LI') return false;
-        return !!(c.querySelector('img, h2, h3, h4, .director-name, .movie-title, .kart-ad') || (tag === 'A' && c.getAttribute('href')));
+      document.querySelectorAll(BILINEN_KAPLAR[i]).forEach(function (k) {
+        if (gorunurMu(k) && k.children && k.children.length >= 2 && kaplar.indexOf(k) < 0) {
+          kaplar.push(k);
+        }
       });
-      if (cocuklar.length >= 2 && (!enIyi || cocuklar.length > enIyi.kartlar.length)) {
-        enIyi = { kap: el, kartlar: cocuklar };
+    }
+    if (!kaplar.length) {
+      var adaylar = document.querySelectorAll('main div, main section, .kap div, .container div, body > div div');
+      for (var j = 0; j < adaylar.length; j++) {
+        var el = adaylar[j];
+        if (!gorunurMu(el) || el.id === 'laby-rastgele-sar') continue;
+        if (el.closest && (el.closest('header') || el.closest('nav') || el.closest('footer') || el.closest('.sekmeler'))) continue;
+        var cocuklar = Array.prototype.filter.call(el.children || [], function (c) {
+          var tag = c.tagName;
+          if (tag !== 'A' && tag !== 'DIV' && tag !== 'ARTICLE' && tag !== 'LI') return false;
+          return !!(c.querySelector('img, h2, h3, h4, .director-name, .movie-title, .kart-ad') || (tag === 'A' && c.getAttribute('href')));
+        });
+        if (cocuklar.length >= 2 && kaplar.indexOf(el) < 0) {
+          kaplar.push(el);
+        }
       }
     }
-    return enIyi;
+    return kaplar;
   }
 
   function etiketBelirle() {
@@ -101,27 +104,52 @@
 
     btn.addEventListener('click', function () {
       tumunuGoster(temizleBtn);
-      var bulunan = kapVeKartlariBul();
-      if (!bulunan || !bulunan.kartlar.length) return;
-      var secilen = bulunan.kartlar[Math.floor(Math.random() * bulunan.kartlar.length)];
+      var kaplar = tumKaplariBul();
+      if (!kaplar.length) return;
 
-      // Kendi izgarasi icinde diger tum kartlari gizle -> boyut ayni kalir, sadece secilen en ustte kalir
-      bulunan.kartlar.forEach(function (k) {
-        if (k !== secilen) {
-          k.style.display = 'none';
-          k.setAttribute('data-laby-rastgele-gizli', '1');
+      // Tum gorunur kaplardaki kartlari tek havuzda topla (turler + yillar + metaforlar karisik!)
+      var tumKartlar = [];
+      kaplar.forEach(function (kap) {
+        Array.prototype.forEach.call(kap.children || [], function (c) {
+          if (c.tagName === 'A' || c.tagName === 'DIV' || c.tagName === 'ARTICLE' || c.tagName === 'LI') {
+            tumKartlar.push({ kap: kap, kart: c });
+          }
+        });
+      });
+      if (!tumKartlar.length) return;
+
+      var secim = tumKartlar[Math.floor(Math.random() * tumKartlar.length)];
+
+      // Secilmeyen tum kartlari ve secilenin icinde olmadigi kaplari/bolumleri gizle
+      tumKartlar.forEach(function (item) {
+        if (item.kart !== secim.kart) {
+          item.kart.style.display = 'none';
+          item.kart.setAttribute('data-laby-rastgele-gizli', '1');
+        }
+      });
+      kaplar.forEach(function (kap) {
+        if (kap !== secim.kap) {
+          kap.style.display = 'none';
+          kap.setAttribute('data-laby-rastgele-gizli', '1');
+          var sec = kap.closest && kap.closest('section');
+          if (sec && !sec.contains(secim.kart) && sec.style.display !== 'none') {
+            sec.style.display = 'none';
+            sec.setAttribute('data-laby-rastgele-gizli', '1');
+          }
+        }
+      });
+      // Secilmeyen bolum basliklarini gizle
+      document.querySelectorAll('h2, h3').forEach(function (hb) {
+        if (hb.closest && hb.closest('header, footer, nav')) return;
+        var sec = hb.closest && hb.closest('section');
+        if (sec && sec.contains(secim.kart)) return;
+        if (!sec && hb.nextElementSibling && hb.nextElementSibling === secim.kap) return;
+        if (hb.style.display !== 'none' && !hb.contains(secim.kart)) {
+          hb.style.display = 'none';
+          hb.setAttribute('data-laby-rastgele-gizli', '1');
         }
       });
 
-      // Sayfanin altindaki sayfalama / harf / ekstra bolumleri gizle ki asagi kaydirilamasin
-      var kapSonrasi = bulunan.kap.nextElementSibling;
-      while (kapSonrasi) {
-        if (kapSonrasi.tagName !== 'SCRIPT' && kapSonrasi.tagName !== 'STYLE' && kapSonrasi.style.display !== 'none') {
-          kapSonrasi.style.display = 'none';
-          kapSonrasi.setAttribute('data-laby-rastgele-gizli', '1');
-        }
-        kapSonrasi = kapSonrasi.nextElementSibling;
-      }
       document.querySelectorAll('.sayfalama, .daha-fazla, #daha-fazla, .harf-filtre-cubugu, .pagination, footer').forEach(function (x) {
         if (x && x.style.display !== 'none') {
           x.style.display = 'none';
