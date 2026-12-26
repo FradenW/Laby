@@ -21,6 +21,8 @@
         .page-header p  { color: #8b949e; margin: 0; font-size: 1rem; }
 
         /* ── İki Sekmeli Seçici: Yönetmenler / Stüdyolar ── */
+        .yaratici-sekme { white-space: nowrap; }
+        .yaratici-sekme-sayi { white-space: nowrap; }
         .yaratici-sekmeler {
             display: inline-flex;
             gap: 8px;
@@ -134,7 +136,8 @@
             .container { padding: 24px 14px 80px; }
             .page-header h1 { font-size: 1.55rem; }
             .yaratici-sekmeler { display: flex; width: 100%; box-sizing: border-box; }
-            .yaratici-sekme { flex: 1; justify-content: center; padding: 10px 12px; font-size: 0.86rem; }
+            .yaratici-sekme { flex: 1; justify-content: center; padding: 9px 8px; font-size: 0.78rem; white-space: nowrap; gap: 5px; }
+            .yaratici-sekme-sayi { padding: 2px 6px; font-size: 0.7rem; white-space: nowrap; }
             .directors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
             .director-info { padding: 9px 10px 11px; }
             .director-name { font-size: 0.88rem; }
@@ -246,12 +249,7 @@
                     img: y.gorsel || '',
                     filmSayisi: Number(y.adet) || 0,
                 };
-            }).sort(function (a, b) {
-                var fa = a.img ? 0 : 1;
-                var fb = b.img ? 0 : 1;
-                if (fa !== fb) return fa - fb;
-                return trKars(a.name, b.name);
-            });
+            }).sort(function (a, b) { return trKars(a.name, b.name); });
             return yonetmenVerisi;
         }
 
@@ -276,19 +274,100 @@
             return studyoVerisi;
         }
 
+        
         var gozlemci = ('IntersectionObserver' in window)
             ? new IntersectionObserver(function (girisler) {
                 girisler.forEach(function (g) {
                     if (!g.isIntersecting) return;
                     var img = g.target;
                     gozlemci.unobserve(img);
-                    if (img.dataset.src) img.src = img.dataset.src;
+                    if (img.dataset.src) {
+                        img.src = img.dataset.src;
+                    } else if (img.dataset.wiki && !img.dataset.wikiTried) {
+                        img.dataset.wikiTried = '1';
+                        var fb = document.getElementById(img.dataset.fbId || '');
+                        wikiGorselGetir(img, fb, img.dataset.wiki);
+                    }
                 });
-            }, { rootMargin: '350px' })
+            }, { rootMargin: '250px' })
             : null;
+
+        var dirSayfaListe = [];
+        var dirGorunen = 0;
+        var DIR_ADIM = 60;
+
+        function dirDahaButonGuncelle() {
+            var btn = document.getElementById('dirDahaFazlaBtn');
+            if (!btn) {
+                btn = document.createElement('button');
+                btn.id = 'dirDahaFazlaBtn';
+                btn.type = 'button';
+                btn.style.cssText = 'display:none;margin:24px auto 0;padding:11px 24px;border-radius:999px;border:1px solid rgba(var(--aksan-rgb,217,164,65),0.45);background:rgba(var(--aksan-rgb,217,164,65),0.14);color:var(--aksan,#d9a441);font-weight:800;font-size:0.88rem;cursor:pointer;font-family:inherit;';
+                btn.addEventListener('click', function () { dirParcaCiz(); });
+                grid.insertAdjacentElement('afterend', btn);
+            }
+            if (aktifSekme === 'yonetmenler' && dirGorunen < dirSayfaListe.length) {
+                btn.style.display = 'block';
+                btn.textContent = 'Daha Fazla Göster (' + dirGorunen + ' / ' + dirSayfaListe.length + ')';
+            } else {
+                btn.style.display = 'none';
+            }
+        }
+
+        function dirParcaCiz() {
+            var bas = dirGorunen;
+            var son = Math.min(dirSayfaListe.length, bas + DIR_ADIM);
+            if (bas >= son) { dirDahaButonGuncelle(); return; }
+            var parca = dirSayfaListe.slice(bas, son);
+            var frag = document.createDocumentFragment();
+            parca.forEach(function (dir, idx) {
+                var i = bas + idx;
+                var fbId = 'dfb' + i;
+                var imgId = 'dimg' + i;
+                var a = document.createElement('a');
+                a.href = 'profil.html?isim=' + encodeURIComponent(dir.name) + '&rol=yonetmen';
+                a.className = 'director-card';
+                var adetYazi = dir.filmSayisi > 0 ? '<p class="director-sub">' + dir.filmSayisi + ' ' + ESER_TEKIL + '</p>' : '';
+                a.innerHTML =
+                    '<div class="director-img-wrapper">' +
+                        '<div class="director-fallback" id="' + fbId + '" style="display:flex;">' + kacis(dir.name.charAt(0)) + '</div>' +
+                        '<img id="' + imgId + '" data-src="' + kacis(dir.img) + '" data-wiki="' + (dir.img ? '' : kacis(dir.name)) + '" data-fb-id="' + fbId + '" alt="' + kacis(dir.name) + '" class="director-img">' +
+                    '</div>' +
+                    '<div class="director-info">' +
+                        '<h3 class="director-name">' + kacis(dir.name) + '</h3>' +
+                        adetYazi +
+                    '</div>';
+                frag.appendChild(a);
+            });
+            grid.appendChild(frag);
+            for (var i = bas; i < son; i++) {
+                var img = document.getElementById('dimg' + i);
+                if (!img) continue;
+                var fb = document.getElementById('dfb' + i);
+                img.onload = function () {
+                    this.style.opacity = '1';
+                    var f = document.getElementById(this.dataset.fbId || '');
+                    if (f) f.style.display = 'none';
+                };
+                img.onerror = function () {
+                    if (this.dataset.tried) return;
+                    this.dataset.tried = '1';
+                    if (this.dataset.wiki && !this.dataset.wikiTried) {
+                        this.dataset.wikiTried = '1';
+                        var f = document.getElementById(this.dataset.fbId || '');
+                        wikiGorselGetir(this, f, this.dataset.wiki);
+                    }
+                };
+                if (gozlemci) gozlemci.observe(img);
+                else if (img.dataset.src) img.src = img.dataset.src;
+            }
+            dirGorunen = son;
+            dirDahaButonGuncelle();
+        }
 
         function renderDirectors(q) {
             grid.innerHTML = '';
+            dirGorunen = 0;
             var kucuk = (q || '').trim().toLowerCase();
             var liste = buildDirectorsData().filter(function (d) {
                 return !kucuk || d.nameKucuk.includes(kucuk);
@@ -296,54 +375,17 @@
             if (harfSecici && harfSecici.deger()) {
                 liste = harfSecici.uygula(liste, function (d) { return d.name; });
             }
+            dirSayfaListe = liste;
             if (!liste.length) {
-                grid.innerHTML = '<p class="empty-msg">Aradığınız kriterde yönetmen bulunamadı.</p>';
+                grid.innerHTML = '<p class="empty-msg">Aradığınız kriterde ' + "yaratıcı" + ' bulunamadı.</p>';
+                dirDahaButonGuncelle();
                 return;
             }
-            var kartlar = '';
-            liste.forEach(function (dir, i) {
-                var fbId = 'dfb' + i;
-                var imgId = 'dimg' + i;
-                var adetYazi = dir.filmSayisi > 0 ? '<p class="director-sub">' + dir.filmSayisi + ' ' + ESER_TEKIL + '</p>' : '';
-                kartlar +=
-                    '<a href="profil.html?isim=' + encodeURIComponent(dir.name) + '&rol=yonetmen" class="director-card">' +
-                        '<div class="director-img-wrapper">' +
-                            '<div class="director-fallback" id="' + fbId + '">' + kacis(dir.name.charAt(0)) + '</div>' +
-                            '<img id="' + imgId + '" data-src="' + kacis(dir.img) + '" alt="' + kacis(dir.name) + '" class="director-img">' +
-                        '</div>' +
-                        '<div class="director-info">' +
-                            '<h3 class="director-name">' + kacis(dir.name) + '</h3>' +
-                            adetYazi +
-                        '</div>' +
-                    '</a>';
-            });
-            grid.innerHTML = kartlar;
-
-            liste.forEach(function (dir, i) {
-                var img = document.getElementById('dimg' + i);
-                if (!img) return;
-                var fb = document.getElementById('dfb' + i);
-                img.onload = function () {
-                    this.style.opacity = '1';
-                    if (fb) fb.style.display = 'none';
-                };
-                img.onerror = function () {
-                    if (this.dataset.tried) { if (fb) fb.style.display = 'flex'; return; }
-                    this.dataset.tried = '1';
-                    if (fb) fb.style.display = 'flex';
-                    wikiGorselGetir(this, fb, dir.name);
-                };
-                if (!img.dataset.src) {
-                    if (fb) fb.style.display = 'flex';
-                    wikiGorselGetir(img, fb, dir.name);
-                    return;
-                }
-                if (gozlemci) gozlemci.observe(img);
-                else img.src = img.dataset.src;
-            });
+            dirParcaCiz();
         }
 
         function renderStudios(q) {
+            var db = document.getElementById('dirDahaFazlaBtn'); if (db) db.style.display = 'none';
             grid.innerHTML = '';
             var kucuk = (q || '').trim().toLowerCase();
             var liste = buildStudiosData().filter(function (s) {
