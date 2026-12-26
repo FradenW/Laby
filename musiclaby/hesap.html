@@ -818,7 +818,7 @@ document.addEventListener('DOMContentLoaded', function () {
             '<div class="avatar-ozet-bilgi">' +
                 '<div class="avatar-ozet-ust">' +
                     '<span class="avatar-ozet-unvan">' + aktifAv.ad + '</span>' +
-                    '<span class="avatar-ozet-sayac">' + adet + ' dizi izlendi</span>' +
+                    '<span class="avatar-ozet-sayac">' + adet + ' albüm dinlendi</span>' +
                 '</div>' +
                 '<div class="avatar-cubuk-kap"><div class="avatar-cubuk-dolgu" style="width:' + yuzde + '%"></div></div>' +
                 '<div class="avatar-ozet-alt">' +
@@ -860,7 +860,7 @@ document.addEventListener('DOMContentLoaded', function () {
         kap.innerHTML = '';
         var otoBar = document.createElement('div');
         otoBar.className = 'avatar-oto-bar' + (otoMu ? ' secili' : '');
-        otoBar.innerHTML = '<div><strong style="font-size:0.9rem;color:#f0f3f6;">Otomatik Evrim</strong><div style="font-size:0.78rem;color:#8b949e;">Yeni dizi izledikçe açılan en yüksek karakteri otomatik kullan.</div></div>';
+        otoBar.innerHTML = '<div><strong style="font-size:0.9rem;color:#f0f3f6;">Otomatik Evrim</strong><div style="font-size:0.78rem;color:#8b949e;">Yeni albüm dinledikçe açılan en yüksek karakteri otomatik kullan.</div></div>';
         var otoBtn = document.createElement('button');
         otoBtn.type = 'button';
         otoBtn.className = 'kucuk';
@@ -891,7 +891,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 kart.addEventListener('click', function () { avatarSecUygula(sv.id); });
             } else {
                 kart.addEventListener('click', function () {
-                    CM.bildir(sv.ad + ' için ' + (sv.esik - adet) + ' dizi daha izlemelisin', 'uyari');
+                    CM.bildir(sv.ad + ' için ' + (sv.esik - adet) + ' albüm daha dinlemelisin', 'uyari');
                 });
             }
             izgara.appendChild(kart);
@@ -965,7 +965,7 @@ document.addEventListener('DOMContentLoaded', function () {
         yukleniyorYaz(kap);
         CM.api('/api/puanladiklarim').then(function (sonuc) {
             var liste = sonuc.puanlar || [];
-            if (!liste.length) return bosDurum(kap, 'Henüz dizi puanlamadın.');
+            if (!liste.length) return bosDurum(kap, 'Henüz albüm puanlamadın.');
             kap.innerHTML = '';
             liste.forEach(function (f) {
                 var satir = document.createElement('div');
@@ -1067,7 +1067,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var meta = document.createElement('div');
         meta.className = 'liste-meta';
-        meta.textContent = (l.film_sayisi || 0) + ' dizi' + (l.gizli ? ' · gizli' : ' · herkese açık');
+        meta.textContent = (l.film_sayisi || 0) + ' albüm' + (l.gizli ? ' · gizli' : ' · herkese açık');
         bilgi.appendChild(meta);
 
         if (l.aciklama) {
@@ -1143,7 +1143,7 @@ document.addEventListener('DOMContentLoaded', function () {
             var kart = dugme.closest('.liste-kart');
             var meta = kart && kart.querySelector('.liste-meta');
             if (meta) {
-                meta.textContent = (l.film_sayisi || 0) + ' dizi' +
+                meta.textContent = (l.film_sayisi || 0) + ' albüm' +
                     (yeni ? ' · gizli' : ' · herkese açık');
             }
             CM.listeOnbellegiSil();

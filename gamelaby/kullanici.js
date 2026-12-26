@@ -545,7 +545,8 @@
 
         var filmId = kart.getAttribute('data-film-id');
         if (!filmId) {
-            var href = kart.getAttribute('href') || '';
+            var aEl = kart.getAttribute('href') ? kart : (kart.querySelector && kart.querySelector('a[href*="id="]'));
+            var href = (aEl && aEl.getAttribute('href')) || '';
             var hm = href.match(/[?&]id=([^&]+)/);
             if (hm) filmId = decodeURIComponent(hm[1]);
         }

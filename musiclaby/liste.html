@@ -654,5 +654,54 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 <script src="basa-don.js" defer></script>
 <script src="ml-nav.js"></script>
+
+<script>
+(function(){
+  if (window.__labyListeIciFiltre) return;
+  window.__labyListeIciFiltre = true;
+  var isML = location.pathname.indexOf('musiclaby') >= 0 || location.hostname.indexOf('musiclaby') >= 0;
+  var sekmeler = isML
+    ? [{k:'tumu',t:'Tümü'},{k:'album',t:'Albümler'},{k:'grup',t:'Gruplar'},{k:'muzisyen',t:'Müzisyenler'},{k:'sarkı',t:'Şarkılar'}]
+    : [{k:'tumu',t:'Tümü'},{k:'ana',t:'İçerikler'},{k:'kisi',t:'Yaratıcı / Oyuncu'}];
+  function kur() {
+    var izgara = document.querySelector('.filmler-izgara, .filmler');
+    if (!izgara || document.getElementById('laby-liste-ici-filtre')) { setTimeout(kur, 300); return; }
+    var bar = document.createElement('div');
+    bar.id = 'laby-liste-ici-filtre';
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;';
+    sekmeler.forEach(function (sec, idx) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = sec.t;
+      b.style.cssText = 'padding:6px 13px;border-radius:999px;border:1px solid rgba(var(--aksan-rgb,217,164,65),0.4);background:' + (idx === 0 ? 'var(--aksan,#d9a441)' : 'rgba(255,255,255,0.05)') + ';color:' + (idx === 0 ? '#091016' : '#e6edf3') + ';font-weight:800;font-size:0.78rem;cursor:pointer;font-family:inherit;';
+      b.addEventListener('click', function () {
+        bar.querySelectorAll('button').forEach(function (x) {
+          var a = x === b;
+          x.style.background = a ? 'var(--aksan,#d9a441)' : 'rgba(255,255,255,0.05)';
+          x.style.color = a ? '#091016' : '#e6edf3';
+        });
+        Array.prototype.forEach.call(izgara.children || [], function (c) {
+          if (sec.k === 'tumu') { c.style.display = ''; return; }
+          var href = (c.getAttribute('href') || (c.querySelector('a') && c.querySelector('a').getAttribute('href')) || '').toLowerCase();
+          var txt = (c.textContent || '').toLowerCase();
+          var eslesti = false;
+          if (sec.k === 'album') eslesti = href.indexOf('album-detay') >= 0 || (!href.includes('sanatci.html') && !txt.includes('♪'));
+          else if (sec.k === 'grup') eslesti = href.indexOf('sanatci.html') >= 0 && txt.indexOf('grup') >= 0;
+          else if (sec.k === 'muzisyen') eslesti = href.indexOf('sanatci.html') >= 0;
+          else if (sec.k === 'sarkı') eslesti = txt.indexOf('♪') >= 0 || href.indexOf('sarki=') >= 0;
+          else if (sec.k === 'ana') eslesti = href.indexOf('detay.html') >= 0;
+          else if (sec.k === 'kisi') eslesti = href.indexOf('profil.html') >= 0;
+          c.style.display = eslesti ? '' : 'none';
+        });
+      });
+      bar.appendChild(b);
+    });
+    izgara.insertAdjacentElement('beforebegin', bar);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kur);
+  else setTimeout(kur, 250);
+})();
+</script>
+
 </body>
 </html>

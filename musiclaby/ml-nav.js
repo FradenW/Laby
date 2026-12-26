@@ -30,7 +30,7 @@
                         '<a href="index.html" class="' + aktifMi('index.html').trim() + '">Ana Sayfa</a>' +
                         '<a href="tumalbumler.html" class="' + aktifMi('tumalbumler.html').trim() + '">Albümler</a>' +
                         '<a href="gruplar.html" class="' + aktifMi('gruplar.html').trim() + '">Gruplar</a>' +
-                        '<a href="sarkicilar.html" class="' + aktifMi('sarkicilar.html').trim() + '">Şarkıcılar</a>' +
+                        '<a href="sarkicilar.html" class="' + aktifMi('sarkicilar.html').trim() + '">Müzisyenler</a>' +
                         '<a href="turler.html" class="' + aktifMi('turler.html').trim() + '">Türler</a>' +
                         '<a href="listeler.html" class="' + aktifMi('listeler.html').trim() + '">Listeler</a>' +
                         '<a href="hesap.html" class="' + aktifMi('hesap.html').trim() + '">Hesap</a>' +
@@ -56,7 +56,7 @@
                     '<span>Gruplar</span></a>' +
                 '<a href="sarkicilar.html" class="' + aktifMi('sarkicilar.html').trim() + '">' +
                     svgIkon('<rect x="9" y="3" width="6" height="10" rx="3"/><path d="M6 10.5a6 6 0 0 0 12 0M12 16.5V21M8.5 21h7"/>') +
-                    '<span>Şarkıcılar</span></a>' +
+                    '<span>Müzisyenler</span></a>' +
                 '<a href="turler.html" class="' + aktifMi('turler.html').trim() + '">' +
                     svgIkon('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>') +
                     '<span>Türler</span></a>' +

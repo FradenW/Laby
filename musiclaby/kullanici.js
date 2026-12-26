@@ -401,7 +401,7 @@
                 if (zatenEkli) {
                     satir.disabled = true;
                     satir.setAttribute('aria-disabled', 'true');
-                    satir.title = 'Bu dizi zaten bu listede';
+                    satir.title = 'Bu albüm zaten bu listede';
                 } else {
                     satir.addEventListener('click', function (e) {
                         e.stopPropagation();
@@ -443,7 +443,7 @@
     }
 
     function cmFilmSayisi(n) {
-        return cmEleman('span', 'cm-sayi', (n || 0) + ' dizi');
+        return cmEleman('span', 'cm-sayi', (n || 0) + ' albüm');
     }
 
     function filmeEkle(listeId, filmId, satir) {
@@ -462,7 +462,7 @@
         }).catch(function (e) {
             satir.disabled = false;
             if (e.hataKodu === 'film_zaten_listede') {
-                bildir('Bu dizi zaten listede', 'uyari');
+                bildir('Bu albüm zaten listede', 'uyari');
             } else if (e.kod === 401) {
                 bildir('Oturum süresi doldu, tekrar giriş yap', 'uyari');
                 cikisYap();
@@ -545,7 +545,8 @@
 
         var filmId = kart.getAttribute('data-film-id');
         if (!filmId) {
-            var href = kart.getAttribute('href') || '';
+            var aEl = kart.getAttribute('href') ? kart : (kart.querySelector && kart.querySelector('a[href*="id="]'));
+            var href = (aEl && aEl.getAttribute('href')) || '';
             var hm = href.match(/[?&]id=([^&]+)/);
             if (hm) filmId = decodeURIComponent(hm[1]);
         }
@@ -1034,7 +1035,7 @@
                     if (r.yeniAcilan && window.CMAvatar && window.CMAvatar.HARITA[r.yeniAcilan]) {
                         bildir('Yeni karakter avatarı açıldı: ' + window.CMAvatar.HARITA[r.yeniAcilan].ad + '!', 'basari');
                     } else if (r.izlendi) {
-                        bildir('İzlediklerine eklendi (' + (r.adet || 0) + ' dizi)', 'basari');
+                        bildir('Dinlediklerine eklendi (' + (r.adet || 0) + ' albüm)', 'basari');
                     } else {
                         bildir('İzlediklerinden çıkarıldı', 'uyari');
                     }
@@ -1503,7 +1504,7 @@
     // Kullanici istegi (16 Eylul): "bardaki kesif kismini sil ve sira soyle
     // olsun: ana sayfa, dehlizler, yonetmenler, oyuncular, turler, hesap."
     // Kesfet sekmesi kaldirildi (sayfa duruyor, yalnizca bardan cikti).
-    // Yonetmenler ve Şarkıcılar eklendi — boylece ana sayfadaki "Yaraticilar"
+    // Yonetmenler ve Müzisyenler eklendi — boylece ana sayfadaki "Yaraticilar"
     // kutusuna (mobilde gizlendi) gerek kalmadi.
     var BAR_OGELERI = [
         { ad: 'Ana Sayfa', sayfa: 'index.html',
@@ -1512,7 +1513,7 @@
           yol: 'M4 5h16v14H4zM4 9h16M9 9v10' },
         { ad: 'Gruplar', sayfa: 'gruplar.html',
           yol: 'M4 4h16v12H4zM8 20h8M12 16v4M9 8l4 2.5L9 13z' },
-        { ad: 'Şarkıcılar', sayfa: 'sarkicilar.html',
+        { ad: 'Müzisyenler', sayfa: 'sarkicilar.html',
           yol: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c0-2.9 3.1-5 7-5s7 2.1 7 5M17 11.5a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.2-2.4-5.4' },
         { ad: 'Türler', sayfa: 'turler.html',
           yol: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
