@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>MusicLaby | Albüm, Grup ve Müzisyen Keşif Dehlizi</title>
-    <meta name="description" content="MusicLaby — albümler, müzik grupları, müzisyenlar, detaylı sanatçı hikâyeleri, tam şarkı listeleri ve günlük müzik quizi.">
+    <meta name="description" content="MusicLaby — albümler, müzik grupları, müzisyenler, detaylı sanatçı hikâyeleri, tam şarkı listeleri ve günlük müzik quizi.">
     <meta name="theme-color" content="#07110d">
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -569,7 +569,7 @@
                 </ul>
             </div>
             <div class="sidebar-box">
-                <h3>★ Günün Müzisyenlerı</h3>
+                <h3>★ Günün Müzisyenleri</h3>
                 <ul class="sidebar-links" id="dailySingers">
                     <li>Yükleniyor...</li>
                 </ul>
@@ -653,6 +653,7 @@
 <script src="kullanici.js" defer></script>
 <script src="gunluk-quiz.js" defer></script>
 <script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
 <script src="ikonlar.js" defer></script>
 <script>
 (function () {
@@ -934,25 +935,78 @@
     }
     seritDoldur('vitrin-yeni', yeniListe);
 
-    // 4) Gunun Muzik Bilgisi (Acilabilir Buton)
+    // 4) Gunun Muzik Bilgisi (Acilabilir Buton — Normal 1, Pro 10 adet)
     var bilgEl = document.getElementById('gunluk-bilgi-alani');
     var bilgiler = window.GUNLUK_BILGILER || [];
     if (bilgEl && bilgiler.length) {
-        var b = bilgiler[gunNo % bilgiler.length];
-        bilgEl.innerHTML =
-            '<button type="button" class="ml-bilgi-btn" id="ml-bilgi-ac-btn" aria-expanded="false">' +
-                '<span>♪ Günün Müzik Bilgisi · ' + kacis(b.baslik) + '</span>' +
-                '<span id="ml-bilgi-ok" style="color:var(--aksan);">▾</span>' +
-            '</button>' +
-            '<div class="ml-bilgi-icerik" id="ml-bilgi-icerik">' + kacis(b.metin) + '</div>';
-        var bBtn = document.getElementById('ml-bilgi-ac-btn');
-        var bIc = document.getElementById('ml-bilgi-icerik');
-        var bOk = document.getElementById('ml-bilgi-ok');
-        bBtn.addEventListener('click', function () {
-            var acik = bIc.classList.toggle('acik');
-            bBtn.setAttribute('aria-expanded', acik ? 'true' : 'false');
-            bOk.textContent = acik ? '▴' : '▾';
-        });
+        var PRO_EN_COK = 9;
+        var bugunAnahtar = 'musiclaby_bilgi_sayac_' + bugun.getFullYear() + '-' + (bugun.getMonth() + 1) + '-' + bugun.getDate();
+        function bilgiProMu() {
+            var kul = window.CM && window.CM.kullaniciAl ? window.CM.kullaniciAl() : null;
+            if (kul && (kul.pro || kul.labyPro || kul.yonetici)) return true;
+            try { return localStorage.getItem('musiclaby_pro') === '1'; } catch (_) { return false; }
+        }
+        function bilgiSayacAl() {
+            try { return Math.max(0, Math.min(PRO_EN_COK, parseInt(localStorage.getItem(bugunAnahtar) || '0', 10) || 0)); }
+            catch (_) { return 0; }
+        }
+        function bilgiSayacKaydet(n) {
+            try { localStorage.setItem(bugunAnahtar, String(n)); } catch (_) {}
+        }
+        var bilgiAcik = false;
+        function bilgiCiz() {
+            var sayac = bilgiProMu() ? bilgiSayacAl() : 0;
+            var idx = (gunNo + sayac * 7) % bilgiler.length;
+            var b = bilgiler[idx];
+            var pro = bilgiProMu();
+            var kalan = Math.max(0, PRO_EN_COK - sayac);
+            var yeniBtnHtml = pro
+                ? '<div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+                    '<span style="font-size:0.75rem;color:#8ea89c;">Bugün ' + (sayac + 1) + ' / ' + (PRO_EN_COK + 1) + ' bilgi (Pro)</span>' +
+                    (kalan > 0
+                        ? '<button type="button" id="ml-bilgi-yeni-btn" style="padding:6px 13px;border-radius:999px;border:1px solid rgba(var(--aksan-rgb,16,217,124),0.5);background:rgba(var(--aksan-rgb,16,217,124),0.14);color:#8affcb;font:inherit;font-size:0.78rem;font-weight:800;cursor:pointer;">↻ Yeni Bilgi (' + kalan + '/' + PRO_EN_COK + ')</button>'
+                        : '<span style="font-size:0.76rem;color:#fbbf24;font-weight:700;">Bugünün 10 bilgisini de okudun!</span>') +
+                  '</div>'
+                : '<div style="margin-top:10px;font-size:0.74rem;color:#8ea89c;">Pro ile günde 10 farklı müzik bilgisi keşfet · <a href="pro.html" style="color:var(--aksan);font-weight:700;text-decoration:none;">Pro\'yu İncele →</a></div>';
+
+            bilgEl.innerHTML =
+                '<button type="button" class="ml-bilgi-btn" id="ml-bilgi-ac-btn" aria-expanded="' + (bilgiAcik ? 'true' : 'false') + '">' +
+                    '<span>♪ Günün Müzik Bilgisi · ' + kacis(b.baslik) + '</span>' +
+                    '<span id="ml-bilgi-ok" style="color:var(--aksan);">' + (bilgiAcik ? '▴' : '▾') + '</span>' +
+                '</button>' +
+                '<div class="ml-bilgi-icerik' + (bilgiAcik ? ' acik' : '') + '" id="ml-bilgi-icerik">' +
+                    '<div>' + kacis(b.metin) + '</div>' +
+                    yeniBtnHtml +
+                '</div>';
+
+            var bBtn = document.getElementById('ml-bilgi-ac-btn');
+            var bIc = document.getElementById('ml-bilgi-icerik');
+            var bOk = document.getElementById('ml-bilgi-ok');
+            bBtn.addEventListener('click', function () {
+                bilgiAcik = bIc.classList.toggle('acik');
+                bBtn.setAttribute('aria-expanded', bilgiAcik ? 'true' : 'false');
+                bOk.textContent = bilgiAcik ? '▴' : '▾';
+            });
+            var yeniBtn = document.getElementById('ml-bilgi-yeni-btn');
+            if (yeniBtn) {
+                yeniBtn.addEventListener('click', function () {
+                    var n = bilgiSayacAl();
+                    if (n >= PRO_EN_COK) return;
+                    bilgiSayacKaydet(n + 1);
+                    bilgiAcik = true;
+                    bilgiCiz();
+                });
+            }
+        }
+        bilgiCiz();
+        var proBaglaDeneme = 0;
+        (function bilgiProDinle() {
+            if (window.CM && typeof window.CM.kullaniciDinle === 'function') {
+                window.CM.kullaniciDinle(function () { bilgiCiz(); });
+            } else if (++proBaglaDeneme < 25) {
+                setTimeout(bilgiProDinle, 150);
+            }
+        })();
     }
 
     // 5) Ust Header Canli Arama (Sarki + Grup/Sarkici + Album dropdown)

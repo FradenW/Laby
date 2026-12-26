@@ -486,9 +486,9 @@
                     tostGoster('Yorum yazmak için giriş yapmalısın');
                     return;
                 }
-                window.CM.api('/api/yorumlar', {
-                    yontem: 'POST',
-                    govde: { filmId: 'reel:' + k.yt, metin: metin }
+                window.CM.api('/api/filmler/' + encodeURIComponent('reel:' + k.yt) + '/yorum', {
+                    yontem: 'PUT',
+                    govde: { metin: metin }
                 }).then(function () {
                     inp.value = '';
                     reelYorumAc();
@@ -590,7 +590,7 @@
         var reelFilmId = 'reel:' + k.yt;
         var apiFn = window.CM && window.CM.api;
         if (apiFn) {
-            apiFn('/api/yorumlar?filmId=' + encodeURIComponent(reelFilmId)).then(function (v) {
+            apiFn('/api/filmler/' + encodeURIComponent(reelFilmId) + '/yorumlar').then(function (v) {
                 var arr = (v && v.yorumlar) || [];
                 listeEl.innerHTML = arr.length ? arr.map(function (y) {
                     return '<div class="kr-yorum-oge"><strong>' + kacis(y.kadi || y.kullanici_adi || 'Üye') + '</strong>' + kacis(y.metin) + '</div>';

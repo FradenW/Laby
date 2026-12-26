@@ -11,7 +11,7 @@ const ESKI_AVATAR_ESLE = {
   yonetmen: 'showrunner',
   yildiz: 'primetime',
 };
-const AVATAR_SIRA = ['temel', 'kumandali', 'maratoncu', 'teorisyen', 'showrunner', 'primetime', 'efsane'];
+const AVATAR_SIRA = ['temel', 'kumandali', 'maratoncu', 'teorisyen', 'showrunner', 'primetime', 'efsane', 'imparator', 'kral', 'kozmik', 'olumsuz'];
 const ID_DESEN = /^[a-zA-Z0-9_-]{1,120}$/;
 
 function esikBul(sayi) {

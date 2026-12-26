@@ -1,3 +1,10 @@
+function harfNorm(v) {
+  return String(v || '')
+    .replace(/[İIı]/g, 'i').replace(/[Ğğ]/g, 'g').replace(/[Üü]/g, 'u')
+    .replace(/[Şş]/g, 's').replace(/[Öö]/g, 'o').replace(/[Çç]/g, 'c')
+    .replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/ß/g, 'ss')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
 // sunucu/filmler.js — MusicLaby album, sarki listesi, sanatci/grup hikaye & cok-tip liste cozucu
 const fs = require('fs');
 const path = require('path');
@@ -151,14 +158,14 @@ function sade(a) {
 }
 
 function ara(sorgu, enCok) {
-  const q = String(sorgu || '').toLocaleLowerCase('tr').trim();
+  const q = harfNorm(sorgu).trim();
   if (!q) return [];
   const kelimeler = q.split(/\s+/).filter(Boolean);
   const sonuc = [];
   for (const a of hepsi()) {
-    const ad = String(a.ad || '').toLocaleLowerCase('tr');
-    const san = String(a.sanatci || '').toLocaleLowerCase('tr');
-    const tur = (a.turler || []).join(' ').toLocaleLowerCase('tr');
+    const ad = harfNorm(a.ad);
+    const san = harfNorm(a.sanatci);
+    const tur = harfNorm((a.turler || []).join(' '));
     let puan = 0;
     for (const k of kelimeler) {
       if (ad.includes(k)) puan += 40;
@@ -173,13 +180,13 @@ function ara(sorgu, enCok) {
 
 // Listeye ekleme & ana sayfa arama: Sarki + Album + Grup + Sarkici birlesik arama
 function genelAra(sorgu, limit) {
-  const q = String(sorgu || '').toLocaleLowerCase('tr').trim();
+  const q = harfNorm(sorgu).trim();
   if (q.length < 2) return { sanatcilar: [], albumler: [], sarkilar: [] };
   const max = Math.min(30, Number(limit) || 12);
 
   const sanSonuc = [];
   for (const s of tumSanatcilar()) {
-    if (s.ad.toLocaleLowerCase('tr').includes(q)) {
+    if (harfNorm(s.ad).includes(q)) {
       sanSonuc.push({
         id: 'sanatci:' + s.id,
         rawId: s.id,
@@ -200,8 +207,8 @@ function genelAra(sorgu, limit) {
   const sHarita = sarkilarOku();
 
   for (const a of hepsi()) {
-    const adL = String(a.ad || '').toLocaleLowerCase('tr');
-    const sanL = String(a.sanatci || '').toLocaleLowerCase('tr');
+    const adL = harfNorm(a.ad);
+    const sanL = harfNorm(a.sanatci);
     if (albSonuc.length < max && (adL.includes(q) || sanL.includes(q))) {
       albSonuc.push({
         id: a.id,
@@ -217,7 +224,7 @@ function genelAra(sorgu, limit) {
       const tracks = sHarita[a.id];
       if (Array.isArray(tracks)) {
         for (const tr of tracks) {
-          if (tr && tr.t && String(tr.t).toLocaleLowerCase('tr').includes(q)) {
+          if (tr && tr.t && harfNorm(tr.t).includes(q)) {
             sarkiSonuc.push({
               id: 'sarki:' + a.id + ':' + tr.n,
               albumId: a.id,

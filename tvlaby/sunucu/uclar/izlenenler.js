@@ -11,6 +11,10 @@ const AVATAR_ESIKLER = {
   showrunner: 75,
   primetime: 150,
   efsane: 250,
+  imparator: 350,
+  kral: 500,
+  kozmik: 750,
+  olumsuz: 1000,
 };
 const ESKI_AVATAR_ESLE = {
   seyirci: 'kumandali',
@@ -19,7 +23,7 @@ const ESKI_AVATAR_ESLE = {
   yonetmen: 'showrunner',
   yildiz: 'primetime',
 };
-const AVATAR_SIRA = ['temel', 'kumandali', 'maratoncu', 'teorisyen', 'showrunner', 'primetime', 'efsane'];
+const AVATAR_SIRA = ['temel', 'kumandali', 'maratoncu', 'teorisyen', 'showrunner', 'primetime', 'efsane', 'imparator', 'kral', 'kozmik', 'olumsuz'];
 const ID_DESEN = /^[a-zA-Z0-9_-]{1,120}$/;
 
 function esikBul(sayi) {

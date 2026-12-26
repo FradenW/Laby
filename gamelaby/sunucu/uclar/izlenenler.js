@@ -11,8 +11,12 @@ const AVATAR_ESIKLER = {
   sovalye: 75,
   siber: 150,
   savasci: 250,
+  imparator: 350,
+  kral: 500,
+  kozmik: 750,
+  olumsuz: 1000,
 };
-const AVATAR_SIRA = ['temel', 'oyuncu', 'kasif', 'buyucu', 'sovalye', 'siber', 'savasci'];
+const AVATAR_SIRA = ['temel', 'oyuncu', 'kasif', 'buyucu', 'sovalye', 'siber', 'savasci', 'imparator', 'kral', 'kozmik', 'olumsuz'];
 const ID_DESEN = /^[a-zA-Z0-9_-]{1,120}$/;
 
 function esikBul(sayi) {

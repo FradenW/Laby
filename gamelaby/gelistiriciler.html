@@ -193,7 +193,7 @@
             var adet = (y.oyunlar && y.oyunlar.length) || Number(y.adet) || 0;
             return {
                 name: y.ad,
-                nameKucuk: y.ad.toLowerCase(),
+                nameKucuk: __labyHarfNorm(y.ad),
                 tarz: adet ? adet + ' oyun' : 'Geliştirici',
                 img: y.resim || '',
                 filmSayisi: adet
@@ -225,7 +225,7 @@
 
     function renderDirectors(q = "") {
         grid.innerHTML = "";
-        const kucuk = q.toLowerCase();
+        const kucuk = __labyHarfNorm(q);
         let liste = buildDirectorsData()
             .filter(d => !kucuk || d.nameKucuk.includes(kucuk));
         if (harfSecici && harfSecici.deger()) {

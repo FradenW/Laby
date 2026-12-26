@@ -1,4 +1,4 @@
-// veriler-kesit.js — MusicLaby Sarki Klipleri Reels Havuzu
+// veriler-kesit.js — MusicLaby Sarki Klipleri Reels Havuzu (Tum ID'ler YouTube oEmbed dogrulamali)
 var GUNUN_KESITLERI = [
   { id: 'master-of-puppets', yt: 'E0ozmU9cJDg', sahne: 'Metallica — Master of Puppets (Live)', aciklama: 'Thrash metal tarihinin en ikonik canlı performanslarından biri.', tr: 0 },
   { id: 'bohemian-rhapsody', yt: 'fJ9rUzIMcZQ', sahne: 'Queen — Bohemian Rhapsody', aciklama: 'Rock opera tarihini değiştiren efsanevi klip.', tr: 0 },
@@ -10,6 +10,10 @@ var GUNUN_KESITLERI = [
   { id: 'thriller', yt: 'sOnqjkJTMaA', sahne: 'Michael Jackson — Thriller', aciklama: 'Müzik klibini kısa filme dönüştüren tarihi yapım.', tr: 0 },
   { id: 'wish-you-were-here', yt: 'hjpF8ukSrvk', sahne: 'Pink Floyd — Wish You Were Here', aciklama: 'Progresif rock tarihinin en dokunaklı performanslarından.', tr: 0 },
   { id: 'enter-sandman', yt: 'CD-E-LDc384', sahne: 'Metallica — Enter Sandman', aciklama: 'Black Album açılış marşı ve ikonik karanlık klip.', tr: 0 },
-  { id: 'kuzu-kuzu', yt: 'U0W4X2a4Q5w', sahne: 'Tarkan — Kuzu Kuzu', aciklama: 'Türk pop tarihinin en bilinen kliplerinden.', tr: 0 },
-  { id: 'her-seyi-yak', yt: 'd5y9w3O6R8c', sahne: 'Duman — Her Şeyi Yak', aciklama: 'Türkçe rock sahnesinin unutulmaz canlı atmosferi.', tr: 0 }
+  { id: 'sweet-child-o-mine', yt: '1w7OgIMMRc4', sahne: "Guns N' Roses — Sweet Child O' Mine", aciklama: 'Slash imzalı efsane giriş riffi ve hard rock başyapıtı.', tr: 0 },
+  { id: 'nothing-else-matters', yt: 'tAGnKpE4NCI', sahne: 'Metallica — Nothing Else Matters', aciklama: 'Stüdyo kayıt atmosferini yansıtan unutulmaz balad klibi.', tr: 0 },
+  { id: 'thunderstruck', yt: 'v2AC41dglnM', sahne: 'AC/DC — Thunderstruck', aciklama: 'Angus Young gitar solosuyla stadyum enerjisi.', tr: 0 },
+  { id: 'zombie', yt: '6Ejga4kJUts', sahne: 'The Cranberries — Zombie', aciklama: 'Dolores O\'Riordan\'ın sarsıcı vokaliyle 90lar klasiği.', tr: 0 },
+  { id: 'another-brick-in-the-wall', yt: 'YR5ApYxkU-U', sahne: 'Pink Floyd — Another Brick in the Wall', aciklama: 'The Wall konsept albümünün unutulmaz görsel anlatımı.', tr: 0 },
+  { id: 'boulevard-of-broken-dreams', yt: 'Soa3gO7tL-c', sahne: 'Green Day — Boulevard of Broken Dreams', aciklama: 'American Idiot döneminin çöl atmosferli klibi.', tr: 0 }
 ];

@@ -421,7 +421,32 @@ document.addEventListener("film-detay-hazir", () => {
             var m = ham.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
             if (m) ytId = m[1];
         }
-        if (!ytId) return;
+        if (!ytId) {
+            fragKutu.style.display = 'block';
+        var __ytKontrolId = ytId;
+        // Canli YouTube oEmbed dogrulamasi: silinmis/engelli veya inceleme videosuysa "Fragman bulunamadi" goster
+        if (typeof fetch === 'function' && location.protocol !== 'file:') {
+            fetch('https://www.youtube.com/oembed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + __ytKontrolId) + '&format=json')
+                .then(function (r) {
+                    if (!r.ok) throw new Error('yt_kapali');
+                    return r.json();
+                })
+                .then(function (j) {
+                    var bas = String((j && j.title) || '').toLowerCase();
+                    if (/inceleme|eleştiri|elestiri|review|react|ending explained|özet|analiz|neden izlemeli|puanladım/i.test(bas) &&
+                        !/trailer|fragman|teaser|tanıtım|tanitim|gameplay|official|resmi/i.test(bas)) {
+                        throw new Error('yt_yanlis');
+                    }
+                })
+                .catch(function (err) {
+                    if (err && (err.message === 'yt_kapali' || err.message === 'yt_yanlis')) {
+                        fragKutu.innerHTML = '<div style="padding:18px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.16);color:#9ca3af;text-align:center;font-size:0.88rem;">🎬 Fragman bulunamadı.</div>';
+                    }
+                });
+        }
+            fragKutu.innerHTML = '<div style="padding:18px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.16);color:#9ca3af;text-align:center;font-size:0.88rem;">🎬 Fragman bulunamadı.</div>';
+            return;
+        }
 
         iframe.src = 'https://www.youtube.com/embed/' + ytId + '?rel=0&modestbranding=1';
         iframe.title = (film.ad || 'Oyun') + ' — Resmi Fragman';

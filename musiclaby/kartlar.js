@@ -49,18 +49,18 @@
 
     function sanatciHtml(s) {
         if (!s || !s.id) return '';
-        var tipEtiket = s.tip === 'grup' ? 'Grup' : 'Şarkıcı';
+        var tipEtiket = s.tip === 'grup' ? 'Grup' : 'Müzisyen';
         var listeId = 'sanatci:' + s.id;
         return (
             '<div class="sanatci-kart" data-film-id="' + kacis(listeId) + '" data-film-ad="' + kacis(s.ad) + '">' +
-                '<a class="sanatci-kart-link" href="sanatci.html?id=' + encodeURIComponent(s.id) + '">' +
+                '<a class="sanatci-kart-link" href="' + kacis(s.href || ('sanatci.html?id=' + encodeURIComponent(s.id) + (s.grupId ? '&grup=' + encodeURIComponent(s.grupId) + '&ad=' + encodeURIComponent(s.ad) : ''))) + '">' +
                     '<div class="sanatci-foto">' +
                         '<img src="' + kacis(s.foto || '') + '" alt="' + kacis(s.ad) + '" loading="lazy" decoding="async">' +
                     '</div>' +
                     '<h3 class="sanatci-ad">' + kacis(s.ad) + '</h3>' +
                     '<span class="sanatci-tur-hap">' + kacis(s.tur || tipEtiket) + '</span>' +
                     '<div class="sanatci-meta">' +
-                        kacis(s.ulke || '') + (s.albumSayisi ? ' · ' + s.albumSayisi + ' albüm' : '') +
+                        kacis(s.grupAd ? s.grupAd : (s.ulke || '')) + (s.albumSayisi ? ' · ' + s.albumSayisi + ' albüm' : '') +
                     '</div>' +
                 '</a>' +
             '</div>'

@@ -843,7 +843,7 @@
     // Evrensel uzun basma / sag tik delegasyonu (benzer icerikler, liste seritleri, tum kartlar)
     if (!window.__labyEvrenselUb) {
         window.__labyEvrenselUb = true;
-        var __ubSecici = '.movie-card, .satir, .film-satir, .benzer-kart, .laby-ls-kart, a[href*="detay.html?id="], [data-film-id]';
+        var __ubSecici = '.movie-card, .sanatci-kart, .gm-kart, .satir, .film-satir, .benzer-kart, .laby-ls-kart, a[href*="detay.html?id="], [data-film-id]';
         var __ubHedef = null;
         function __ubKartBul(t) {
             if (!t || !t.closest) return null;
@@ -885,6 +885,49 @@
             e.preventDefault();
             menuAc(k, e.clientX, e.clientY);
         });
+        // Masaustu fare ile uzun basma (400ms sol tik basili tutma) — tum ekranlarda ve benzer iceriklerde
+        var __ubFareZaman = null, __ubFareKart = null, __ubFareX = 0, __ubFareY = 0;
+        var __ubSeciciGenis = '.movie-card, .sanatci-kart, .gm-kart, .satir, .film-satir, .benzer-kart, .laby-ls-kart, a[href*="detay.html?id="], [data-film-id]';
+        function __ubKartBulFare(t) {
+            if (!t || !t.closest) return null;
+            if (t.closest('button, input, textarea, select, .cm-menu, .cm-modal')) return null;
+            return t.closest(__ubSeciciGenis);
+        }
+        document.addEventListener('mousedown', function (e) {
+            if (e.button !== 0) return;
+            var k = __ubKartBulFare(e.target);
+            if (!k) return;
+            __ubFareKart = k;
+            __ubFareX = e.clientX;
+            __ubFareY = e.clientY;
+            if (__ubFareZaman) clearTimeout(__ubFareZaman);
+            __ubFareZaman = setTimeout(function () {
+                __ubFareZaman = null;
+                if (!__ubFareKart) return;
+                __ubFareKart.dataset.ubFareAcildi = String(Date.now());
+                menuAc(__ubFareKart, __ubFareX, __ubFareY);
+            }, UZUN_BASMA_MS);
+        });
+        document.addEventListener('mousemove', function (e) {
+            if (!__ubFareZaman) return;
+            if (Math.abs(e.clientX - __ubFareX) > KAYDIRMA_TOLERANS || Math.abs(e.clientY - __ubFareY) > KAYDIRMA_TOLERANS) {
+                clearTimeout(__ubFareZaman);
+                __ubFareZaman = null;
+                __ubFareKart = null;
+            }
+        });
+        document.addEventListener('mouseup', function () {
+            if (__ubFareZaman) { clearTimeout(__ubFareZaman); __ubFareZaman = null; }
+            __ubFareKart = null;
+        });
+        document.addEventListener('click', function (e) {
+            var k = __ubKartBulFare(e.target);
+            if (k && k.dataset.ubFareAcildi && (Date.now() - Number(k.dataset.ubFareAcildi)) < 700) {
+                e.preventDefault();
+                e.stopPropagation();
+                k.dataset.ubFareAcildi = '';
+            }
+        }, true);
     }
     // Rastgele sec modulu (tum veri havuzu sayfalarinda otomatik)
     if (!document.getElementById('laby-rastgele-js')) {

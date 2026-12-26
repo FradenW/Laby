@@ -34,7 +34,7 @@ const LISTE_EN_COK = 100;          // tek yanıtta dönen yorum sayısı üst s�
 // Film var mı? Yoksa 404 döner ve true döner (çağıran erken çıkmalı).
 function filmYoksa404(req, res) {
   const filmId = req.params.filmId;
-  if (!filmId || !filmler.varMi(filmId)) {
+  if (!filmId || (!/^reel:[A-Za-z0-9_-]{6,20}$/.test(filmId) && !filmler.varMi(filmId))) {
     res.status(404).json({ hata: 'film_yok' });
     return true;
   }

@@ -150,6 +150,15 @@
     <script src="veriler-oyuncu.js"></script>
     <script src="harf-filtre.js"></script>
     <script>
+function __labyHarfNorm(s) {
+  return String(s || '')
+    .replace(/[İIı]/g, 'i').replace(/[Ğğ]/g, 'g').replace(/[Üü]/g, 'u')
+    .replace(/[Şş]/g, 's').replace(/[Öö]/g, 'o').replace(/[Çç]/g, 'c')
+    .replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/ß/g, 'ss')
+    .replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
     // ── Wikipedia'dan otomatik fotoğraf çekme ─────────────────────
     // Yerel dosya bulunamazsa Wikipedia API'sinden çeker (API key yok)
     async function wikiGorselGetir(imgEl, fallbackEl, isim) {
@@ -215,7 +224,7 @@
         oyuncuVerisi = OYUNCU_KUTUPHANESI.map(function (o) {
             return {
                 name: o.ad,
-                nameKucuk: o.ad.toLowerCase(),
+                nameKucuk: __labyHarfNorm(o.ad),
                 url: o.url,
                 img: o.resim
             };
@@ -348,7 +357,7 @@
 
     function renderActors(q = "") {
         grid.innerHTML = "";
-        const kucuk = q.toLowerCase();
+        const kucuk = __labyHarfNorm(q);
         akKokListe = buildActorsData().filter(a => !kucuk || a.nameKucuk.includes(kucuk));
         if (harfSecici && harfSecici.deger()) {
             akKokListe = harfSecici.uygula(akKokListe, a => a.name);

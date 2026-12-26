@@ -156,7 +156,7 @@
         baloncukEkle('robot',
             'Merhaba. TVLaby kütüphanesindeki dizileri, oyuncuları, ' +
             'yönetmenleri ve yılları sorabilirsin.\n\n' +
-            'Örnek: "Natalie Portman başka hangi dizilerde oynadı?"');
+            'Örnek: "Breaking Bad benzeri hangi suç dizileri var?"');
     }
 
     // ── Mesaj baloncuklari ───────────────────────────────────────────────

@@ -185,33 +185,37 @@
             .ok, .cikar { flex: 1; width: auto; height: 32px; }
         }
     
-/* 4'lu kompakt liste izgarasi + dinamik tasmayan yazi */
-.izgara { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 11px !important; }
-.filmler, .filmler-izgara { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 10px !important; }
+/* 4'lu kompakt liste izgarasi (Pro --pro-sutun uyumlu) + dinamik tasmayan yazi */
+.izgara, .filmler, .filmler-izgara, .albümler-izgara {
+  grid-template-columns: repeat(var(--pro-sutun, 4), minmax(0, 1fr));
+  gap: 11px;
+}
+.kart, .satir, .film-satir { min-width: 0; }
+.kart .bilgi, .film-satir .film-bilgi { min-width: 0; }
 .kart .bilgi h3, .satir .ad, .film-satir .film-ad {
-  font-size: 0.8rem !important;
-  line-height: 1.25 !important;
-  display: -webkit-box !important;
-  -webkit-line-clamp: 2 !important;
-  -webkit-box-orient: vertical !important;
-  overflow: hidden !important;
-  overflow-wrap: anywhere !important;
-  word-break: break-word !important;
-  white-space: normal !important;
+  font-size: clamp(0.72rem, 1.15vw, 0.84rem);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
 }
 .kart .bilgi p, .satir .alt, .film-satir .film-yan {
-  font-size: 0.7rem !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
+  font-size: clamp(0.66rem, 0.95vw, 0.74rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @media (max-width: 720px) {
-  .izgara { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
-  .filmler, .filmler-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
-  .kart .bilgi { padding: 8px 9px 10px !important; }
-  .kart .bilgi h3, .satir .ad, .film-satir .film-ad { font-size: 0.74rem !important; }
+  .izgara, .filmler, .filmler-izgara, .albümler-izgara {
+    grid-template-columns: repeat(var(--pro-sutun, 2), minmax(0, 1fr));
+    gap: 8px;
+  }
+  .kart .bilgi { padding: 8px 9px 10px; }
 }
-
 </style>
     <link rel="stylesheet" href="muzik-efekt.css">
     <link rel="stylesheet" href="kullanici.css">
@@ -666,17 +670,22 @@ document.addEventListener('DOMContentLoaded', function () {
     {k:'muzisyen', t:'Müzisyenler'},
     {k:'tumu', t:'Tümü'}
   ];
+  var aktifSekme = null;
   function ogeTipi(c) {
+    var fid = (c.getAttribute('data-film-id') || '').toLowerCase();
+    if (fid.indexOf('sarki:') === 0) return 'sarki';
     var a = c.querySelector('a.film-ad, a');
     var href = ((a && a.getAttribute('href')) || c.getAttribute('href') || '').toLowerCase();
     var txt = (c.textContent || '').toLowerCase();
     if (href.indexOf('sarki=') >= 0 || txt.indexOf('♪') >= 0 || txt.indexOf('şarkı') >= 0) return 'sarki';
-    if (href.indexOf('sanatci.html') >= 0) return (txt.indexOf('grup') >= 0) ? 'grup' : 'muzisyen';
+    if (fid.indexOf('sanatci:') === 0 || href.indexOf('sanatci.html') >= 0) {
+      return (txt.indexOf('grup') >= 0) ? 'grup' : 'muzisyen';
+    }
     return 'album';
   }
   function kur() {
     var izgara = document.querySelector('.albümler-izgara, .filmler-izgara, .filmler');
-    if (!izgara || !izgara.children || !izgara.children.length) { setTimeout(kur, 250); return; }
+    if (!izgara || !izgara.children || !izgara.children.length) return;
     if (document.getElementById('laby-liste-ici-filtre')) return;
 
     var bar = document.createElement('div');
@@ -686,9 +695,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var sayim = { sarki: 0, album: 0, grup: 0, muzisyen: 0, tumu: izgara.children.length };
     Array.prototype.forEach.call(izgara.children, function (c) { sayim[ogeTipi(c)]++; });
 
-    var varsayilan = sayim.sarki > 0 ? 'sarki' : (sayim.album > 0 ? 'album' : 'tumu');
+    var varsayilan = aktifSekme || (sayim.sarki > 0 ? 'sarki' : (sayim.album > 0 ? 'album' : 'tumu'));
+    if (varsayilan !== 'tumu' && !sayim[varsayilan]) varsayilan = 'tumu';
 
     function uygula(k) {
+      aktifSekme = k;
       bar.querySelectorAll('button').forEach(function (x) {
         var a = x.getAttribute('data-k') === k;
         x.style.background = a ? 'var(--aksan,#10d97c)' : 'rgba(255,255,255,0.06)';
@@ -711,8 +722,15 @@ document.addEventListener('DOMContentLoaded', function () {
     izgara.insertAdjacentElement('beforebegin', bar);
     uygula(varsayilan);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(kur, 200); });
-  else setTimeout(kur, 200);
+  function izle() {
+    kur();
+    var icerik = document.getElementById('icerik');
+    if (icerik && window.MutationObserver) {
+      new MutationObserver(function () { kur(); }).observe(icerik, { childList: true, subtree: true });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', izle);
+  else izle();
 })();
 </script>
 

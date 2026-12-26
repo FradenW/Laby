@@ -939,6 +939,7 @@
     'use strict';
 
     var JETON_KEY = 'laby_ortak_jeton';
+    var TABAN_KEY = 'laby_ortak_taban';
     var HESAP_ONBELLEK_KEY = 'laby_ortak_hesap_onbellek';
     var API_TABANLAR = (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
         ? ['http://localhost:3000', 'https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com', 'https://musiclaby.onrender.com']
@@ -949,12 +950,30 @@
         if (gl) { gl.href = 'http://localhost:3000/index.html'; gl.removeAttribute('target'); }
     }
 
-    var aktifTaban = null;
+    function tabanAl() { try { return localStorage.getItem(TABAN_KEY) || ''; } catch (_) { return ''; } }
+    function tabanYaz(u) { try { if (u) localStorage.setItem(TABAN_KEY, u); else localStorage.removeItem(TABAN_KEY); } catch (_) {} }
+    function jwtPayloadOku(jt) {
+        try {
+            var parca = String(jt || '').split('.')[1];
+            if (!parca) return null;
+            var b64 = parca.replace(/-/g, '+').replace(/_/g, '/');
+            while (b64.length % 4) b64 += '=';
+            return JSON.parse(decodeURIComponent(escape(atob(b64))));
+        } catch (_) { return null; }
+    }
+
+    var aktifTaban = tabanAl() || null;
     var aktifHesap = null;
     try {
+        var ilkJeton = localStorage.getItem(JETON_KEY) || '';
         var onbellekHam = localStorage.getItem(HESAP_ONBELLEK_KEY);
-        if (onbellekHam && localStorage.getItem(JETON_KEY)) {
+        if (ilkJeton && onbellekHam) {
             aktifHesap = JSON.parse(onbellekHam);
+        } else if (ilkJeton) {
+            var pay = jwtPayloadOku(ilkJeton);
+            if (pay && pay.kadi) {
+                aktifHesap = { kadi: pay.kadi, toplamLevel: 1, toplamXp: 0, labyPro: false, siteler: [] };
+            }
         }
     } catch (_) {}
     var aktifSekme = 'giris';
@@ -968,6 +987,7 @@
             if (t) localStorage.setItem(JETON_KEY, t);
             else {
                 localStorage.removeItem(JETON_KEY);
+                localStorage.removeItem(TABAN_KEY);
                 localStorage.removeItem(HESAP_ONBELLEK_KEY);
             }
         } catch (_) {}
@@ -984,7 +1004,7 @@
         var jt = jetonAl();
         if (jt) headers['Authorization'] = 'Bearer ' + jt;
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var tId = ctrl ? setTimeout(function () { ctrl.abort(); }, 18000) : null;
+        var tId = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : null;
         try {
             var r = await fetch(taban + yol, {
                 method: (opts && opts.yontem) || 'GET',
@@ -993,13 +1013,15 @@
                 signal: ctrl ? ctrl.signal : undefined,
             });
             var veri = await r.json().catch(function () { return {}; });
-            aktifTaban = taban;
             if (!r.ok) {
                 var err = new Error(veri.hata || ('HTTP ' + r.status));
                 err.kod = r.status;
                 err.hataKodu = veri.hata;
+                err.taban = taban;
                 throw err;
             }
+            aktifTaban = taban;
+            tabanYaz(taban);
             return veri;
         } finally {
             if (tId) clearTimeout(tId);
@@ -1007,25 +1029,45 @@
     }
 
     async function labyApi(yol, opts) {
-        var adaylar = aktifTaban ? [aktifTaban].concat(API_TABANLAR.filter(function (x) { return x !== aktifTaban; })) : API_TABANLAR;
-        // GET isteklerinde tum sunuculari paralel yaristir (uyuyan Render servisinde 40sn bekleme olmasin)
-        if (!opts || !opts.yontem || opts.yontem === 'GET') {
+        var kayitliTaban = aktifTaban || tabanAl();
+        var adaylar = kayitliTaban
+            ? [kayitliTaban].concat(API_TABANLAR.filter(function (x) { return x !== kayitliTaban; }))
+            : API_TABANLAR.slice();
+        var yetkiliIstek = !!jetonAl() && yol !== '/api/laby/giris' && yol !== '/api/laby/kayit' && yol !== '/api/laby/sso-giris';
+
+        // Her Render servisinin kendi JWT_SECRET'i oldugu icin yetkili GET isteklerinde
+        // once jetonu ureten sunucuya git; bilinmiyorsa 200 doneni paralel bul (401'de hemen pes etme!)
+        if (yetkiliIstek && !kayitliTaban) {
             try {
                 return await Promise.any(adaylar.map(function (taban) { return tekSunucuIstek(taban, yol, opts); }));
             } catch (agg) {
-                var ilk = agg && agg.errors && agg.errors.find(function (e) { return e && e.kod; });
-                if (ilk) throw ilk;
+                var tum401 = agg && agg.errors && agg.errors.length === adaylar.length && agg.errors.every(function (e) { return e && e.kod === 401; });
+                if (tum401) {
+                    var e401 = new Error('Oturum süresi doldu');
+                    e401.kod = 401;
+                    throw e401;
+                }
+                throw new Error('Sunucuya ulaşılamadı');
             }
         }
+
         var sonHata = null;
+        var tumDenenenler401 = true;
         for (var i = 0; i < adaylar.length; i++) {
             var taban = adaylar[i];
             try {
                 return await tekSunucuIstek(taban, yol, opts);
             } catch (e) {
-                if (e && e.kod) throw e; // Sunucu cevap verdi (400/401/409), baska sunucuya gecme
                 sonHata = e;
+                if (!e || e.kod !== 401) tumDenenenler401 = false;
+                // Giris/kayit/sso-giris disinda baska sunucunun 401'i farkli JWT_SECRET yuzunden olabilir -> sonraki sunucuyu dene!
+                if (!yetkiliIstek && e && e.kod && e.kod !== 502 && e.kod !== 503 && e.kod !== 504) throw e;
             }
+        }
+        if (yetkiliIstek && tumDenenenler401) {
+            var errAll = new Error('Oturum geçersiz');
+            errAll.kod = 401;
+            throw errAll;
         }
         throw sonHata || new Error('Sunucuya ulaşılamadı');
     }

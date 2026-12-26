@@ -263,8 +263,16 @@
     // Arama icin onceden kucuk harfe cevrilmis adlar (her tus vurusunda
     // 206 kez toLowerCase cagirmamak icin). ORİJİNAL + TÜRKÇE ad birleşik
     // ("esaretin bedeli" da "the shawshank redemption"ı bulur).
+    function __labyHarfNorm(s) {
+  return String(s || '')
+    .replace(/[İIı]/g, 'i').replace(/[Ğğ]/g, 'g').replace(/[Üü]/g, 'u')
+    .replace(/[Şş]/g, 's').replace(/[Öö]/g, 'o').replace(/[Çç]/g, 'c')
+    .replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/ß/g, 'ss')
+    .replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
     function aramaHazirla(s) {
-        return String(s || '').trim().toLocaleLowerCase('tr-TR');
+        return __labyHarfNorm(String(s || '').trim());
     }
     var aramaAdlari = siraliVeri.map(function(m) {
         return { ad: aramaHazirla(m.name), tr: aramaHazirla(m.nameTr) };

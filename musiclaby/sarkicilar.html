@@ -24,7 +24,7 @@
     </h1>
 
     <div class="ml-filtre-bar">
-        <input type="search" class="ml-arama-girdi" id="sarkici-arama" placeholder="Şarkıcı, rapçi veya besteci ara... (örn: Barış Manço, Sezen Aksu, Kendrick Lamar)">
+        <input type="search" class="ml-arama-girdi" id="sarkici-arama" placeholder="Müzisyen, gitarist, davulcu, grup üyesi veya solist ara... (örn: Zakk Wylde, James Hetfield, Barış Manço)">
         <select class="ml-secim" id="harf-sec" aria-label="Harfe göre sırala">
             <option value="">Harf: Tümü</option>
         </select>
@@ -44,6 +44,7 @@
     </div>
 
     <div class="sanatci-grid" id="sarkici-izgara"></div>
+    <button type="button" class="ml-daha-btn" id="daha-btn" style="display:none;">Daha Fazla Göster</button>
 </main>
 
 <script src="ml-nav.js"></script>
@@ -53,6 +54,7 @@
 <script src="muzik-efekt.js" defer></script>
 <script src="kullanici.js" defer></script>
 <script src="dehliz-robot.js" defer></script>
+<script src="yorum-kutusu.js" defer></script>
 <script src="ikonlar.js" defer></script>
 <script src="pro-tema.js" defer></script>
 <script src="pro-uygula.js" defer></script>
@@ -76,7 +78,13 @@ function __labyHarfNorm(s) {
 }
 (function () {
     'use strict';
-    var hepsi = (window.SANATCI_KUTUPHANESI || []).filter(function (s) { return s.tip === 'sarkici'; });
+    var soloListe = (window.SANATCI_KUTUPHANESI || []).filter(function (s) { return s.tip === 'sarkici'; });
+    var grupUyeleri = window.GRUP_UYELERI_LISTE || [];
+    var gorulenId = {};
+    var hepsi = [];
+    soloListe.forEach(function (x) { if (x && x.id && !gorulenId[x.id]) { gorulenId[x.id] = 1; hepsi.push(x); } });
+    grupUyeleri.forEach(function (x) { if (x && x.id && !gorulenId[x.id]) { gorulenId[x.id] = 1; hepsi.push(x); } });
+
     var HARFLER = ['A','B','C','Ç','D','E','F','G','H','I','İ','J','K','L','M','N','O','Ö','P','Q','R','S','Ş','T','U','Ü','V','W','X','Y','Z'];
 
     var aramaEl = document.getElementById('sarkici-arama');
@@ -86,6 +94,7 @@ function __labyHarfNorm(s) {
     var siraEl = document.getElementById('sira-sec');
     var izgara = document.getElementById('sarkici-izgara');
     var sayac = document.getElementById('sarkici-sayac');
+    var dahaBtn = document.getElementById('daha-btn');
 
     HARFLER.forEach(function (h) {
         var o = document.createElement('option');
@@ -95,13 +104,34 @@ function __labyHarfNorm(s) {
     });
 
     var turSay = {};
-    hepsi.forEach(function (s) { if (s.tur) turSay[s.tur] = (turSay[s.tur] || 0) + 1; });
+    hepsi.forEach(function (x) { if (x.tur) turSay[x.tur] = (turSay[x.tur] || 0) + 1; });
     Object.keys(turSay).sort(function (a, b) { return turSay[b] - turSay[a]; }).forEach(function (t) {
         var o = document.createElement('option');
         o.value = t;
         o.textContent = t + ' (' + turSay[t] + ')';
         turEl.appendChild(o);
     });
+
+    var suzulen = [], gorunen = 0, ADIM = 60;
+
+    function ciz(sifirla) {
+        if (sifirla) { izgara.innerHTML = ''; gorunen = 0; }
+        if (!suzulen.length) {
+            izgara.innerHTML = '<p style="color:#8ea89c;grid-column:1/-1;">Müzisyen bulunamadı.</p>';
+            if (dahaBtn) dahaBtn.style.display = 'none';
+            return;
+        }
+        var parca = suzulen.slice(gorunen, gorunen + ADIM);
+        if (parca.length) {
+            izgara.insertAdjacentHTML('beforeend', parca.map(CMKart.sanatciHtml).join(''));
+            CMKart.bagla(izgara);
+            gorunen += parca.length;
+        }
+        if (dahaBtn) {
+            dahaBtn.style.display = gorunen < suzulen.length ? 'block' : 'none';
+            dahaBtn.textContent = 'Daha Fazla Göster (' + (suzulen.length - gorunen) + ' müzisyen kaldı)';
+        }
+    }
 
     function uygula() {
         var q = __labyHarfNorm(aramaEl.value.trim());
@@ -110,33 +140,32 @@ function __labyHarfNorm(s) {
         var tur = turEl.value;
         var sira = siraEl.value;
 
-        var liste = hepsi.filter(function (s) {
-            var trMi = (s.ulke || '').indexOf('Türkiye') !== -1;
+        suzulen = hepsi.filter(function (x) {
+            var trMi = (x.ulke || '').indexOf('Türkiye') !== -1;
             if (bolge === 'tr' && !trMi) return false;
             if (bolge === 'dunya' && trMi) return false;
-            if (tur && s.tur !== tur) return false;
+            if (tur && x.tur !== tur) return false;
             if (q) {
-                var metin = (s.ad + ' ' + (s.ulke || '') + ' ' + (s.tur || '')).toLocaleLowerCase('tr');
+                var metin = __labyHarfNorm((x.ad || '') + ' ' + (x.grupAd || '') + ' ' + (x.ulke || '') + ' ' + (x.tur || ''));
                 if (metin.indexOf(q) === -1) return false;
             }
-            if (harf && s.ad.toLocaleUpperCase('tr').localeCompare(harf, 'tr') < 0) return false;
+            if (harf && x.ad.toLocaleUpperCase('tr').localeCompare(harf, 'tr') < 0) return false;
             return true;
         });
 
         if (harf || sira === 'az') {
-            liste.sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
+            suzulen.sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
         } else if (sira === 'album') {
-            liste.sort(function (a, b) { return (b.albumSayisi || 0) - (a.albumSayisi || 0) || (b.hayran || 0) - (a.hayran || 0); });
+            suzulen.sort(function (a, b) { return (b.albumSayisi || 0) - (a.albumSayisi || 0) || (b.hayran || 0) - (a.hayran || 0); });
         } else {
-            liste.sort(function (a, b) { return (b.hayran || 0) - (a.hayran || 0); });
+            suzulen.sort(function (a, b) { return (b.hayran || 0) - (a.hayran || 0); });
         }
 
-        sayac.textContent = liste.length.toLocaleString('tr-TR') + ' müzisyen';
-        izgara.innerHTML = liste.length
-            ? liste.map(CMKart.sanatciHtml).join('')
-            : '<p style="color:#8ea89c;grid-column:1/-1;">Şarkıcı bulunamadı.</p>';
+        sayac.textContent = suzulen.length.toLocaleString('tr-TR') + ' müzisyen';
+        ciz(true);
     }
 
+    if (dahaBtn) dahaBtn.addEventListener('click', function () { ciz(false); });
     var t = null;
     aramaEl.addEventListener('input', function () { clearTimeout(t); t = setTimeout(uygula, 100); });
     harfEl.addEventListener('change', uygula);

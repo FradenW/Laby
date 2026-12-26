@@ -1,4 +1,4 @@
-/* muzik-efekt.css — MusicLaby gorunur, ferah ve yormayan muzik ambiyans efekti */
+/* muzik-efekt.css — MusicLaby gorunur, canli zumrut-siyah muzik ambiyans efekti */
 .ml-efekt-katman {
     position: fixed;
     inset: 0;
@@ -6,9 +6,9 @@
     z-index: 1;
     overflow: hidden;
     background:
-        radial-gradient(ellipse 68% 48% at 14% 10%, rgba(var(--aksan-rgb, 16, 217, 124), 0.17), transparent 68%),
-        radial-gradient(ellipse 62% 52% at 88% 82%, rgba(var(--aksan-2-rgb, 24, 212, 200), 0.14), transparent 70%),
-        radial-gradient(ellipse 46% 36% at 52% 46%, rgba(var(--aksan-rgb, 16, 217, 124), 0.06), transparent 72%);
+        radial-gradient(ellipse 72% 52% at 12% 12%, rgba(var(--aksan-rgb, 16, 217, 124), 0.24), transparent 66%),
+        radial-gradient(ellipse 68% 54% at 88% 82%, rgba(var(--aksan-2-rgb, 24, 212, 200), 0.20), transparent 68%),
+        radial-gradient(ellipse 50% 40% at 50% 45%, rgba(var(--aksan-rgb, 16, 217, 124), 0.09), transparent 72%);
 }
 
 /* Yavas donen vinil plak oluk halkalari */
@@ -16,25 +16,26 @@
     position: fixed;
     border-radius: 50%;
     pointer-events: none;
-    opacity: 0.36;
+    opacity: 0.52;
     background: repeating-radial-gradient(
         circle at center,
         transparent 0px,
-        transparent 11px,
-        rgba(var(--aksan-rgb, 16, 217, 124), 0.32) 11.5px,
-        transparent 12.5px
+        transparent 10px,
+        rgba(var(--aksan-rgb, 16, 217, 124), 0.38) 10.5px,
+        transparent 12px
     );
-    border: 1px solid rgba(var(--aksan-rgb, 16, 217, 124), 0.28);
-    animation: mlVinilDon 48s linear infinite;
+    border: 1.5px solid rgba(var(--aksan-rgb, 16, 217, 124), 0.36);
+    box-shadow: 0 0 40px rgba(var(--aksan-rgb, 16, 217, 124), 0.14);
+    animation: mlVinilDon 42s linear infinite;
 }
-.ml-vinil-1 { width: 320px; height: 320px; top: -90px; right: -90px; }
+.ml-vinil-1 { width: 360px; height: 360px; top: -100px; right: -100px; }
 .ml-vinil-2 {
-    width: 280px;
-    height: 280px;
-    bottom: 20px;
-    left: -100px;
-    opacity: 0.28;
-    animation-duration: 62s;
+    width: 310px;
+    height: 310px;
+    bottom: 16px;
+    left: -110px;
+    opacity: 0.42;
+    animation-duration: 58s;
     animation-direction: reverse;
 }
 
@@ -43,66 +44,66 @@
     to   { transform: rotate(360deg); }
 }
 
-/* Yumusak yuzen muzikal notalar */
+/* Parlak yuzen muzikal notalar */
 .ml-nota {
     position: fixed;
     bottom: -40px;
-    font-size: 1.55rem;
-    color: rgba(var(--aksan-rgb, 16, 217, 124), 0.58);
-    text-shadow: 0 0 14px rgba(var(--aksan-rgb, 16, 217, 124), 0.45);
+    font-size: 1.8rem;
+    color: rgba(var(--aksan-rgb, 16, 217, 124), 0.72);
+    text-shadow: 0 0 18px rgba(var(--aksan-rgb, 16, 217, 124), 0.6);
     pointer-events: none;
     user-select: none;
-    animation: mlNotaYuz 15s linear infinite;
+    animation: mlNotaYuz 14s linear infinite;
 }
 
 @keyframes mlNotaYuz {
     0%   { transform: translateY(0) translateX(0) rotate(-6deg) scale(0.85); opacity: 0; }
-    15%  { opacity: 0.34; }
-    50%  { transform: translateY(-50vh) translateX(14px) rotate(6deg) scale(1); opacity: 0.28; }
-    85%  { opacity: 0.22; }
-    100% { transform: translateY(-108vh) translateX(-10px) rotate(-8deg) scale(0.92); opacity: 0; }
+    15%  { opacity: 0.55; }
+    50%  { transform: translateY(-50vh) translateX(16px) rotate(8deg) scale(1.06); opacity: 0.48; }
+    85%  { opacity: 0.35; }
+    100% { transform: translateY(-108vh) translateX(-12px) rotate(-8deg) scale(0.92); opacity: 0; }
 }
 
-/* Nefes alan alt ekolayzer spektrumu */
+/* Canli alt ses dalgasi ekolayzer spektrumu */
 .ml-ekolayzer {
     position: fixed;
-    left: 16px;
+    left: 18px;
     bottom: 14px;
     display: flex;
     align-items: flex-end;
-    gap: 4px;
-    height: 52px;
-    opacity: 0.62;
+    gap: 5px;
+    height: 62px;
+    opacity: 0.78;
     pointer-events: none;
 }
 
 .ml-eq-bar {
-    width: 3.5px;
+    width: 4px;
     border-radius: 4px 4px 0 0;
-    background: linear-gradient(to top, rgba(var(--aksan-rgb, 16, 217, 124), 0.95), rgba(var(--aksan-2-rgb, 24, 212, 200), 0.55));
-    box-shadow: 0 0 10px rgba(var(--aksan-rgb, 16, 217, 124), 0.4);
-    animation: mlEqDans 1.6s ease-in-out infinite alternate;
+    background: linear-gradient(to top, rgba(var(--aksan-rgb, 16, 217, 124), 0.98), rgba(var(--aksan-2-rgb, 24, 212, 200), 0.65));
+    box-shadow: 0 0 12px rgba(var(--aksan-rgb, 16, 217, 124), 0.55);
+    animation: mlEqDans 1.4s ease-in-out infinite alternate;
 }
 
 @keyframes mlEqDans {
-    0%   { height: 7px; opacity: 0.45; }
-    50%  { height: 34px; opacity: 1; }
-    100% { height: 12px; opacity: 0.65; }
+    0%   { height: 8px; opacity: 0.55; }
+    50%  { height: 46px; opacity: 1; }
+    100% { height: 14px; opacity: 0.72; }
 }
 
-/* Kartlar yari saydam ki arkaplan efekti zarifce hissedilsin */
+/* Kartlar yari saydam ki arkaplan efekti hissedilsin */
 .movie-card,
 .sanatci-kart,
 .sidebar-box,
 .gm-kart {
-    background-color: rgba(13, 26, 20, 0.86);
+    background-color: rgba(13, 26, 20, 0.82);
 }
 
 @media (max-width: 780px) {
-    .ml-vinil-1 { width: 220px; height: 220px; top: -60px; right: -70px; }
-    .ml-vinil-2 { width: 200px; height: 200px; bottom: 56px; left: -75px; }
-    .ml-ekolayzer { bottom: 64px; left: 10px; opacity: 0.26; height: 26px; }
-    .ml-nota { font-size: 1rem; }
+    .ml-vinil-1 { width: 240px; height: 240px; top: -65px; right: -75px; }
+    .ml-vinil-2 { width: 210px; height: 210px; bottom: 58px; left: -80px; }
+    .ml-ekolayzer { bottom: 64px; left: 10px; opacity: 0.45; height: 34px; }
+    .ml-nota { font-size: 1.25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

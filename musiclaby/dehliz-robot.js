@@ -115,7 +115,7 @@
         // Alt: giris alani
         var alt = el('div', 'cm-robot-alt');
         girdi = el('textarea', 'cm-robot-girdi');
-        girdi.placeholder = 'Bir dizi, oyuncu ya da yıl sor…';
+        girdi.placeholder = 'Bir albüm, grup, müzisyen ya da yıl sor…';
         girdi.rows = 1;
         girdi.maxLength = EN_COK_SORU;
         girdi.addEventListener('input', function () {

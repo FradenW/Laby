@@ -146,25 +146,25 @@
 
     // Gün sayısını okunur metne çevir.
     // NEDEN "geçen hafta" YOK: ilk sürümde 7-13 gün arası "Geçen hafta
-    // vizyonda" yazıyordu; yanındaki "5 gün önce vizyonda" ile AYNI görsel
+    // vizyonda" yazıyordu; yanındaki "5 gün önce yayında" ile AYNI görsel
     // ağırlıkta durup kafa karıştırıyordu (ekran görüntüsünde görüldü).
-    // Tek biçim: "N gün önce vizyonda".
+    // Tek biçim: "N gün önce yayında".
     //
     // ⚠️ NEGATİF GÜN = GELECEK (1 Ekim 2026). Kullanıcı: "yeni film geldiği
     // gibi oraya eklenmeli." Yakın gelecekte çıkacak filmler de şeritte
-    // görünür; metin "Yarın vizyonda" / "3 gün sonra vizyonda" olur.
+    // görünür; metin "Yarın yayında" / "3 gün sonra yayında" olur.
     function gunMetni(gun, kayit) {
         if (gun === null || gun === undefined) return 'Yeni eklendi';
         if (gun < 0) {
             var kalan = -gun;
-            if (kalan === 1) return 'Yarın vizyonda';
-            return kalan + ' gün sonra vizyonda';
+            if (kalan === 1) return 'Yarın yayında';
+            return kalan + ' gün sonra yayında';
         }
-        if (gun === 0) return 'Bugün vizyonda';
-        if (gun <= 0) return 'Bu hafta vizyonda';
-        if (gun === 1) return 'Dün vizyonda';
+        if (gun === 0) return 'Bugün yayında';
+        if (gun <= 0) return 'Bu hafta yayında';
+        if (gun === 1) return 'Dün yayında';
         if (gun > 30 && kayit && kayit.populer) return gun + ' gün önce · Popüler';
-        return gun + ' gün önce vizyonda';
+        return gun + ' gün önce yayında';
     }
 
     function platformMetni(p) {
@@ -191,7 +191,7 @@
             var sure = kalan === 1 ? 'Yarın' : (kalan ? kalan + ' gün sonra' : kt);
             return p + ' · ' + (kt ? kt + ' (' + sure + ')' : sure);
         }
-        var vSure = kalan === 1 ? 'Yarın vizyonda' : (kalan ? kalan + ' gün sonra vizyonda' : 'Yakında vizyonda');
+        var vSure = kalan === 1 ? 'Yarın yayında' : (kalan ? kalan + ' gün sonra yayında' : 'Yakında yayında');
         return kt ? (kt + ' · ' + vSure) : vSure;
     }
 
@@ -206,7 +206,7 @@
             : (yakPlat
                 ? ((kayit && kayit.platform) || 'YAKINDA')
                 : (vizyon
-                    ? (gelecek ? null : (kayit && kayit.populer && typeof gun === 'number' && gun > 30 ? 'POPÜLER' : 'VİZYONDA'))
+                    ? (gelecek ? null : (kayit && kayit.populer && typeof gun === 'number' && gun > 30 ? 'POPÜLER' : 'YAYINDA'))
                     : (kayit.platform || 'YENİ')));
 
         var rozetSinif = 'yf-rozet' +
@@ -252,14 +252,16 @@
                 var y = Number(f.yil) || 0;
                 return y >= 2022 || /devam|ongoing|günümüz/i.test(String(f.sure || '') + ' ' + String(f.durum || ''));
             }).sort(function (a, b) {
-                return (parseFloat(b.imdb) || 0) - (parseFloat(a.imdb) || 0) || (Number(b.imdb_oy) || 0) - (Number(a.imdb_oy) || 0);
-            }).slice(0, EN_COK);
+                return (Number(b.imdb_oy) || 0) - (Number(a.imdb_oy) || 0) ||
+                       (parseFloat(b.imdb) || 0) - (parseFloat(a.imdb) || 0);
+            }).slice(0, 60);
 
             devamListe.forEach(function (film) {
                 var sMatch = String(film.sure || '').match(/(\d+)\s*Sezon/i);
                 var sezonNo = sMatch ? sMatch[1] : '1';
-                var bolumNo = film.sonBolum || ((parseInt(sezonNo, 10) > 1) ? '8' : '1');
-                var etiket = 'S' + String(sezonNo).padStart(2, '0') + ' · E' + String(bolumNo).padStart(2, '0') + ' · Devam Ediyor';
+                var etiket = film.sonBolum
+                    ? (sezonNo + '. Sezon · ' + film.sonBolum + '. Bölüm · Devam Ediyor')
+                    : (sezonNo + '. Sezon · Devam Ediyor');
                 html += '<div class="yf-hucre">' + CMKart.html(film, {
                     sinif: 'yf-kart yf-kart-vizyon',
                     etiketler: false,
@@ -270,9 +272,13 @@
             serit.innerHTML = html;
             bolum.hidden = false;
             siralaSecenekKur(bolum);
-            if (typeof CMKart.bagla === 'function') CMKart.bagla(serit);
+            if (typeof CMKart.bagla === 'function') CMKart.bagla(serit, { tembel: true, ayracsiz: true });
             if (typeof window.__labyOzelPosterUygula === 'function') window.__labyOzelPosterUygula(serit);
-            if (typeof Serit !== 'undefined' && Serit.kaydirmaKur) Serit.kaydirmaKur(serit, 'yf-geri', 'yf-ileri');
+            if (window.Serit && window.Serit.kaydirmaKur) {
+                window.Serit.kaydirmaKur(serit,
+                    document.getElementById('yf-geri'),
+                    document.getElementById('yf-ileri'), '.yf-hucre', 12);
+            }
             return;
         }
         // id tekrarını engelle

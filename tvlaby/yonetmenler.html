@@ -186,6 +186,14 @@
     <script src="ikonlar.js"></script>
     <script src="harf-filtre.js"></script>
     <script>
+function __labyHarfNorm(s) {
+  return String(s || '')
+    .replace(/[İIı]/g, 'i').replace(/[Ğğ]/g, 'g').replace(/[Üü]/g, 'u')
+    .replace(/[Şş]/g, 's').replace(/[Öö]/g, 'o').replace(/[Çç]/g, 'c')
+    .replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/ß/g, 'ss')
+    .replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
     (function () {
         var ESER_TEKIL = 'dizi';
         var grid      = document.getElementById('directorsGrid');
@@ -245,7 +253,7 @@
             yonetmenVerisi = kaynak.map(function (y) {
                 return {
                     name: y.ad,
-                    nameKucuk: y.ad.toLowerCase(),
+                    nameKucuk: __labyHarfNorm(y.ad),
                     img: y.gorsel || '',
                     filmSayisi: Number(y.adet) || 0,
                 };
@@ -263,7 +271,7 @@
                     return {
                         id: s.id,
                         ad: s.ad,
-                        adKucuk: s.ad.toLowerCase(),
+                        adKucuk: __labyHarfNorm(s.ad),
                         logo: s.logo || '',
                         ulke: s.ulke || '',
                         kurulus: s.kurulus || '',
@@ -368,7 +376,7 @@
         function renderDirectors(q) {
             grid.innerHTML = '';
             dirGorunen = 0;
-            var kucuk = (q || '').trim().toLowerCase();
+            var kucuk = __labyHarfNorm((q || '').trim());
             var liste = buildDirectorsData().filter(function (d) {
                 return !kucuk || d.nameKucuk.includes(kucuk);
             });
@@ -387,9 +395,9 @@
         function renderStudios(q) {
             var db = document.getElementById('dirDahaFazlaBtn'); if (db) db.style.display = 'none';
             grid.innerHTML = '';
-            var kucuk = (q || '').trim().toLowerCase();
+            var kucuk = __labyHarfNorm((q || '').trim());
             var liste = buildStudiosData().filter(function (s) {
-                return !kucuk || s.adKucuk.includes(kucuk) || (s.ulke && s.ulke.toLowerCase().includes(kucuk));
+                return !kucuk || s.adKucuk.includes(kucuk) || (s.ulke && __labyHarfNorm(s.ulke).includes(kucuk));
             });
             if (harfSecici && harfSecici.deger()) {
                 liste = harfSecici.uygula(liste, function (s) { return s.ad; });
