@@ -11,7 +11,7 @@
   var BILINEN_KAPLAR = [
     '.directors-grid', '#directorsGrid', '#actorsGrid', '.actors-grid',
     '.izgara', '.movie-grid', '#izgara', '#liste-izgara',
-    '.yonetmen-izgara', '.oyuncu-izgara', '.tur-izgara', '.kartlar', '#sonuclar'
+    '.yonetmen-izgara', '.oyuncu-izgara', '.kart-izgara', '.yil-izgara', '.tur-izgara', '.kartlar', '#sonuclar'
   ];
 
   var aktifRastgele = false;
