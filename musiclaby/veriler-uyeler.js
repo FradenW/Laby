@@ -120,3 +120,30 @@ window.MUZISYEN_DETAYLARI = {
     ]
   }
 };
+
+window.GRUP_ESKI_UYELER = {
+  "metallica": ["Ron McGovney", "Dave Mustaine", "Cliff Burton", "Jason Newsted"],
+  "queen": ["John Deacon", "Mike Grose", "Barry Mitchell", "Doug Bogie"],
+  "nirvana": ["Chad Channing", "Jason Everman", "Dale Crover", "Aaron Burckhard"],
+  "black-sabbath": ["Ozzy Osbourne", "Ronnie James Dio", "Ian Gillan", "Glenn Hughes", "Tony Martin", "Bill Ward", "Vinny Appice", "Cozy Powell"],
+  "pantera": ["Terry Glaze", "Dimebag Darrell", "Vinnie Paul"],
+  "pink-floyd": ["Syd Barrett", "Roger Waters", "Richard Wright"],
+  "linkin-park": ["Chester Bennington", "Rob Bourdon", "Mark Wakefield"],
+  "guns-n-roses": ["Izzy Stradlin", "Steven Adler", "Matt Sorum", "Gilby Clarke", "Buckethead"],
+  "ac-dc": ["Bon Scott", "Malcolm Young", "Phil Rudd", "Mark Evans", "Chris Slade", "Dave Evans"],
+  "iron-maiden": ["Paul Di'Anno", "Blaze Bayley", "Clive Burr", "Dennis Stratton"],
+  "megadeth": ["Marty Friedman", "Dave Ellefson", "Nick Menza", "Gar Samuelson", "Chris Poland", "Kiko Loureiro"],
+  "the-beatles": ["Pete Best", "Stuart Sutcliffe", "Chas Newby", "Jimmie Nicol"],
+  "deep-purple": ["Ritchie Blackmore", "Jon Lord", "David Coverdale", "Glenn Hughes", "Nick Simper", "Rod Evans", "Tommy Bolin"],
+  "red-hot-chili-peppers": ["Hillel Slovak", "Jack Irons", "Dave Navarro", "Josh Klinghoffer"],
+  "slipknot": ["Joey Jordison", "Paul Gray", "Chris Fehn", "Craig Jones", "Jay Weinberg"],
+  "pearl-jam": ["Dave Krusen", "Dave Abbruzzese", "Jack Irons"],
+  "foo-fighters": ["Taylor Hawkins", "William Goldsmith", "Franz Stahl"],
+  "the-rolling-stones": ["Brian Jones", "Bill Wyman", "Mick Taylor", "Charlie Watts"],
+  "rammstein": ["Tüm kurucu üyeler (1994'ten beri değişmeyen kadro)"],
+  "system-of-a-down": ["Ontronik Khachaturian"],
+  "led-zeppelin": ["John Bonham"],
+  "the-doors": ["Jim Morrison", "Ray Manzarek"],
+  "duman": ["Alen Konakoğlu", "Cengiz Baysal"],
+  "mor-ve-otesi": ["Derin Esmer", "Alper Tekin"]
+};
