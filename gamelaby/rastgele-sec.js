@@ -1,4 +1,4 @@
-// rastgele-sec.js — Yerinde tek kart gosteren "Rastgele Sec" filtresi (ana sayfa haric)
+// rastgele-sec.js — Yerinde tek kart gosteren "Rastgele Sec" filtresi (her zaman en ust solda)
 (function () {
   'use strict';
   if (window.__labyRastgeleKuruldu) return;
@@ -13,6 +13,8 @@
     '.izgara', '.movie-grid', '#izgara', '#liste-izgara',
     '.yonetmen-izgara', '.oyuncu-izgara', '.tur-izgara', '.kartlar', '#sonuclar'
   ];
+
+  var tasinan = null; // { kart, eskiKap, sonraki }
 
   function gorunurMu(el) {
     if (!el || !el.getBoundingClientRect) return false;
@@ -74,6 +76,14 @@
   }
 
   function tumunuGoster(temizleBtn) {
+    if (tasinan && tasinan.kart && tasinan.eskiKap) {
+      if (tasinan.sonraki && tasinan.sonraki.parentNode === tasinan.eskiKap) {
+        tasinan.eskiKap.insertBefore(tasinan.kart, tasinan.sonraki);
+      } else {
+        tasinan.eskiKap.appendChild(tasinan.kart);
+      }
+      tasinan = null;
+    }
     document.querySelectorAll('[data-laby-rastgele-gizli="1"]').forEach(function (el) {
       el.style.display = '';
       el.removeAttribute('data-laby-rastgele-gizli');
@@ -107,7 +117,6 @@
       var kaplar = tumKaplariBul();
       if (!kaplar.length) return;
 
-      // Tum gorunur kaplardaki kartlari tek havuzda topla (turler + yillar + metaforlar karisik!)
       var tumKartlar = [];
       kaplar.forEach(function (kap) {
         Array.prototype.forEach.call(kap.children || [], function (c) {
@@ -119,8 +128,18 @@
       if (!tumKartlar.length) return;
 
       var secim = tumKartlar[Math.floor(Math.random() * tumKartlar.length)];
+      var ilkKap = kaplar[0];
 
-      // Secilmeyen tum kartlari ve secilenin icinde olmadigi kaplari/bolumleri gizle
+      // Secileni her zaman en ustteki ilk izgaranin en soluna al (boylece yer degistirmez)
+      if (secim.kap !== ilkKap || secim.kart !== ilkKap.firstElementChild) {
+        tasinan = {
+          kart: secim.kart,
+          eskiKap: secim.kap,
+          sonraki: secim.kart.nextSibling
+        };
+        ilkKap.insertBefore(secim.kart, ilkKap.firstChild);
+      }
+
       tumKartlar.forEach(function (item) {
         if (item.kart !== secim.kart) {
           item.kart.style.display = 'none';
@@ -128,23 +147,24 @@
         }
       });
       kaplar.forEach(function (kap) {
-        if (kap !== secim.kap) {
+        if (kap !== ilkKap) {
           kap.style.display = 'none';
           kap.setAttribute('data-laby-rastgele-gizli', '1');
           var sec = kap.closest && kap.closest('section');
-          if (sec && !sec.contains(secim.kart) && sec.style.display !== 'none') {
+          if (sec && !sec.contains(ilkKap) && sec.style.display !== 'none') {
             sec.style.display = 'none';
             sec.setAttribute('data-laby-rastgele-gizli', '1');
           }
         }
       });
-      // Secilmeyen bolum basliklarini gizle
+
       document.querySelectorAll('h2, h3').forEach(function (hb) {
         if (hb.closest && hb.closest('header, footer, nav')) return;
+        if (hb.contains(secim.kart)) return;
         var sec = hb.closest && hb.closest('section');
-        if (sec && sec.contains(secim.kart)) return;
-        if (!sec && hb.nextElementSibling && hb.nextElementSibling === secim.kap) return;
-        if (hb.style.display !== 'none' && !hb.contains(secim.kart)) {
+        if (sec && sec.contains(ilkKap)) return;
+        if (!sec && hb.nextElementSibling === ilkKap) return;
+        if (hb.style.display !== 'none') {
           hb.style.display = 'none';
           hb.setAttribute('data-laby-rastgele-gizli', '1');
         }
