@@ -463,6 +463,7 @@
             var durum = -1;
             try { durum = pl.getPlayerState(); } catch (_) {}
             if (durum === 1) {
+                if (katman) katman.classList.add('kr-oynuyor');
                 onizlemeGizle();
                 return;
             }
@@ -618,7 +619,7 @@
             durumIkonGoster(IKON_DURAKLAT);
         } else {
             duraklatildi = false;
-            if (katman) katman.classList.remove('kr-duraklatildi');
+            if (katman) { katman.classList.remove('kr-duraklatildi'); katman.classList.remove('kr-oynuyor'); }
             try { pl.playVideo(); } catch (_) {}
             durumIkonGoster(IKON_OYNAT);
         }

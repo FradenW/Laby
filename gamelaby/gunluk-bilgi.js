@@ -218,7 +218,11 @@
         return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
     }
     function proMu() {
-        try { return localStorage.getItem('gamelaby_pro') === '1'; } catch (e) { return false; }
+        try {
+            if (localStorage.getItem('gamelaby_pro') === '1') return true;
+            var k = window.CM && window.CM.kullaniciAl && window.CM.kullaniciAl();
+            return !!(k && (k.pro || k.labyPro || k.yonetici));
+        } catch (e) { return false; }
     }
     function yenilemeDurumu() {
         try {

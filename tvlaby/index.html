@@ -1759,7 +1759,7 @@
         // Alt satır: yönetmenin `tarz` alanının İLK etiketi (varsa).
         // Tamamı uzun olurdu ("Mitolojik, Tarihsel Gercekcilik"); ilki
         // satırı tek satırda tutar ve karakterini yeterince anlatır.
-        var dailyDirs = seededShuffle(YONETMEN_KUTUPHANESI, seed + 999).slice(0, 3);
+        var dailyDirs = seededShuffle(YONETMEN_KUTUPHANESI.filter(function(y){ return y && y.gorsel; }), seed + 999).slice(0, 3);
         var dirsBox = document.getElementById('dailyDirectors');
         if (dirsBox) {
             dirsBox.innerHTML = dailyDirs.map(function(d){

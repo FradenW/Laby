@@ -1047,8 +1047,9 @@ body.kr-acik > :not(#kesit-reels-katman) {
 
 
 /* Pause durumunda alt bilgi goster (normal oynatilirken tam ekran temiz) */
-#kr-alt-hud { opacity: 0; pointer-events: none; transition: opacity .22s ease; }
-.kr-katman.kr-duraklatildi #kr-alt-hud { opacity: 1; pointer-events: auto; }
+#kr-alt-hud { opacity: 1; pointer-events: auto; transition: opacity .22s ease; }
+.kr-katman.kr-oynuyor:not(.kr-duraklatildi) #kr-alt-hud { opacity: 0; pointer-events: none; }
+.kr-katman.kr-duraklatildi #kr-alt-hud .kr-sahne-aciklama { -webkit-line-clamp: unset; display: block; overflow: visible; max-height: none; }
 
 /* Kaydet aktif durumu */
 .kr-ray-btn.kr-kayitli { background: rgba(var(--aksan-rgb, 217, 164, 65), 0.28) !important; border-color: var(--aksan, #d9a441) !important; color: var(--aksan, #d9a441) !important; }

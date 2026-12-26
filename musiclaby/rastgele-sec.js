@@ -154,6 +154,13 @@
 
       var klon = secim.kart.cloneNode(true);
       klon.style.display = '';
+      klon.querySelectorAll('img').forEach(function (im) {
+        if (im.dataset && im.dataset.src && !im.getAttribute('src')) im.src = im.dataset.src;
+        im.loading = 'eager';
+        im.style.opacity = '1';
+      });
+      var fb = klon.querySelector('.director-fallback');
+      if (fb && klon.querySelector('img[src]')) fb.style.display = 'none';
       rKap.appendChild(klon);
 
       sar.insertAdjacentElement('afterend', rKap);
