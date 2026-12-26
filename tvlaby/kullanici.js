@@ -894,6 +894,28 @@
         document.head.appendChild(rsc);
     }
 
+    
+    // Alt siteden LABY Portal'a donerken girisli kullaniciyi otomatik tasi
+    if (!window.__labyDonusSso) {
+        window.__labyDonusSso = true;
+        document.addEventListener('click', async function (ev) {
+            var a = ev.target && ev.target.closest && ev.target.closest('a.cm-header-laby');
+            if (!a || !kullanici) return;
+            var j = jetonAl();
+            if (!j) return;
+            ev.preventDefault();
+            var hedef = a.href;
+            try {
+                var r = await api('/api/laby/sso-olustur', { yontem: 'POST' });
+                if (r && r.kod) {
+                    location.href = hedef + (hedef.indexOf('?') >= 0 ? '&' : '?') + 'laby_sso=' + encodeURIComponent(r.kod);
+                    return;
+                }
+            } catch (_) {}
+            location.href = hedef;
+        });
+    }
+
     function kartButonlariniBagla(kap) {
         uzunBasmaBagla(kap);
     }

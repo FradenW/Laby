@@ -1197,12 +1197,16 @@
             var temizUrl = location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '') + location.hash;
             history.replaceState(null, '', temizUrl);
         } catch (_) {}
-        labyApi('/api/laby/sso-dogrula', { yontem: 'POST', govde: { kod: ssoKod } }).then(function (r) {
-            if (r && r.jeton && r.hesap) {
+        labyApi('/api/laby/sso-giris', { yontem: 'POST', govde: { kod: ssoKod } }).then(function (r) {
+            if (r && r.jeton) {
                 jetonYaz(r.jeton);
-                aktifHesap = r.hesap;
-                hesapOnbellekYaz(r.hesap);
-                arayuzuGuncelle();
+                return labyApi('/api/laby/hesap').then(function (h) {
+                    if (h && h.hesap) {
+                        aktifHesap = h.hesap;
+                        hesapOnbellekYaz(h.hesap);
+                        arayuzuGuncelle();
+                    }
+                });
             }
         }).catch(function () {});
     } else if (jetonAl()) {
