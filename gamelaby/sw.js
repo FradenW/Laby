@@ -1,5 +1,5 @@
 // sw.js — GameLaby Servis Iscisi (Siyah Ekran Korumali + Cold-Start Uyanma Ekrani + SWR)
-const SURUM = 'gamelaby-v111';
+const SURUM = 'gamelaby-v112';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 

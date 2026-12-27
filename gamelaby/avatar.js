@@ -100,42 +100,47 @@
     },
     {
       id: 'imparator',
-      ad: 'Sibernetik İmparator',
+      ad: 'Mecha İmparatoru',
       esik: 350,
-      renk: '#38bdf8',
-      isik: 'rgba(56, 189, 248, 0.95)',
-      aciklama: '350 oyun oynandı · Buz mavisi enerji kalkanı ve plazma kılıçlar!',
+      renk: '#22d3ee',
+      isik: 'rgba(34, 211, 238, 0.95)',
+      aciklama: '350 oyun oynandı · Gundam V-fin mecha miğferi, plazma vizör ve enerji zırhı!',
       svg:
-        '<circle cx="12" cy="10" r="8" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 2"/>' +
-        '<path d="M6.4 6.2L8.4 2l3.6 2.4L15.6 2l2 4.2" fill="#bae6fd" fill-opacity="0.38" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"/>' +
-        '<circle cx="12" cy="9.6" r="3.5" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/>' +
-        '<path d="M4.6 21c.4-3.7 3.3-5.8 7.4-5.8s7 2.1 7.4 5.8" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6"/>'
+        '<path d="M12 5.4L6.2 2.2l1.8 4.4M12 5.4l5.8-3.2-1.8 4.4" fill="#67e8f9" fill-opacity="0.45" stroke="#e0f2fe" stroke-width="1.25" stroke-linejoin="round"/>' +
+        '<path d="M7.6 6.8h8.8l-.8 4.6-3.6 2.1-3.6-2.1-.8-4.6z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>' +
+        '<path d="M8.8 8.7h6.4l-.6 1.5H9.4l-.6-1.5z" fill="#e0f2fe"/>' +
+        '<path d="M3.2 16.4l3.6-1.8 2.4 1.2L12 17.4l2.8-1.6 2.4-1.2 3.6 1.8-.8 4.8H4l-.8-4.8z" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>' +
+        '<path d="M12 17.4l1.1 1.6-1.1 1.6-1.1-1.6z" fill="#fde047"/>'
     },
     {
       id: 'kral',
-      ad: 'Oyun Hükümdarı',
+      ad: 'Ejderha Lordu',
       esik: 500,
-      renk: '#fb7185',
-      isik: 'rgba(251, 113, 133, 0.96)',
-      aciklama: '500 oyun oynandı · Yakut ejderha miğferi ve zafer nişanı!',
+      renk: '#ff4d4f',
+      isik: 'rgba(255, 77, 79, 0.96)',
+      aciklama: '500 oyun oynandı · Alevli ejderha boynuzlu boss miğferi, yakut gözler ve dikenli zırh!',
       svg:
-        '<path d="M3.5 11.5C2.5 8 4 4.5 7 3M20.5 11.5C21.5 8 20 4.5 17 3" stroke="#fda4af" stroke-width="1.4" stroke-linecap="round"/>' +
-        '<path d="M7.5 6.4L9.2 2.4l2.8 2.2 2.8-2.2 1.7 4" fill="#fb7185" fill-opacity="0.45" stroke="#fecdd3" stroke-width="1.4" stroke-linejoin="round"/>' +
-        '<circle cx="12" cy="9.8" r="3.4" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/>' +
-        '<path d="M4.2 21.2l2.2-5.4 3.1-1.1L12 17l2.5-2.3 3.1 1.1 2.2 5.4" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+        '<path d="M7.8 6.4C4.8 5.2 3.2 3.2 4 1.4c1.6 1.4 3.4 2.2 5 2.7M16.2 6.4c3-1.2 4.6-3.2 3.8-5-1.6 1.4-3.4 2.2-5 2.7" fill="#fb923c" fill-opacity="0.55" stroke="#fde047" stroke-width="1.25" stroke-linejoin="round"/>' +
+        '<path d="M7.6 6.8l4.4-1.8 4.4 1.8-.7 4.9-3.7 2.4-3.7-2.4-.7-4.9z" fill="currentColor" fill-opacity="0.38" stroke="#fca5a5" stroke-width="1.45" stroke-linejoin="round"/>' +
+        '<path d="M9 8.8l2.2.8M15 8.8l-2.2.8" stroke="#fde047" stroke-width="1.65" stroke-linecap="round"/>' +
+        '<path d="M12 6.4v6.2" stroke="#1f0809" stroke-width="1.2"/>' +
+        '<path d="M2.6 17.2l3.8-2.6 2.8 1.2L12 17.8l2.8-2 2.8-1.2 3.8 2.6-1.4 4.2H4l-1.4-4.2z" fill="currentColor" fill-opacity="0.36" stroke="#fda4af" stroke-width="1.5" stroke-linejoin="round"/>' +
+        '<polygon points="12,17.8 13.5,19.4 12,21 10.5,19.4" fill="#fde047"/>'
     },
     {
       id: 'kozmik',
-      ad: 'Kozmik Oyuncu',
+      ad: 'Hiçlik Büyücüsü',
       esik: 750,
-      renk: '#c084fc',
-      isik: 'rgba(192, 132, 252, 0.98)',
-      aciklama: '750 oyun oynandı · Galaktik evren vizörü ve sonsuz XP halesi!',
+      renk: '#a855f7',
+      isik: 'rgba(168, 85, 247, 0.98)',
+      aciklama: '750 oyun oynandı · Kozmik hiçlik kapüşonu, uçan rün kristalleri ve üçlü astral göz!',
       svg:
-        '<ellipse cx="12" cy="10.2" rx="9" ry="4.5" transform="rotate(-18 12 10.2)" stroke="#e9d5ff" stroke-width="1" stroke-dasharray="2.5 1.8"/>' +
-        '<circle cx="12" cy="9.5" r="3.5" fill="currentColor" fill-opacity="0.36" stroke="currentColor" stroke-width="1.6"/>' +
-        '<path d="M12 6.8l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#fff"/>' +
-        '<path d="M4.5 21.2c.4-3.8 3.4-6 7.5-6s7.1 2.2 7.5 6" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.6"/>'
+        '<path d="M12 2L6 8.8l1.6 5.2h8.8L18 8.8 12 2z" fill="currentColor" fill-opacity="0.36" stroke="#e9d5ff" stroke-width="1.45" stroke-linejoin="round"/>' +
+        '<path d="M8.8 9l3.2-2 3.2 2-1 3.8H9.8L8.8 9z" fill="#0d061a"/>' +
+        '<circle cx="10.4" cy="10.1" r="0.65" fill="#38bdf8"/><circle cx="13.6" cy="10.1" r="0.65" fill="#38bdf8"/><circle cx="12" cy="8.7" r="0.6" fill="#fde047"/>' +
+        '<polygon points="3.5,8.2 4.6,6.4 5.7,8.2 4.6,10" fill="#38bdf8" stroke="#e0f2fe" stroke-width="0.7"/>' +
+        '<polygon points="18.3,8.2 19.4,6.4 20.5,8.2 19.4,10" fill="#f472b6" stroke="#fbcfe8" stroke-width="0.7"/>' +
+        '<path d="M4.2 21.4l2.2-6.2 5.6 1.8 5.6-1.8 2.2 6.2" fill="currentColor" fill-opacity="0.34" stroke="#d8b4fe" stroke-width="1.5" stroke-linejoin="round"/>'
     },
     {
       id: 'olumsuz',
@@ -143,12 +148,15 @@
       esik: 1000,
       renk: '#fde047',
       isik: 'rgba(253, 224, 71, 1)',
-      aciklama: '1000 oyun oynandı · Zirve! Kanatlı altın taç ve efsanevi şövalye zırhı!',
+      aciklama: '1000 oyun oynandı · Zirve! Çift serafim enerji kanadı, çapraz efsane kılıçlar ve platin kupa zırhı!',
       svg:
-        '<path d="M2.5 11.5c1.2-3.5 3.4-5.5 5.6-6.2M21.5 11.5c-1.2-3.5-3.4-5.5-5.6-6.2" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<path d="M7 6.2L9 1.8l3 2.4 3-2.4 2 4.4" fill="#fde047" fill-opacity="0.55" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/>' +
-        '<circle cx="12" cy="9.8" r="3.4" fill="currentColor" fill-opacity="0.4" stroke="#ffffff" stroke-width="1.4"/>' +
-        '<path d="M4 21.4l2.4-5.6 3.2-1.2L12 17.2l2.4-2.6 3.2 1.2 2.4 5.6" fill="currentColor" fill-opacity="0.42" stroke="#fef08a" stroke-width="1.6" stroke-linejoin="round"/>'
+        '<path d="M1.8 7.5c2.2-1.8 4.4-1.4 6.2.8M2.2 11.4c1.8-.9 3.6-.6 5.2.8M22.2 7.5c-2.2-1.8-4.4-1.4-6.2.8M21.8 11.4c-1.8-.9-3.6-.6-5.2.8" stroke="#67e8f9" stroke-width="1.45" stroke-linecap="round"/>' +
+        '<path d="M4.2 2.4l4.6 4.8M19.8 2.4l-4.6 4.8" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M8.2 5.6L10 2.2l2 2 2-2 1.8 3.4" fill="#fde047" fill-opacity="0.62" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '<path d="M8.2 6.8h7.6l-.6 4.5-3.2 2-3.2-2-.6-4.5z" fill="currentColor" fill-opacity="0.4" stroke="#fffbeb" stroke-width="1.35" stroke-linejoin="round"/>' +
+        '<path d="M9.4 8.9h5.2" stroke="#ffffff" stroke-width="1.55" stroke-linecap="round"/>' +
+        '<path d="M3.6 21.4l2.2-5.6 3.2-1.3L12 16.5l3-2 3.2 1.3 2.2 5.6" fill="currentColor" fill-opacity="0.44" stroke="#fef08a" stroke-width="1.55" stroke-linejoin="round"/>' +
+        '<path d="M12 17l1.3 1.8L12 20.8l-1.3-2z" fill="#38bdf8" stroke="#ffffff" stroke-width="0.7"/>'
     }
   ];
 
@@ -174,7 +182,7 @@
 
 
   // ── Cinsiyete Gore Avatar Varyantlari (kadin | erkek | notr) ───────────
-  var __labyCinsiyetAvatar = {"temel":{"k":"Acemi Oyuncu","e":"Acemi Oyuncu","ov":"temel"},"oyuncu":{"k":"Kulaklıklı Oyuncu","e":"Kulaklıklı Oyuncu","ov":"mid"},"kasif":{"k":"Gölge Avcısı","e":"Gölge Kaşif","ov":"mid"},"buyucu":{"k":"Kadim Büyücü","e":"Kadim Büyücü","ov":"gala"},"sovalye":{"k":"Savaşçı Valkyrie","e":"Karanlık Şövalye","ov":"gala","acK":"75 oyun oynandı · Kanatlı Valkyrie miğferi ve destansı zırh!"},"siber":{"k":"Siber Kraliçe","e":"Siber Savaşçı","ov":"gala"},"efsane":{"k":"Oyun Kraliçesi","e":"Oyun Efsanesi","ov":"high"},"imparator":{"k":"Arena İmparatoriçesi","e":"Arena İmparatoru","ov":"high"},"kral":{"k":"Platin Kraliçe","e":"Platin Kral","ov":"high"},"kozmik":{"k":"Kozmik Valkyrie","e":"Kozmik Lord","ov":"high"},"olumsuz":{"k":"Oyun Tanrıçası","e":"Oyun Tanrısı","ov":"high"}};
+  var __labyCinsiyetAvatar = {"temel":{"k":"Acemi Oyuncu","e":"Acemi Oyuncu","ov":"temel"},"oyuncu":{"k":"Kulaklıklı Oyuncu","e":"Kulaklıklı Oyuncu","ov":"mid"},"kasif":{"k":"Gölge Avcısı","e":"Gölge Kaşif","ov":"mid"},"buyucu":{"k":"Kadim Büyücü","e":"Kadim Büyücü","ov":"gala"},"sovalye":{"k":"Savaşçı Valkyrie","e":"Karanlık Şövalye","ov":"gala","acK":"75 oyun oynandı · Kanatlı Valkyrie miğferi ve destansı zırh!"},"siber":{"k":"Siber Kraliçe","e":"Siber Savaşçı","ov":"gala"},"savasci":{"k":"Oyun Kraliçesi","e":"Efsane Savaşçı","ov":"high"},"imparator":{"k":"Mecha İmparatoriçesi","e":"Mecha İmparatoru","ov":"high"},"kral":{"k":"Ejderha Kraliçesi","e":"Ejderha Lordu","ov":"high"},"kozmik":{"k":"Hiçlik Kraliçesi","e":"Hiçlik Büyücüsü","ov":"high"},"olumsuz":{"k":"Oyun Tanrıçası","e":"Oyun Tanrısı","ov":"high"}};
   var __KADIN_OV = {"temel":"<path d=\"M7.6 8.2c0-2.6 1.9-4.6 4.4-4.6s4.4 2 4.4 4.6c.4 1.8.8 3.6.2 5.2M7.6 8.2c-.4 1.8-.8 3.6-.2 5.2\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"15.8\" cy=\"10.2\" r=\"0.65\" fill=\"#fbcfe8\"/><circle cx=\"8.2\" cy=\"10.2\" r=\"0.65\" fill=\"#fbcfe8\"/>","mid":"<path d=\"M7.4 9.5c-.7 2-.8 3.6-.2 4.9M16.6 9.5c.7 2 .8 3.6.2 4.9\" stroke=\"#f9a8d4\" stroke-width=\"1.3\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M9.6 15.8c.7 1.1 1.5 1.5 2.4 1.5s1.7-.4 2.4-1.5\" stroke=\"#fbcfe8\" stroke-width=\"1\" stroke-linecap=\"round\" fill=\"none\"/>","gala":"<path d=\"M8.4 5.2L9.8 3l2.2 1.5L14.2 3l1.4 2.2\" fill=\"#f9a8d4\" fill-opacity=\"0.45\" stroke=\"#fbcfe8\" stroke-width=\"1.15\" stroke-linejoin=\"round\"/><path d=\"M7.2 9.4c-.7 2.2-.8 3.8-.1 5.1M16.8 9.4c.7 2.2.8 3.8.1 5.1\" stroke=\"#f9a8d4\" stroke-width=\"1.3\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"8.1\" cy=\"10.4\" r=\"0.7\" fill=\"#fde047\"/><circle cx=\"15.9\" cy=\"10.4\" r=\"0.7\" fill=\"#fde047\"/>","high":"<path d=\"M6.8 9.6c-.8 2.4-.9 4.2-.1 5.6M17.2 9.6c.8 2.4.9 4.2.1 5.6\" stroke=\"#fbcfe8\" stroke-width=\"1.35\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"12\" cy=\"3.2\" r=\"0.95\" fill=\"#f472b6\"/><circle cx=\"7.9\" cy=\"10.5\" r=\"0.65\" fill=\"#fde047\"/><circle cx=\"16.1\" cy=\"10.5\" r=\"0.65\" fill=\"#fde047\"/>"};
   var __ERKEK_OV = {"temel":"<path d=\"M8.4 6.6c1.1-1.3 2.8-1.9 4.8-1.6 1.1.2 2 .8 2.4 1.6\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M10.2 15.2l1.8 2.2 1.8-2.2\" stroke=\"#cbd5e1\" stroke-width=\"1.15\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>","mid":"<path d=\"M4.6 18.8l2-2.8M19.4 18.8l-2-2.8\" stroke=\"#93c5fd\" stroke-width=\"1.25\" stroke-linecap=\"round\"/><path d=\"M10.4 15.4l1.6 2 1.6-2\" stroke=\"#e2e8f0\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>","gala":"<path d=\"M8.6 5.6c1-1.1 2.4-1.5 3.8-1.4 1.2.1 2.2.6 2.9 1.4\" stroke=\"#93c5fd\" stroke-width=\"1.4\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M9.4 15.2l2.6 3.2 2.6-3.2\" stroke=\"#fde047\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>","high":"<path d=\"M3.6 18.6l2.4-3.4M20.4 18.6l-2.4-3.4\" stroke=\"#fde047\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><path d=\"M10.2 15.4l1.8 2.4 1.8-2.4\" stroke=\"#ffffff\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>"};
 

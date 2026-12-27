@@ -117,54 +117,64 @@
       id: 'imparator',
       ad: 'Yayın İmparatoru',
       esik: 350,
-      renk: '#38bdf8',
-      isik: 'rgba(56, 189, 248, 0.94)',
-      aciklama: '350 dizi izlendi · Buz mavisi yayın kulesi tacı ve yüksek frekans halesi!',
+      renk: '#2dd4bf',
+      isik: 'rgba(45, 212, 191, 0.94)',
+      aciklama: '350 dizi izlendi · Hologram yayın vizörü, çift frekans dalgası ve canlı sinyal!',
       svg:
-        '<circle cx="12" cy="10" r="8" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 2"/>' +
-        '<path d="M6.4 6.2L8.4 2l3.6 2.4L15.6 2l2 4.2" fill="#bae6fd" fill-opacity="0.38" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"/>' +
-        '<rect x="6.5" y="6.8" width="11" height="6.8" rx="2" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/>' +
-        '<path d="M9.5 10.2h5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>' +
-        '<path d="M4.6 21c.4-3.7 3.3-5.8 7.4-5.8s7 2.1 7.4 5.8" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6"/>'
+        '<path d="M12 5.6V2.5M9.8 3.3a3.2 3.2 0 0 1 4.4 0" stroke="#99f6e4" stroke-width="1.35" stroke-linecap="round"/>' +
+        '<path d="M4.2 7.4a4.5 4.5 0 0 0 0 5.2M19.8 7.4a4.5 4.5 0 0 1 0 5.2" stroke="#2dd4bf" stroke-width="1.3" stroke-linecap="round"/>' +
+        '<path d="M2.2 6.2a6.2 6.2 0 0 0 0 7.6M21.8 6.2a6.2 6.2 0 0 1 0 7.6" stroke="#5eead4" stroke-width="1" stroke-linecap="round" stroke-opacity="0.7"/>' +
+        '<rect x="7" y="6.2" width="10" height="7.2" rx="2.4" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.5"/>' +
+        '<path d="M8.6 9.8h6.8" stroke="#f0fdfa" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<circle cx="15.2" cy="7.9" r="0.75" fill="#fb7185"/>' +
+        '<path d="M4.6 21.2c.4-3.7 3.3-5.8 7.4-5.8s7 2.1 7.4 5.8" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>'
     },
     {
       id: 'kral',
       ad: 'Dizi Hükümdarı',
       esik: 500,
-      renk: '#fb7185',
-      isik: 'rgba(251, 113, 133, 0.95)',
-      aciklama: '500 dizi izlendi · Yakut yayın tacı ve kraliyet sinyali!',
+      renk: '#f43f5e',
+      isik: 'rgba(244, 63, 94, 0.95)',
+      aciklama: '500 dizi izlendi · Demir Taht kılıç-tacı, neon spot ışıkları ve kraliyet pelerini!',
       svg:
-        '<path d="M3.5 11.5C2.5 8 4 4.5 7 3M20.5 11.5C21.5 8 20 4.5 17 3" stroke="#fda4af" stroke-width="1.4" stroke-linecap="round"/>' +
-        '<path d="M7.5 6.4L9.2 2.4l2.8 2.2 2.8-2.2 1.7 4" fill="#fb7185" fill-opacity="0.45" stroke="#fecdd3" stroke-width="1.4" stroke-linejoin="round"/>' +
-        '<circle cx="12" cy="9.8" r="3.4" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/>' +
-        '<path d="M4.2 21.2l2.2-5.4 3.1-1.1L12 17l2.5-2.3 3.1 1.1 2.2 5.4" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+        '<path d="M3 3l5.5 7.5M21 3l-5.5 7.5" stroke="#fda4af" stroke-width="1" stroke-opacity="0.55" stroke-linecap="round"/>' +
+        '<path d="M7.2 6.4L6.4 2.8l2.8 2L12 1.6l2.8 3.2 2.8-2-.8 3.6z" fill="#fbbf24" fill-opacity="0.52" stroke="#fde047" stroke-width="1.15" stroke-linejoin="round"/>' +
+        '<circle cx="12" cy="9.8" r="3.5" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.45"/>' +
+        '<rect x="9.1" y="8.8" width="2.5" height="1.6" rx="0.5" fill="#1b0711" stroke="#fde047" stroke-width="0.8"/>' +
+        '<rect x="12.4" y="8.8" width="2.5" height="1.6" rx="0.5" fill="#1b0711" stroke="#fde047" stroke-width="0.8"/>' +
+        '<path d="M3.4 21.4l2.4-6.2 3.2-1.4L12 17l3-3.2 3.2 1.4 2.4 6.2" fill="currentColor" fill-opacity="0.38" stroke="#fda4af" stroke-width="1.55" stroke-linejoin="round"/>' +
+        '<path d="M9.8 14.6l2.2 2.4 2.2-2.4" stroke="#fde047" stroke-width="1.2" stroke-linejoin="round"/>'
     },
     {
       id: 'kozmik',
-      ad: 'Kozmik İzleyici',
+      ad: 'Çoklu Evren İzleyicisi',
       esik: 750,
-      renk: '#c084fc',
-      isik: 'rgba(192, 132, 252, 0.96)',
-      aciklama: '750 dizi izlendi · Galaktik uydu yörüngesi ve yıldız halesi!',
+      renk: '#a78bfa',
+      isik: 'rgba(167, 139, 250, 0.96)',
+      aciklama: '750 dizi izlendi · Boyutlararası portal halkası ve yüzen ikiz ekranlar!',
       svg:
-        '<ellipse cx="12" cy="10.2" rx="9" ry="4.5" transform="rotate(-18 12 10.2)" stroke="#e9d5ff" stroke-width="1" stroke-dasharray="2.5 1.8"/>' +
-        '<circle cx="12" cy="9.5" r="3.5" fill="currentColor" fill-opacity="0.36" stroke="currentColor" stroke-width="1.6"/>' +
-        '<path d="M12 6.8l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#fff"/>' +
-        '<path d="M4.5 21.2c.4-3.8 3.4-6 7.5-6s7.1 2.2 7.5 6" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.6"/>'
+        '<circle cx="12" cy="9.8" r="7.6" fill="none" stroke="#c4b5fd" stroke-width="1.1" stroke-dasharray="3.5 2"/>' +
+        '<rect x="2.2" y="7.4" width="3.8" height="3" rx="0.7" fill="#150b2e" stroke="#38bdf8" stroke-width="1"/>' +
+        '<rect x="18" y="7.4" width="3.8" height="3" rx="0.7" fill="#150b2e" stroke="#f472b6" stroke-width="1"/>' +
+        '<circle cx="12" cy="9.6" r="3.6" fill="currentColor" fill-opacity="0.34" stroke="#ddd6fe" stroke-width="1.5"/>' +
+        '<circle cx="13.4" cy="9.4" r="1.4" fill="#1e1033" stroke="#38bdf8" stroke-width="1"/>' +
+        '<circle cx="10.4" cy="9.4" r="0.6" fill="#fff"/>' +
+        '<path d="M4.6 21.2c.4-3.8 3.3-6 7.4-6s7 2.2 7.4 6" fill="currentColor" fill-opacity="0.34" stroke="#c4b5fd" stroke-width="1.55" stroke-linecap="round"/>'
     },
     {
       id: 'olumsuz',
       ad: 'Ölümsüz Maratoncu',
       esik: 1000,
-      renk: '#fde047',
-      isik: 'rgba(253, 224, 71, 1)',
-      aciklama: '1000 dizi izlendi · Zirve! Kanatlı elmas ekran tacı ve sonsuz yayın ışığı!',
+      renk: '#fbbf24',
+      isik: 'rgba(251, 191, 36, 1)',
+      aciklama: '1000 dizi izlendi · Zirve! Altın yayın şimşekleri, kristal taç ve ışıklı Play çekirdeği!',
       svg:
-        '<path d="M2.5 11.5c1.2-3.5 3.4-5.5 5.6-6.2M21.5 11.5c-1.2-3.5-3.4-5.5-5.6-6.2" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<path d="M7 6.2L9 1.8l3 2.4 3-2.4 2 4.4" fill="#fde047" fill-opacity="0.55" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/>' +
-        '<circle cx="12" cy="9.8" r="3.4" fill="currentColor" fill-opacity="0.4" stroke="#ffffff" stroke-width="1.4"/>' +
-        '<path d="M4 21.4l2.4-5.6 3.2-1.2L12 17.2l2.4-2.6 3.2 1.2 2.4 5.6" fill="currentColor" fill-opacity="0.42" stroke="#fef08a" stroke-width="1.6" stroke-linejoin="round"/>'
+        '<path d="M4.6 4.2L2.4 8.6h2.2l-1.4 4.2 3.2-5H4.4l1.6-3.6zM19.4 4.2l2.2 4.4h-2.2l1.4 4.2-3.2-5h2l-1.6-3.6z" fill="#fde047" fill-opacity="0.55" stroke="#fffbeb" stroke-width="0.9" stroke-linejoin="round"/>' +
+        '<path d="M8 5.8L9.8 2l2.2 2.2L14.2 2 16 5.8" fill="#fbbf24" fill-opacity="0.6" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '<rect x="7.6" y="6.6" width="8.8" height="6.8" rx="2.2" fill="currentColor" fill-opacity="0.38" stroke="#fffbeb" stroke-width="1.4"/>' +
+        '<path d="M10.4 8.5l3.8 1.5-3.8 1.5z" fill="#ffffff"/>' +
+        '<path d="M3.6 21.4l2.3-5.6 3.3-1.2L12 16.8l2.8-2.2 3.3 1.2 2.3 5.6" fill="currentColor" fill-opacity="0.42" stroke="#fde047" stroke-width="1.55" stroke-linejoin="round"/>' +
+        '<path d="M11 17.8l2.6 1.3-2.6 1.3z" fill="#fb7185" stroke="#ffffff" stroke-width="0.6"/>'
     }
   ];
 
@@ -190,7 +200,7 @@
 
 
   // ── Cinsiyete Gore Avatar Varyantlari (kadin | erkek | notr) ───────────
-  var __labyCinsiyetAvatar = {"temel":{"k":"Yeni Dizi Sever","e":"Yeni İzleyici","ov":"temel"},"kumandali":{"k":"Kanal Kraliçesi","e":"Kumandalı İzleyici","ov":"mid"},"maratoncu":{"k":"Gece Maratoncusu","e":"Gece Maratoncusu","ov":"mid"},"teorisyen":{"k":"Gizem Kraliçesi","e":"Senaryo Dedektifi","ov":"gala"},"showrunner":{"k":"Baş Yapımcı","e":"Showrunner","ov":"mid"},"emmy":{"k":"Gala Divası","e":"Emmy Yıldızı","ov":"gala"},"efsane":{"k":"Ekran Divası","e":"Ekran Efsanesi","ov":"high"},"imparator":{"k":"Ekran İmparatoriçesi","e":"Ekran İmparatoru","ov":"high"},"kral":{"k":"Prime Time Kraliçesi","e":"Prime Time Kralı","ov":"high"},"kozmik":{"k":"Kozmik Dizi Leydisi","e":"Kozmik Dizi Lordu","ov":"high"},"olumsuz":{"k":"Ekran Tanrıçası","e":"Ekran Tanrısı","ov":"high"}};
+  var __labyCinsiyetAvatar = {"temel":{"k":"Yeni Dizi Sever","e":"Yeni İzleyici","ov":"temel"},"kumandali":{"k":"Kanal Kraliçesi","e":"Kumandalı İzleyici","ov":"mid"},"maratoncu":{"k":"Gece Maratoncusu","e":"Gece Maratoncusu","ov":"mid"},"teorisyen":{"k":"Gizem Kraliçesi","e":"Senaryo Dedektifi","ov":"gala"},"showrunner":{"k":"Baş Yapımcı","e":"Showrunner","ov":"mid"},"primetime":{"k":"Gala Divası","e":"Prime Time Yıldızı","ov":"gala"},"efsane":{"k":"Ekran Divası","e":"Televizyon Efsanesi","ov":"high"},"imparator":{"k":"Yayın İmparatoriçesi","e":"Yayın İmparatoru","ov":"high"},"kral":{"k":"Dizi Kraliçesi","e":"Dizi Hükümdarı","ov":"high"},"kozmik":{"k":"Çoklu Evren Kraliçesi","e":"Çoklu Evren Lordu","ov":"high"},"olumsuz":{"k":"Ekran Tanrıçası","e":"Ekran Tanrısı","ov":"high"}};
   var __KADIN_OV = {"temel":"<path d=\"M7.6 8.2c0-2.6 1.9-4.6 4.4-4.6s4.4 2 4.4 4.6c.4 1.8.8 3.6.2 5.2M7.6 8.2c-.4 1.8-.8 3.6-.2 5.2\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"15.8\" cy=\"10.2\" r=\"0.65\" fill=\"#fbcfe8\"/><circle cx=\"8.2\" cy=\"10.2\" r=\"0.65\" fill=\"#fbcfe8\"/>","mid":"<path d=\"M7.4 9.5c-.7 2-.8 3.6-.2 4.9M16.6 9.5c.7 2 .8 3.6.2 4.9\" stroke=\"#f9a8d4\" stroke-width=\"1.3\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M9.6 15.8c.7 1.1 1.5 1.5 2.4 1.5s1.7-.4 2.4-1.5\" stroke=\"#fbcfe8\" stroke-width=\"1\" stroke-linecap=\"round\" fill=\"none\"/>","gala":"<path d=\"M8.4 5.2L9.8 3l2.2 1.5L14.2 3l1.4 2.2\" fill=\"#f9a8d4\" fill-opacity=\"0.45\" stroke=\"#fbcfe8\" stroke-width=\"1.15\" stroke-linejoin=\"round\"/><path d=\"M7.2 9.4c-.7 2.2-.8 3.8-.1 5.1M16.8 9.4c.7 2.2.8 3.8.1 5.1\" stroke=\"#f9a8d4\" stroke-width=\"1.3\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"8.1\" cy=\"10.4\" r=\"0.7\" fill=\"#fde047\"/><circle cx=\"15.9\" cy=\"10.4\" r=\"0.7\" fill=\"#fde047\"/>","high":"<path d=\"M6.8 9.6c-.8 2.4-.9 4.2-.1 5.6M17.2 9.6c.8 2.4.9 4.2.1 5.6\" stroke=\"#fbcfe8\" stroke-width=\"1.35\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"12\" cy=\"3.2\" r=\"0.95\" fill=\"#f472b6\"/><circle cx=\"7.9\" cy=\"10.5\" r=\"0.65\" fill=\"#fde047\"/><circle cx=\"16.1\" cy=\"10.5\" r=\"0.65\" fill=\"#fde047\"/>"};
   var __ERKEK_OV = {"temel":"<path d=\"M8.4 6.6c1.1-1.3 2.8-1.9 4.8-1.6 1.1.2 2 .8 2.4 1.6\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M10.2 15.2l1.8 2.2 1.8-2.2\" stroke=\"#cbd5e1\" stroke-width=\"1.15\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>","mid":"<path d=\"M4.6 18.8l2-2.8M19.4 18.8l-2-2.8\" stroke=\"#93c5fd\" stroke-width=\"1.25\" stroke-linecap=\"round\"/><path d=\"M10.4 15.4l1.6 2 1.6-2\" stroke=\"#e2e8f0\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>","gala":"<path d=\"M8.6 5.6c1-1.1 2.4-1.5 3.8-1.4 1.2.1 2.2.6 2.9 1.4\" stroke=\"#93c5fd\" stroke-width=\"1.4\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M9.4 15.2l2.6 3.2 2.6-3.2\" stroke=\"#fde047\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>","high":"<path d=\"M3.6 18.6l2.4-3.4M20.4 18.6l-2.4-3.4\" stroke=\"#fde047\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><path d=\"M10.2 15.4l1.8 2.4 1.8-2.4\" stroke=\"#ffffff\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>"};
 
@@ -263,7 +273,10 @@
   }
 
   kok.CMAvatar = kok.Avatar = {
-
+    TUR: 'dizi',
+    FIIL_ETIKET: 'İzledim',
+    FIIL_COGUL: 'İzlediklerim',
+    BIRIM: 'dizi',
     SEVIYELER: SEVIYELER,
     HARITA: HARITA,
     enYuksekAcik: function (n, c) { return varyantUygula(enYuksekAcik(n), aktifCinsiyet(null, c)); },
