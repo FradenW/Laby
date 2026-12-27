@@ -535,8 +535,8 @@
     //  okuyucular icin kartin kendisi zaten film detayina goturur.
     // ══════════════════════════════════════════════════════════════════════
 
-    var UZUN_BASMA_MS = 850;   // basili tutma suresi
-    var KAYDIRMA_TOLERANS = 5; // bu kadar px kayarsa iptal (sayfa kaydirma)
+    var UZUN_BASMA_MS = 480;    // dengeli basili tutma suresi (ne cok hassas ne cok zor)
+    var KAYDIRMA_TOLERANS = 14; // parmak mikro titremesine izin verir, gercek kaydirmada iptal eder
 
     var basmaZamanlayici = null;
     var baslangicX = 0, baslangicY = 0;
@@ -853,7 +853,7 @@
             __ubSonDokunmatik = Date.now();
             __ubHepsiniIptalEt(false);
             if (!e.touches || e.touches.length !== 1) return;
-            if ((Date.now() - __ubSonKaydirma) < 450) return;
+            if ((Date.now() - __ubSonKaydirma) < 220) return;
             var k = __ubKartBul(e.target);
             if (!k) return;
             __ubHedef = k;
@@ -869,12 +869,13 @@
             basmaZamanlayici = setTimeout(function () {
                 basmaZamanlayici = null;
                 if (!__ubDokunuyor || __ubHedef !== k) return;
-                if ((Date.now() - __ubSonKaydirma) < 700) return;
+                if ((Date.now() - __ubSonKaydirma) < 250) return;
                 var simdiY = window.scrollY || document.documentElement.scrollTop || 0;
                 var simdiX = window.scrollX || document.documentElement.scrollLeft || 0;
-                if (Math.abs(simdiY - __ubBasScrollY) > 2 || Math.abs(simdiX - __ubBasScrollX) > 2) return;
-                if (__ubKaydirmaKap && (Math.abs(__ubKaydirmaKap.scrollLeft - __ubBasKapLeft) > 2 || Math.abs(__ubKaydirmaKap.scrollTop - __ubBasKapTop) > 2)) return;
+                if (Math.abs(simdiY - __ubBasScrollY) > 6 || Math.abs(simdiX - __ubBasScrollX) > 6) return;
+                if (__ubKaydirmaKap && (Math.abs(__ubKaydirmaKap.scrollLeft - __ubBasKapLeft) > 6 || Math.abs(__ubKaydirmaKap.scrollTop - __ubBasKapTop) > 6)) return;
                 k.dataset.ubAcildi = String(Date.now());
+                if (navigator.vibrate) { try { navigator.vibrate(14); } catch (_) {} }
                 menuAc(k, baslangicX, baslangicY);
             }, UZUN_BASMA_MS);
         }, { passive: true });
@@ -885,7 +886,9 @@
             if (e.touches.length !== 1 ||
                 Math.abs(e.touches[0].clientX - baslangicX) > KAYDIRMA_TOLERANS ||
                 Math.abs(e.touches[0].clientY - baslangicY) > KAYDIRMA_TOLERANS) {
-                __ubHepsiniIptalEt(true);
+                __ubHepsiniIptalEt(false);
+                __ubHedef = null;
+                __ubDokunuyor = false;
             }
         }, { passive: true });
 
@@ -915,11 +918,14 @@
         });
 
         // Masaustu fare ile uzun basma (yalnizca gercek fare — dokunmatik sentetik mousedown yok sayilir)
+        document.addEventListener('dragstart', function (e) {
+            if (__ubKartBul(e.target)) e.preventDefault();
+        });
         document.addEventListener('mousedown', function (e) {
             if (e.button !== 0) return;
             if ((Date.now() - __ubSonDokunmatik) < 1200) return;
             if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
-            if ((Date.now() - __ubSonKaydirma) < 400) return;
+            if ((Date.now() - __ubSonKaydirma) < 220) return;
             var k = __ubKartBul(e.target);
             if (!k) return;
             __ubHepsiniIptalEt(false);
@@ -930,8 +936,8 @@
             __ubFareZaman = setTimeout(function () {
                 __ubFareZaman = null;
                 if (!__ubFareKart) return;
-                if ((Date.now() - __ubSonKaydirma) < 700) return;
-                if (Math.abs((window.scrollY || 0) - __ubBasScrollY) > 2) return;
+                if ((Date.now() - __ubSonKaydirma) < 250) return;
+                if (Math.abs((window.scrollY || 0) - __ubBasScrollY) > 6) return;
                 __ubFareKart.dataset.ubFareAcildi = String(Date.now());
                 menuAc(__ubFareKart, __ubFareX, __ubFareY);
             }, UZUN_BASMA_MS);
