@@ -76,7 +76,7 @@ services:
   - type: web
     name: laby-portal
     runtime: static
-    buildCommand: mkdir -p _portal_dist && cp index.html logo.svg apple-touch-icon.png _portal_dist/
+    buildCommand: mkdir -p _portal_dist && cp index.html gizlilik.html kosullar.html logo.svg apple-touch-icon.png _portal_dist/
     staticPublishPath: _portal_dist
     headers:
       - path: /*
