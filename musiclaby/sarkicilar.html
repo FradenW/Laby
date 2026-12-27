@@ -146,8 +146,9 @@ function __labyHarfNorm(s) {
             if (bolge === 'dunya' && trMi) return false;
             if (tur && x.tur !== tur) return false;
             if (q) {
+                var qNoDot = q.replace(/[.\s-]+/g, '');
                 var metin = __labyHarfNorm((x.ad || '') + ' ' + (x.grupAd || '') + ' ' + (x.ulke || '') + ' ' + (x.tur || ''));
-                if (metin.indexOf(q) === -1) return false;
+                if (metin.indexOf(q) === -1 && (!qNoDot || metin.replace(/[.\s-]+/g, '').indexOf(qNoDot) === -1)) return false;
             }
             if (harf && x.ad.toLocaleUpperCase('tr').localeCompare(harf, 'tr') < 0) return false;
             return true;

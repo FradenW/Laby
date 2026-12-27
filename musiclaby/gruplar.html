@@ -44,6 +44,7 @@
     </div>
 
     <div class="sanatci-grid" id="grup-izgara"></div>
+    <button type="button" class="ml-daha-btn" id="daha-btn" style="display:none;margin:22px auto 10px;padding:10px 24px;border-radius:999px;border:1px solid rgba(var(--aksan-rgb,16,217,124),0.45);background:rgba(var(--aksan-rgb,16,217,124),0.12);color:var(--aksan,#10d97c);font:inherit;font-size:0.88rem;font-weight:700;cursor:pointer;">Daha Fazla Göster</button>
 </main>
 
 <script src="ml-nav.js"></script>
@@ -86,6 +87,7 @@ function __labyHarfNorm(s) {
     var siraEl = document.getElementById('sira-sec');
     var izgara = document.getElementById('grup-izgara');
     var sayac = document.getElementById('grup-sayac');
+    var dahaBtn = document.getElementById('daha-btn');
 
     HARFLER.forEach(function (h) {
         var o = document.createElement('option');
@@ -103,39 +105,61 @@ function __labyHarfNorm(s) {
         turEl.appendChild(o);
     });
 
+    var suzulen = [], gorunen = 0, ADIM = 60;
+
+    function ciz(sifirla) {
+        if (sifirla) { izgara.innerHTML = ''; gorunen = 0; }
+        if (!suzulen.length) {
+            izgara.innerHTML = '<p style="color:#8ea89c;grid-column:1/-1;">Grup bulunamadı.</p>';
+            if (dahaBtn) dahaBtn.style.display = 'none';
+            return;
+        }
+        var parca = suzulen.slice(gorunen, gorunen + ADIM);
+        if (parca.length) {
+            izgara.insertAdjacentHTML('beforeend', parca.map(CMKart.sanatciHtml).join(''));
+            CMKart.bagla(izgara);
+            gorunen += parca.length;
+        }
+        if (dahaBtn) {
+            dahaBtn.style.display = gorunen < suzulen.length ? 'block' : 'none';
+            dahaBtn.textContent = 'Daha Fazla Göster (' + (suzulen.length - gorunen).toLocaleString('tr-TR') + ' grup kaldı)';
+        }
+    }
+
     function uygula() {
         var q = __labyHarfNorm(aramaEl.value.trim());
+        var qNoDot = q.replace(/[.\s-]+/g, '');
         var harf = harfEl.value;
         var bolge = bolgeEl.value;
         var tur = turEl.value;
         var sira = siraEl.value;
 
-        var liste = hepsi.filter(function (s) {
+        suzulen = hepsi.filter(function (s) {
             var trMi = (s.ulke || '').indexOf('Türkiye') !== -1;
             if (bolge === 'tr' && !trMi) return false;
             if (bolge === 'dunya' && trMi) return false;
             if (tur && s.tur !== tur) return false;
             if (q) {
-                var metin = (s.ad + ' ' + (s.ulke || '') + ' ' + (s.tur || '')).toLocaleLowerCase('tr');
-                if (metin.indexOf(q) === -1) return false;
+                var metin = __labyHarfNorm((s.ad || '') + ' ' + (s.ulke || '') + ' ' + (s.tur || ''));
+                if (metin.indexOf(q) === -1 && (!qNoDot || metin.replace(/[.\s-]+/g, '').indexOf(qNoDot) === -1)) return false;
             }
             if (harf && s.ad.toLocaleUpperCase('tr').localeCompare(harf, 'tr') < 0) return false;
             return true;
         });
 
         if (harf || sira === 'az') {
-            liste.sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
+            suzulen.sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
         } else if (sira === 'album') {
-            liste.sort(function (a, b) { return (b.albumSayisi || 0) - (a.albumSayisi || 0) || (b.hayran || 0) - (a.hayran || 0); });
+            suzulen.sort(function (a, b) { return (b.albumSayisi || 0) - (a.albumSayisi || 0) || (b.hayran || 0) - (a.hayran || 0); });
         } else {
-            liste.sort(function (a, b) { return (b.hayran || 0) - (a.hayran || 0); });
+            suzulen.sort(function (a, b) { return (b.hayran || 0) - (a.hayran || 0); });
         }
 
-        sayac.textContent = liste.length.toLocaleString('tr-TR') + ' grup';
-        izgara.innerHTML = liste.length
-            ? liste.map(CMKart.sanatciHtml).join('')
-            : '<p style="color:#8ea89c;grid-column:1/-1;">Grup bulunamadı.</p>';
+        sayac.textContent = suzulen.length.toLocaleString('tr-TR') + ' grup';
+        ciz(true);
     }
+
+    if (dahaBtn) dahaBtn.addEventListener('click', function () { ciz(false); });
 
     var t = null;
     aramaEl.addEventListener('input', function () { clearTimeout(t); t = setTimeout(uygula, 100); });

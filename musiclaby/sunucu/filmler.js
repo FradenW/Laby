@@ -182,11 +182,18 @@ function ara(sorgu, enCok) {
 function genelAra(sorgu, limit) {
   const q = harfNorm(sorgu).trim();
   if (q.length < 2) return { sanatcilar: [], albumler: [], sarkilar: [] };
+  const qNoDot = q.replace(/[.\s-]+/g, '');
+  const esles = (metin) => {
+    const n = harfNorm(metin);
+    return n.includes(q) || (qNoDot.length >= 2 && n.replace(/[.\s-]+/g, '').includes(qNoDot));
+  };
   const max = Math.min(30, Number(limit) || 12);
 
   const sanSonuc = [];
   for (const s of tumSanatcilar()) {
-    if (harfNorm(s.ad).includes(q)) {
+    if (esles(s.ad)) {
+      const n = harfNorm(s.ad);
+      const tam = n === q || n.replace(/[.\s-]+/g, '') === qNoDot ? 1 : 0;
       sanSonuc.push({
         id: 'sanatci:' + s.id,
         rawId: s.id,
@@ -197,19 +204,18 @@ function genelAra(sorgu, limit) {
         tipEtiket: s.tip === 'grup' ? 'Grup' : 'Şarkıcı',
         url: 'sanatci.html?id=' + encodeURIComponent(s.id),
         hayran: s.hayran || 0,
+        _tam: tam,
       });
     }
   }
-  sanSonuc.sort((a, b) => b.hayran - a.hayran);
+  sanSonuc.sort((a, b) => b._tam - a._tam || b.hayran - a.hayran);
 
   const albSonuc = [];
   const sarkiSonuc = [];
   const sHarita = sarkilarOku();
 
   for (const a of hepsi()) {
-    const adL = harfNorm(a.ad);
-    const sanL = harfNorm(a.sanatci);
-    if (albSonuc.length < max && (adL.includes(q) || sanL.includes(q))) {
+    if (albSonuc.length < max && (esles(a.ad) || esles(a.sanatci))) {
       albSonuc.push({
         id: a.id,
         ad: a.ad,
@@ -224,7 +230,7 @@ function genelAra(sorgu, limit) {
       const tracks = sHarita[a.id];
       if (Array.isArray(tracks)) {
         for (const tr of tracks) {
-          if (tr && tr.t && harfNorm(tr.t).includes(q)) {
+          if (tr && tr.t && esles(tr.t)) {
             sarkiSonuc.push({
               id: 'sarki:' + a.id + ':' + tr.n,
               albumId: a.id,

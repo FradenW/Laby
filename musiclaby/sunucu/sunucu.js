@@ -220,7 +220,35 @@ async function deezerSarkiCek(deezerId) {
 }
 
 async function albumDetayCevap(req, res) {
-  const a = filmler.bul(req.params.filmId);
+  let a = filmler.bul(req.params.filmId);
+  if (!a && /^dz-\d+$/.test(String(req.params.filmId || ''))) {
+    const dzId = String(req.params.filmId).slice(3);
+    try {
+      const r = await fetch('https://api.deezer.com/album/' + encodeURIComponent(dzId), { headers: { 'User-Agent': 'MusicLaby/1.0' } });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.id && !j.error) {
+          const sanAd = (j.artist && j.artist.name) || 'Bilinmiyor';
+          a = {
+            id: 'dz-' + j.id,
+            ad: String(j.title || '').trim(),
+            yil: parseInt((j.release_date || '').slice(0, 4), 10) || null,
+            imdb: '8.3',
+            imdb_oy: Number(j.fans) || 0,
+            afis: (j.cover_big || j.cover_xl || j.cover_medium || '').replace('/250x250-', '/500x500-'),
+            sanatci: sanAd,
+            sanatciId: '',
+            turler: (j.genres && Array.isArray(j.genres.data) ? j.genres.data.map(g => g.name).filter(Boolean).slice(0, 3) : ['Rock']),
+            parcaSayisi: j.nb_tracks || 0,
+            sureSn: j.duration || 0,
+            plak: String(j.label || '').trim(),
+            deezerId: j.id,
+            ozet: sanAd + ' imzalı "' + String(j.title || '').trim() + '" albümü.',
+          };
+        }
+      }
+    } catch (_) {}
+  }
   if (!a) return res.status(404).json({ hata: 'album_yok' });
   let sarkilar = filmler.albumSarkilari(a.id);
   let ekstra = null;
@@ -273,12 +301,68 @@ async function albumDetayCevap(req, res) {
 app.get('/api/film/:filmId', sarmala(albumDetayCevap));
 app.get('/api/album/:filmId', sarmala(albumDetayCevap));
 
-app.get('/api/sanatci/:id', sarmala(function (req, res) {
-  const s = filmler.sanatciBul(req.params.id);
-  if (!s) return res.status(404).json({ hata: 'sanatci_yok' });
-  const albumler = filmler.hepsi()
+const _canliSanatciOnbellek = new Map();
+async function deezerSanatciCek(dzId) {
+  if (!dzId) return null;
+  const key = String(dzId);
+  const onb = _canliSanatciOnbellek.get(key);
+  if (onb && Date.now() - onb.t < _CANLI_TRACK_TTL) return onb.v;
+  try {
+    const ctrl = new AbortController();
+    const tmr = setTimeout(() => ctrl.abort(), 7000);
+    const [rInfo, rAlb] = await Promise.all([
+      fetch('https://api.deezer.com/artist/' + encodeURIComponent(key), { signal: ctrl.signal, headers: { 'User-Agent': 'MusicLaby/1.0' } }),
+      fetch('https://api.deezer.com/artist/' + encodeURIComponent(key) + '/albums?limit=18', { signal: ctrl.signal, headers: { 'User-Agent': 'MusicLaby/1.0' } }),
+    ]);
+    clearTimeout(tmr);
+    const info = rInfo.ok ? await rInfo.json() : null;
+    const albs = rAlb.ok ? await rAlb.json() : null;
+    const pic = info && !info.error ? (info.picture_big || info.picture_xl || info.picture_medium || '') : '';
+    const sonuc = {
+      foto: (pic && !pic.includes('/images/artist//')) ? pic.replace('/250x250-', '/500x500-') : '',
+      hayran: (info && !info.error && info.nb_fan) ? Number(info.nb_fan) : 0,
+      albumler: ((albs && Array.isArray(albs.data)) ? albs.data : [])
+        .filter(al => al && al.id && al.title && (!al.record_type || al.record_type === 'album' || al.record_type === 'ep'))
+        .map(al => ({
+          id: 'dz-' + al.id,
+          ad: String(al.title || '').trim(),
+          yil: parseInt((al.release_date || '').slice(0, 4), 10) || null,
+          imdb: '8.2',
+          imdb_oy: Number(al.fans) || 0,
+          afis: (al.cover_big || al.cover_medium || '').replace('/250x250-', '/500x500-'),
+          deezerId: al.id,
+        })),
+    };
+    if (_canliSanatciOnbellek.size > 600) {
+      const ilk = _canliSanatciOnbellek.keys().next().value;
+      if (ilk !== undefined) _canliSanatciOnbellek.delete(ilk);
+    }
+    _canliSanatciOnbellek.set(key, { t: Date.now(), v: sonuc });
+    return sonuc;
+  } catch (_) {
+    return null;
+  }
+}
+
+app.get('/api/sanatci/:id', sarmala(async function (req, res) {
+  const sOrig = filmler.sanatciBul(req.params.id);
+  if (!sOrig) return res.status(404).json({ hata: 'sanatci_yok' });
+  let s = Object.assign({}, sOrig);
+  let albumler = filmler.hepsi()
     .filter(a => a.sanatciId === s.id)
     .sort((x, y) => (x.yil || 0) - (y.yil || 0));
+
+  if (s.deezerArtistId && (!s.foto || albumler.length === 0)) {
+    const canli = await deezerSanatciCek(s.deezerArtistId);
+    if (canli) {
+      if (!s.foto && canli.foto) s.foto = canli.foto;
+      if (canli.hayran && (!s.hayran || s.hayran < 5000)) s.hayran = canli.hayran;
+      if (albumler.length === 0 && canli.albumler && canli.albumler.length > 0) {
+        albumler = canli.albumler.map(al => Object.assign({}, al, { sanatci: s.ad, sanatciId: s.id }));
+        s.albumSayisi = albumler.length;
+      }
+    }
+  }
 
   // Benzer gruplar / sarkicilar (ayni tur + ayni tip + ayni ulke oncelikli)
   const sTurler = new Set([s.tur].concat(s.turler || []).filter(Boolean));

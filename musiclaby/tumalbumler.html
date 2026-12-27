@@ -151,8 +151,11 @@ function __labyHarfNorm(s) {
             if (ulke === 'tr' && !a.turkce) return false;
             if (ulke === 'dunya' && a.turkce) return false;
             if (q) {
-                var hit = __labyHarfNorm(a.ad || '').indexOf(q) !== -1 ||
-                          __labyHarfNorm(a.sanatci || '').indexOf(q) !== -1;
+                var qNoDot = q.replace(/[.\s-]+/g, '');
+                var adN = __labyHarfNorm(a.ad || '');
+                var sanN = __labyHarfNorm(a.sanatci || '');
+                var hit = adN.indexOf(q) !== -1 || sanN.indexOf(q) !== -1 ||
+                          (qNoDot && (adN.replace(/[.\s-]+/g, '').indexOf(qNoDot) !== -1 || sanN.replace(/[.\s-]+/g, '').indexOf(qNoDot) !== -1));
                 if (!hit) return false;
             }
             if (harf) {
