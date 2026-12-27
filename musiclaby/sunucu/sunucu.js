@@ -175,10 +175,61 @@ app.get('/api/filmler', sarmala(function (req, res) {
   });
 }));
 
-function albumDetayCevap(req, res) {
+const _canliTrackOnbellek = new Map();
+const _CANLI_TRACK_TTL = 24 * 60 * 60 * 1000;
+
+async function deezerSarkiCek(deezerId) {
+  if (!deezerId) return null;
+  const key = String(deezerId);
+  const onb = _canliTrackOnbellek.get(key);
+  if (onb && Date.now() - onb.t < _CANLI_TRACK_TTL) return onb.v;
+  try {
+    const ctrl = new AbortController();
+    const tmr = setTimeout(() => ctrl.abort(), 7000);
+    const r = await fetch('https://api.deezer.com/album/' + encodeURIComponent(key), {
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'MusicLaby/1.0' },
+    });
+    clearTimeout(tmr);
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!j || j.error) return null;
+    const raw = (j.tracks && Array.isArray(j.tracks.data)) ? j.tracks.data : [];
+    const sarkilar = raw.map(function (tr, idx) {
+      return {
+        n: tr.track_position || (idx + 1),
+        t: String(tr.title || '').trim(),
+        d: Number(tr.duration) || 0,
+      };
+    }).filter(function (x) { return x.t; });
+    const sonuc = {
+      sarkilar: sarkilar,
+      parcaSayisi: j.nb_tracks || sarkilar.length,
+      sureSn: j.duration || sarkilar.reduce(function (acc, x) { return acc + (x.d || 0); }, 0),
+      plak: String(j.label || '').trim(),
+    };
+    if (_canliTrackOnbellek.size > 600) {
+      const ilk = _canliTrackOnbellek.keys().next().value;
+      if (ilk !== undefined) _canliTrackOnbellek.delete(ilk);
+    }
+    _canliTrackOnbellek.set(key, { t: Date.now(), v: sonuc });
+    return sonuc;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function albumDetayCevap(req, res) {
   const a = filmler.bul(req.params.filmId);
   if (!a) return res.status(404).json({ hata: 'album_yok' });
-  const sarkilar = filmler.albumSarkilari(a.id);
+  let sarkilar = filmler.albumSarkilari(a.id);
+  let ekstra = null;
+  if ((!sarkilar || sarkilar.length === 0) && a.deezerId) {
+    ekstra = await deezerSarkiCek(a.deezerId);
+    if (ekstra && ekstra.sarkilar && ekstra.sarkilar.length > 0) {
+      sarkilar = ekstra.sarkilar;
+    }
+  }
   const sanatciObj = a.sanatciId ? filmler.sanatciBul(a.sanatciId) : null;
   const sanatciOzet = sanatciObj ? {
     id: sanatciObj.id,
@@ -204,9 +255,16 @@ function albumDetayCevap(req, res) {
   }
   benzerler.sort((x, y) => y.skor - x.skor);
 
+  const filmVeri = Object.assign({}, a, { sarkilar: sarkilar });
+  if (ekstra) {
+    if (!filmVeri.parcaSayisi && ekstra.parcaSayisi) filmVeri.parcaSayisi = ekstra.parcaSayisi;
+    if (!filmVeri.sureSn && ekstra.sureSn) filmVeri.sureSn = ekstra.sureSn;
+    if (!filmVeri.plak && ekstra.plak) filmVeri.plak = ekstra.plak;
+  }
+
   res.setHeader('Cache-Control', 'public, max-age=1800');
   res.json({
-    film: Object.assign({}, a, { sarkilar: sarkilar }),
+    film: filmVeri,
     sanatci: sanatciOzet,
     benzerler: benzerler.slice(0, 12).map(x => filmler.sade(x.a)),
   });
