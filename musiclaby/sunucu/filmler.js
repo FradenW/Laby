@@ -19,6 +19,26 @@ let albumHarita = null;
 let sarkiHarita = null;
 let sanatciHarita = null;
 let sanatciListe = null;
+const canliSarkiHarita = new Map();
+const canliAlbumHarita = new Map();
+
+function canliSarkiKaydet(albId, sarkilar) {
+  if (!albId || !Array.isArray(sarkilar) || !sarkilar.length) return;
+  if (canliSarkiHarita.size > 1200) {
+    const ilk = canliSarkiHarita.keys().next().value;
+    if (ilk !== undefined) canliSarkiHarita.delete(ilk);
+  }
+  canliSarkiHarita.set(String(albId), sarkilar);
+}
+
+function canliAlbumKaydet(album) {
+  if (!album || !album.id) return;
+  if (canliAlbumHarita.size > 600) {
+    const ilk = canliAlbumHarita.keys().next().value;
+    if (ilk !== undefined) canliAlbumHarita.delete(ilk);
+  }
+  canliAlbumHarita.set(String(album.id), album);
+}
 
 function gunzipJson(dosyaYolu, varsayilan) {
   try {
@@ -51,7 +71,9 @@ function sarkilarOku() {
 
 function albumSarkilari(id) {
   const h = sarkilarOku();
-  return Array.isArray(h[id]) ? h[id] : [];
+  if (Array.isArray(h[id]) && h[id].length) return h[id];
+  const canli = canliSarkiHarita.get(String(id || ''));
+  return Array.isArray(canli) ? canli : [];
 }
 
 function sanatcilarOku() {
@@ -86,18 +108,34 @@ function bul(rawId) {
   if (!albumHarita) hepsi();
 
   if (id.startsWith('sanatci:')) {
-    const s = sanatciBul(id.slice(8));
-    if (!s) return null;
-    return {
-      id: 'sanatci:' + s.id,
-      ad: s.ad,
-      yil: s.aktifYillar || '',
-      afis: s.foto || '',
-      sanatci: s.ulke || '',
-      tip: s.tip,
-      tipEtiket: s.tip === 'grup' ? 'Grup' : 'Şarkıcı',
-      url: 'sanatci.html?id=' + encodeURIComponent(s.id),
-    };
+    const sId = id.slice(8);
+    const s = sanatciBul(sId);
+    if (s) {
+      return {
+        id: 'sanatci:' + s.id,
+        ad: s.ad,
+        yil: s.aktifYillar || '',
+        afis: s.foto || '',
+        sanatci: s.ulke || '',
+        tip: s.tip,
+        tipEtiket: s.tip === 'grup' ? 'Grup' : 'Müzisyen',
+        url: 'sanatci.html?id=' + encodeURIComponent(s.id),
+      };
+    }
+    if (/^[a-z0-9][a-z0-9-]{1,100}$/.test(sId)) {
+      const guzelAd = sId.split('-').map(w => w ? w[0].toUpperCase() + w.slice(1) : '').join(' ');
+      return {
+        id: 'sanatci:' + sId,
+        ad: guzelAd,
+        yil: '',
+        afis: '',
+        sanatci: 'Müzisyen',
+        tip: 'sarkici',
+        tipEtiket: 'Müzisyen',
+        url: 'sanatci.html?id=' + encodeURIComponent(sId),
+      };
+    }
+    return null;
   }
 
   if (id.startsWith('sarki:')) {
@@ -106,18 +144,18 @@ function bul(rawId) {
     if (son <= 0) return null;
     const albId = rest.slice(0, son);
     const no = parseInt(rest.slice(son + 1), 10);
-    const a = albumHarita.get(albId);
+    if (!Number.isInteger(no) || no < 1 || no > 99) return null;
+    const a = albumHarita.get(albId) || canliAlbumHarita.get(albId);
     if (!a) return null;
     const sarkilar = albumSarkilari(albId);
     const tr = sarkilar.find(x => Number(x.n) === no) || sarkilar[no - 1];
-    if (!tr) return null;
     return {
-      id: 'sarki:' + a.id + ':' + tr.n,
-      ad: tr.t,
+      id: 'sarki:' + a.id + ':' + (tr ? tr.n : no),
+      ad: tr ? tr.t : (a.ad + ' · Parça #' + no),
       yil: a.yil || '',
       afis: a.afis || '',
-      sanatci: a.sanatci + ' · ' + a.ad,
-      sureSn: tr.d || 0,
+      sanatci: (a.sanatci ? a.sanatci + ' · ' : '') + a.ad,
+      sureSn: (tr && tr.d) || 0,
       deezerId: a.deezerId || null,
       tip: 'sarki',
       tipEtiket: 'Şarkı',
@@ -125,7 +163,7 @@ function bul(rawId) {
     };
   }
 
-  const a = albumHarita.get(id);
+  const a = albumHarita.get(id) || canliAlbumHarita.get(id);
   if (!a) return null;
   return Object.assign({}, a, {
     tip: 'album',
@@ -323,6 +361,8 @@ module.exports = {
   genelAra,
   gununSarkilari,
   albumSarkilari,
+  canliSarkiKaydet,
+  canliAlbumKaydet,
   sanatciBul,
   tumSanatcilar,
 };

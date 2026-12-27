@@ -439,13 +439,23 @@ a { color: var(--aksan); }
 .sanatci-kart,
 .gm-kart,
 .ry-satir,
+.ad-sarki-satir,
+.film-afis-alani,
+.sn-portre,
 .movie-card a,
 .sanatci-kart a,
 .gm-kart a,
-.ry-satir a {
+.ry-satir a,
+.movie-card img,
+.sanatci-kart img,
+.gm-kart img,
+.ry-satir img,
+.film-afis-alani img,
+.sn-portre img {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
+    -webkit-user-drag: none;
 }
 
 .cm-ekle { display: none !important; }

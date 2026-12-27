@@ -2,17 +2,34 @@
 const { sorgu } = require('../veritabani');
 const filmler = require('../filmler');
 
-// Albüm avatar esikleri (izlenen dizi sayisina gore acilir)
-const AVATAR_ESIKLER = { temel: 0, kulaklikli: 5, gececi: 15, koleksiyoner: 35, muhendis: 75, sahne: 150, efsane: 250 };
-const ESKI_AVATAR_ESLE = {
-  seyirci: 'kumandali',
-  elestirmen: 'maratoncu',
-  dedektif: 'teorisyen',
-  yonetmen: 'showrunner',
-  yildiz: 'primetime',
+// MusicLaby avatar esikleri (dinlenen album/sarki/sanatci sayisina gore acilir)
+const AVATAR_ESIKLER = {
+  temel: 0,
+  kulaklikli: 5,
+  gececi: 15,
+  koleksiyoner: 35,
+  muhendis: 75,
+  sahne: 150,
+  efsane: 250,
+  imparator: 350,
+  kral: 500,
+  kozmik: 750,
+  olumsuz: 1000,
 };
-const AVATAR_SIRA = ['temel', 'kumandali', 'maratoncu', 'teorisyen', 'showrunner', 'primetime', 'efsane', 'imparator', 'kral', 'kozmik', 'olumsuz'];
-const ID_DESEN = /^[a-zA-Z0-9_-]{1,120}$/;
+const ESKI_AVATAR_ESLE = {
+  seyirci: 'kulaklikli',
+  kumandali: 'kulaklikli',
+  elestirmen: 'gececi',
+  maratoncu: 'gececi',
+  dedektif: 'koleksiyoner',
+  teorisyen: 'koleksiyoner',
+  yonetmen: 'muhendis',
+  showrunner: 'muhendis',
+  yildiz: 'sahne',
+  primetime: 'sahne',
+};
+const AVATAR_SIRA = ['temel', 'kulaklikli', 'gececi', 'koleksiyoner', 'muhendis', 'sahne', 'efsane', 'imparator', 'kral', 'kozmik', 'olumsuz'];
+const ID_DESEN = /^[a-zA-Z0-9_:-]{1,180}$/;
 
 function esikBul(sayi) {
   let son = 'temel';
@@ -38,11 +55,21 @@ async function izlediklerim(req, res) {
     const f = filmler.bul(r.film_id);
     if (f) {
       return {
-        film_id: f.id, ad: f.ad, yil: f.yil, imdb: f.imdb, imdb_oy: f.imdb_oy,
-        afis: f.afis, yonetmen_adi: f.yonetmen_adi, olusturma: r.olusturma,
+        film_id: f.id,
+        ad: f.ad,
+        yil: f.yil,
+        imdb: f.imdb,
+        imdb_oy: f.imdb_oy,
+        afis: f.afis,
+        sanatci: f.sanatci || f.yonetmen_adi || '',
+        yonetmen_adi: f.yonetmen_adi || f.sanatci || '',
+        tip: f.tip || 'album',
+        tipEtiket: f.tipEtiket || 'Albüm',
+        url: f.url || ('album-detay.html?id=' + encodeURIComponent(f.id)),
+        olusturma: r.olusturma,
       };
     }
-    return { film_id: r.film_id, ad: r.film_id, olusturma: r.olusturma };
+    return { film_id: r.film_id, ad: r.film_id, tip: 'album', olusturma: r.olusturma };
   });
   const ids = kayitlar.map((r) => r.film_id);
   const avatar = (kulR.rows[0] && kulR.rows[0].avatar) || 'otomatik';

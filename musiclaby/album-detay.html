@@ -116,6 +116,8 @@
             transition: border-color 0.16s, background 0.16s;
         }
         .ad-dinle-btn:hover { border-color: var(--aksan); background: rgba(var(--aksan-rgb), 0.14); }
+        .ad-dinle-btn.ml-dinledim-btn { border-color: rgba(52, 211, 153, 0.45); color: #c7f7df; cursor: pointer; }
+        .ad-dinle-btn.ml-dinledim-btn.aktif { background: rgba(16, 217, 124, 0.22); border-color: #10d97c; color: #8affcb; box-shadow: 0 0 14px rgba(16, 217, 124, 0.24); }
         .ad-ozet {
             color: #cbe0d5;
             font-size: 0.95rem;
@@ -133,7 +135,7 @@
         }
         .ad-sarki-satir {
             display: grid;
-            grid-template-columns: 32px 32px 1fr auto 32px;
+            grid-template-columns: 28px 32px 1fr auto 30px 30px;
             align-items: center;
             gap: 8px;
             padding: 9px 8px;
@@ -141,6 +143,7 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             transition: background 0.14s;
         }
+        .ad-sarki-dinle,
         .ad-sarki-ekle {
             width: 28px;
             height: 28px;
@@ -148,12 +151,20 @@
             border: 1px solid rgba(var(--aksan-rgb), 0.35);
             background: rgba(var(--aksan-rgb), 0.1);
             color: #8affcb;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             font-weight: 800;
             cursor: pointer;
             display: grid;
             place-items: center;
+            transition: background 0.14s, color 0.14s, border-color 0.14s;
         }
+        .ad-sarki-dinle {
+            border-color: rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.04);
+            color: #9bb5a8;
+        }
+        .ad-sarki-dinle:hover { border-color: #10d97c; color: #8affcb; background: rgba(16, 217, 124, 0.14); }
+        .ad-sarki-dinle.aktif { background: #10d97c; border-color: #10d97c; color: #05160e; box-shadow: 0 0 10px rgba(16, 217, 124, 0.45); }
         .ad-sarki-ekle:hover { background: var(--aksan); color: #05160e; }
         .ad-sarki-satir:last-child { border-bottom: 0; }
         .ad-sarki-satir:hover { background: rgba(var(--aksan-rgb), 0.08); }
@@ -468,6 +479,11 @@
 
             // Kapak (Pro ozel kapagi varsa onu koru; varsayilan Deezer kapagini 1000x1000 HD yukle)
             var afisEl = document.getElementById('film-afis');
+            var afisAlani = afisEl && afisEl.closest('.film-afis-alani');
+            if (afisAlani) {
+                afisAlani.setAttribute('data-film-id', a.id);
+                afisAlani.setAttribute('data-film-ad', a.ad);
+            }
             var hdAfis = (a.afis || '').replace('/500x500-', '/1000x1000-');
             var ozel = (typeof window.__labyOzelPosterAl === 'function') ? window.__labyOzelPosterAl(a.id) : null;
             afisEl.setAttribute('data-orig-src', hdAfis);
@@ -498,15 +514,18 @@
                 return '<a href="turler.html?tur=' + encodeURIComponent(t) + '">' + kacis(t) + '</a>';
             }).join('');
 
-            // Dinleme linkleri + Albümü Listeye Ekle
+            // Dinleme linkleri + Albümü Listeye Ekle & Dinledim
             var q = encodeURIComponent(a.sanatci + ' ' + a.ad);
             var dinleHtml =
+                '<button type="button" class="ad-dinle-btn ml-dinledim-btn" data-film-id="' + kacis(a.id) + '" data-film-ad="' + kacis(a.ad) + '">✓ Dinledim</button>' +
                 '<button type="button" class="ad-dinle-btn ml-liste-ekle-btn" data-film-id="' + kacis(a.id) + '" data-film-ad="' + kacis(a.ad) + '" style="border-color:rgba(16,217,124,0.55);color:#8affcb;cursor:pointer;">＋ Listeye Ekle</button>' +
                 '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://open.spotify.com/search/' + q + '">Spotify\'da Ara</a>' +
                 '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://music.youtube.com/search?q=' + q + '">YouTube Music</a>' +
                 '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://music.apple.com/search?term=' + q + '">Apple Music</a>' +
                 (a.deezerId ? '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://www.deezer.com/album/' + encodeURIComponent(a.deezerId) + '">Deezer</a>' : '');
-            document.getElementById('ad-dinle-bar').innerHTML = dinleHtml;
+            var dinleBar = document.getElementById('ad-dinle-bar');
+            dinleBar.innerHTML = dinleHtml;
+            if (window.CMKart && window.CMKart.dinledimEsitle) window.CMKart.dinledimEsitle(dinleBar);
 
             document.getElementById('ad-ozet').textContent = a.ozet || '';
 
@@ -519,15 +538,17 @@
                 kap.innerHTML = sarkilar.map(function (tr) {
                     var sarkiListeId = 'sarki:' + a.id + ':' + tr.n;
                     return (
-                        '<div class="ad-sarki-satir" data-track-no="' + kacis(tr.n) + '" data-track-ad="' + kacis(tr.t) + '">' +
+                        '<div class="ad-sarki-satir" data-film-id="' + kacis(sarkiListeId) + '" data-film-ad="' + kacis(tr.t) + '" data-track-no="' + kacis(tr.n) + '" data-track-ad="' + kacis(tr.t) + '">' +
                             '<span class="ad-sarki-no">' + kacis(tr.n) + '</span>' +
                             '<button type="button" class="ad-cal-btn" title="30 sn önizleme dinle">▶</button>' +
                             '<span class="ad-sarki-ad">' + kacis(tr.t) + '</span>' +
                             '<span class="ad-sarki-sure">' + sureBicim(tr.d) + '</span>' +
+                            '<button type="button" class="ad-sarki-dinle ml-dinledim-btn" data-kisa="1" data-film-id="' + kacis(sarkiListeId) + '" data-film-ad="' + kacis(tr.t) + '" title="Dinledim olarak işaretle">✓</button>' +
                             '<button type="button" class="ad-sarki-ekle ml-liste-ekle-btn" data-film-id="' + kacis(sarkiListeId) + '" data-film-ad="' + kacis(tr.t) + '" title="Şarkıyı listeye ekle">＋</button>' +
                         '</div>'
                     );
                 }).join('');
+                if (window.CMKart && window.CMKart.dinledimEsitle) window.CMKart.dinledimEsitle(kap);
 
                 // Onizleme URL'lerini arka planda hemen hazirla -> ilk tikta bile aninda senkron play
                 var dzLink = document.getElementById('ml-mp-deezer');

@@ -245,6 +245,7 @@ async function albumDetayCevap(req, res) {
             deezerId: j.id,
             ozet: sanAd + ' imzalı "' + String(j.title || '').trim() + '" albümü.',
           };
+          filmler.canliAlbumKaydet(a);
         }
       }
     } catch (_) {}
@@ -256,6 +257,7 @@ async function albumDetayCevap(req, res) {
     ekstra = await deezerSarkiCek(a.deezerId);
     if (ekstra && ekstra.sarkilar && ekstra.sarkilar.length > 0) {
       sarkilar = ekstra.sarkilar;
+      filmler.canliSarkiKaydet(a.id, sarkilar);
     }
   }
   const sanatciObj = a.sanatciId ? filmler.sanatciBul(a.sanatciId) : null;

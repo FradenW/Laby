@@ -230,7 +230,10 @@ async function puanladiklarim(req, res) {
     if (!f) continue;
     puanlar.push({
       film_id: f.id, ad: f.ad, yil: f.yil, imdb: f.imdb, imdb_oy: f.imdb_oy,
-      afis: f.afis, yonetmen_adi: f.yonetmen_adi,
+      afis: f.afis, sanatci: f.sanatci || f.yonetmen_adi || '',
+      yonetmen_adi: f.yonetmen_adi || f.sanatci || '',
+      tip: f.tip || 'album', tipEtiket: f.tipEtiket || 'Albüm',
+      url: f.url || ('album-detay.html?id=' + encodeURIComponent(f.id)),
       puan: s.puan, guncelleme: s.guncelleme,
     });
   }
@@ -255,7 +258,10 @@ async function yorumlarim(req, res) {
     if (!f) continue;
     yorumlar.push({
       film_id: f.id, ad: f.ad, yil: f.yil, imdb: f.imdb, imdb_oy: f.imdb_oy,
-      afis: f.afis, yonetmen_adi: f.yonetmen_adi,
+      afis: f.afis, sanatci: f.sanatci || f.yonetmen_adi || '',
+      yonetmen_adi: f.yonetmen_adi || f.sanatci || '',
+      tip: f.tip || 'album', tipEtiket: f.tipEtiket || 'Albüm',
+      url: f.url || ('album-detay.html?id=' + encodeURIComponent(f.id)),
       metin: s.metin, olusturma: s.olusturma, guncelleme: s.guncelleme,
     });
   }

@@ -535,8 +535,8 @@
     //  okuyucular icin kartin kendisi zaten film detayina goturur.
     // ══════════════════════════════════════════════════════════════════════
 
-    var UZUN_BASMA_MS = 850;   // basili tutma suresi
-    var KAYDIRMA_TOLERANS = 5; // bu kadar px kayarsa iptal (sayfa kaydirma)
+    var UZUN_BASMA_MS = 550;   // basili tutma suresi (kaydirmadan ayrisir, mobilde native drag oncesi acilir)
+    var KAYDIRMA_TOLERANS = 8; // bu kadar px kayarsa iptal (sayfa kaydirma)
 
     var basmaZamanlayici = null;
     var baslangicX = 0, baslangicY = 0;
@@ -566,11 +566,14 @@
             var aEl = kart.getAttribute('href') ? kart : (kart.querySelector && kart.querySelector('a[href*="id="]'));
             var href = (aEl && aEl.getAttribute('href')) || '';
             var hm = href.match(/[?&]id=([^&]+)/);
-            if (hm) filmId = decodeURIComponent(hm[1]);
+            if (hm) {
+                var hamId = decodeURIComponent(hm[1]);
+                filmId = href.indexOf('sanatci.html') >= 0 && hamId.indexOf('sanatci:') !== 0 ? ('sanatci:' + hamId) : hamId;
+            }
         }
-        var filmAd = kart.getAttribute('data-film-ad') || kart.getAttribute('title') || '';
+        var filmAd = kart.getAttribute('data-film-ad') || kart.getAttribute('data-track-ad') || kart.getAttribute('title') || '';
         if (!filmAd) {
-            var adEl = kart.querySelector('.laby-ls-kart-ad, .benzer-ad, .film-ad, h3, h4, .ad, .kart-ad');
+            var adEl = kart.querySelector('.ad-sarki-ad, .gm-sarki-ad, .sanatci-ad, .ry-ad, .laby-ls-kart-ad, .benzer-ad, .film-ad, .movie-title, h3, h4, .ad, .kart-ad');
             if (adEl) filmAd = (adEl.textContent || '').trim();
         }
         if (!filmId) return;
@@ -618,8 +621,9 @@
                         seritGuncelle();
                         kullaniciDegistiBildir();
                     }
-                    if (r.yeniAcilan && window.CMAvatar && window.CMAvatar.HARITA[r.yeniAcilan]) {
-                        bildir('Yeni karakter avatarı açıldı: ' + window.CMAvatar.HARITA[r.yeniAcilan].ad + '!', 'basari');
+                    if (r.yeniAcilan && window.CMAvatar) {
+                        var acAv = window.CMAvatar.coz ? window.CMAvatar.coz(r.yeniAcilan, null, kullanici && kullanici.cinsiyet) : (window.CMAvatar.HARITA && window.CMAvatar.HARITA[r.yeniAcilan]);
+                        bildir('Yeni karakter avatarı açıldı: ' + ((acAv && acAv.ad) || r.yeniAcilan) + '!', 'basari');
                     } else if (r.izlendi) {
                         bildir('Dinlediklerine eklendi (' + (r.adet || 0) + ')', 'basari');
                     } else {
@@ -627,6 +631,7 @@
                     }
                     izleOge.textContent = r.izlendi ? '✓  Dinlendi (Çıkar)' : '✓  Dinledim';
                     izleOge.style.color = r.izlendi ? '#34d399' : '';
+                    document.dispatchEvent(new CustomEvent('ml-dinledim-degisti', { detail: { id: filmId, izlendi: !!r.izlendi, adet: r.adet } }));
                     izleOge.disabled = false;
                 })
                 .catch(function (err) {
@@ -762,7 +767,8 @@
             }).catch(function () {});
         }
 
-        var detayMetin = filmId.indexOf('sanatci:') === 0 ? '▶  Sanatçıyı aç' : '▶  Albümü aç';
+        var detayMetin = filmId.indexOf('sanatci:') === 0 ? '▶  Sanatçıyı aç'
+            : (filmId.indexOf('sarki:') === 0 ? '▶  Şarkının albümünü aç' : '▶  Albümü aç');
         var detayUrl = 'album-detay.html?id=' + encodeURIComponent(filmId);
         if (filmId.indexOf('sanatci:') === 0) {
             detayUrl = 'sanatci.html?id=' + encodeURIComponent(filmId.slice(8));
@@ -815,7 +821,7 @@
     // (cift touchstart cakismasi, yetim timer ve mobil 400ms contextmenu bug'i kesin cozuldu)
     if (!window.__labyEvrenselUb) {
         window.__labyEvrenselUb = true;
-        var __ubSecici = '.movie-card, .sanatci-kart, .gm-kart, .satir, .film-satir, .benzer-kart, .laby-ls-kart, .vizyon-kart, a[href*="detay.html?id="], [data-film-id]';
+        var __ubSecici = '.movie-card, .sanatci-kart, .gm-kart, .ry-satir, .ad-sarki-satir, .film-afis-alani, .sn-portre, .satir, .film-satir, .benzer-kart, .laby-ls-kart, .vizyon-kart, a[href*="detay.html?id="], a[href*="sanatci.html?id="], [data-film-id]';
         var __ubHedef = null;
         var __ubDokunuyor = false;
         var __ubSonDokunmatik = 0;
@@ -849,7 +855,7 @@
             var k = t.closest(__ubSecici);
             if (!k) return null;
             // Ic ice <a> + .movie-card durumunda her zaman dis karti sec (cift tetiklemeyi onler)
-            var dis = k.closest('.movie-card, .sanatci-kart, .gm-kart, .satir, .film-satir, .benzer-kart, .laby-ls-kart, .vizyon-kart');
+            var dis = k.closest('.movie-card, .sanatci-kart, .gm-kart, .ry-satir, .ad-sarki-satir, .film-afis-alani, .sn-portre, .satir, .film-satir, .benzer-kart, .laby-ls-kart, .vizyon-kart');
             return dis || k;
         }
 
@@ -924,6 +930,9 @@
         });
 
         // Masaustu fare ile uzun basma (yalnizca gercek fare — dokunmatik sentetik mousedown yok sayilir)
+        document.addEventListener('dragstart', function (e) {
+            if (__ubKartBul(e.target)) e.preventDefault();
+        });
         document.addEventListener('mousedown', function (e) {
             if (e.button !== 0) return;
             if ((Date.now() - __ubSonDokunmatik) < 1200) return;

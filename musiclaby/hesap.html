@@ -780,24 +780,36 @@ document.addEventListener('DOMContentLoaded', function () {
         kap.innerHTML = '';
     }
 
-    // Film adi -> film-detay baglantisi (guvenli: textContent)
+    // Icerik adi -> album-detay veya sanatci baglantisi (guvenli: textContent)
     function filmBaglantisi(f) {
         var ad = document.createElement('a');
         ad.className = 'film-ad';
-        ad.href = 'album-detay.html?id=' + encodeURIComponent(f.film_id);
+        if (f.url) {
+            ad.href = f.url;
+        } else if (String(f.film_id || '').indexOf('sanatci:') === 0) {
+            ad.href = 'sanatci.html?id=' + encodeURIComponent(String(f.film_id).slice(8));
+        } else if (String(f.film_id || '').indexOf('sarki:') === 0) {
+            var parca = String(f.film_id).slice(6);
+            var son = parca.lastIndexOf(':');
+            ad.href = 'album-detay.html?id=' + encodeURIComponent(son > 0 ? parca.slice(0, son) : parca);
+        } else {
+            ad.href = 'album-detay.html?id=' + encodeURIComponent(f.film_id);
+        }
         ad.textContent = f.ad || f.film_id;
         return ad;
     }
 
-    // Film konyesi: yil · IMDb · yonetmen (bos alanlar atlanir)
+    // Icerik kunyesi: tip · sanatci · yil · puan (bos alanlar atlanir)
     function filmYani(f) {
         var p = [];
+        if (f.tipEtiket) p.push(f.tipEtiket);
+        var san = f.sanatci || f.yonetmen_adi;
+        if (san) p.push(san);
         if (f.yil) p.push(f.yil);
         if (f.imdb) {
             var oyStr = (window.OyBicim && window.OyBicim.oy(f.imdb_oy));
-            p.push('IMDb ' + f.imdb + (oyStr ? ' · ' + oyStr + ' oy' : ''));
+            p.push('★ ' + f.imdb + (oyStr ? ' · ' + oyStr + ' oy' : ''));
         }
-        if (f.yonetmen_adi) p.push(f.yonetmen_adi);
         return p.join(' · ');
     }
 
@@ -899,8 +911,8 @@ document.addEventListener('DOMContentLoaded', function () {
         var oncekiEsik = A.enYuksekAcik(adet, kul.cinsiyet).esik;
         var yuzde = sonraki ? Math.max(4, Math.min(100, Math.round(((adet - oncekiEsik) / Math.max(1, sonraki.esik - oncekiEsik)) * 100))) : 100;
         var kalanMetin = sonraki
-            ? ('Sonraki: ' + sonraki.ad + ' (' + sonraki.esik + ' dizi · ' + (sonraki.esik - adet) + ' kaldı)')
-            : 'Tüm TV karakterleri açıldı ✦';
+            ? ('Sonraki: ' + sonraki.ad + ' (' + sonraki.esik + ' dinleme · ' + (sonraki.esik - adet) + ' kaldı)')
+            : 'Tüm müzik karakterleri açıldı ✦';
 
         kart.style.display = 'flex';
         kart.style.setProperty('--av-renk', aktifAv.renk);
@@ -910,7 +922,7 @@ document.addEventListener('DOMContentLoaded', function () {
             '<div class="avatar-ozet-bilgi">' +
                 '<div class="avatar-ozet-ust">' +
                     '<span class="avatar-ozet-unvan">' + aktifAv.ad + '</span>' +
-                    '<span class="avatar-ozet-sayac">' + adet + ' albüm dinlendi</span>' +
+                    '<span class="avatar-ozet-sayac">' + adet + ' içerik dinlendi</span>' +
                 '</div>' +
                 '<div class="avatar-cubuk-kap"><div class="avatar-cubuk-dolgu" style="width:' + yuzde + '%"></div></div>' +
                 '<div class="avatar-ozet-alt">' +
@@ -973,7 +985,7 @@ document.addEventListener('DOMContentLoaded', function () {
             kart.className = 'avatar-kart' + (secili || (otoMu && suAnTakili) ? ' secili' : '') + (acik ? '' : ' kilitli');
             kart.style.setProperty('--av-renk', sv.renk);
             kart.style.setProperty('--av-isik', sv.isik);
-            var durumMetin = secili ? '✓ Seçili' : (otoMu && suAnTakili ? '✓ Aktif (Oto)' : (acik ? 'Seç' : (sv.esik + ' dizi · ' + (sv.esik - adet) + ' kaldı')));
+            var durumMetin = secili ? '✓ Seçili' : (otoMu && suAnTakili ? '✓ Aktif (Oto)' : (acik ? 'Seç' : (sv.esik + ' dinleme · ' + (sv.esik - adet) + ' kaldı')));
             kart.innerHTML =
                 '<div class="avatar-kart-daire">' + A.svgHtml(sv.id, 34, null, kul.cinsiyet) + '</div>' +
                 '<div class="avatar-kart-ad">' + sv.ad + '</div>' +
@@ -983,7 +995,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 kart.addEventListener('click', function () { avatarSecUygula(sv.id); });
             } else {
                 kart.addEventListener('click', function () {
-                    CM.bildir(sv.ad + ' için ' + (sv.esik - adet) + ' albüm daha dinlemelisin', 'uyari');
+                    CM.bildir(sv.ad + ' için ' + (sv.esik - adet) + ' içerik daha dinlemelisin', 'uyari');
                 });
             }
             izgara.appendChild(kart);
@@ -993,7 +1005,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function izlediklerimiYukle() {
         var kap = document.getElementById('izlediklerim-kap');
-        if (!CM.jetonaSahip()) return bosDurum(kap, 'İzlediğin albümleri görmek için giriş yapmalısın.');
+        if (!CM.jetonaSahip()) return bosDurum(kap, 'Dinlediğin şarkı, albüm ve sanatçıları görmek için giriş yapmalısın.');
         yukleniyorYaz(kap);
         CM.api('/api/izlediklerim').then(function (sonuc) {
             var kul = CM.kullaniciAl();
@@ -1004,12 +1016,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 avatarOzetGuncelle();
             }
             var liste = sonuc.kayitlar || [];
-            if (!liste.length) return bosDurum(kap, 'Henüz hiçbir albümü Dinledim olarak işaretlemedin. Albüm detay sayfalarından ekleyebilirsin!');
+            if (!liste.length) return bosDurum(kap, 'Henüz hiçbir şarkı veya albümü Dinledim olarak işaretlemedin. Detay sayfalarından veya posterlere basılı tutarak ekleyebilirsin!');
             kap.className = '';
             kap.innerHTML = '';
             liste.forEach(function (f) {
                 var satir = document.createElement('div');
                 satir.className = 'film-satir';
+                satir.setAttribute('data-tip', f.tip || 'album');
                 afisEkle(satir, f);
                 var bilgi = document.createElement('div');
                 bilgi.className = 'film-bilgi';
@@ -1021,7 +1034,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 satir.appendChild(bilgi);
                 var durum = document.createElement('span');
                 durum.className = 'izle-durum-rozet';
-                durum.textContent = '✓ İzlendi';
+                durum.textContent = '✓ Dinlendi';
                 satir.appendChild(durum);
                 var silBtn = document.createElement('button');
                 silBtn.type = 'button';
@@ -1057,11 +1070,12 @@ document.addEventListener('DOMContentLoaded', function () {
         yukleniyorYaz(kap);
         CM.api('/api/puanladiklarim').then(function (sonuc) {
             var liste = sonuc.puanlar || [];
-            if (!liste.length) return bosDurum(kap, 'Henüz albüm puanlamadın.');
+            if (!liste.length) return bosDurum(kap, 'Henüz albüm veya şarkı puanlamadın.');
             kap.innerHTML = '';
             liste.forEach(function (f) {
                 var satir = document.createElement('div');
                 satir.className = 'film-satir';
+                satir.setAttribute('data-tip', f.tip || 'album');
                 afisEkle(satir, f);
                 var bilgi = document.createElement('div');
                 bilgi.className = 'film-bilgi';

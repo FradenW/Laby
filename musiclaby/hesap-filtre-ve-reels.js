@@ -137,12 +137,22 @@
         favKutu.className = 'laby-fav-kisi-kutu';
         favKutu.style.cssText = 'display:none;margin-bottom:14px;';
 
-        [
-          { k: 'tumu', t: 'Tümü' },
-          { k: 'ana', t: ANA_ETIKET },
-          { k: 'kisi1', t: KISI1_ETIKET },
-          { k: 'kisi2', t: KISI2_ETIKET },
-        ].forEach(function (sec, idx) {
+        var secenekler = (ad === 'izlediklerim' || ad === 'puanladiklarim')
+          ? [
+              { k: 'tumu', t: 'Tümü' },
+              { k: 'album', t: ANA_ETIKET },
+              { k: 'sarki', t: 'Şarkılar' },
+              { k: 'grup', t: KISI1_ETIKET },
+              { k: 'sarkici', t: KISI2_ETIKET },
+            ]
+          : [
+              { k: 'tumu', t: 'Tümü' },
+              { k: 'ana', t: ANA_ETIKET },
+              { k: 'kisi1', t: KISI1_ETIKET },
+              { k: 'kisi2', t: KISI2_ETIKET },
+            ];
+
+        secenekler.forEach(function (sec, idx) {
           var pb = document.createElement('button');
           pb.type = 'button';
           pb.textContent = sec.t;
@@ -158,7 +168,21 @@
             var mevcutIcerik = Array.prototype.filter.call(panel.children, function (el) {
               return !el.classList.contains('laby-kat-filtre') && !el.classList.contains('laby-fav-kisi-kutu');
             });
-            if (f === 'kisi1' || f === 'kisi2') {
+            if (ad === 'izlediklerim' || ad === 'puanladiklarim') {
+              favKutu.style.display = 'none';
+              mevcutIcerik.forEach(function (el) { el.style.display = ''; });
+              var satirlar = panel.querySelectorAll('.film-satir[data-tip]');
+              var gorunen = 0;
+              satirlar.forEach(function (sr) {
+                var uy = f === 'tumu' || sr.getAttribute('data-tip') === f;
+                sr.style.display = uy ? '' : 'none';
+                if (uy) gorunen++;
+              });
+              if (satirlar.length > 0 && gorunen === 0) {
+                favKutu.style.display = 'block';
+                favKutu.innerHTML = '<div style="padding:18px;text-align:center;color:#8b949e;border:1px dashed rgba(255,255,255,0.14);border-radius:10px;font-size:0.84rem;">Bu kategoride henüz kayıt yok.</div>';
+              }
+            } else if (f === 'kisi1' || f === 'kisi2') {
               mevcutIcerik.forEach(function (el) { el.style.display = 'none'; });
               var favlar = favOku().filter(function (x) { return x && x.tip === f; });
               favKutu.style.display = 'block';

@@ -81,16 +81,128 @@
         }
     });
 
+    // ── Ortak "Dinledim" buton yonetimi (sarki, album, sanatci/grup) ──
+    var dinlenenSet = new Set();
+    var dinlenenYuklendi = false;
+    var dinlenenYukleniyor = false;
+
+    function dinledimButonGuncelle(btn, aktif) {
+        btn.classList.toggle('aktif', !!aktif);
+        btn.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+        var kisa = btn.getAttribute('data-kisa') === '1';
+        if (kisa) {
+            btn.textContent = '✓';
+            btn.title = aktif ? 'Dinlediklerinden çıkar' : 'Dinledim olarak işaretle';
+        } else {
+            btn.textContent = aktif ? '✓ Dinlendi' : '✓ Dinledim';
+        }
+    }
+
+    function tumDinledimButonlariniEsitle(kap) {
+        var kok = kap || document;
+        kok.querySelectorAll('.ml-dinledim-btn[data-film-id]').forEach(function (b) {
+            var fid = b.getAttribute('data-film-id');
+            dinledimButonGuncelle(b, dinlenenSet.has(fid));
+        });
+    }
+
+    function dinlenenleriGetir() {
+        if (dinlenenYukleniyor || !window.CM || !window.CM.jetonaSahip || !window.CM.jetonaSahip()) return;
+        dinlenenYukleniyor = true;
+        window.CM.api('/api/izlediklerim').then(function (r) {
+            dinlenenYukleniyor = false;
+            dinlenenYuklendi = true;
+            dinlenenSet = new Set((r && Array.isArray(r.ids)) ? r.ids : []);
+            tumDinledimButonlariniEsitle(document);
+        }).catch(function () {
+            dinlenenYukleniyor = false;
+        });
+    }
+
+    document.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('.ml-dinledim-btn[data-film-id]') : null;
+        if (!btn) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        var fid = btn.getAttribute('data-film-id');
+        if (!fid) return;
+        if (!window.CM || !window.CM.kullaniciAl || !window.CM.kullaniciAl()) {
+            if (window.CM && window.CM.bildir) window.CM.bildir('Dinledim olarak işaretlemek için giriş yapmalısın', 'uyari');
+            return;
+        }
+        btn.disabled = true;
+        window.CM.api('/api/filmler/' + encodeURIComponent(fid) + '/izledim', { yontem: 'POST' })
+            .then(function (r) {
+                var aktif = !!(r && r.izlendi);
+                if (aktif) dinlenenSet.add(fid);
+                else dinlenenSet.delete(fid);
+                document.querySelectorAll('.ml-dinledim-btn[data-film-id]').forEach(function (b) {
+                    if (b.getAttribute('data-film-id') === fid) dinledimButonGuncelle(b, aktif);
+                });
+                var kul = window.CM.kullaniciAl();
+                if (kul) {
+                    kul.izlenenSayi = Number(r.adet) || 0;
+                    if (r.avatar) kul.avatar = r.avatar;
+                    if (window.CM.seritGuncelle) window.CM.seritGuncelle();
+                }
+                if (r.yeniAcilan && window.CMAvatar) {
+                    var acAv = window.CMAvatar.coz ? window.CMAvatar.coz(r.yeniAcilan, null, kul && kul.cinsiyet) : (window.CMAvatar.HARITA && window.CMAvatar.HARITA[r.yeniAcilan]);
+                    window.CM.bildir('Yeni karakter avatarı açıldı: ' + ((acAv && acAv.ad) || r.yeniAcilan) + '!', 'basari');
+                } else if (aktif) {
+                    window.CM.bildir('Dinlediklerine eklendi (' + (r.adet || 0) + ')', 'basari');
+                } else {
+                    window.CM.bildir('Dinlediklerinden çıkarıldı', 'uyari');
+                }
+                document.dispatchEvent(new CustomEvent('ml-dinledim-degisti', { detail: { id: fid, izlendi: aktif, adet: r.adet } }));
+                btn.disabled = false;
+            })
+            .catch(function (err) {
+                if (window.CM && window.CM.bildir) window.CM.bildir((err && err.message) || 'Dinledim işlemi başarısız', 'hata');
+                btn.disabled = false;
+            });
+    });
+
+    document.addEventListener('ml-dinledim-degisti', function (ev) {
+        var d = ev && ev.detail;
+        if (!d || !d.id) return;
+        if (d.izlendi) dinlenenSet.add(d.id);
+        else dinlenenSet.delete(d.id);
+        document.querySelectorAll('.ml-dinledim-btn[data-film-id]').forEach(function (b) {
+            if (b.getAttribute('data-film-id') === d.id) dinledimButonGuncelle(b, !!d.izlendi);
+        });
+    });
+
+    function dinlenenBagla() {
+        if (window.CM && typeof window.CM.kullaniciDinle === 'function') {
+            window.CM.kullaniciDinle(function (kul) {
+                if (kul) {
+                    if (!dinlenenYuklendi) dinlenenleriGetir();
+                    else tumDinledimButonlariniEsitle(document);
+                } else {
+                    dinlenenSet.clear();
+                    dinlenenYuklendi = false;
+                    tumDinledimButonlariniEsitle(document);
+                }
+            });
+        } else {
+            setTimeout(dinlenenBagla, 150);
+        }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dinlenenBagla);
+    else dinlenenBagla();
+
     function bagla(kap) {
         if (!kap) return;
         if (window.CM && typeof window.CM.kartButonlariniBagla === 'function') {
             window.CM.kartButonlariniBagla(kap);
         }
+        tumDinledimButonlariniEsitle(kap);
     }
 
     window.CMKart = {
         html: html,
         sanatciHtml: sanatciHtml,
         bagla: bagla,
+        dinledimEsitle: tumDinledimButonlariniEsitle,
     };
 })();

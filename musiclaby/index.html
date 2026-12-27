@@ -347,6 +347,26 @@
             background: var(--aksan);
             color: #05160e;
         }
+        .gm-dinle-btn {
+            position: absolute;
+            left: 6px;
+            bottom: 6px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(7, 17, 13, 0.82);
+            color: #c7ddd2;
+            font-size: 0.76rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+            transition: background 0.14s, color 0.14s, border-color 0.14s;
+        }
+        .gm-dinle-btn:hover { border-color: var(--aksan); color: #8affcb; }
+        .gm-dinle-btn.aktif { background: var(--aksan); border-color: var(--aksan); color: #05160e; }
         .gm-bilgi {
             padding: 7px 8px 8px;
             display: flex;
@@ -495,7 +515,9 @@
             .ml-uclu-grid .movie-title, .gm-sarki-ad { font-size: 0.72rem; }
             .ml-uclu-grid .ml-kart-sanatci, .gm-sanatci { font-size: 0.64rem; }
             .ml-uclu-grid .ml-kart-meta { font-size: 0.6rem; }
-            .gm-cal-btn { width: 24px; height: 24px; font-size: 0.64rem; right: 4px; bottom: 4px; }
+            .gm-cal-btn, .gm-dinle-btn { width: 24px; height: 24px; font-size: 0.64rem; bottom: 4px; }
+            .gm-cal-btn { right: 4px; }
+            .gm-dinle-btn { left: 4px; }
             .sidebar-box { padding: 9px 8px; border-radius: 10px; }
             .sidebar-box h3 { font-size: 0.74rem; margin-bottom: 8px; }
             .sidebar-links { gap: 8px; }
@@ -863,6 +885,7 @@
                     '<div class="gm-kart" data-film-id="' + kacis(tr.id) + '" data-film-ad="' + kacis(tr.sarkiAd) + '" data-deezer="' + kacis(tr.deezerId || '') + '" data-track="' + kacis(tr.trackNo || 1) + '" data-alt="' + kacis(tr.sanatci + ' · ' + tr.albumAd) + '">' +
                         '<div class="gm-kapak-sar">' +
                             '<a href="' + albUrl + '"><img src="' + kacis(tr.afis || '') + '" alt="' + kacis(tr.sarkiAd) + '" loading="lazy"></a>' +
+                            '<button type="button" class="gm-dinle-btn ml-dinledim-btn" data-kisa="1" data-film-id="' + kacis(tr.id) + '" data-film-ad="' + kacis(tr.sarkiAd) + '" title="Dinledim olarak işaretle">✓</button>' +
                             '<button type="button" class="gm-cal-btn" title="30 sn önizleme">▶</button>' +
                         '</div>' +
                         '<div class="gm-bilgi">' +
@@ -873,6 +896,7 @@
                 );
             }).join('');
             uzunBasmaTekrarBagla(kap);
+            if (window.CMKart && window.CMKart.dinledimEsitle) window.CMKart.dinledimEsitle(kap);
             // 3 sarkinin da onizleme URL'lerini arka planda hemen hazirla (tek tikla gecis!)
             uclu.forEach(function (tr) { if (tr.deezerId) onizlemeGetir(String(tr.deezerId)); });
         })
