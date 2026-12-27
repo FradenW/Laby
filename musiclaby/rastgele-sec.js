@@ -1,4 +1,4 @@
-// rastgele-sec.js — Kararli, ayni boyutta, en ust solda tek kart gosteren "Rastgele Sec"
+// rastgele-sec.js — Tum veri havuzundan (0-9..Z tam katalog) en ust solda tek kart gosteren "Rastgele Sec"
 (function () {
   'use strict';
   if (window.__labyRastgeleKuruldu) return;
@@ -18,6 +18,21 @@
 
   var aktifRastgele = false;
   var gizliKaplar = [];
+  var sonSecimAnahtar = '';
+
+  function kacis(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function norm(s) {
+    if (typeof window.__labyHarfNorm === 'function') return window.__labyHarfNorm(s);
+    return String(s || '')
+      .replace(/[İIı]/g, 'i').replace(/[Ğğ]/g, 'g').replace(/[Üü]/g, 'u')
+      .replace(/[Şş]/g, 's').replace(/[Öö]/g, 'o').replace(/[Çç]/g, 'c')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
 
   function gorunurMu(el) {
     if (!el || !el.getBoundingClientRect) return false;
@@ -41,6 +56,190 @@
     if (h.indexOf('gamelaby') >= 0) return 'game';
     if (h.indexOf('musiclaby') >= 0) return 'music';
     return 'cine';
+  }
+
+  function diziOku(ad) {
+    try {
+      if (ad === 'FILM_KUTUPHANESI' && typeof FILM_KUTUPHANESI !== 'undefined' && Array.isArray(FILM_KUTUPHANESI)) return FILM_KUTUPHANESI;
+      if (ad === 'YONETMEN_KUTUPHANESI' && typeof YONETMEN_KUTUPHANESI !== 'undefined' && Array.isArray(YONETMEN_KUTUPHANESI)) return YONETMEN_KUTUPHANESI;
+      if (ad === 'OYUNCU_KUTUPHANESI' && typeof OYUNCU_KUTUPHANESI !== 'undefined' && Array.isArray(OYUNCU_KUTUPHANESI)) return OYUNCU_KUTUPHANESI;
+      if (ad === 'STUDYO_KUTUPHANESI' && typeof STUDYO_KUTUPHANESI !== 'undefined' && Array.isArray(STUDYO_KUTUPHANESI)) return STUDYO_KUTUPHANESI;
+    } catch (_) {}
+    return (Array.isArray(window[ad]) ? window[ad] : null);
+  }
+
+  function rastgeleOgeSec(dizi, anahtarFn) {
+    if (!dizi || !dizi.length) return null;
+    if (dizi.length === 1) return dizi[0];
+    var sec = null;
+    for (var d = 0; d < 6; d++) {
+      sec = dizi[Math.floor(Math.random() * dizi.length)];
+      var k = anahtarFn ? String(anahtarFn(sec) || '') : '';
+      if (!k || k !== sonSecimAnahtar) {
+        sonSecimAnahtar = k;
+        return sec;
+      }
+    }
+    return sec;
+  }
+
+  function wikiFotoGetir(img, fb, ad) {
+    if (!img || !ad) return;
+    var diller = ['tr', 'en'];
+    var i = 0;
+    function dene() {
+      if (i >= diller.length) return;
+      var dil = diller[i++];
+      fetch('https://' + dil + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(ad))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var src = j && j.thumbnail && j.thumbnail.source;
+          if (src) {
+            img.onload = function () { img.style.opacity = '1'; if (fb) fb.style.display = 'none'; };
+            img.src = src;
+          } else {
+            dene();
+          }
+        })
+        .catch(dene);
+    }
+    dene();
+  }
+
+  function aramaFiltresiAl() {
+    var inp = document.querySelector('#searchBox, #directorSearch, #actorSearch, #album-arama, #grup-arama, #sarkici-arama, input[type="search"]');
+    return inp && gorunurMu(inp) ? norm((inp.value || '').trim()) : '';
+  }
+
+  // Tam veri havuzundan kart uret (sayfalama / sonsuz kaydirma yuzunden sadece A harfinde takilmamak icin!)
+  function tamHavuzdanKartUret() {
+    var st = siteTuru();
+    var q = aramaFiltresiAl();
+
+    // 1) Tum Filmler / Diziler / Oyunlar / Albumler (10.199 film, 5.229 dizi, 6.396 oyun, 4.559 album)
+    if (yol === 'tumdehlizler.html' || yol === 'tumdiziler.html' || yol === 'tumoyunlar.html' || yol === 'tumalbumler.html') {
+      var filmler = diziOku('FILM_KUTUPHANESI');
+      if (filmler && filmler.length && window.CMKart && typeof window.CMKart.html === 'function') {
+        var havuz = filmler;
+        if (q) {
+          havuz = filmler.filter(function (f) {
+            var m = norm((f.ad || '') + ' ' + (f.ad_tr || '') + ' ' + (f.sanatci || '') + ' ' + (f.yonetmen_adi || ''));
+            return m.indexOf(q) >= 0;
+          });
+        }
+        if (!havuz.length) havuz = filmler;
+        var sec = rastgeleOgeSec(havuz, function (x) { return x.id || x.ad; });
+        if (sec) {
+          var gec = document.createElement('div');
+          gec.innerHTML = window.CMKart.html(sec);
+          var kart = gec.firstElementChild;
+          if (kart) {
+            return { kart: kart, cmBagla: true, film: sec };
+          }
+        }
+      }
+    }
+
+    // 2) Yonetmenler / Yaraticilar / Gelistiriciler (Studyolar sekmesi haric)
+    var aktifSekme = document.querySelector('.yaratici-sekme.aktif, .sekme.aktif, [role="tab"][aria-selected="true"]');
+    var sekmeTxt = aktifSekme ? (aktifSekme.id + ' ' + aktifSekme.textContent).toLowerCase() : '';
+    var studyoSekme = sekmeTxt.indexOf('stüdyo') >= 0 || sekmeTxt.indexOf('studyo') >= 0;
+
+    if ((yol === 'yonetmenler.html' || yol === 'gelistiriciler.html') && !studyoSekme) {
+      var yon = diziOku('YONETMEN_KUTUPHANESI');
+      if (yon && yon.length) {
+        var yHavuz = q ? yon.filter(function (y) { return norm(y.ad).indexOf(q) >= 0; }) : yon;
+        if (!yHavuz.length) yHavuz = yon;
+        var ySec = rastgeleOgeSec(yHavuz, function (x) { return x.id || x.ad; });
+        if (ySec) {
+          var eserEt = st === 'tv' ? 'dizi' : (st === 'game' ? 'oyun' : 'film');
+          var rolP = st === 'game' ? 'gelistirici' : 'yonetmen';
+          var a = document.createElement('a');
+          a.href = 'profil.html?isim=' + encodeURIComponent(ySec.ad) + '&rol=' + rolP;
+          a.className = 'director-card';
+          var adet = Number(ySec.adet) || 0;
+          a.innerHTML =
+            '<div class="director-img-wrapper">' +
+              '<div class="director-fallback" style="display:flex;">' + kacis((ySec.ad || '?').charAt(0)) + '</div>' +
+              '<img alt="' + kacis(ySec.ad) + '" class="director-img" style="opacity:0;">' +
+            '</div>' +
+            '<div class="director-info">' +
+              '<h3 class="director-name">' + kacis(ySec.ad) + '</h3>' +
+              (adet > 0 ? '<p class="director-sub">' + adet + ' ' + eserEt + '</p>' : '') +
+            '</div>';
+          var img = a.querySelector('img');
+          var fb = a.querySelector('.director-fallback');
+          if (ySec.gorsel) {
+            img.onload = function () { img.style.opacity = '1'; if (fb) fb.style.display = 'none'; };
+            img.onerror = function () { wikiFotoGetir(img, fb, ySec.ad); };
+            img.src = ySec.gorsel;
+          } else {
+            wikiFotoGetir(img, fb, ySec.ad);
+          }
+          return { kart: a, cmBagla: false };
+        }
+      }
+    }
+
+    // 3) Oyuncular / Yayincilar (tum A-Z havuz)
+    if (yol === 'oyuncular.html' || yol === 'yayincilar.html') {
+      var oyu = diziOku('OYUNCU_KUTUPHANESI');
+      if (oyu && oyu.length) {
+        var oHavuz = q ? oyu.filter(function (o) { return norm(o.ad).indexOf(q) >= 0; }) : oyu;
+        if (!oHavuz.length) oHavuz = oyu;
+        var oSec = rastgeleOgeSec(oHavuz, function (x) { return x.ad; });
+        if (oSec) {
+          var baseUrl = oSec.url || ('profil.html?isim=' + encodeURIComponent(oSec.ad));
+          var rolO = st === 'game' ? 'yayinci' : 'oyuncu';
+          var href = baseUrl + (baseUrl.indexOf('?') >= 0 ? '&' : '?') + 'rol=' + rolO;
+          var oa = document.createElement('a');
+          oa.href = href;
+          oa.className = 'actor-card';
+          oa.innerHTML =
+            '<div class="actor-avatar-wrapper">' +
+              '<div class="avatar-fallback" style="display:flex;">' + kacis((oSec.ad || '?').charAt(0)) + '</div>' +
+              '<img alt="' + kacis(oSec.ad) + '" class="actor-img" style="opacity:0;">' +
+            '</div>' +
+            '<div class="actor-details">' +
+              '<h3 class="actor-name">' + kacis(oSec.ad) + '</h3>' +
+            '</div>';
+          var oImg = oa.querySelector('img');
+          var oFb = oa.querySelector('.avatar-fallback');
+          if (oSec.resim) {
+            oImg.onload = function () { oImg.style.opacity = '1'; if (oFb) oFb.style.display = 'none'; };
+            oImg.onerror = function () { wikiFotoGetir(oImg, oFb, oSec.ad); };
+            oImg.src = oSec.resim;
+          } else {
+            wikiFotoGetir(oImg, oFb, oSec.ad);
+          }
+          return { kart: oa, cmBagla: false };
+        }
+      }
+    }
+
+    // 4) MusicLaby Gruplar & Muzisyenler (tum 230 grup ve 1000+ muzisyen + grup uyeleri)
+    if ((yol === 'gruplar.html' || yol === 'sarkicilar.html') && window.CMKart && typeof window.CMKart.sanatciHtml === 'function') {
+      var san = Array.isArray(window.SANATCI_KUTUPHANESI) ? window.SANATCI_KUTUPHANESI : [];
+      var mHavuz = [];
+      if (yol === 'gruplar.html') {
+        mHavuz = san.filter(function (s) { return s.tip === 'grup'; });
+      } else {
+        var gor = {};
+        san.filter(function (s) { return s.tip === 'sarkici'; }).forEach(function (x) { gor[x.id] = 1; mHavuz.push(x); });
+        (window.GRUP_UYELERI_LISTE || []).forEach(function (x) { if (x && x.id && !gor[x.id]) { gor[x.id] = 1; mHavuz.push(x); } });
+      }
+      if (q) {
+        mHavuz = mHavuz.filter(function (x) { return norm((x.ad || '') + ' ' + (x.grupAd || '') + ' ' + (x.tur || '')).indexOf(q) >= 0; });
+      }
+      if (mHavuz.length) {
+        var mSec = rastgeleOgeSec(mHavuz, function (x) { return x.id || x.ad; });
+        var mg = document.createElement('div');
+        mg.innerHTML = window.CMKart.sanatciHtml(mSec);
+        if (mg.firstElementChild) return { kart: mg.firstElementChild, cmBagla: true };
+      }
+    }
+
+    return null;
   }
 
   function tumKaplariBul() {
@@ -184,48 +383,69 @@
       var kaplar = tumKaplariBul();
       if (!kaplar.length) return;
 
-      var tumKartlar = [];
-      kaplar.forEach(function (kap) {
-        Array.prototype.forEach.call(kap.children || [], function (c) {
-          if (c.tagName === 'A' || c.tagName === 'DIV' || c.tagName === 'ARTICLE' || c.tagName === 'LI') {
-            if (c.classList && (c.classList.contains('bos') || c.classList.contains('hata'))) return;
-            if (!gorunurMu(c)) return;
-            tumKartlar.push({ kap: kap, kart: c });
-          }
+      var referansKap = kaplar[0];
+      var secilenKart = null;
+      var cmBaglaGerek = false;
+
+      // Once sayfalama/sonsuz-kaydirma olan tam katalog havuzundan sec (tum 10.000+ icerik!)
+      var tamSec = tamHavuzdanKartUret();
+      if (tamSec && tamSec.kart) {
+        secilenKart = tamSec.kart;
+        cmBaglaGerek = !!tamSec.cmBagla;
+      } else {
+        // Tum icerigi DOM'da olan sayfalar (turler, listeler, kesfet, liste ici, studyolar)
+        var tumKartlar = [];
+        kaplar.forEach(function (kap) {
+          Array.prototype.forEach.call(kap.children || [], function (c) {
+            if (c.tagName === 'A' || c.tagName === 'DIV' || c.tagName === 'ARTICLE' || c.tagName === 'LI') {
+              if (c.classList && (c.classList.contains('bos') || c.classList.contains('hata'))) return;
+              if (!gorunurMu(c)) return;
+              tumKartlar.push({ kap: kap, kart: c });
+            }
+          });
         });
-      });
-      if (!tumKartlar.length) return;
+        if (!tumKartlar.length) return;
+        var secim = rastgeleOgeSec(tumKartlar, function (x) { return (x.kart.textContent || '').trim().slice(0, 60); });
+        referansKap = secim.kap;
+        secilenKart = secim.kart.cloneNode(true);
+        secilenKart.style.display = '';
+        secilenKart.querySelectorAll('img').forEach(function (im) {
+          if (im.dataset && im.dataset.src && !im.getAttribute('src')) im.src = im.dataset.src;
+          im.loading = 'eager';
+          im.style.opacity = '1';
+        });
+        var fb = secilenKart.querySelector('.director-fallback, .avatar-fallback');
+        if (fb && secilenKart.querySelector('img[src]')) fb.style.display = 'none';
+      }
 
-      var secim = tumKartlar[Math.floor(Math.random() * tumKartlar.length)];
-      var st = getComputedStyle(secim.kap);
-
+      var st = getComputedStyle(referansKap);
       var rKap = document.createElement('div');
       rKap.id = 'laby-rastgele-kap';
-      rKap.className = secim.kap.className || '';
-      rKap.style.display = 'grid';
-      if (st.gridTemplateColumns && st.gridTemplateColumns !== 'none') {
+      rKap.className = referansKap.className || '';
+      rKap.style.display = st.display === 'flex' ? 'flex' : 'grid';
+      if (st.display !== 'flex' && st.gridTemplateColumns && st.gridTemplateColumns !== 'none') {
         rKap.style.gridTemplateColumns = st.gridTemplateColumns;
       }
       if (st.gap) rKap.style.gap = st.gap;
       rKap.style.marginTop = '8px';
-
-      var klon = secim.kart.cloneNode(true);
-      klon.style.display = '';
-      klon.querySelectorAll('img').forEach(function (im) {
-        if (im.dataset && im.dataset.src && !im.getAttribute('src')) im.src = im.dataset.src;
-        im.loading = 'eager';
-        im.style.opacity = '1';
-      });
-      var fb = klon.querySelector('.director-fallback');
-      if (fb && klon.querySelector('img[src]')) fb.style.display = 'none';
-      rKap.appendChild(klon);
+      rKap.appendChild(secilenKart);
 
       sar.insertAdjacentElement('afterend', rKap);
+
+      if (cmBaglaGerek && window.CMKart && typeof window.CMKart.bagla === 'function') {
+        try { window.CMKart.bagla(rKap, { tembel: false, ayracsiz: true }); } catch (_) {}
+        setTimeout(function () {
+          rKap.querySelectorAll('img').forEach(function (im) {
+            if (!im.getAttribute('src') && im.dataset && im.dataset.src) im.src = im.dataset.src;
+            im.style.opacity = '1';
+          });
+        }, 80);
+      }
 
       aktifRastgele = true;
       gizliKaplar = kaplar.slice();
       kaplar.forEach(gizliTut);
-      document.querySelectorAll('h2, h3, .sayfalama, .daha-fazla, #daha-fazla, .ml-daha-btn, .harf-filtre-cubugu, .pagination, #durum, .ekle-kutu, footer').forEach(function (x) {
+      document.querySelectorAll('h2, h3, .sayfalama, .daha-fazla, #daha-fazla, #dirDahaFazlaBtn, .ml-daha-btn, .harf-filtre-cubugu, .pagination, #durum, .ekle-kutu, footer').forEach(function (x) {
         if (x.closest && (x.closest('#laby-rastgele-kap') || x.closest('header') || x.closest('nav'))) return;
         gizliTut(x);
       });
@@ -240,14 +460,12 @@
     hedef.insertAdjacentElement('afterend', sar);
   }
 
-  // Asenkron yuklenen listeler (liste.html, kesfet.html, listeler.html?id=...) icin gozlemci
   var gozlemZaman = null;
   function kurZamanla() {
     clearTimeout(gozlemZaman);
     gozlemZaman = setTimeout(kur, 120);
   }
 
-  // Oyuncular / listeler gibi asenkron yeniden cizimlerde kap tekrar acilirsa gizli tut
   setInterval(function () {
     if (!aktifRastgele) return;
     gizliKaplar.forEach(gizliTut);
