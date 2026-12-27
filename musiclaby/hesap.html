@@ -911,7 +911,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var oncekiEsik = A.enYuksekAcik(adet, kul.cinsiyet).esik;
         var yuzde = sonraki ? Math.max(4, Math.min(100, Math.round(((adet - oncekiEsik) / Math.max(1, sonraki.esik - oncekiEsik)) * 100))) : 100;
         var kalanMetin = sonraki
-            ? ('Sonraki: ' + sonraki.ad + ' (' + sonraki.esik + ' dinleme · ' + (sonraki.esik - adet) + ' kaldı)')
+            ? ('Sonraki: ' + sonraki.ad + ' (' + sonraki.esik + ' şarkı · ' + (sonraki.esik - adet) + ' kaldı)')
             : 'Tüm müzik karakterleri açıldı ✦';
 
         kart.style.display = 'flex';
@@ -922,7 +922,7 @@ document.addEventListener('DOMContentLoaded', function () {
             '<div class="avatar-ozet-bilgi">' +
                 '<div class="avatar-ozet-ust">' +
                     '<span class="avatar-ozet-unvan">' + aktifAv.ad + '</span>' +
-                    '<span class="avatar-ozet-sayac">' + adet + ' içerik dinlendi</span>' +
+                    '<span class="avatar-ozet-sayac">' + adet + ' şarkı dinlendi</span>' +
                 '</div>' +
                 '<div class="avatar-cubuk-kap"><div class="avatar-cubuk-dolgu" style="width:' + yuzde + '%"></div></div>' +
                 '<div class="avatar-ozet-alt">' +
@@ -964,7 +964,7 @@ document.addEventListener('DOMContentLoaded', function () {
         kap.innerHTML = '';
         var otoBar = document.createElement('div');
         otoBar.className = 'avatar-oto-bar' + (otoMu ? ' secili' : '');
-        otoBar.innerHTML = '<div><strong style="font-size:0.9rem;color:#f0f3f6;">Otomatik Evrim</strong><div style="font-size:0.78rem;color:#8b949e;">Yeni albüm dinledikçe açılan en yüksek karakteri otomatik kullan.</div></div>';
+        otoBar.innerHTML = '<div><strong style="font-size:0.9rem;color:#f0f3f6;">Otomatik Evrim</strong><div style="font-size:0.78rem;color:#8b949e;">Yeni şarkı dinledikçe açılan en yüksek karakteri otomatik kullan.</div></div>';
         var otoBtn = document.createElement('button');
         otoBtn.type = 'button';
         otoBtn.className = 'kucuk';
@@ -985,7 +985,7 @@ document.addEventListener('DOMContentLoaded', function () {
             kart.className = 'avatar-kart' + (secili || (otoMu && suAnTakili) ? ' secili' : '') + (acik ? '' : ' kilitli');
             kart.style.setProperty('--av-renk', sv.renk);
             kart.style.setProperty('--av-isik', sv.isik);
-            var durumMetin = secili ? '✓ Seçili' : (otoMu && suAnTakili ? '✓ Aktif (Oto)' : (acik ? 'Seç' : (sv.esik + ' dinleme · ' + (sv.esik - adet) + ' kaldı')));
+            var durumMetin = secili ? '✓ Seçili' : (otoMu && suAnTakili ? '✓ Aktif (Oto)' : (acik ? 'Seç' : (sv.esik + ' şarkı · ' + (sv.esik - adet) + ' kaldı')));
             kart.innerHTML =
                 '<div class="avatar-kart-daire">' + A.svgHtml(sv.id, 34, null, kul.cinsiyet) + '</div>' +
                 '<div class="avatar-kart-ad">' + sv.ad + '</div>' +
@@ -995,7 +995,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 kart.addEventListener('click', function () { avatarSecUygula(sv.id); });
             } else {
                 kart.addEventListener('click', function () {
-                    CM.bildir(sv.ad + ' için ' + (sv.esik - adet) + ' içerik daha dinlemelisin', 'uyari');
+                    CM.bildir(sv.ad + ' için ' + (sv.esik - adet) + ' şarkı daha dinlemelisin', 'uyari');
                 });
             }
             izgara.appendChild(kart);
@@ -1005,7 +1005,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function izlediklerimiYukle() {
         var kap = document.getElementById('izlediklerim-kap');
-        if (!CM.jetonaSahip()) return bosDurum(kap, 'Dinlediğin şarkı, albüm ve sanatçıları görmek için giriş yapmalısın.');
+        if (!CM.jetonaSahip()) return bosDurum(kap, 'Dinlediğin şarkıları görmek için giriş yapmalısın.');
         yukleniyorYaz(kap);
         CM.api('/api/izlediklerim').then(function (sonuc) {
             var kul = CM.kullaniciAl();
@@ -1016,7 +1016,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 avatarOzetGuncelle();
             }
             var liste = sonuc.kayitlar || [];
-            if (!liste.length) return bosDurum(kap, 'Henüz hiçbir şarkı veya albümü Dinledim olarak işaretlemedin. Detay sayfalarından veya posterlere basılı tutarak ekleyebilirsin!');
+            if (!liste.length) return bosDurum(kap, 'Henüz hiçbir şarkıyı Dinledim olarak işaretlemedin. Albüm sayfalarındaki şarkı listelerinden veya Günün Müzikleri kartlarından ekleyebilirsin!');
             kap.className = '';
             kap.innerHTML = '';
             liste.forEach(function (f) {

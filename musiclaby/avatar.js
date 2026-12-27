@@ -19,7 +19,7 @@
       esik: 5,
       renk: '#10d97c',
       isik: 'rgba(16, 217, 124, 0.65)',
-      aciklama: '5 albüm dinlendi · Stüdyo kulaklıkları takıldı.',
+      aciklama: '5 şarkı dinlendi · Stüdyo kulaklıkları takıldı.',
       svg:
         '<path d="M7.5 8.5a4.5 4.5 0 0 1 9 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
         '<rect x="6" y="7.8" width="2" height="3.8" rx="0.9" fill="currentColor"/>' +
@@ -33,7 +33,7 @@
       esik: 15,
       renk: '#38bdf8',
       isik: 'rgba(56, 189, 248, 0.68)',
-      aciklama: '15 albüm dinlendi · Gece yarısı albüm seansları ve yüzen notalar.',
+      aciklama: '15 şarkı dinlendi · Gece yarısı müzik seansları ve yüzen notalar.',
       svg:
         '<path d="M7.5 8.5a4.5 4.5 0 0 1 9 0" fill="none" stroke="currentColor" stroke-width="1.8"/>' +
         '<circle cx="12" cy="9.4" r="3.2" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.5"/>' +
@@ -47,7 +47,7 @@
       esik: 35,
       renk: '#c084fc',
       isik: 'rgba(192, 132, 252, 0.72)',
-      aciklama: '35 albüm dinlendi · Plak arşivi ve analog ses tutkusu.',
+      aciklama: '35 şarkı dinlendi · Plak arşivi ve analog ses tutkusu.',
       svg:
         '<circle cx="10.2" cy="8.4" r="3.4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5"/>' +
         '<path d="M4.2 20.8c0-3.4 2.7-5.8 6-5.8 2.4 0 4.5 1.1 5.5 2.8" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
@@ -60,7 +60,7 @@
       esik: 75,
       renk: '#fb923c',
       isik: 'rgba(251, 146, 60, 0.75)',
-      aciklama: '75 albüm dinlendi · Stüdyo mikseri ve mastering kulağı.',
+      aciklama: '75 şarkı dinlendi · Stüdyo mikseri ve mastering kulağı.',
       svg:
         '<path d="M7.6 8.2a4.4 4.4 0 0 1 8.8 0" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
         '<circle cx="12" cy="9.2" r="3.2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5"/>' +
@@ -73,7 +73,7 @@
       esik: 150,
       renk: '#f472b6',
       isik: 'rgba(244, 114, 182, 0.82)',
-      aciklama: '150 albüm dinlendi · Konser ışıkları ve sahne mikrofonu.',
+      aciklama: '150 şarkı dinlendi · Konser ışıkları ve sahne mikrofonu.',
       svg:
         '<circle cx="12" cy="8.2" r="3.5" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.5"/>' +
         '<path d="M5 20.8c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
@@ -86,7 +86,7 @@
       esik: 250,
       renk: '#f5c84c',
       isik: 'rgba(245, 200, 76, 0.92)',
-      aciklama: '250 albüm dinlendi · Altın plak halesi ve sonsuz melodi tacı!',
+      aciklama: '250 şarkı dinlendi · Altın plak halesi ve sonsuz melodi tacı!',
       svg:
         '<circle cx="12" cy="9.2" r="6.4" fill="none" stroke="#f5c84c" stroke-width="1.1" stroke-dasharray="2.5 2"/>' +
         '<path d="M7.6 8.4a4.4 4.4 0 0 1 8.8 0" fill="none" stroke="currentColor" stroke-width="1.8"/>' +
@@ -102,7 +102,7 @@
       esik: 350,
       renk: '#10d97c',
       isik: 'rgba(16, 217, 124, 0.95)',
-      aciklama: '350 albüm dinlendi · Dönen zümrüt plak halesi ve neon ekolayzer vizörü!',
+      aciklama: '350 şarkı dinlendi · Dönen zümrüt plak halesi ve neon ekolayzer vizörü!',
       svg:
         '<circle cx="12" cy="9.2" r="7.4" fill="#062016" fill-opacity="0.55" stroke="#10d97c" stroke-width="1.25"/>' +
         '<circle cx="12" cy="9.2" r="5.5" fill="none" stroke="#6ee7b7" stroke-width="0.7" stroke-dasharray="3 2"/>' +
@@ -117,7 +117,7 @@
       esik: 500,
       renk: '#fb7185',
       isik: 'rgba(251, 113, 133, 0.96)',
-      aciklama: '500 albüm dinlendi · Çapraz elektro gitarlar, dikenli rock tacı ve deri ceket!',
+      aciklama: '500 şarkı dinlendi · Çapraz elektro gitarlar, dikenli rock tacı ve deri ceket!',
       svg:
         '<path d="M2.6 2.8l5.6 7.8M21.4 2.8l-5.6 7.8" stroke="#e2e8f0" stroke-width="1.65" stroke-linecap="round"/>' +
         '<path d="M1.8 2.2l1.8.2-.4 1.8M22.2 2.2l-1.8.2.4 1.8" stroke="#fde047" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -133,7 +133,7 @@
       esik: 750,
       renk: '#c084fc',
       isik: 'rgba(192, 132, 252, 0.98)',
-      aciklama: '750 albüm dinlendi · Prizma spektrum vizörü, yüzen altın notalar ve ses dalgası yörüngesi!',
+      aciklama: '750 şarkı dinlendi · Prizma spektrum vizörü, yüzen altın notalar ve ses dalgası yörüngesi!',
       svg:
         '<ellipse cx="12" cy="10.2" rx="9.2" ry="3.8" transform="rotate(-14 12 10.2)" stroke="#e9d5ff" stroke-width="1.05" stroke-dasharray="2.8 1.8"/>' +
         '<path d="M3.6 7.8V4l2.6-.7v3.3" stroke="#fde047" stroke-width="1.2" stroke-linecap="round"/><circle cx="3" cy="8" r="0.85" fill="#fde047"/>' +
@@ -149,7 +149,7 @@
       esik: 1000,
       renk: '#fde047',
       isik: 'rgba(253, 224, 71, 1)',
-      aciklama: '1000 albüm dinlendi · Zirve! Altın lir kanatları, şimşek senfoni tacı ve ışıklı nota kalbi!',
+      aciklama: '1000 şarkı dinlendi · Zirve! Altın lir kanatları, şimşek senfoni tacı ve ışıklı nota kalbi!',
       svg:
         '<path d="M5.6 13.4C2.4 11.4 1.8 6.8 4.4 3.4c.8 1.8 1.4 3.2 2.4 4.2M18.4 13.4c3.2-2 3.8-6.6 1.2-10-.8 1.8-1.4 3.2-2.4 4.2" fill="#fde047" fill-opacity="0.28" stroke="#fef08a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>' +
         '<path d="M4.6 7.4h2M4.4 9.6h2.2M19.4 7.4h-2M19.6 9.6h-2.2" stroke="#10d97c" stroke-width="0.95" stroke-linecap="round"/>' +
@@ -183,7 +183,7 @@
 
 
   // ── Cinsiyete Gore Avatar Varyantlari (kadin | erkek | notr) ───────────
-  var __labyCinsiyetAvatar = {"temel":{"k":"Yeni Dinleyici","e":"Yeni Dinleyici","ov":"temel"},"kulaklikli":{"k":"Melodi Yolcusu","e":"Kulaklıklı Yolcu","ov":"mid"},"gececi":{"k":"Gece Yıldızı","e":"Gece Dinleyicisi","ov":"mid"},"koleksiyoner":{"k":"Vinil Kraliçesi","e":"Vinil Koleksiyoneri","ov":"gala"},"muhendis":{"k":"Stüdyo Şefi","e":"Ses Mühendisi","ov":"mid"},"sahne":{"k":"Sahne Divası","e":"Rock Yıldızı","ov":"gala","acK":"150 albüm dinlendi · Taç, sahne ışıkları ve altın mikrofon!"},"efsane":{"k":"Büyük Diva","e":"Büyük Maestro","ov":"high"},"imparator":{"k":"Ses İmparatoriçesi","e":"Ses İmparatoru","ov":"high"},"kral":{"k":"Rock & Metal Kraliçesi","e":"Rock & Metal Kralı","ov":"high"},"kozmik":{"k":"Kozmik İlham Perisi","e":"Kozmik Maestro","ov":"high"},"olumsuz":{"k":"Müzik Tanrıçası","e":"Müzik Tanrısı","ov":"high"}};
+  var __labyCinsiyetAvatar = {"temel":{"k":"Yeni Dinleyici","e":"Yeni Dinleyici","ov":"temel"},"kulaklikli":{"k":"Melodi Yolcusu","e":"Kulaklıklı Yolcu","ov":"mid"},"gececi":{"k":"Gece Yıldızı","e":"Gece Dinleyicisi","ov":"mid"},"koleksiyoner":{"k":"Vinil Kraliçesi","e":"Vinil Koleksiyoneri","ov":"gala"},"muhendis":{"k":"Stüdyo Şefi","e":"Ses Mühendisi","ov":"mid"},"sahne":{"k":"Sahne Divası","e":"Rock Yıldızı","ov":"gala","acK":"150 şarkı dinlendi · Taç, sahne ışıkları ve altın mikrofon!"},"efsane":{"k":"Büyük Diva","e":"Büyük Maestro","ov":"high"},"imparator":{"k":"Ses İmparatoriçesi","e":"Ses İmparatoru","ov":"high"},"kral":{"k":"Rock & Metal Kraliçesi","e":"Rock & Metal Kralı","ov":"high"},"kozmik":{"k":"Kozmik İlham Perisi","e":"Kozmik Maestro","ov":"high"},"olumsuz":{"k":"Müzik Tanrıçası","e":"Müzik Tanrısı","ov":"high"}};
   var __KADIN_OV = {"temel":"<path d=\"M7.6 8.2c0-2.6 1.9-4.6 4.4-4.6s4.4 2 4.4 4.6c.4 1.8.8 3.6.2 5.2M7.6 8.2c-.4 1.8-.8 3.6-.2 5.2\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"15.8\" cy=\"10.2\" r=\"0.65\" fill=\"#fbcfe8\"/><circle cx=\"8.2\" cy=\"10.2\" r=\"0.65\" fill=\"#fbcfe8\"/>","mid":"<path d=\"M7.4 9.5c-.7 2-.8 3.6-.2 4.9M16.6 9.5c.7 2 .8 3.6.2 4.9\" stroke=\"#f9a8d4\" stroke-width=\"1.3\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M9.6 15.8c.7 1.1 1.5 1.5 2.4 1.5s1.7-.4 2.4-1.5\" stroke=\"#fbcfe8\" stroke-width=\"1\" stroke-linecap=\"round\" fill=\"none\"/>","gala":"<path d=\"M8.4 5.2L9.8 3l2.2 1.5L14.2 3l1.4 2.2\" fill=\"#f9a8d4\" fill-opacity=\"0.45\" stroke=\"#fbcfe8\" stroke-width=\"1.15\" stroke-linejoin=\"round\"/><path d=\"M7.2 9.4c-.7 2.2-.8 3.8-.1 5.1M16.8 9.4c.7 2.2.8 3.8.1 5.1\" stroke=\"#f9a8d4\" stroke-width=\"1.3\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"8.1\" cy=\"10.4\" r=\"0.7\" fill=\"#fde047\"/><circle cx=\"15.9\" cy=\"10.4\" r=\"0.7\" fill=\"#fde047\"/>","high":"<path d=\"M6.8 9.6c-.8 2.4-.9 4.2-.1 5.6M17.2 9.6c.8 2.4.9 4.2.1 5.6\" stroke=\"#fbcfe8\" stroke-width=\"1.35\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"12\" cy=\"3.2\" r=\"0.95\" fill=\"#f472b6\"/><circle cx=\"7.9\" cy=\"10.5\" r=\"0.65\" fill=\"#fde047\"/><circle cx=\"16.1\" cy=\"10.5\" r=\"0.65\" fill=\"#fde047\"/>"};
   var __ERKEK_OV = {"temel":"<path d=\"M8.4 6.6c1.1-1.3 2.8-1.9 4.8-1.6 1.1.2 2 .8 2.4 1.6\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M10.2 15.2l1.8 2.2 1.8-2.2\" stroke=\"#cbd5e1\" stroke-width=\"1.15\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>","mid":"<path d=\"M4.6 18.8l2-2.8M19.4 18.8l-2-2.8\" stroke=\"#93c5fd\" stroke-width=\"1.25\" stroke-linecap=\"round\"/><path d=\"M10.4 15.4l1.6 2 1.6-2\" stroke=\"#e2e8f0\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>","gala":"<path d=\"M8.6 5.6c1-1.1 2.4-1.5 3.8-1.4 1.2.1 2.2.6 2.9 1.4\" stroke=\"#93c5fd\" stroke-width=\"1.4\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M9.4 15.2l2.6 3.2 2.6-3.2\" stroke=\"#fde047\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>","high":"<path d=\"M3.6 18.6l2.4-3.4M20.4 18.6l-2.4-3.4\" stroke=\"#fde047\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><path d=\"M10.2 15.4l1.8 2.4 1.8-2.4\" stroke=\"#ffffff\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>"};
 
@@ -256,10 +256,10 @@
   }
 
   kok.CMAvatar = kok.Avatar = {
-    TUR: 'album',
+    TUR: 'sarki',
     FIIL_ETIKET: 'Dinledim',
     FIIL_COGUL: 'Dinlediklerim',
-    BIRIM: 'albüm',
+    BIRIM: 'şarkı',
     SEVIYELER: SEVIYELER,
     HARITA: HARITA,
     enYuksekAcik: function (n, c) { return varyantUygula(enYuksekAcik(n), aktifCinsiyet(null, c)); },

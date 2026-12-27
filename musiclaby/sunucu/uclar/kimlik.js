@@ -190,7 +190,7 @@ async function ben(req, res) {
   if (!kul.rows.length) return res.status(401).json({ hata: 'oturum_yok' });
   const r = kul.rows[0];
   const [izR, labyProAktif, ortakH] = await Promise.all([
-    sorgu('SELECT COUNT(*)::int AS n FROM izlenenler WHERE kullanici_id = $1', [r.id]).catch(function () { return { rows: [] }; }),
+    sorgu("SELECT COUNT(*)::int AS n FROM izlenenler WHERE kullanici_id = $1 AND film_id LIKE 'sarki:%'", [r.id]).catch(function () { return { rows: [] }; }),
     labyOrtak.labyProAktifMi(r.kadi_normal || normalle(r.kadi)),
     labyOrtak.ortakHesapBul(r.kadi_normal || normalle(r.kadi)),
   ]);

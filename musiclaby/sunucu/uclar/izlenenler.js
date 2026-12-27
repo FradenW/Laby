@@ -29,6 +29,7 @@ const ESKI_AVATAR_ESLE = {
   primetime: 'sahne',
 };
 const AVATAR_SIRA = ['temel', 'kulaklikli', 'gececi', 'koleksiyoner', 'muhendis', 'sahne', 'efsane', 'imparator', 'kral', 'kozmik', 'olumsuz'];
+const SARKI_ID_DESEN = /^sarki:[a-zA-Z0-9_-]{1,140}:\d{1,3}$/;
 const ID_DESEN = /^[a-zA-Z0-9_:-]{1,180}$/;
 
 function esikBul(sayi) {
@@ -40,15 +41,15 @@ function esikBul(sayi) {
 }
 
 async function kullaniciSayisi(kulId) {
-  const r = await sorgu('SELECT COUNT(*)::int AS n FROM izlenenler WHERE kullanici_id = $1', [kulId]);
+  const r = await sorgu("SELECT COUNT(*)::int AS n FROM izlenenler WHERE kullanici_id = $1 AND film_id LIKE 'sarki:%'", [kulId]);
   return (r.rows[0] && r.rows[0].n) || 0;
 }
 
-// GET /api/izlediklerim
+// GET /api/izlediklerim (yalnizca sarkilar)
 async function izlediklerim(req, res) {
   const kulId = req.kullanici.alt;
   const [listeR, kulR] = await Promise.all([
-    sorgu('SELECT film_id, olusturma FROM izlenenler WHERE kullanici_id = $1 ORDER BY olusturma DESC', [kulId]),
+    sorgu("SELECT film_id, olusturma FROM izlenenler WHERE kullanici_id = $1 AND film_id LIKE 'sarki:%' ORDER BY olusturma DESC", [kulId]),
     sorgu('SELECT avatar FROM kullanicilar WHERE id = $1', [kulId]),
   ]);
   const kayitlar = listeR.rows.map((r) => {
@@ -89,7 +90,7 @@ async function izlendiDurum(req, res) {
   res.json({ izlendi: izlendi, toplam: (topR.rows[0] && topR.rows[0].n) || 0 });
 }
 
-// POST /api/filmler/:filmId/izledim (toggle)
+// POST /api/filmler/:filmId/izledim (toggle — yalnizca sarkilar eklenebilir)
 async function izlendiDegistir(req, res) {
   const filmId = req.params.filmId;
   if (!filmId || !ID_DESEN.test(filmId)) return res.status(400).json({ hata: 'gecersiz_id' });
@@ -104,6 +105,7 @@ async function izlendiDegistir(req, res) {
     await sorgu('DELETE FROM izlenenler WHERE film_id = $1 AND kullanici_id = $2', [filmId, kulId]);
     izlendi = false;
   } else {
+    if (!SARKI_ID_DESEN.test(filmId)) return res.status(400).json({ hata: 'sadece_sarki' });
     await sorgu('INSERT INTO izlenenler (film_id, kullanici_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [filmId, kulId]);
     izlendi = true;
   }

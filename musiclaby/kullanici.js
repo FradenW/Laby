@@ -602,52 +602,55 @@
         });
         menu.appendChild(ekle);
 
-        var izleOge = cmEleman('button', 'cm-menu-oge cm-menu-izledim', '✓  Dinledim');
-        izleOge.type = 'button';
-        izleOge.setAttribute('role', 'menuitem');
-        izleOge.addEventListener('click', function (e) {
-            e.stopPropagation();
-            if (!kullanici) {
-                menuKapat();
-                bildir('Dinledim olarak işaretlemek için giriş yapmalısın', 'uyari');
-                return;
-            }
-            izleOge.disabled = true;
-            api('/api/filmler/' + encodeURIComponent(filmId) + '/izledim', { yontem: 'POST' })
-                .then(function (r) {
-                    if (kullanici) {
-                        kullanici.izlenenSayi = Number(r.adet) || 0;
-                        if (r.avatar) kullanici.avatar = r.avatar;
-                        seritGuncelle();
-                        kullaniciDegistiBildir();
-                    }
-                    if (r.yeniAcilan && window.CMAvatar) {
-                        var acAv = window.CMAvatar.coz ? window.CMAvatar.coz(r.yeniAcilan, null, kullanici && kullanici.cinsiyet) : (window.CMAvatar.HARITA && window.CMAvatar.HARITA[r.yeniAcilan]);
-                        bildir('Yeni karakter avatarı açıldı: ' + ((acAv && acAv.ad) || r.yeniAcilan) + '!', 'basari');
-                    } else if (r.izlendi) {
-                        bildir('Dinlediklerine eklendi (' + (r.adet || 0) + ')', 'basari');
-                    } else {
-                        bildir('Dinlediklerinden çıkarıldı', 'uyari');
-                    }
-                    izleOge.textContent = r.izlendi ? '✓  Dinlendi (Çıkar)' : '✓  Dinledim';
-                    izleOge.style.color = r.izlendi ? '#34d399' : '';
-                    document.dispatchEvent(new CustomEvent('ml-dinledim-degisti', { detail: { id: filmId, izlendi: !!r.izlendi, adet: r.adet } }));
-                    izleOge.disabled = false;
-                })
-                .catch(function (err) {
-                    bildir((err && err.message) || 'Dinledim işlemi başarısız', 'hata');
-                    izleOge.disabled = false;
-                });
-        });
-        menu.appendChild(izleOge);
-
-        if (kullanici) {
-            api('/api/filmler/' + encodeURIComponent(filmId) + '/izledim').then(function (r) {
-                if (acikMenu === menu && r && r.izlendi) {
-                    izleOge.textContent = '✓  Dinlendi (Çıkar)';
-                    izleOge.style.color = '#34d399';
+        // "Dinledim" yalnizca sarkilara ozeldir (album, sanatci ve gruplarda gosterilmez)
+        if (filmId.indexOf('sarki:') === 0) {
+            var izleOge = cmEleman('button', 'cm-menu-oge cm-menu-izledim', '✓  Dinledim');
+            izleOge.type = 'button';
+            izleOge.setAttribute('role', 'menuitem');
+            izleOge.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (!kullanici) {
+                    menuKapat();
+                    bildir('Dinledim olarak işaretlemek için giriş yapmalısın', 'uyari');
+                    return;
                 }
-            }).catch(function () {});
+                izleOge.disabled = true;
+                api('/api/filmler/' + encodeURIComponent(filmId) + '/izledim', { yontem: 'POST' })
+                    .then(function (r) {
+                        if (kullanici) {
+                            kullanici.izlenenSayi = Number(r.adet) || 0;
+                            if (r.avatar) kullanici.avatar = r.avatar;
+                            seritGuncelle();
+                            kullaniciDegistiBildir();
+                        }
+                        if (r.yeniAcilan && window.CMAvatar) {
+                            var acAv = window.CMAvatar.coz ? window.CMAvatar.coz(r.yeniAcilan, null, kullanici && kullanici.cinsiyet) : (window.CMAvatar.HARITA && window.CMAvatar.HARITA[r.yeniAcilan]);
+                            bildir('Yeni karakter avatarı açıldı: ' + ((acAv && acAv.ad) || r.yeniAcilan) + '!', 'basari');
+                        } else if (r.izlendi) {
+                            bildir('Dinlediklerine eklendi (' + (r.adet || 0) + ')', 'basari');
+                        } else {
+                            bildir('Dinlediklerinden çıkarıldı', 'uyari');
+                        }
+                        izleOge.textContent = r.izlendi ? '✓  Dinlendi (Çıkar)' : '✓  Dinledim';
+                        izleOge.style.color = r.izlendi ? '#34d399' : '';
+                        document.dispatchEvent(new CustomEvent('ml-dinledim-degisti', { detail: { id: filmId, izlendi: !!r.izlendi, adet: r.adet } }));
+                        izleOge.disabled = false;
+                    })
+                    .catch(function (err) {
+                        bildir((err && err.message) || 'Dinledim işlemi başarısız', 'hata');
+                        izleOge.disabled = false;
+                    });
+            });
+            menu.appendChild(izleOge);
+
+            if (kullanici) {
+                api('/api/filmler/' + encodeURIComponent(filmId) + '/izledim').then(function (r) {
+                    if (acikMenu === menu && r && r.izlendi) {
+                        izleOge.textContent = '✓  Dinlendi (Çıkar)';
+                        izleOge.style.color = '#34d399';
+                    }
+                }).catch(function () {});
+            }
         }
 
         // ── Uzun basma menüsünde eklendiği listeler (giriş yapılmışsa) ──

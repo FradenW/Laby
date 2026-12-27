@@ -126,8 +126,8 @@
         reelsCiz();
       });
 
-      // Listelerim / Puanladiklarim / Izlediklerim kategori filtre cubugu
-      ['listelerim', 'izlediklerim', 'puanladiklarim'].forEach(function (ad) {
+      // Listelerim / Puanladiklarim kategori filtre cubugu (Dinlediklerim yalnizca sarkilara ozeldir)
+      ['listelerim', 'puanladiklarim'].forEach(function (ad) {
         var panel = document.getElementById('panel-' + ad);
         if (!panel || panel.querySelector('.laby-kat-filtre')) return;
         var bar = document.createElement('div');
@@ -137,7 +137,7 @@
         favKutu.className = 'laby-fav-kisi-kutu';
         favKutu.style.cssText = 'display:none;margin-bottom:14px;';
 
-        var secenekler = (ad === 'izlediklerim' || ad === 'puanladiklarim')
+        var secenekler = (ad === 'puanladiklarim')
           ? [
               { k: 'tumu', t: 'Tümü' },
               { k: 'album', t: ANA_ETIKET },

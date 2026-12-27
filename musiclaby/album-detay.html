@@ -116,8 +116,6 @@
             transition: border-color 0.16s, background 0.16s;
         }
         .ad-dinle-btn:hover { border-color: var(--aksan); background: rgba(var(--aksan-rgb), 0.14); }
-        .ad-dinle-btn.ml-dinledim-btn { border-color: rgba(52, 211, 153, 0.45); color: #c7f7df; cursor: pointer; }
-        .ad-dinle-btn.ml-dinledim-btn.aktif { background: rgba(16, 217, 124, 0.22); border-color: #10d97c; color: #8affcb; box-shadow: 0 0 14px rgba(16, 217, 124, 0.24); }
         .ad-ozet {
             color: #cbe0d5;
             font-size: 0.95rem;
@@ -514,18 +512,15 @@
                 return '<a href="turler.html?tur=' + encodeURIComponent(t) + '">' + kacis(t) + '</a>';
             }).join('');
 
-            // Dinleme linkleri + Albümü Listeye Ekle & Dinledim
+            // Dinleme linkleri + Albümü Listeye Ekle (Dinledim yalnizca sarkilara ozeldir)
             var q = encodeURIComponent(a.sanatci + ' ' + a.ad);
             var dinleHtml =
-                '<button type="button" class="ad-dinle-btn ml-dinledim-btn" data-film-id="' + kacis(a.id) + '" data-film-ad="' + kacis(a.ad) + '">✓ Dinledim</button>' +
                 '<button type="button" class="ad-dinle-btn ml-liste-ekle-btn" data-film-id="' + kacis(a.id) + '" data-film-ad="' + kacis(a.ad) + '" style="border-color:rgba(16,217,124,0.55);color:#8affcb;cursor:pointer;">＋ Listeye Ekle</button>' +
                 '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://open.spotify.com/search/' + q + '">Spotify\'da Ara</a>' +
                 '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://music.youtube.com/search?q=' + q + '">YouTube Music</a>' +
                 '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://music.apple.com/search?term=' + q + '">Apple Music</a>' +
                 (a.deezerId ? '<a class="ad-dinle-btn" target="_blank" rel="noopener" href="https://www.deezer.com/album/' + encodeURIComponent(a.deezerId) + '">Deezer</a>' : '');
-            var dinleBar = document.getElementById('ad-dinle-bar');
-            dinleBar.innerHTML = dinleHtml;
-            if (window.CMKart && window.CMKart.dinledimEsitle) window.CMKart.dinledimEsitle(dinleBar);
+            document.getElementById('ad-dinle-bar').innerHTML = dinleHtml;
 
             document.getElementById('ad-ozet').textContent = a.ozet || '';
 
