@@ -211,7 +211,7 @@
 }
 @media (max-width: 720px) {
   .izgara, .filmler, .filmler-izgara, .albümler-izgara {
-    grid-template-columns: repeat(var(--pro-sutun, 2), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--pro-sutun, 3), minmax(0, 1fr));
     gap: 8px;
   }
   .kart .bilgi { padding: 8px 9px 10px; }
@@ -401,6 +401,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function filmSatiri(f, i) {
         var satir = document.createElement('div');
         satir.className = 'film-satir';
+        if (f && f.id) satir.setAttribute('data-film-id', f.id);
+        if (f && f.ad) satir.setAttribute('data-film-ad', f.ad);
 
         var no = document.createElement('span');
         no.className = 'sira-no';

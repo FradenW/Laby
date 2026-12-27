@@ -88,7 +88,7 @@ html[data-pro-izgara] .albümler {
    listesinde YOKTU; masaüstünde listenin kendi kuralı 2'ye sabitliyordu,
    mobilde ise medya sorgusu yanlışlıkla 4'e çıkarıyordu (ters mantık!). */
 html[data-pro-izgara] .albümler-izgara {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(var(--pro-sutun, 4), minmax(0, 1fr)) !important;
 }
 /* ⚠️ MOBİL SINIRI KALDIRILDI (17 Ekim 2026 — kullanıcı):
    "Küratörlü listelerden birine tıkladığımda pro ekran yoğunluğunda ne
@@ -159,7 +159,7 @@ html[data-pro-izgara] .movie-grid:has(> :nth-child(4)) > .movie-card {
        --pro-sutun neyse o. (Dar ekranda sıkışmayı önlemek için 700px
        altındaki dikey kart düzeni korunur; bkz. liste.html.) */
     html[data-pro-izgara] .albümler-izgara {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(var(--pro-sutun, 3), minmax(0, 1fr)) !important;
     }
 }
 
@@ -177,7 +177,7 @@ html[data-pro-izgara] .movie-grid:has(> :nth-child(4)) > .movie-card {
        Burada `1fr` vardı ve telefonda Pro=4 olsa bile tek sütun
        gösteriyordu. Pro yoğunluğu artık her ekranda geçerli. */
     html[data-pro-izgara] .albümler-izgara {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(var(--pro-sutun, 3), minmax(0, 1fr)) !important;
     }
 }
 
@@ -265,7 +265,7 @@ html[data-pro-yogun] .grid-ikili .film-yan { display: none; }
 @media (max-width: 560px) {
     html[data-pro-izgara] .albümler,
     html[data-pro-izgara] .albümler-izgara {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(var(--pro-sutun, 3), minmax(0, 1fr)) !important;
     }
     /* 3 sütunda punto bir tık küçülür — en uzun kelime rahat sığsın. */
     html[data-pro-izgara] .albümler .satir-ad,
