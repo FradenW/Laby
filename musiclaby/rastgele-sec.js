@@ -60,6 +60,7 @@
 
   function diziOku(ad) {
     try {
+      if (ad === 'VITRIN_FILMLERI' && typeof VITRIN_FILMLERI !== 'undefined' && Array.isArray(VITRIN_FILMLERI)) return VITRIN_FILMLERI;
       if (ad === 'FILM_KUTUPHANESI' && typeof FILM_KUTUPHANESI !== 'undefined' && Array.isArray(FILM_KUTUPHANESI)) return FILM_KUTUPHANESI;
       if (ad === 'YONETMEN_KUTUPHANESI' && typeof YONETMEN_KUTUPHANESI !== 'undefined' && Array.isArray(YONETMEN_KUTUPHANESI)) return YONETMEN_KUTUPHANESI;
       if (ad === 'OYUNCU_KUTUPHANESI' && typeof OYUNCU_KUTUPHANESI !== 'undefined' && Array.isArray(OYUNCU_KUTUPHANESI)) return OYUNCU_KUTUPHANESI;
@@ -107,7 +108,7 @@
   }
 
   function aramaFiltresiAl() {
-    var inp = document.querySelector('#searchBox, #directorSearch, #actorSearch, #album-arama, #grup-arama, #sarkici-arama, input[type="search"]');
+    var inp = document.querySelector('#movieSearch, #searchBox, #directorSearch, #actorSearch, #album-arama, #grup-arama, #sarkici-arama, input[type="search"]');
     return inp && gorunurMu(inp) ? norm((inp.value || '').trim()) : '';
   }
 
@@ -118,7 +119,7 @@
 
     // 1) Tum Filmler / Diziler / Oyunlar / Albumler (10.199 film, 5.229 dizi, 6.396 oyun, 4.559 album)
     if (yol === 'tumdehlizler.html' || yol === 'tumdiziler.html' || yol === 'tumoyunlar.html' || yol === 'tumalbumler.html') {
-      var filmler = diziOku('FILM_KUTUPHANESI');
+      var filmler = diziOku('VITRIN_FILMLERI') || diziOku('FILM_KUTUPHANESI');
       if (filmler && filmler.length && window.CMKart && typeof window.CMKart.html === 'function') {
         var havuz = filmler;
         if (q) {
@@ -436,10 +437,12 @@
         try { window.CMKart.bagla(rKap, { tembel: false, ayracsiz: true }); } catch (_) {}
         setTimeout(function () {
           rKap.querySelectorAll('img').forEach(function (im) {
+            if (im.dataset && im.dataset.srcset && !im.getAttribute('srcset')) im.srcset = im.dataset.srcset;
             if (!im.getAttribute('src') && im.dataset && im.dataset.src) im.src = im.dataset.src;
+            im.loading = 'eager';
             im.style.opacity = '1';
           });
-        }, 80);
+        }, 40);
       }
 
       aktifRastgele = true;

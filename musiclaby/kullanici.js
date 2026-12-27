@@ -528,8 +528,8 @@
     //  okuyucular icin kartin kendisi zaten film detayina goturur.
     // ══════════════════════════════════════════════════════════════════════
 
-    var UZUN_BASMA_MS = 750;   // basili tutma suresi
-    var KAYDIRMA_TOLERANS = 6; // bu kadar px kayarsa iptal (sayfa kaydirma)
+    var UZUN_BASMA_MS = 850;   // basili tutma suresi
+    var KAYDIRMA_TOLERANS = 5; // bu kadar px kayarsa iptal (sayfa kaydirma)
 
     var basmaZamanlayici = null;
     var baslangicX = 0, baslangicY = 0;
@@ -777,67 +777,10 @@
     // Kartlara uzun basma davranisi baglar. Yalnizca bir kez baglanir
     // (data-ub-bagli isareti ile).
     function uzunBasmaBagla(kap) {
+        // Tum kartlar asagidaki tekil evrensel delegasyon ile yonetilir (cift listener / yetim timer onlenir).
         var kok = kap || document;
-        // `.movie-card` (ızgara kartları) ve `.satir` (liste içi film satırları)
-        // birlikte bağlanır. Liste satırları `data-film-id` taşır (listeler.html)
-        // → sağ tık / uzun basma menüsü onlarda da çalışır (7 Ekim 2026).
-        var kartlar = kok.querySelectorAll(
-            '.movie-card:not([data-ub-bagli]), .sanatci-kart:not([data-ub-bagli]), .gm-kart:not([data-ub-bagli]), .ry-satir[data-film-id]:not([data-ub-bagli]), .satir:not([data-ub-bagli])');
-
-        Array.prototype.forEach.call(kartlar, function (kart) {
-            kart.dataset.ubBagli = '1';
-
-            kart.addEventListener('touchstart', function (e) {
-                if (!e.touches || e.touches.length !== 1 || (Date.now() - __ubSonKaydirma) < 300) { __ubTumZamanlayicilariIptalEt(); return; }
-                var d = e.touches[0];
-                baslangicX = d.clientX;
-                baslangicY = d.clientY;
-
-                basmaZamanlayici = setTimeout(function () {
-                    basmaZamanlayici = null;
-                    // Menu acildi: kartin varsayilan tiklamasini engellemek
-                    // icin kisa bir kilit kur (touchend'de temizlenir)
-                    kart.dataset.ubAcildi = '1';
-                    menuAc(kart, baslangicX, baslangicY);
-                }, UZUN_BASMA_MS);
-            }, { passive: true });
-
-            kart.addEventListener('touchmove', function (e) {
-                if (!basmaZamanlayici) return;
-                var d = e.touches[0];
-                if (Math.abs(d.clientX - baslangicX) > KAYDIRMA_TOLERANS ||
-                    Math.abs(d.clientY - baslangicY) > KAYDIRMA_TOLERANS) {
-                    clearTimeout(basmaZamanlayici);
-                    basmaZamanlayici = null;
-                }
-            }, { passive: true });
-
-            kart.addEventListener('touchend', function (e) {
-                if (basmaZamanlayici) {
-                    clearTimeout(basmaZamanlayici);
-                    basmaZamanlayici = null;
-                }
-                // Menu acildiysa karta "tiklandi" olayini yut
-                if (kart.dataset.ubAcildi === '1') {
-                    e.preventDefault();
-                    kart.dataset.ubAcildi = '';
-                }
-            });
-
-            kart.addEventListener('touchcancel', function () {
-                if (basmaZamanlayici) {
-                    clearTimeout(basmaZamanlayici);
-                    basmaZamanlayici = null;
-                }
-                kart.dataset.ubAcildi = '';
-            });
-
-            // Masaustu: sag tik ile ayni menu
-            kart.addEventListener('contextmenu', function (e) {
-                e.preventDefault();
-                menuAc(kart, e.clientX, e.clientY);
-            });
-        });
+        var kartlar = kok.querySelectorAll('.movie-card:not([data-ub-bagli]), .satir:not([data-ub-bagli])');
+        Array.prototype.forEach.call(kartlar, function (kart) { kart.dataset.ubBagli = '1'; });
     }
 
     // Menu disina dokununca / baska yere tiklayinca kapat (modal acikken kapatma)
@@ -861,73 +804,136 @@
     // Geriye uyumluluk: eski cagrilar artik uzun basma baglar.
     // (kartlar.js "kartButonlariniBagla" adiyla cagiriyor.)
     
-    // Evrensel uzun basma / sag tik delegasyonu (benzer icerikler, liste seritleri, tum kartlar)
+        // Tekil, kaydirma-korumali evrensel uzun basma / sag tik denetleyicisi
+    // (cift touchstart cakismasi, yetim timer ve mobil 400ms contextmenu bug'i kesin cozuldu)
     if (!window.__labyEvrenselUb) {
         window.__labyEvrenselUb = true;
-        var __ubSecici = '.movie-card, .sanatci-kart, .gm-kart, .satir, .film-satir, .benzer-kart, .laby-ls-kart, a[href*="detay.html?id="], [data-film-id]';
+        var __ubSecici = '.movie-card, .sanatci-kart, .gm-kart, .satir, .film-satir, .benzer-kart, .laby-ls-kart, .vizyon-kart, a[href*="detay.html?id="], [data-film-id]';
         var __ubHedef = null;
+        var __ubDokunuyor = false;
+        var __ubSonDokunmatik = 0;
+        var __ubBasScrollY = 0, __ubBasScrollX = 0;
+        var __ubKaydirmaKap = null, __ubBasKapLeft = 0, __ubBasKapTop = 0;
+        var __ubFareZaman = null, __ubFareKart = null, __ubFareX = 0, __ubFareY = 0;
+
+        function __ubHepsiniIptalEt(kaydirmaMi) {
+            if (kaydirmaMi) __ubSonKaydirma = Date.now();
+            if (basmaZamanlayici) { clearTimeout(basmaZamanlayici); basmaZamanlayici = null; }
+            if (__ubFareZaman) { clearTimeout(__ubFareZaman); __ubFareZaman = null; }
+            __ubFareKart = null;
+            if (kaydirmaMi) { __ubHedef = null; __ubDokunuyor = false; }
+        }
+
+        function __ubKaydirmaKabiBul(el) {
+            var p = el;
+            while (p && p !== document.body && p !== document.documentElement) {
+                if ((p.scrollWidth - p.clientWidth) > 4 || (p.scrollHeight - p.clientHeight) > 4) {
+                    var st = getComputedStyle(p);
+                    if (/auto|scroll/.test((st.overflowX || '') + ' ' + (st.overflowY || ''))) return p;
+                }
+                p = p.parentElement;
+            }
+            return null;
+        }
+
         function __ubKartBul(t) {
             if (!t || !t.closest) return null;
+            if (t.closest('button, input, textarea, select, .cm-menu, .cm-modal')) return null;
             var k = t.closest(__ubSecici);
-            if (!k || k.dataset.ubBagli === '1') return null;
-            return k;
+            if (!k) return null;
+            // Ic ice <a> + .movie-card durumunda her zaman dis karti sec (cift tetiklemeyi onler)
+            var dis = k.closest('.movie-card, .sanatci-kart, .gm-kart, .satir, .film-satir, .benzer-kart, .laby-ls-kart, .vizyon-kart');
+            return dis || k;
         }
+
+        window.addEventListener('scroll', function () { __ubHepsiniIptalEt(true); }, { passive: true, capture: true });
+        document.addEventListener('scroll', function () { __ubHepsiniIptalEt(true); }, { passive: true, capture: true });
+        window.addEventListener('wheel', function () { __ubHepsiniIptalEt(true); }, { passive: true, capture: true });
+        window.addEventListener('touchcancel', function () { __ubHepsiniIptalEt(true); }, { passive: true, capture: true });
+
         document.addEventListener('touchstart', function (e) {
+            __ubSonDokunmatik = Date.now();
+            __ubHepsiniIptalEt(false);
+            if (!e.touches || e.touches.length !== 1) return;
+            if ((Date.now() - __ubSonKaydirma) < 450) return;
             var k = __ubKartBul(e.target);
-            if (!k || !e.touches || e.touches.length !== 1 || (Date.now() - __ubSonKaydirma) < 300) { __ubTumZamanlayicilariIptalEt(); return; }
+            if (!k) return;
             __ubHedef = k;
+            __ubDokunuyor = true;
             baslangicX = e.touches[0].clientX;
             baslangicY = e.touches[0].clientY;
+            __ubBasScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+            __ubBasScrollX = window.scrollX || document.documentElement.scrollLeft || 0;
+            __ubKaydirmaKap = __ubKaydirmaKabiBul(k);
+            __ubBasKapLeft = __ubKaydirmaKap ? __ubKaydirmaKap.scrollLeft : 0;
+            __ubBasKapTop = __ubKaydirmaKap ? __ubKaydirmaKap.scrollTop : 0;
+
             basmaZamanlayici = setTimeout(function () {
                 basmaZamanlayici = null;
-                k.dataset.ubAcildi = '1';
+                if (!__ubDokunuyor || __ubHedef !== k) return;
+                if ((Date.now() - __ubSonKaydirma) < 700) return;
+                var simdiY = window.scrollY || document.documentElement.scrollTop || 0;
+                var simdiX = window.scrollX || document.documentElement.scrollLeft || 0;
+                if (Math.abs(simdiY - __ubBasScrollY) > 2 || Math.abs(simdiX - __ubBasScrollX) > 2) return;
+                if (__ubKaydirmaKap && (Math.abs(__ubKaydirmaKap.scrollLeft - __ubBasKapLeft) > 2 || Math.abs(__ubKaydirmaKap.scrollTop - __ubBasKapTop) > 2)) return;
+                k.dataset.ubAcildi = String(Date.now());
                 menuAc(k, baslangicX, baslangicY);
             }, UZUN_BASMA_MS);
         }, { passive: true });
+
         document.addEventListener('touchmove', function (e) {
+            __ubSonDokunmatik = Date.now();
             if (!basmaZamanlayici || !__ubHedef || !e.touches || !e.touches[0]) return;
-            if (Math.abs(e.touches[0].clientX - baslangicX) > KAYDIRMA_TOLERANS ||
+            if (e.touches.length !== 1 ||
+                Math.abs(e.touches[0].clientX - baslangicX) > KAYDIRMA_TOLERANS ||
                 Math.abs(e.touches[0].clientY - baslangicY) > KAYDIRMA_TOLERANS) {
-                clearTimeout(basmaZamanlayici);
-                basmaZamanlayici = null;
+                __ubHepsiniIptalEt(true);
             }
         }, { passive: true });
+
         document.addEventListener('touchend', function (e) {
+            __ubSonDokunmatik = Date.now();
+            __ubDokunuyor = false;
             if (basmaZamanlayici) { clearTimeout(basmaZamanlayici); basmaZamanlayici = null; }
-            if (__ubHedef && __ubHedef.dataset.ubAcildi === '1') {
-                e.preventDefault();
+            if (__ubHedef && __ubHedef.dataset.ubAcildi) {
+                if ((Date.now() - Number(__ubHedef.dataset.ubAcildi)) < 800) {
+                    e.preventDefault();
+                }
                 __ubHedef.dataset.ubAcildi = '';
             }
             __ubHedef = null;
         });
+
         document.addEventListener('contextmenu', function (e) {
             var k = __ubKartBul(e.target);
             if (!k) return;
             e.preventDefault();
+            // Mobilde tarayicinin ~400ms'de otomatik firlattigi contextmenu ile yanlis acilmayi engelle!
+            var dokunmatikMi = (Date.now() - __ubSonDokunmatik) < 1500 ||
+                e.pointerType === 'touch' ||
+                (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !e.button);
+            if (dokunmatikMi) return;
             menuAc(k, e.clientX, e.clientY);
         });
-        // Masaustu fare ile uzun basma (400ms sol tik basili tutma) — tum ekranlarda ve benzer iceriklerde
-        var __ubFareZaman = null, __ubFareKart = null, __ubFareX = 0, __ubFareY = 0;
-        function __ubFareIptalScroll() { if (__ubFareZaman) { clearTimeout(__ubFareZaman); __ubFareZaman = null; __ubFareKart = null; } }
-        window.addEventListener('scroll', __ubFareIptalScroll, { passive: true, capture: true });
-        window.addEventListener('wheel', __ubFareIptalScroll, { passive: true, capture: true });
-        var __ubSeciciGenis = '.movie-card, .sanatci-kart, .gm-kart, .satir, .film-satir, .benzer-kart, .laby-ls-kart, a[href*="detay.html?id="], [data-film-id]';
-        function __ubKartBulFare(t) {
-            if (!t || !t.closest) return null;
-            if (t.closest('button, input, textarea, select, .cm-menu, .cm-modal')) return null;
-            return t.closest(__ubSeciciGenis);
-        }
+
+        // Masaustu fare ile uzun basma (yalnizca gercek fare — dokunmatik sentetik mousedown yok sayilir)
         document.addEventListener('mousedown', function (e) {
-            if (e.button !== 0 || (Date.now() - __ubSonKaydirma) < 300) return;
-            var k = __ubKartBulFare(e.target);
+            if (e.button !== 0) return;
+            if ((Date.now() - __ubSonDokunmatik) < 1200) return;
+            if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
+            if ((Date.now() - __ubSonKaydirma) < 400) return;
+            var k = __ubKartBul(e.target);
             if (!k) return;
+            __ubHepsiniIptalEt(false);
             __ubFareKart = k;
             __ubFareX = e.clientX;
             __ubFareY = e.clientY;
-            if (__ubFareZaman) clearTimeout(__ubFareZaman);
+            __ubBasScrollY = window.scrollY || document.documentElement.scrollTop || 0;
             __ubFareZaman = setTimeout(function () {
                 __ubFareZaman = null;
                 if (!__ubFareKart) return;
+                if ((Date.now() - __ubSonKaydirma) < 700) return;
+                if (Math.abs((window.scrollY || 0) - __ubBasScrollY) > 2) return;
                 __ubFareKart.dataset.ubFareAcildi = String(Date.now());
                 menuAc(__ubFareKart, __ubFareX, __ubFareY);
             }, UZUN_BASMA_MS);
@@ -935,21 +941,22 @@
         document.addEventListener('mousemove', function (e) {
             if (!__ubFareZaman) return;
             if (Math.abs(e.clientX - __ubFareX) > KAYDIRMA_TOLERANS || Math.abs(e.clientY - __ubFareY) > KAYDIRMA_TOLERANS) {
-                clearTimeout(__ubFareZaman);
-                __ubFareZaman = null;
-                __ubFareKart = null;
+                __ubHepsiniIptalEt(false);
             }
         });
         document.addEventListener('mouseup', function () {
-            if (__ubFareZaman) { clearTimeout(__ubFareZaman); __ubFareZaman = null; }
-            __ubFareKart = null;
+            __ubHepsiniIptalEt(false);
         });
         document.addEventListener('click', function (e) {
-            var k = __ubKartBulFare(e.target);
-            if (k && k.dataset.ubFareAcildi && (Date.now() - Number(k.dataset.ubFareAcildi)) < 700) {
+            var k = __ubKartBul(e.target);
+            if (!k) return;
+            var t1 = Number(k.dataset.ubFareAcildi || 0);
+            var t2 = Number(k.dataset.ubAcildi || 0);
+            if ((t1 && (Date.now() - t1) < 800) || (t2 && (Date.now() - t2) < 800)) {
                 e.preventDefault();
                 e.stopPropagation();
                 k.dataset.ubFareAcildi = '';
+                k.dataset.ubAcildi = '';
             }
         }, true);
     }
@@ -957,7 +964,7 @@
     if (!document.getElementById('laby-rastgele-js')) {
         var rsc = document.createElement('script');
         rsc.id = 'laby-rastgele-js';
-        rsc.src = 'rastgele-sec.js?v=1';
+        rsc.src = 'rastgele-sec.js?v=2';
         rsc.defer = true;
         document.head.appendChild(rsc);
     }
