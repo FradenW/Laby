@@ -1883,30 +1883,47 @@
         //  ARAMA
         // ═══════════════════════════════════════════════════════════
 
+        function __labyHarfNorm(s) {
+            return String(s || '')
+                .replace(/[İIı]/g, 'i')
+                .replace(/[Ğğ]/g, 'g')
+                .replace(/[Üü]/g, 'u')
+                .replace(/[Şş]/g, 's')
+                .replace(/[Öö]/g, 'o')
+                .replace(/[Çç]/g, 'c')
+                .replace(/[øØ]/g, 'o')
+                .replace(/[æÆ]/g, 'ae')
+                .replace(/ß/g, 'ss')
+                .replace(/[łŁ]/g, 'l')
+                .replace(/[đĐ]/g, 'd')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase();
+        }
+        window.__labyHarfNorm = __labyHarfNorm;
+
         const searchInput = document.getElementById('globalSearch');
         const resultsDiv  = document.getElementById('searchResults');
 
-        // ⚠️ TEMBEL LİSTE (17 Ekim 2026 — ana sayfa hızı): arama tam listeyi
-        // (`oyuncular` alanı, +292 KB) gerektirir; bu yüzden açılışta değil,
-        // kullanıcı İLK KEZ 2+ harf yazınca indirilir. `aramaHazir` olana
-        // kadar "aranıyor…" gösterilir; indirme bir kez olur.
-        var aramaHazir = (typeof FILM_KUTUPHANESI !== 'undefined');
         var aramaYukleniyor = false;
         function aramaListesiniYukle(devam) {
-            if (aramaHazir || aramaYukleniyor) return;
+            if (typeof FILM_KUTUPHANESI !== 'undefined') { devam(); return; }
+            if (aramaYukleniyor) return;
             aramaYukleniyor = true;
             resultsDiv.style.display = 'block';
             resultsDiv.innerHTML = '<div style="padding:10px 12px;color:#8b949e;">Aranıyor…</div>';
+            if (window.TembelVeri && typeof window.TembelVeri.yukle === 'function') {
+                window.TembelVeri.yukle('veriler-liste.js', function () {
+                    aramaYukleniyor = false;
+                    if (typeof FILM_KUTUPHANESI !== 'undefined') devam();
+                    else resultsDiv.style.display = 'none';
+                });
+                return;
+            }
             var s = document.createElement('script');
             s.src = 'veriler-liste.js';
-            s.onload = function () {
-                aramaHazir = true; aramaYukleniyor = false;
-                devam();
-            };
-            s.onerror = function () {
-                aramaYukleniyor = false;
-                resultsDiv.style.display = 'none';
-            };
+            s.onload = function () { aramaYukleniyor = false; devam(); };
+            s.onerror = function () { aramaYukleniyor = false; resultsDiv.style.display = 'none'; };
             document.head.appendChild(s);
         }
 
@@ -1919,7 +1936,7 @@
         }
 
         searchInput.addEventListener('input', function(e) {
-            const query = e.target.value.toLowerCase().trim();
+            const query = __labyHarfNorm(e.target.value).trim();
             resultsDiv.innerHTML = '';
 
             if (query.length < 2) {
@@ -1927,11 +1944,14 @@
                 return;
             }
 
-            if (!aramaHazir) { aramaListesiniYukle(function () { searchInput.dispatchEvent(new Event('input')); }); return; }
+            if (typeof FILM_KUTUPHANESI === 'undefined') {
+                aramaListesiniYukle(function () { searchInput.dispatchEvent(new Event('input')); });
+                return;
+            }
 
             let htmlContent = '';
-            
-            // 1. Filmlerde Arama — ÖNCE ORİJİNAL AD, SONRA TÜRKÇE AD (+ arsivlenen yeni filmler)
+
+            // 1. Dizilerde Arama — ÖNCE ORİJİNAL AD, SONRA TÜRKÇE AD (+ arsivlenen yeni diziler)
             const tumFilmHavuzu = FILM_KUTUPHANESI.concat(arsivFilmler);
             const gorulenFilm = {};
             const matchingFilmler = tumFilmHavuzu.filter(f => {
@@ -1940,16 +1960,26 @@
                     (f.ad_tr && __labyHarfNorm(f.ad_tr).includes(query));
                 if (eslesti) gorulenFilm[f.id] = 1;
                 return eslesti;
-            });
+            }).sort((a, b) => {
+                const aNorm = __labyHarfNorm(a.ad || '');
+                const bNorm = __labyHarfNorm(b.ad || '');
+                const aBas = aNorm === query ? 2 : (aNorm.startsWith(query) ? 1 : 0);
+                const bBas = bNorm === query ? 2 : (bNorm.startsWith(query) ? 1 : 0);
+                if (bBas !== aBas) return bBas - aBas;
+                return (Number(b.imdb_oy) || 0) - (Number(a.imdb_oy) || 0);
+            }).slice(0, 30);
+
             if (matchingFilmler.length > 0) {
                 htmlContent += `<div style="padding: 8px 12px; background: #21262d; color: var(--aksan); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">Diziler</div>`;
                 matchingFilmler.forEach(f => {
-                    htmlContent += `<a href="dizi-detay.html?id=${f.id}" class="search-item">${ikonHtml('klaket')} ${f.ad}</a>`;
+                    htmlContent += `<a href="dizi-detay.html?id=${encodeURIComponent(f.id)}" class="search-item">${ikonHtml('klaket')} ${f.ad}${f.yil ? ' <span style="opacity:.6;font-size:.82em">(' + f.yil + ')</span>' : ''}</a>`;
                 });
             }
 
-            // 2. Yönetmenlerde Arama
-            const matchingYonetmenler = YONETMEN_KUTUPHANESI.filter(y => __labyHarfNorm(y.ad).includes(query));
+            // 2. Yaratıcılarda Arama
+            const matchingYonetmenler = (typeof YONETMEN_KUTUPHANESI !== 'undefined' ? YONETMEN_KUTUPHANESI : [])
+                .filter(y => y && y.ad && __labyHarfNorm(y.ad).includes(query))
+                .slice(0, 15);
             if (matchingYonetmenler.length > 0) {
                 htmlContent += `<div style="padding: 8px 12px; background: #21262d; color: var(--aksan); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">Yaratıcılar</div>`;
                 matchingYonetmenler.forEach(y => {
@@ -1959,16 +1989,21 @@
 
             // 3. Oyuncularda Arama
             let matchingOyuncular = [];
-            FILM_KUTUPHANESI.forEach(f => {
-                if (f.oyuncular) {
-                    f.oyuncular.split(',').map(o => o.trim()).forEach(o => {
-                        if (__labyHarfNorm(o).includes(query) && !matchingOyuncular.includes(o)) {
+            const gorulenOyuncu = {};
+            for (let fi = 0; fi < FILM_KUTUPHANESI.length && matchingOyuncular.length < 15; fi++) {
+                const f = FILM_KUTUPHANESI[fi];
+                if (f && f.oyuncular) {
+                    const parcalar = f.oyuncular.split(',');
+                    for (let oi = 0; oi < parcalar.length && matchingOyuncular.length < 15; oi++) {
+                        const o = parcalar[oi].trim();
+                        if (o && !gorulenOyuncu[o] && __labyHarfNorm(o).includes(query)) {
+                            gorulenOyuncu[o] = 1;
                             matchingOyuncular.push(o);
                         }
-                    });
+                    }
                 }
-            });
-            
+            }
+
             if (matchingOyuncular.length > 0) {
                 htmlContent += `<div style="padding: 8px 12px; background: #21262d; color: var(--aksan); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">Oyuncular</div>`;
                 matchingOyuncular.forEach(o => {
@@ -1978,16 +2013,21 @@
 
             // 4. Metaforlar / Türlerde Arama
             let matchingTemalar = [];
-            FILM_KUTUPHANESI.forEach(f => {
-                if (f.temalar) {
-                    f.temalar.forEach(t => {
-                        if (t.toLowerCase().replace('#', '').includes(query.replace('#', '')) && !matchingTemalar.includes(t)) {
+            const gorulenTema = {};
+            const temizQuery = query.replace('#', '');
+            for (let fi = 0; fi < FILM_KUTUPHANESI.length && matchingTemalar.length < 12; fi++) {
+                const f = FILM_KUTUPHANESI[fi];
+                if (f && f.temalar) {
+                    for (let ti = 0; ti < f.temalar.length && matchingTemalar.length < 12; ti++) {
+                        const t = f.temalar[ti];
+                        if (t && !gorulenTema[t] && __labyHarfNorm(t).replace('#', '').includes(temizQuery)) {
+                            gorulenTema[t] = 1;
                             matchingTemalar.push(t);
                         }
-                    });
+                    }
                 }
-            });
-            
+            }
+
             if (matchingTemalar.length > 0) {
                 htmlContent += `<div style="padding: 8px 12px; background: #21262d; color: var(--aksan); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">Metaforlar & Türler</div>`;
                 matchingTemalar.forEach(t => {
@@ -1995,9 +2035,9 @@
                 });
             }
 
-            if (htmlContent !== '') { 
-                resultsDiv.innerHTML = htmlContent; 
-                resultsDiv.style.display = 'block'; 
+            if (htmlContent !== '') {
+                resultsDiv.innerHTML = htmlContent;
+                resultsDiv.style.display = 'block';
             } else {
                 resultsDiv.innerHTML = `<div style="padding: 15px 12px; color: #8b949e; font-size: 0.9rem; text-align: center;">Bu dehlizde böyle bir kayıt yok...</div>`;
                 resultsDiv.style.display = 'block';

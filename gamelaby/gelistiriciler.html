@@ -184,6 +184,24 @@
     // tarayip temalari duzlestiriyordu. renderDirectors her tus vurusunda
     // cagrildigi icin (debounce yoktu) bu bosuna tekrarlaniyordu.
     // Veri sabit; sonuc bir kez hesaplanir. (Bkz. yayincilar.html ayni cozum.)
+    function __labyHarfNorm(s) {
+        return String(s || '')
+            .replace(/[İIı]/g, 'i')
+            .replace(/[Ğğ]/g, 'g')
+            .replace(/[Üü]/g, 'u')
+            .replace(/[Şş]/g, 's')
+            .replace(/[Öö]/g, 'o')
+            .replace(/[Çç]/g, 'c')
+            .replace(/[øØ]/g, 'o')
+            .replace(/[æÆ]/g, 'ae')
+            .replace(/ß/g, 'ss')
+            .replace(/[łŁ]/g, 'l')
+            .replace(/[đĐ]/g, 'd')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+    }
+
     var yonetmenVerisi = null;
 
     var _trKars = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('tr').compare : function(a,b){return a.localeCompare(b,'tr');};
