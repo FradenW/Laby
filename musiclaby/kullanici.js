@@ -528,11 +528,22 @@
     //  okuyucular icin kartin kendisi zaten film detayina goturur.
     // ══════════════════════════════════════════════════════════════════════
 
-    var UZUN_BASMA_MS = 400;   // basili tutma suresi
-    var KAYDIRMA_TOLERANS = 10; // bu kadar px kayarsa iptal (sayfa kaydirma)
+    var UZUN_BASMA_MS = 750;   // basili tutma suresi
+    var KAYDIRMA_TOLERANS = 6; // bu kadar px kayarsa iptal (sayfa kaydirma)
 
     var basmaZamanlayici = null;
     var baslangicX = 0, baslangicY = 0;
+    // Kaydirma sirasinda yanlislikla uzun basma menusu acilmasini kesin olarak engelle
+    var __ubSonKaydirma = 0;
+    function __ubTumZamanlayicilariIptalEt() {
+        __ubSonKaydirma = Date.now();
+        if (basmaZamanlayici) { clearTimeout(basmaZamanlayici); basmaZamanlayici = null; }
+        if (typeof __ubFareZaman !== 'undefined' && __ubFareZaman) { clearTimeout(__ubFareZaman); __ubFareZaman = null; }
+    }
+    window.addEventListener('scroll', __ubTumZamanlayicilariIptalEt, { passive: true, capture: true });
+    window.addEventListener('wheel', __ubTumZamanlayicilariIptalEt, { passive: true, capture: true });
+    window.addEventListener('touchcancel', __ubTumZamanlayicilariIptalEt, { passive: true, capture: true });
+
     var acikMenu = null;
 
     function menuKapat() {
@@ -777,6 +788,7 @@
             kart.dataset.ubBagli = '1';
 
             kart.addEventListener('touchstart', function (e) {
+                if (!e.touches || e.touches.length !== 1 || (Date.now() - __ubSonKaydirma) < 300) { __ubTumZamanlayicilariIptalEt(); return; }
                 var d = e.touches[0];
                 baslangicX = d.clientX;
                 baslangicY = d.clientY;
@@ -862,7 +874,7 @@
         }
         document.addEventListener('touchstart', function (e) {
             var k = __ubKartBul(e.target);
-            if (!k || !e.touches || !e.touches[0]) return;
+            if (!k || !e.touches || e.touches.length !== 1 || (Date.now() - __ubSonKaydirma) < 300) { __ubTumZamanlayicilariIptalEt(); return; }
             __ubHedef = k;
             baslangicX = e.touches[0].clientX;
             baslangicY = e.touches[0].clientY;
@@ -896,6 +908,9 @@
         });
         // Masaustu fare ile uzun basma (400ms sol tik basili tutma) — tum ekranlarda ve benzer iceriklerde
         var __ubFareZaman = null, __ubFareKart = null, __ubFareX = 0, __ubFareY = 0;
+        function __ubFareIptalScroll() { if (__ubFareZaman) { clearTimeout(__ubFareZaman); __ubFareZaman = null; __ubFareKart = null; } }
+        window.addEventListener('scroll', __ubFareIptalScroll, { passive: true, capture: true });
+        window.addEventListener('wheel', __ubFareIptalScroll, { passive: true, capture: true });
         var __ubSeciciGenis = '.movie-card, .sanatci-kart, .gm-kart, .satir, .film-satir, .benzer-kart, .laby-ls-kart, a[href*="detay.html?id="], [data-film-id]';
         function __ubKartBulFare(t) {
             if (!t || !t.closest) return null;
@@ -903,7 +918,7 @@
             return t.closest(__ubSeciciGenis);
         }
         document.addEventListener('mousedown', function (e) {
-            if (e.button !== 0) return;
+            if (e.button !== 0 || (Date.now() - __ubSonKaydirma) < 300) return;
             var k = __ubKartBulFare(e.target);
             if (!k) return;
             __ubFareKart = k;

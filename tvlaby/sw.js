@@ -1,132 +1,146 @@
-// sw.js — CineLaby servis iscisi (hizli sayfa gecisi + PWA cevrimdisi destek)
-//
-// STRATEJI (Stale-While-Revalidate):
-//   - /api/*           -> SADECE AG (kullanici verisi, puan, liste, vizyon her zaman taze)
-//   - HTML sayfalari   -> ONBELLEKTEN ANINDA + arka planda agdan tazele (ignoreSearch)
-//                         Detay sayfalari (/dizi-detay.html?id=...) tek HTML kabugunu
-//                         paylastigi icin sayfa gecisi ag beklemeden (<5ms) acilir.
-//   - CSS/JS/veri      -> ONBELLEKTEN ANINDA + arka planda agdan tazele
-//                         (veriler-vitrin.js / veriler-liste.js gibi buyuk dosyalar
-//                          sayfa gecislerinde tekrar ag beklemez)
-//   - Afisler          -> ONBELLEKTEN ANINDA + arka planda tazele
-//   - Font/ikon/diger  -> ONBELLEK ONCE
-//
-// YENI SURUM DAGITIMI:
-//   Her guncellemede SURUM artirilir -> activate eski KABUK onbellegini siler
-//   ve register('sw.js', { updateViaCache: 'none' }) taze surumu hemen devreye alir.
-
-const SURUM = 'tvlaby-v38';
+// sw.js — TVLaby Servis Iscisi (Siyah Ekran Korumali + Cold-Start Uyanma Ekrani + SWR)
+const SURUM = 'tvlaby-v39';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 
-// Uygulama kabugu ve ana sekmeler: kurulumda onbellege alinir -> ilk tiklamada bile aninda acilir.
-const KABUK_DOSYALAR = [
-  '/',
-  '/index.html',
-  '/quiz.html',
-  '/tumdiziler.html',
-  '/yonetmenler.html',
-  '/oyuncular.html',
-  '/turler.html',
-  '/dizi-detay.html',
-  '/listeler.html',
-  '/hesap.html',
-  '/pro.html',
-  '/offline.html',
-  '/manifest.json',
-  '/logo.svg',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/index.css',
-  '/mobil.css',
-  '/dizi-efekt.css',
-  '/bolum-puan.css',
-  '/kullanici.css',
-  '/pro-uygula.css',
-  '/gunluk-bilgi.css',
-  '/gunluk-kesit.css',
-  '/gunluk-quiz.css',
-  '/poster-sec.css',
-  '/ikonlar.css',
-  '/pro-onizleme.js',
-  '/pro-tema.js',
-  '/pro-uygula.js',
-  '/rozet.js',
-  '/avatar.js',
-  '/kartlar.js',
-  '/kullanici.js',
-  '/dizi-efekt.js',
-  '/ikonlar.js',
-  '/veriler-bilgi.js',
-  '/gunluk-bilgi.js',
-  '/veriler-kesit.js',
-  '/veriler-studyo.js',
-  '/harf-filtre.js',
-  '/gunluk-kesit.js',
-  '/gunluk-quiz.js',
-  '/poster-sec.js',
-  '/tembel-veri.js',
+// Yalnizca hafif cekirdek dosyalar kurulumda onbellege alinir (uyanan sunucuyu 45 paralel istekle bogmaz)
+const CEKIRDEK_DOSYALAR = [
+  "/",
+  "/index.html",
+  "/index.css",
+  "/mobil.css",
+  "/kullanici.css",
+  "/kullanici.js",
+  "/kartlar.js",
+  "/pro-onizleme.js",
+  "/pro-tema.js",
+  "/pro-uygula.js",
+  "/offline.html",
+  "/logo.svg",
+  "/manifest.json"
 ];
 
-// ── Kurulum: kabugu onbellege al ─────────────────────────────────────────
+function uyanmaHtml() {
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>TVLaby Yükleniyor…</title>' +
+    '<style>' +
+      '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a1216;color:#edf2f7;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:24px;text-align:center}' +
+      '.k{max-width:380px;width:100%;padding:28px 24px;border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12)}' +
+      '.sp{width:40px;height:40px;margin:0 auto 16px;border-radius:50%;border:3px solid rgba(255,255,255,0.12);border-top-color:#14b8a6;animation:d 0.85s linear infinite}' +
+      '@keyframes d{to{transform:rotate(360deg)}}' +
+      'h1{margin:0 0 8px;font-size:1.18rem;color:#fff}p{margin:0 0 16px;font-size:0.88rem;color:#9aa7b6;line-height:1.5}' +
+      'button{padding:9px 18px;border-radius:999px;border:none;background:#14b8a6;color:#081014;font-weight:800;font-size:0.84rem;cursor:pointer}' +
+    '</style></head><body><div class="k">' +
+      '<div class="sp"></div>' +
+      '<h1>TVLaby sunucusu uyanıyor…</h1>' +
+      '<p id="durum">Uzun süre girilmediğinde sunucunun uyanması 10–25 saniye sürebilir. Hazır olunca sayfa kendiliğinden açılacak.</p>' +
+      '<button type="button" onclick="location.reload()">Şimdi Yenile</button>' +
+    '</div><script>' +
+      'var s=0;function dene(){s++;fetch("/api/saglik",{cache:"no-store"}).then(function(r){if(r.ok){location.reload();}else{setTimeout(dene,2000);}}).catch(function(){setTimeout(dene,2000);});}' +
+      'setTimeout(dene,1200);' +
+    '<\/script></body></html>';
+}
+
+function zamanAsimliFetch(req, ms) {
+  return new Promise(function (resolve, reject) {
+    var bitti = false;
+    var t = setTimeout(function () {
+      if (!bitti) { bitti = true; reject(new Error('timeout')); }
+    }, ms);
+    fetch(req).then(function (r) {
+      if (!bitti) { bitti = true; clearTimeout(t); resolve(r); }
+    }).catch(function (err) {
+      if (!bitti) { bitti = true; clearTimeout(t); reject(err); }
+    });
+  });
+}
+
+// ── Kurulum: cekirdek dosyalari nazikce onbellege al ─────────────────────
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(KABUK).then(function (c) {
-      return Promise.all(KABUK_DOSYALAR.map(function (u) {
-        return fetch(new Request(u, { cache: 'reload' })).then(function (r) {
+      return Promise.all(CEKIRDEK_DOSYALAR.map(function (u) {
+        return zamanAsimliFetch(new Request(u, { cache: 'reload' }), 8000).then(function (r) {
           if (r && r.status === 200) return c.put(u, r);
-        }).catch(function () { /* eksik dosya kurulumu bozmasin */ });
+        }).catch(function () {});
       }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
 
-// ── Etkinlesme: eski surum onbelleklerini sil ────────────────────────────
+// ── Etkinlesme: YALNIZCA yeni kabukta index.html varsa eski kabuklari sil ─
+// Boylece uyanan sunucuda bos onbellek aktif olsa bile eski calisan onbellek SILINMEZ!
 self.addEventListener('activate', function (e) {
   e.waitUntil(
-    caches.keys().then(function (adlar) {
-      return Promise.all(adlar.map(function (a) {
-        if (a !== KABUK && a !== GORSEL) return caches.delete(a);
-      }));
+    caches.open(KABUK).then(function (yeniKabuk) {
+      return Promise.all([yeniKabuk.match('/'), yeniKabuk.match('/index.html')]).then(function (esles) {
+        var yeniHazir = !!(esles[0] || esles[1]);
+        return caches.keys().then(function (adlar) {
+          return Promise.all(adlar.map(function (a) {
+            if (a === KABUK || a === GORSEL) return;
+            if (!yeniHazir && a.indexOf('-kabuk') >= 0) return; // eski calisan kabugu koru!
+            return caches.delete(a);
+          }));
+        });
+      });
     }).then(function () { return self.clients.claim(); })
   );
 });
 
-// Stale-While-Revalidate yardimcisi: onbellekte varsa ANINDA don, arka planda agdan tazele.
-function hizliSun(e, cacheAdi, req, anahtar, yedekFn) {
+// Onbellekte (once yeni, yoksa tum onbelleklerde) ara; varsa ANINDA don + arka planda tazele.
+function onbellekteBul(cacheAdi, hedef) {
+  return caches.open(cacheAdi).then(function (c) {
+    return c.match(hedef).then(function (bul) {
+      if (bul) return { c: c, onb: bul };
+      return caches.match(hedef).then(function (eskiBul) {
+        return { c: c, onb: eskiBul || null };
+      });
+    });
+  });
+}
+
+function hizliSun(e, cacheAdi, req, anahtar, htmlMi, yedekFn) {
   var hedef = anahtar || req;
   e.respondWith(
-    caches.open(cacheAdi).then(function (c) {
-      return c.match(hedef).then(function (onb) {
-        var agIstegi = fetch(req).then(function (yanit) {
-          if (yanit && yanit.status === 200) {
-            c.put(hedef, yanit.clone());
-          }
-          return yanit;
-        }).catch(function () {
-          return onb || (yedekFn ? yedekFn() : new Response('', { status: 504 }));
-        });
+    onbellekteBul(cacheAdi, hedef).then(function (sonuc) {
+      var c = sonuc.c;
+      var onb = sonuc.onb;
 
-        if (onb) {
-          e.waitUntil(agIstegi);
-          return onb;
+      var agIstegi = (htmlMi && !onb ? zamanAsimliFetch(req, 4500) : fetch(req)).then(function (yanit) {
+        if (yanit && yanit.status === 200) {
+          c.put(hedef, yanit.clone());
+          return yanit;
         }
-        return agIstegi;
+        if (yanit && yanit.status >= 500) {
+          if (onb) return onb;
+          if (htmlMi) return new Response(uyanmaHtml(), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+        }
+        return yanit;
+      }).catch(function () {
+        if (onb) return onb;
+        if (htmlMi) return new Response(uyanmaHtml(), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+        return yedekFn ? yedekFn() : new Response('', { status: 504 });
       });
+
+      if (onb) {
+        e.waitUntil(agIstegi);
+        return onb;
+      }
+      return agIstegi;
     })
   );
 }
 
-// ── Getirme ──────────────────────────────────────────────────────────────
 self.addEventListener('fetch', function (e) {
-  const req = e.request;
+  var req = e.request;
   if (req.method !== 'GET') return;
 
-  let url;
-  try { url = new URL(req.url); } catch (err) { return; }
+  var url;
+  try { url = new URL(req.url); } catch (_) { return; }
   if (url.origin !== self.location.origin) return;
 
-  // 1) API: SADECE AG — onbellege alma.
+  // 1) API: SADECE AG
   if (url.pathname.indexOf('/api/') === 0) {
     e.respondWith(
       fetch(req).catch(function () {
@@ -138,23 +152,23 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // 2) Afisler: onbellekten ANINDA + arka planda tazele.
-  const AFIS_MI = /^\/(resimler|afis|afis-duzeltme)\/(w200\/)?[^/]+\.jpe?g$/i.test(url.pathname);
+  // 2) Afisler / Kapaklar: onbellekten ANINDA + arka planda tazele
+  var AFIS_MI = /^\/(resimler|afis)\/(w200\/)?[^/]+\.jpe?g$/i.test(url.pathname);
   if (AFIS_MI) {
-    hizliSun(e, GORSEL, req, req, function () {
+    hizliSun(e, GORSEL, req, req, false, function () {
       return new Response('', { status: 404 });
     });
     return;
   }
 
-  // 3) Diger gorseller / fontlar / ikonlar: onbellek once.
+  // 3) Diger gorseller / fontlar / ikonlar: onbellek once
   if (/\.(jpe?g|png|webp|avif|gif|ico|svg|woff2?)$/i.test(url.pathname)) {
     e.respondWith(
       caches.match(req).then(function (onb) {
         if (onb) return onb;
         return fetch(req).then(function (yanit) {
           if (yanit && yanit.status === 200) {
-            const kopya = yanit.clone();
+            var kopya = yanit.clone();
             caches.open(GORSEL).then(function (c) { c.put(req, kopya); });
           }
           return yanit;
@@ -164,17 +178,18 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // 4) HTML sayfalari: onbellekten ANINDA (url.pathname ile ?id=... dahil aninda acilir)
-  //    + arka planda agdan tazele.
-  var htmlMi = (req.headers.get('accept') || '').indexOf('text/html') >= 0 ||
+  // 4) HTML sayfalari: onbellekten ANINDA (yoksa 4.5sn icinde uyanma ekrani!)
+  var htmlMi = req.mode === 'navigate' ||
+    (req.headers.get('accept') || '').indexOf('text/html') >= 0 ||
     /\.html($|\?)/.test(url.pathname) || url.pathname === '/';
   if (htmlMi) {
-    hizliSun(e, KABUK, req, url.pathname, function () {
+    var htmlAnahtar = url.pathname === '/' ? '/index.html' : url.pathname;
+    hizliSun(e, KABUK, req, htmlAnahtar, true, function () {
       return caches.match('/offline.html');
     });
     return;
   }
 
-  // 5) CSS / JS / veri dosyalari: onbellekten ANINDA + arka planda agdan tazele.
-  hizliSun(e, KABUK, req, url.pathname);
+  // 5) CSS / JS / veri dosyalari: onbellekten ANINDA + arka planda tazele
+  hizliSun(e, KABUK, req, url.pathname, false);
 });
