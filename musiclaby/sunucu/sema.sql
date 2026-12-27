@@ -264,3 +264,6 @@ CREATE TABLE IF NOT EXISTS ozel_posterler (
   PRIMARY KEY (kullanici_id, film_id)
 );
 CREATE INDEX IF NOT EXISTS ozel_posterler_kul_idx ON ozel_posterler (kullanici_id);
+
+-- ── Kullanici cinsiyet tercihi (erkek | kadin | notr) ────────────────────
+ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS cinsiyet TEXT NOT NULL DEFAULT 'notr';

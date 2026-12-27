@@ -98,6 +98,8 @@ app.post('/api/giris', sarmala(kimlik.giris));
 app.get('/api/ben', zorunluKimlik, sarmala(kimlik.ben));
 app.put('/api/ben/rozet', zorunluKimlik, sarmala(kimlik.rozetSec));
 app.post('/api/rozet', zorunluKimlik, sarmala(kimlik.rozetSec));
+app.post('/api/cinsiyet', zorunluKimlik, sarmala(kimlik.cinsiyetSec));
+app.put('/api/cinsiyet', zorunluKimlik, sarmala(kimlik.cinsiyetSec));
 app.put('/api/ben/avatar', zorunluKimlik, sarmala(izlenenler.avatarSec));
 app.post('/api/avatar', zorunluKimlik, sarmala(izlenenler.avatarSec));
 app.delete('/api/hesap', zorunluKimlik, sarmala(kimlik.hesapSil));
@@ -152,6 +154,7 @@ app.use('/api/laby', labyOrtak.corsAraKatman);
 app.post('/api/laby/kayit', sarmala(labyOrtak.labyKayit));
 app.post('/api/laby/giris', sarmala(labyOrtak.labyGiris));
 app.get('/api/laby/hesap', zorunluKimlik, sarmala(labyOrtak.labyHesap));
+app.post('/api/laby/cinsiyet', zorunluKimlik, sarmala(labyOrtak.labyCinsiyet));
 app.post('/api/laby/sso-olustur', zorunluKimlik, sarmala(labyOrtak.ssoOlustur));
 app.post('/api/laby/sso-giris', sarmala(labyOrtak.ssoGiris));
 

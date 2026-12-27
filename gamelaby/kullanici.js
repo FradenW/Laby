@@ -145,6 +145,7 @@
         menu.innerHTML = '';
 
         if (kullanici) {
+            try { if (kullanici.cinsiyet) localStorage.setItem('laby_cinsiyet', kullanici.cinsiyet); } catch (_) {}
             // Evrimlesen karakter avatari (avatar.js); henuz yuklenmediyse varsayilan ikon.
             dugme.textContent = '';
             if (window.CMAvatar) {
@@ -171,7 +172,7 @@
             // viewBox çizgi ikonlar — currentColor ile tema aksanını alır.
             if (window.GameLabyPro && window.GameLabyPro.proMu()) {
                 var rozetId = window.GameLabyPro.rozet();
-                var rz = rozetSvgOlustur(rozetId);
+                var rz = rozetSvgOlustur(rozetId, kullanici.cinsiyet);
                 if (rz) dugme.appendChild(rz);
                 // ── Ad parlamasi (12 Ekim 2026) ──────────────────────────
                 // Secilen rozetin RENGI adin parlamasinda da kullanilir:
@@ -181,6 +182,11 @@
                 dugme.classList.remove('cm-pro-isim');
             }
 
+            if (kullanici.levelAd) {
+                var unv = cmEleman('div', 'cm-menu-unvan', (kullanici.cinsiyet === 'kadin' ? '♀ ' : (kullanici.cinsiyet === 'erkek' ? '♂ ' : '✦ ')) + kullanici.levelAd);
+                unv.style.cssText = 'padding:7px 12px 6px;font-size:0.74rem;font-weight:800;color:var(--aksan,#d9a441);border-bottom:1px solid rgba(255,255,255,0.08);letter-spacing:0.02em;';
+                menu.appendChild(unv);
+            }
             menu.appendChild(menuSatiri('Günün Quizi', 'quiz.html'));
             menu.appendChild(menuSatiri('Avatarım & Ödüller', 'hesap.html?sekme=avatar'));
             menu.appendChild(menuSatiri('Oynadıklarım', 'hesap.html?sekme=izlediklerim'));
@@ -215,9 +221,9 @@
     // Ikon yollari + renkler artik orada tanimli (Rozet.YOLLAR/RENKLER).
     // Eski kopyalar KALDIRILDI (12 Ekim 2026) — uc ayri tanim birbirinden
     // sapiyordu. rozet.js yuklenmemisse (tek basina test) sessizce atla.
-    function rozetSvgOlustur(rozetId) {
+    function rozetSvgOlustur(rozetId, cinsiyet) {
         if (window.Rozet && typeof window.Rozet.svg === 'function') {
-            return window.Rozet.svg(rozetId, 14);
+            return window.Rozet.svg(rozetId, 14, cinsiyet);
         }
         return null;
     }
@@ -249,6 +255,7 @@
         listelerOnbellek = null;
         // Cikis: Pro bayragi GERCEKTEN silinir (baska hesap acinca kalinti
         // kalmasin). Sunucu `false` donunce degil, YALNIZCA burada silinir.
+        try { localStorage.removeItem('laby_cinsiyet'); } catch (_) {}
         proBayraginiTemizle();
         seritGuncelle();
         // Film detay sayfasindaki "Listeye Ekle" butonunu guncelle

@@ -92,13 +92,13 @@
     return ESKI_ESLE[rozetId] || rozetId;
   }
 
-  function svg(rozetId, boyut) {
+  function svg(rozetId, boyut, cinsiyet) {
     var id = coz(rozetId);
     var icerik = SVG_ICERIK[id];
     if (!icerik) return null;
     var span = document.createElement('span');
     span.className = 'cm-rozet cm-rozet-' + id;
-    span.setAttribute('title', 'TVLaby Pro · ' + (ADLAR[id] || 'Pro'));
+    span.setAttribute('title', 'TVLaby Pro · ' + adAl(id, cinsiyet));
     var renk = RENKLER[id];
     if (renk) {
       span.style.setProperty('--rz-renk', renk[0]);
@@ -128,7 +128,58 @@
     STILLER[eski] = STILLER[ESKI_ESLE[eski]];
   });
 
+  
+  // ── Cinsiyete Ozel Pro Rozetleri & Unvanlar ────────────────────────────
+  var __RZ_EK_SVG = {"kralice":"<path d=\"M4.5 15.5L7 7.5l5 3.5 5-3.5 2.5 8H4.5z\" fill=\"currentColor\" fill-opacity=\"0.26\"/><circle cx=\"12\" cy=\"5.5\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M5 19h14\"/>","yildiz_k":"<path d=\"M12 2.5l2.4 5.8 6.1.6-4.6 4 1.4 6-5.3-3.2-5.3 3.2 1.4-6-4.6-4 6.1-.6z\" fill=\"currentColor\" fill-opacity=\"0.28\"/>","kral":"<path d=\"M3.5 16L5.5 6.5l4.2 3.5L12 4.5l2.3 5.5 4.2-3.5L20.5 16h-17z\" fill=\"currentColor\" fill-opacity=\"0.28\"/><path d=\"M5 19.5h14\"/>","lord":"<path d=\"M12 2.8l7.5 3.2v5.8c0 4.6-3.2 8.2-7.5 9.6-4.3-1.4-7.5-5-7.5-9.6V6L12 2.8z\" fill=\"currentColor\" fill-opacity=\"0.24\"/><path d=\"M10 9.5l5 2.5-5 2.5z\" fill=\"currentColor\"/>"};
+  var __RZ_EK_RENK = {"kralice":["#ff77c8","rgba(255, 119, 200, 0.92)"],"yildiz_k":["#f472b6","rgba(244, 114, 182, 0.90)"],"kral":["#fbbf24","rgba(251, 191, 36, 0.94)"],"lord":["#60a5fa","rgba(96, 165, 250, 0.90)"]};
+  var __RZ_EK_STIL = {"kralice":{"font":"'Palatino Linotype', 'Georgia', serif","harf":"0.8px","stil":"italic"},"yildiz_k":{"font":"'Georgia', serif","harf":"0.9px","stil":"italic"},"kral":{"font":"'Georgia', 'Cambria', serif","harf":"1.2px","stil":"normal"},"lord":{"font":"'Space Grotesk', 'Segoe UI', sans-serif","harf":"1px","stil":"normal"}};
+  var __RZ_EK_AD = {"kralice":"Ekran Kraliçesi","yildiz_k":"Prime Time Divası","kral":"Ekran Kralı","lord":"Sezon Lordu"};
+  var __RZ_KADIN_AD = {"emmy":"Emmy Kraliçesi","kumanda":"Maraton Kraliçesi","koltuk":"Binge Leydisi"};
+  var __RZ_ERKEK_AD = {"emmy":"Emmy Kralı","kumanda":"Maraton Kralı","koltuk":"Binge Lordu"};
+  var __RZ_KADIN_OZEL = ["kralice","yildiz_k"];
+  var __RZ_ERKEK_OZEL = ["kral","lord"];
+
+  Object.keys(__RZ_EK_SVG).forEach(function (k) {
+    SVG_ICERIK[k] = __RZ_EK_SVG[k];
+    RENKLER[k] = __RZ_EK_RENK[k];
+    STILLER[k] = __RZ_EK_STIL[k];
+    ADLAR[k] = __RZ_EK_AD[k];
+  });
+
+  function aktifCinsiyet(explicit) {
+    if (explicit === 'kadin' || explicit === 'erkek' || explicit === 'notr') return explicit;
+    try {
+      if (kok.CM && typeof kok.CM.kullaniciAl === 'function') {
+        var k = kok.CM.kullaniciAl();
+        if (k && k.cinsiyet) return k.cinsiyet;
+      }
+      var ls = localStorage.getItem('laby_cinsiyet');
+      if (ls === 'kadin' || ls === 'erkek') return ls;
+    } catch (_) {}
+    return 'notr';
+  }
+
+  function adAl(rozetId, cinsiyet) {
+    var id = coz(rozetId);
+    var c = aktifCinsiyet(cinsiyet);
+    if (c === 'kadin' && __RZ_KADIN_AD[id]) return __RZ_KADIN_AD[id];
+    if (c === 'erkek' && __RZ_ERKEK_AD[id]) return __RZ_ERKEK_AD[id];
+    return ADLAR[id] || id;
+  }
+
+  function listele(cinsiyet) {
+    var c = aktifCinsiyet(cinsiyet);
+    var baz = SIRA.slice();
+    if (c === 'kadin') return [baz[0]].concat(__RZ_KADIN_OZEL, baz.slice(1));
+    if (c === 'erkek') return [baz[0]].concat(__RZ_ERKEK_OZEL, baz.slice(1));
+    return [baz[0]].concat(baz.slice(1), __RZ_KADIN_OZEL, __RZ_ERKEK_OZEL);
+  }
+
   kok.Rozet = {
+    adAl: adAl,
+    listele: listele,
+    KADIN_OZEL: __RZ_KADIN_OZEL,
+    ERKEK_OZEL: __RZ_ERKEK_OZEL,
     svg: svg,
     coz: coz,
     renkAl: renkAl,

@@ -25,6 +25,12 @@ const SITE_BILGI = [
 
 const IZINLI_ORIGIN_RE = /^https?:\/\/(localhost(:\d+)?|127\.0\.0\.1(:\d+)?|[a-z0-9-]+\.onrender\.com)$/i;
 
+function cinsiyetNorm(c) {
+  const v = String(c || '').trim().toLowerCase();
+  if (v === 'erkek' || v === 'kadin') return v;
+  return 'notr';
+}
+
 function normalle(ad) {
   return String(ad || '').trim().toLocaleLowerCase('tr');
 }
@@ -65,6 +71,9 @@ function ortakSemaHazirla() {
       )
     `);
     await veritabani.sorgu(`
+      ALTER TABLE laby_ortak.hesaplar ADD COLUMN IF NOT EXISTS cinsiyet TEXT NOT NULL DEFAULT 'notr'
+    `);
+    await veritabani.sorgu(`
       CREATE TABLE IF NOT EXISTS laby_ortak.site_xp (
         kadi_normal TEXT NOT NULL,
         site        TEXT NOT NULL,
@@ -91,14 +100,14 @@ function ortakSemaHazirla() {
 }
 
 // ── Yardimcilar (kimlik.js & quiz.js tarafindan kullanilir) ──────────────
-async function hesapSenkronla(kadi, kadiNormal, sifreHash) {
+async function hesapSenkronla(kadi, kadiNormal, sifreHash, cinsiyet) {
   try {
     await ortakSemaHazirla();
     await veritabani.sorgu(
-      `INSERT INTO laby_ortak.hesaplar (kadi, kadi_normal, sifre_hash)
-       VALUES ($1, $2, $3)
+      `INSERT INTO laby_ortak.hesaplar (kadi, kadi_normal, sifre_hash, cinsiyet)
+       VALUES ($1, $2, $3, $4)
        ON CONFLICT (kadi_normal) DO NOTHING`,
-      [kadi, kadiNormal, sifreHash]
+      [kadi, kadiNormal, sifreHash, cinsiyetNorm(cinsiyet)]
     );
   } catch (e) {
     console.warn('[laby-ortak] hesapSenkronla uyari:', e.message);
@@ -109,7 +118,7 @@ async function ortakHesapBul(kadiNormal) {
   try {
     await ortakSemaHazirla();
     const r = await veritabani.sorgu(
-      'SELECT id, kadi, kadi_normal, sifre_hash, laby_pro, laby_pro_bitis FROM laby_ortak.hesaplar WHERE kadi_normal = $1',
+      'SELECT id, kadi, kadi_normal, sifre_hash, laby_pro, laby_pro_bitis, COALESCE(cinsiyet, \'notr\') AS cinsiyet FROM laby_ortak.hesaplar WHERE kadi_normal = $1',
       [kadiNormal]
     );
     return r.rows[0] || null;
@@ -155,17 +164,38 @@ async function siteXpYaz(kadiNormal, siteKey, xp, level, seri) {
   }
 }
 
-async function yerelKullaniciSagla(kadi, kadiNormal, sifreHash) {
+async function yerelKullaniciSagla(kadi, kadiNormal, sifreHash, cinsiyet) {
   const varMi = await veritabani.sorgu(
-    'SELECT id, kadi, yonetici, xp, quiz_seri FROM kullanicilar WHERE kadi_normal = $1',
+    'SELECT id, kadi, yonetici, xp, quiz_seri, COALESCE(cinsiyet, \'notr\') AS cinsiyet FROM kullanicilar WHERE kadi_normal = $1',
     [kadiNormal]
   );
-  if (varMi.rows.length) return varMi.rows[0];
+  const c = cinsiyetNorm(cinsiyet);
+  if (varMi.rows.length) {
+    if (c !== 'notr' && varMi.rows[0].cinsiyet !== c) {
+      await veritabani.sorgu('UPDATE kullanicilar SET cinsiyet = $1 WHERE id = $2', [c, varMi.rows[0].id]).catch(function () {});
+      varMi.rows[0].cinsiyet = c;
+    }
+    return varMi.rows[0];
+  }
   const ek = await veritabani.sorgu(
-    'INSERT INTO kullanicilar (kadi, kadi_normal, sifre_hash) VALUES ($1, $2, $3) RETURNING id, kadi, yonetici, xp, quiz_seri',
-    [kadi, kadiNormal, sifreHash]
+    'INSERT INTO kullanicilar (kadi, kadi_normal, sifre_hash, cinsiyet) VALUES ($1, $2, $3, $4) RETURNING id, kadi, yonetici, xp, quiz_seri, cinsiyet',
+    [kadi, kadiNormal, sifreHash, c]
   );
   return ek.rows[0];
+}
+
+async function cinsiyetGuncelle(kadiNormal, cinsiyet) {
+  const c = cinsiyetNorm(cinsiyet);
+  try {
+    await ortakSemaHazirla();
+    await veritabani.sorgu('UPDATE laby_ortak.hesaplar SET cinsiyet = $1 WHERE kadi_normal = $2', [c, kadiNormal]);
+  } catch (e) {
+    console.warn('[laby-ortak] cinsiyetGuncelle uyari:', e.message);
+  }
+  try {
+    await veritabani.sorgu('UPDATE kullanicilar SET cinsiyet = $1 WHERE kadi_normal = $2', [c, kadiNormal]);
+  } catch (_) {}
+  return c;
 }
 
 async function toplamProfilOlustur(kadi, kadiNormal) {
@@ -182,7 +212,7 @@ async function toplamProfilOlustur(kadi, kadiNormal) {
 
   const [hesapR, xpR] = await Promise.all([
     veritabani.sorgu(
-      'SELECT kadi, laby_pro, laby_pro_bitis, olusturma FROM laby_ortak.hesaplar WHERE kadi_normal = $1',
+      'SELECT kadi, laby_pro, laby_pro_bitis, COALESCE(cinsiyet, \'notr\') AS cinsiyet, olusturma FROM laby_ortak.hesaplar WHERE kadi_normal = $1',
       [kadiNormal]
     ),
     veritabani.sorgu(
@@ -201,10 +231,12 @@ async function toplamProfilOlustur(kadi, kadiNormal) {
   }
 
   // Bilinen 3 site + gelecekte eklenebilecek tum siteler
+  const hPre = hesapR.rows[0];
+  const cinsiyet = cinsiyetNorm(hPre && hPre.cinsiyet);
   const bilinenSet = new Set(SITE_BILGI.map(s => s.site));
   const siteler = SITE_BILGI.map(function (s) {
     const kay = xpHarita[s.site] || { xp: 0, level: 1, seri: 0 };
-    const sev = quizMod.seviyeHesapla(kay.xp, s.site);
+    const sev = quizMod.seviyeHesapla(kay.xp, s.site, cinsiyet);
     return {
       site: s.site,
       ad: s.ad,
@@ -223,7 +255,7 @@ async function toplamProfilOlustur(kadi, kadiNormal) {
   // Gelecekte yeni bir Laby sitesi eklendiginde otomatik toplama dahil olur!
   for (const row of xpR.rows) {
     if (bilinenSet.has(row.site)) continue;
-    const sev = quizMod.seviyeHesapla(row.xp, row.site);
+    const sev = quizMod.seviyeHesapla(row.xp, row.site, cinsiyet);
     siteler.push({
       site: row.site,
       ad: row.site,
@@ -247,6 +279,7 @@ async function toplamProfilOlustur(kadi, kadiNormal) {
 
   return {
     kadi: (h && h.kadi) || kadi,
+    cinsiyet: cinsiyet,
     labyPro: labyPro,
     labyProBitis: (h && h.laby_pro_bitis) || null,
     yonetici: yonetici,
@@ -282,12 +315,13 @@ async function labyKayit(req, res) {
     return res.status(409).json({ hata: 'kullanici_adi_alindi' });
   }
 
+  const cinsiyet = cinsiyetNorm(govde.cinsiyet);
   const hash = await sifre.hashle(sif);
   await veritabani.sorgu(
-    'INSERT INTO laby_ortak.hesaplar (kadi, kadi_normal, sifre_hash) VALUES ($1, $2, $3)',
-    [kadi, kadiNormal, hash]
+    'INSERT INTO laby_ortak.hesaplar (kadi, kadi_normal, sifre_hash, cinsiyet) VALUES ($1, $2, $3, $4)',
+    [kadi, kadiNormal, hash, cinsiyet]
   );
-  const kul = await yerelKullaniciSagla(kadi, kadiNormal, hash);
+  const kul = await yerelKullaniciSagla(kadi, kadiNormal, hash, cinsiyet);
   const t = jeton.uret({ alt: kul.id, kadi: kul.kadi });
   const hesap = await toplamProfilOlustur(kul.kadi, kadiNormal);
   return res.status(201).json({ jeton: t, hesap: hesap });
@@ -318,8 +352,8 @@ async function labyGiris(req, res) {
   const ok = await sifre.dogrula(sif, kaynak.sifre_hash);
   if (!ok) return res.status(401).json(GENEL_HATA);
 
-  await hesapSenkronla(kaynak.kadi, kadiNormal, kaynak.sifre_hash);
-  const kul = await yerelKullaniciSagla(kaynak.kadi, kadiNormal, kaynak.sifre_hash);
+  await hesapSenkronla(kaynak.kadi, kadiNormal, kaynak.sifre_hash, kaynak.cinsiyet);
+  const kul = await yerelKullaniciSagla(kaynak.kadi, kadiNormal, kaynak.sifre_hash, kaynak.cinsiyet);
   const t = jeton.uret({ alt: kul.id, kadi: kul.kadi });
   const hesap = await toplamProfilOlustur(kul.kadi, kadiNormal);
   return res.json({ jeton: t, hesap: hesap });
@@ -369,12 +403,27 @@ async function ssoGiris(req, res) {
   const ortak = await ortakHesapBul(kadi_normal);
   if (!ortak) return res.status(401).json({ hata: 'hesap_bulunamadi' });
 
-  const kul = await yerelKullaniciSagla(ortak.kadi, kadi_normal, ortak.sifre_hash);
+  const kul = await yerelKullaniciSagla(ortak.kadi, kadi_normal, ortak.sifre_hash, ortak.cinsiyet);
   const t = jeton.uret({ alt: kul.id, kadi: kul.kadi });
-  return res.json({ jeton: t, kullanici: { id: kul.id, kadi: kul.kadi, yonetici: yoneticiMi(kul.kadi, kul.yonetici) } });
+  return res.json({ jeton: t, kullanici: { id: kul.id, kadi: kul.kadi, cinsiyet: cinsiyetNorm(ortak.cinsiyet || kul.cinsiyet), yonetici: yoneticiMi(kul.kadi, kul.yonetici) } });
+}
+
+// ── POST /api/laby/cinsiyet ──────────────────────────────────────────────
+async function labyCinsiyet(req, res) {
+  const kulR = await veritabani.sorgu('SELECT kadi, kadi_normal, sifre_hash FROM kullanicilar WHERE id = $1', [req.kullanici.alt]);
+  if (!kulR.rows.length) return res.status(401).json({ hata: 'oturum_yok' });
+  const r = kulR.rows[0];
+  const c = cinsiyetNorm(req.body && req.body.cinsiyet);
+  await hesapSenkronla(r.kadi, r.kadi_normal, r.sifre_hash, c);
+  await cinsiyetGuncelle(r.kadi_normal, c);
+  const hesap = await toplamProfilOlustur(r.kadi, r.kadi_normal);
+  return res.json({ cinsiyet: c, hesap: hesap });
 }
 
 module.exports = {
+  cinsiyetNorm: cinsiyetNorm,
+  cinsiyetGuncelle: cinsiyetGuncelle,
+  labyCinsiyet: labyCinsiyet,
   corsAraKatman: corsAraKatman,
   ortakSemaHazirla: ortakSemaHazirla,
   hesapSenkronla: hesapSenkronla,

@@ -312,6 +312,31 @@
             .film-afis { width: 44px; height: 64px; }
             .film-puan { padding: 5px 9px; font-size: 0.88rem; }
         }
+    
+        /* ── Cinsiyet Secimi (Kayit & Profil) ──────────────────────── */
+        .cinsiyet-secim { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+        .cinsiyet-btn {
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+            padding: 10px 8px; border-radius: 9px; border: 1px solid #30363d;
+            background: #161b22; color: #c9d1d9; font-family: inherit;
+            font-size: 0.82rem; font-weight: 700; cursor: pointer;
+            transition: border-color .18s, background .18s, color .18s, transform .12s;
+            text-align: center;
+        }
+        .cinsiyet-btn:hover { border-color: var(--aksan); color: #ffffff; }
+        .cinsiyet-btn.aktif[data-c="erkek"] { border-color: #60a5fa; background: rgba(96, 165, 250, 0.16); color: #bfdbfe; }
+        .cinsiyet-btn.aktif[data-c="kadin"] { border-color: #f472b6; background: rgba(244, 114, 182, 0.16); color: #fbcfe8; }
+        .cinsiyet-btn.aktif[data-c="notr"]  { border-color: var(--aksan); background: rgba(255, 255, 255, 0.08); color: #f0f3f6; }
+        .cinsiyet-ayar-kart {
+            display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            padding: 12px 16px; margin: 0 0 14px;
+            background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+        }
+        .cinsiyet-ayar-sol { font-size: 0.82rem; color: #8b949e; }
+        .cinsiyet-ayar-sol strong { display: block; font-size: 0.88rem; color: #f0f3f6; margin-bottom: 2px; }
+        .cinsiyet-ayar-butonlar { display: flex; gap: 6px; flex-wrap: wrap; }
+        .cinsiyet-ayar-butonlar .cinsiyet-btn { padding: 6px 11px; font-size: 0.78rem; }
+
     </style>
     <!-- kullanici.css EN SONDA: mobil kurallari sayfa kurallarini ezebilsin -->
     <link rel="stylesheet" href="kullanici.css">
@@ -349,6 +374,18 @@
     <button class="cikis-btn" type="button" id="cikis-buton" style="display:none;">
         Çıkış Yap
     </button>
+
+        <div class="cinsiyet-ayar-kart" id="cinsiyet-ayar-kart">
+        <div class="cinsiyet-ayar-sol">
+            <strong>Profil Tarzı (Avatar · Rozet · Özel Unvan)</strong>
+            <span>Tüm LABY sitelerinde ortak hesapla senkronize olur.</span>
+        </div>
+        <div class="cinsiyet-ayar-butonlar" id="profil-cinsiyet-butonlar">
+            <button type="button" class="cinsiyet-btn" data-c="erkek">♂ Erkek</button>
+            <button type="button" class="cinsiyet-btn" data-c="kadin">♀ Kadın</button>
+            <button type="button" class="cinsiyet-btn" data-c="notr">✦ Belirtmek İstemiyorum</button>
+        </div>
+    </div>
 
     <div class="avatar-ozet-kart" id="avatar-ozet-kart" style="display:none;"></div>
     <div class="avatar-ozet-kart" id="quiz-seviye-kart" style="display:none; margin-top:12px;"></div>
@@ -408,6 +445,15 @@
             <label for="kayit-sifre2">Şifre (tekrar)</label>
             <input class="girdi" type="password" id="kayit-sifre2" autocomplete="new-password"
                    placeholder="••••••••">
+        </div>
+                <div class="form-satir">
+            <label>Profil Tarzı / Cinsiyet</label>
+            <div class="cinsiyet-secim" id="kayit-cinsiyet-secim" role="radiogroup" aria-label="Cinsiyet seçimi">
+                <button type="button" class="cinsiyet-btn" data-c="erkek">♂ Erkek</button>
+                <button type="button" class="cinsiyet-btn" data-c="kadin">♀ Kadın</button>
+                <button type="button" class="cinsiyet-btn aktif" data-c="notr">✦ Belirtmek İstemiyorum</button>
+            </div>
+            <div class="ipucu">Avatar karakterlerin, özel unvanların ve Pro rozetlerin buna göre şekillenir; Hesabım'dan istediğin zaman değiştirebilirsin.</div>
         </div>
         <button class="ana-buton" type="button" id="kayit-buton">Kayıt Ol</button>
         <div class="hata-kutu" id="kayit-hata"></div>
@@ -631,7 +677,8 @@ document.addEventListener('DOMContentLoaded', function () {
         kayitButon.disabled = true;
         kayitButon.textContent = 'Kayıt olunuyor…';
 
-        CM.api('/api/kayit', { yontem: 'POST', kimlik: false, govde: { kullanici_adi: ad, sifre: s1 } })
+        var seciliCinsiyet = (document.querySelector('#kayit-cinsiyet-secim .cinsiyet-btn.aktif') || {}).dataset ? document.querySelector('#kayit-cinsiyet-secim .cinsiyet-btn.aktif').dataset.c : 'notr';
+        CM.api('/api/kayit', { yontem: 'POST', kimlik: false, govde: { kullanici_adi: ad, sifre: s1, cinsiyet: seciliCinsiyet } })
             .then(function (sonuc) {
                 try { localStorage.setItem('gamelaby_jeton', sonuc.jeton); } catch (_) {}
                 if (CM.kullaniciAyarla) CM.kullaniciAyarla(sonuc.kullanici);
@@ -796,7 +843,52 @@ document.addEventListener('DOMContentLoaded', function () {
             '</div>';
     }
 
+    
+    // ── Cinsiyet Secimi (Kayit + Hesabim Canli Degistirme) ──────────
+    document.querySelectorAll('#kayit-cinsiyet-secim .cinsiyet-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('#kayit-cinsiyet-secim .cinsiyet-btn').forEach(function (b) { b.classList.remove('aktif'); });
+            btn.classList.add('aktif');
+        });
+    });
+
+    function cinsiyetKartiGuncelle() {
+        var kart = document.getElementById('cinsiyet-ayar-kart');
+        var kul = CM.kullaniciAl();
+        if (!kart || !kul) { if (kart) kart.style.display = 'none'; return; }
+        var c = kul.cinsiyet || 'notr';
+        kart.style.display = 'flex';
+        kart.querySelectorAll('.cinsiyet-btn').forEach(function (b) {
+            b.classList.toggle('aktif', b.dataset.c === c);
+        });
+    }
+
+    document.querySelectorAll('#profil-cinsiyet-butonlar .cinsiyet-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var yeniC = btn.dataset.c || 'notr';
+            var kul = CM.kullaniciAl();
+            if (!kul || kul.cinsiyet === yeniC) return;
+            var butonlar = document.querySelectorAll('#profil-cinsiyet-butonlar .cinsiyet-btn');
+            butonlar.forEach(function (b) { b.disabled = true; });
+            CM.api('/api/cinsiyet', { yontem: 'POST', govde: { cinsiyet: yeniC } })
+                .then(function (r) {
+                    kul.cinsiyet = (r && r.cinsiyet) || yeniC;
+                    if (r && r.levelAd) kul.levelAd = r.levelAd;
+                    try { localStorage.setItem('laby_cinsiyet', kul.cinsiyet); } catch (_) {}
+                    CM.seritGuncelle();
+                    cinsiyetKartiGuncelle();
+                    avatarOzetGuncelle();
+                    avatarlariYukle();
+                    var etiket = kul.cinsiyet === 'kadin' ? 'Kadın' : (kul.cinsiyet === 'erkek' ? 'Erkek' : 'Belirtmek İstemiyorum');
+                    CM.bildir('Profil tarzın güncellendi: ' + etiket + ' · ' + (kul.levelAd || ''), 'basari');
+                })
+                .catch(function (e) { CM.bildir(mesajCevir(e), 'hata'); })
+                .then(function () { butonlar.forEach(function (b) { b.disabled = false; }); });
+        });
+    });
+
     function avatarOzetGuncelle() {
+        cinsiyetKartiGuncelle();
         quizSeviyeGuncelle();
         var kart = document.getElementById('avatar-ozet-kart');
         var kul = CM.kullaniciAl();
@@ -804,8 +896,8 @@ document.addEventListener('DOMContentLoaded', function () {
         var A = window.CMAvatar;
         var adet = Number(kul.izlenenSayi) || 0;
         var aktifAv = A.coz(kul);
-        var sonraki = A.sonrakiSeviye(adet);
-        var oncekiEsik = A.enYuksekAcik(adet).esik;
+        var sonraki = A.sonrakiSeviye(adet, kul.cinsiyet);
+        var oncekiEsik = A.enYuksekAcik(adet, kul.cinsiyet).esik;
         var yuzde = sonraki ? Math.max(4, Math.min(100, Math.round(((adet - oncekiEsik) / Math.max(1, sonraki.esik - oncekiEsik)) * 100))) : 100;
         var kalanMetin = sonraki
             ? ('Sonraki: ' + sonraki.ad + ' (' + sonraki.esik + ' oyun · ' + (sonraki.esik - adet) + ' kaldı)')
@@ -815,7 +907,7 @@ document.addEventListener('DOMContentLoaded', function () {
         kart.style.setProperty('--av-renk', aktifAv.renk);
         kart.style.setProperty('--av-isik', aktifAv.isik);
         kart.innerHTML =
-            '<div class="avatar-ozet-daire">' + A.svgHtml(aktifAv.id, 38) + '</div>' +
+            '<div class="avatar-ozet-daire">' + A.svgHtml(aktifAv.id, 38, null, kul.cinsiyet) + '</div>' +
             '<div class="avatar-ozet-bilgi">' +
                 '<div class="avatar-ozet-ust">' +
                     '<span class="avatar-ozet-unvan">' + aktifAv.ad + '</span>' +
@@ -842,7 +934,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
                 avatarOzetGuncelle();
                 avatarlariYukle();
-                var ad = secim === 'otomatik' ? 'Otomatik (En Yüksek)' : ((window.CMAvatar.HARITA[secim] || {}).ad || secim);
+                var ad = secim === 'otomatik' ? 'Otomatik (En Yüksek)' : (window.CMAvatar.coz(secim, null, kul && kul.cinsiyet).ad || secim);
                 CM.bildir('Avatarın güncellendi: ' + ad, 'basari');
             })
             .catch(function (e) { CM.bildir(mesajCevir(e), 'hata'); });
@@ -873,7 +965,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var izgara = document.createElement('div');
         izgara.className = 'avatar-izgara';
-        A.SEVIYELER.forEach(function (sv) {
+        (A.seviyelerAl ? A.seviyelerAl(kul.cinsiyet) : A.SEVIYELER).forEach(function (sv) {
             var acik = adet >= sv.esik || !!kul.yonetici;
             var secili = !otoMu && secim === sv.id;
             var suAnTakili = aktifId === sv.id;
@@ -884,7 +976,7 @@ document.addEventListener('DOMContentLoaded', function () {
             kart.style.setProperty('--av-isik', sv.isik);
             var durumMetin = secili ? '✓ Seçili' : (otoMu && suAnTakili ? '✓ Aktif (Oto)' : (acik ? 'Seç' : (sv.esik + ' oyun · ' + (sv.esik - adet) + ' kaldı')));
             kart.innerHTML =
-                '<div class="avatar-kart-daire">' + A.svgHtml(sv.id, 34) + '</div>' +
+                '<div class="avatar-kart-daire">' + A.svgHtml(sv.id, 34, null, kul.cinsiyet) + '</div>' +
                 '<div class="avatar-kart-ad">' + sv.ad + '</div>' +
                 '<div class="avatar-kart-not">' + sv.aciklama + '</div>' +
                 '<span class="avatar-kart-durum">' + durumMetin + '</span>';
@@ -1204,6 +1296,8 @@ document.addEventListener('DOMContentLoaded', function () {
         // kullanici olabilir; onceki kullanicinin verisi gorunmesin.
         var avKart = document.getElementById('avatar-ozet-kart');
         if (avKart) avKart.style.display = 'none';
+        var cKart = document.getElementById('cinsiyet-ayar-kart');
+        if (cKart) cKart.style.display = 'none';
         yuklendi.avatar = false;
         yuklendi.izlediklerim = false;
         yuklendi.puanladiklarim = false;

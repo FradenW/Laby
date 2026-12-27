@@ -77,7 +77,91 @@ function havuzOku() {
   return { site: 'cinelaby', sorular: [] };
 }
 
-function seviyeHesapla(toplamXp, siteKey) {
+
+const UNVANLAR_CINSIYET = {
+  cinelaby: {
+    kadin: [
+      [20, 'Sinema Kraliçesi'],
+      [16, 'Gümüş Perde Divası'],
+      [12, 'Altın Makara Leydisi'],
+      [8,  'Noir Kraliçesi'],
+      [5,  'Sinefil Gurme'],
+      [3,  'Koltuk Yolcusu'],
+      [1,  'Sinefil Adayı'],
+    ],
+    erkek: [
+      [20, 'Sinema Kralı'],
+      [16, 'Gümüş Perde Üstadı'],
+      [12, 'Altın Makara Lordu'],
+      [8,  'Noir Baronu'],
+      [5,  'Film Gurmesi'],
+      [3,  'Koltuk Yolcusu'],
+      [1,  'Sinefil Adayı'],
+    ],
+  },
+  tvlaby: {
+    kadin: [
+      [20, 'Ekran Kraliçesi'],
+      [16, 'Prime Time Divası'],
+      [12, 'Sezon Leydisi'],
+      [8,  'Dizi Gurmesi'],
+      [5,  'Maraton Kraliçesi'],
+      [3,  'Sezon Avcısı'],
+      [1,  'Pilot İzleyici'],
+    ],
+    erkek: [
+      [20, 'Ekran Kralı'],
+      [16, 'Prime Time Lideri'],
+      [12, 'Sezon Lordu'],
+      [8,  'Dizi Gurmesi'],
+      [5,  'Maraton Kralı'],
+      [3,  'Sezon Avcısı'],
+      [1,  'Pilot İzleyici'],
+    ],
+  },
+  gamelaby: {
+    kadin: [
+      [20, 'Oyun Kraliçesi'],
+      [16, 'Savaşçı Valkyrie'],
+      [12, 'Platin Leydi'],
+      [8,  'Arena Yıldızı'],
+      [5,  'Boss Avcısı'],
+      [3,  'Görev Avcısı'],
+      [1,  'Çaylak Oyuncu'],
+    ],
+    erkek: [
+      [20, 'Oyun Kralı'],
+      [16, 'Karanlık Şövalye'],
+      [12, 'Platin Lordu'],
+      [8,  'Arena Komutanı'],
+      [5,  'Boss Avcısı'],
+      [3,  'Görev Avcısı'],
+      [1,  'Çaylak Oyuncu'],
+    ],
+  },
+  musiclaby: {
+    kadin: [
+      [20, 'Müzik Kraliçesi'],
+      [16, 'Büyük Diva'],
+      [12, 'Altın Plak Yıldızı'],
+      [8,  'Melodi Perisi'],
+      [5,  'Ritim Ustası'],
+      [3,  'Plak Avcısı'],
+      [1,  'Melodi Yolcusu'],
+    ],
+    erkek: [
+      [20, 'Müzik Kralı'],
+      [16, 'Büyük Maestro'],
+      [12, 'Altın Plak Baronu'],
+      [8,  'Rock Yıldızı'],
+      [5,  'Ritim Ustası'],
+      [3,  'Plak Avcısı'],
+      [1,  'Melodi Yolcusu'],
+    ],
+  },
+};
+
+function seviyeHesapla(toplamXp, siteKey, cinsiyet) {
   const xp = Math.max(0, Math.floor(Number(toplamXp) || 0));
   let level = 1;
   let kalan = xp;
@@ -87,7 +171,9 @@ function seviyeHesapla(toplamXp, siteKey) {
     level++;
     gereken = 100 + (level - 1) * 50;
   }
-  const liste = UNVANLAR[siteKey] || UNVANLAR.cinelaby;
+  const c = (cinsiyet === 'kadin' || cinsiyet === 'erkek') ? cinsiyet : null;
+  const siteC = UNVANLAR_CINSIYET[siteKey] || UNVANLAR_CINSIYET.cinelaby;
+  const liste = (c && siteC && siteC[c]) ? siteC[c] : (UNVANLAR[siteKey] || UNVANLAR.cinelaby);
   let levelAd = liste[liste.length - 1][1];
   for (const [esik, ad] of liste) {
     if (level >= esik) { levelAd = ad; break; }

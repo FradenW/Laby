@@ -205,16 +205,30 @@
 
   // ── Rozetler ───────────────────────────────────────────────────────────
   function rozetKur() {
+    // __labyProCinsiyetRozet
     var kap = document.getElementById('pro-rozet-izgara');
     if (!kap) return;
+    kap.innerHTML = '';
+    var R = window.Rozet || {};
+    var kulObj = (window.CM && typeof window.CM.kullaniciAl === 'function') ? window.CM.kullaniciAl() : null;
+    var cinsiyet = (kulObj && kulObj.cinsiyet) || oku('laby_cinsiyet', 'notr') || 'notr';
     var hamSecili = oku('gamelaby_rozet', 'yok');
-    var secili = (window.Rozet && window.Rozet.coz) ? window.Rozet.coz(hamSecili) : hamSecili;
-    var kadi = 'Fraden';   // onizlemede gorunen ornek ad
+    var secili = R.coz ? R.coz(hamSecili) : hamSecili;
+    var kadi = (kulObj && kulObj.kadi) || 'Fraden';
     try {
-      if (window.CMKullanici && window.CMKullanici.kadi) kadi = window.CMKullanici.kadi;
+      if (!kulObj && window.CMKullanici && window.CMKullanici.kadi) kadi = window.CMKullanici.kadi;
     } catch (_) {}
 
-    ROZETLER.forEach(function (r) {
+    var sira = (typeof R.listele === 'function') ? R.listele(cinsiyet) : ROZET_SIRA;
+    var kOzel = R.KADIN_OZEL || [];
+    var eOzel = R.ERKEK_OZEL || [];
+
+    sira.forEach(function (id) {
+      var renk = (R.renkAl ? R.renkAl(id) : (R.RENKLER || {})[id]) || [];
+      var stil = (R.stilAl ? R.stilAl(id) : (R.STILLER || {})[id]) || null;
+      var adMetin = (typeof R.adAl === 'function') ? R.adAl(id, cinsiyet) : ((R.ADLAR || {})[id] || id);
+      var r = { id: id, ad: adMetin, renk: renk[0] || null, isik: renk[1] || null, stil: stil };
+
       var d = document.createElement('button');
       d.type = 'button';
       d.className = 'pro-rozet';
@@ -235,8 +249,8 @@
       ornek.appendChild(kul);
       var isaret = document.createElement('span');
       isaret.className = 'pro-rozet-isaret';
-      if (r.id !== 'yok' && window.Rozet && window.Rozet.svg) {
-        var rzEl = window.Rozet.svg(r.id, 17);
+      if (r.id !== 'yok' && R.svg) {
+        var rzEl = R.svg(r.id, 17, cinsiyet);
         if (rzEl) isaret.appendChild(rzEl);
       }
       ornek.appendChild(isaret);
@@ -244,19 +258,18 @@
 
       var ad = document.createElement('span');
       ad.className = 'pro-rozet-ad';
-      ad.textContent = r.ad;
+      var etiket = kOzel.indexOf(r.id) >= 0 ? ' · ♀ Özel' : (eOzel.indexOf(r.id) >= 0 ? ' · ♂ Özel' : '');
+      ad.textContent = r.ad + etiket;
       d.appendChild(ad);
 
       d.addEventListener('click', function () {
         if (r.id !== 'yok' && !proMu()) { durumYaz('Rozetler Pro üyelere özel.'); return; }
         yaz('gamelaby_rozet', r.id);
-        // Rozet HERKESE ACIK gorunur (12 Ekim 2026): secim sunucuya da
-        // yazilir (yorum/liste/profil kartlarinda baskalari gorebilsin).
-        // Giris yoksa yalnizca yerel kalir — sunucu 401 doner, sessiz gec.
         rozetiSunucuyaYaz(r.id);
         kap.querySelectorAll('.pro-rozet').forEach(function (k) {
           k.classList.toggle('secili', k.getAttribute('data-rozet') === r.id);
         });
+        if (window.CM && typeof window.CM.seritGuncelle === 'function') window.CM.seritGuncelle();
         durumYaz('');
       });
 
@@ -432,7 +445,7 @@
     // pro.js, kullanici.js'in yanıtını beklemiyor). Dinleyici sunucu yanıtı
     // gelince yeniden çizer. kullanici.js yüklenmemişse sessizce atlanır.
     if (window.CM && typeof window.CM.kullaniciDinle === 'function') {
-      window.CM.kullaniciDinle(function () { proDurumGuncelle(); });
+      window.CM.kullaniciDinle(function () { proDurumGuncelle(); rozetKur(); });
     }
     // Girisli kullanicinin yerel rozet secimini sunucuya senkronla.
     rozetSenkronla();

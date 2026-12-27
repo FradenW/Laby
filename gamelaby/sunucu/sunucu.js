@@ -163,6 +163,8 @@ app.post('/api/giris', sarmala(kimlik.giris));
 app.get('/api/ben', zorunluKimlik, sarmala(kimlik.ben));
 // Rozet secimi: herkese acik gorunen isaret (12 Ekim 2026)
 app.post('/api/rozet', zorunluKimlik, sarmala(kimlik.rozetSec));
+app.post('/api/cinsiyet', zorunluKimlik, sarmala(kimlik.cinsiyetSec));
+app.put('/api/cinsiyet', zorunluKimlik, sarmala(kimlik.cinsiyetSec));
 // Oynadim takibi & evrimlesen karakter avatari
 app.get('/api/izlediklerim', zorunluKimlik, sarmala(izlenenler.izlediklerim));
 app.get('/api/filmler/:filmId/izledim', istegeBagliKimlik, sarmala(izlenenler.izlendiDurum));
@@ -177,6 +179,7 @@ app.use('/api/laby', labyOrtak.corsAraKatman);
 app.post('/api/laby/kayit', sarmala(labyOrtak.labyKayit));
 app.post('/api/laby/giris', sarmala(labyOrtak.labyGiris));
 app.get('/api/laby/hesap', zorunluKimlik, sarmala(labyOrtak.labyHesap));
+app.post('/api/laby/cinsiyet', zorunluKimlik, sarmala(labyOrtak.labyCinsiyet));
 app.post('/api/laby/sso-olustur', zorunluKimlik, sarmala(labyOrtak.ssoOlustur));
 app.post('/api/laby/sso-giris', sarmala(labyOrtak.ssoGiris));
 // Pro alternatif poster secimi (Letterboxd tarzi)

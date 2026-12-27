@@ -603,6 +603,19 @@
             color: #fca5a5; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
         }
 
+
+        .laby-cinsiyet-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0 12px; }
+        .laby-c-btn {
+            padding: 8px 6px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14);
+            background: rgba(255,255,255,0.04); color: #cbd5e1; font: inherit;
+            font-size: 0.76rem; font-weight: 700; cursor: pointer; text-align: center;
+            transition: border-color 0.16s, background 0.16s, color 0.16s;
+        }
+        .laby-c-btn:hover { border-color: #7c5cff; color: #ffffff; }
+        .laby-c-btn.aktif[data-c="erkek"] { border-color: #60a5fa; background: rgba(96,165,250,0.2); color: #bfdbfe; }
+        .laby-c-btn.aktif[data-c="kadin"] { border-color: #f472b6; background: rgba(244,114,182,0.2); color: #fbcfe8; }
+        .laby-c-btn.aktif[data-c="notr"]  { border-color: #7c5cff; background: rgba(124,92,255,0.24); color: #ffffff; }
+
         /* Hareket azaltma tercihi */
         @media (prefers-reduced-motion: reduce) {
             .marka svg { animation: none; }
@@ -1136,9 +1149,35 @@
                     '<div class="laby-pro-fiyat" style="font-size:1.75rem;">Toplam Seviye ' + aktifHesap.toplamLevel + '</div>' +
                     '<div class="laby-pro-karsilastirma">Tüm Laby sitelerindeki toplam ' + aktifHesap.toplamXp + ' XP' + (aktifHesap.labyPro ? ' · ✦ Laby Pro Aktif' : '') + '</div>' +
                 '</div>' +
+                '<div style="margin:10px 0 6px;font-size:0.76rem;color:#9aa6b6;font-weight:700;">Profil Tarzı (Avatar · Rozet · Özel Unvan)</div>' +
+                '<div class="laby-cinsiyet-bar" id="laby-profil-cinsiyet">' +
+                    '<button type="button" class="laby-c-btn' + (aktifHesap.cinsiyet === 'erkek' ? ' aktif' : '') + '" data-c="erkek">♂ Erkek</button>' +
+                    '<button type="button" class="laby-c-btn' + (aktifHesap.cinsiyet === 'kadin' ? ' aktif' : '') + '" data-c="kadin">♀ Kadın</button>' +
+                    '<button type="button" class="laby-c-btn' + ((!aktifHesap.cinsiyet || aktifHesap.cinsiyet === 'notr') ? ' aktif' : '') + '" data-c="notr">✦ Nötr</button>' +
+                '</div>' +
                 satirlar +
-                '<p style="font-size:0.78rem;color:#8b98a9;margin:10px 0 0;line-height:1.45;">Bu hesap CineLaby, TVLaby, GameLaby ve eklenecek tüm yeni Laby sitelerinde ortaktır. Ana sayfadaki kartlara tıkladığında otomatik giriş yapılır.</p>' +
+                '<p style="font-size:0.78rem;color:#8b98a9;margin:10px 0 0;line-height:1.45;">Bu hesap CineLaby, TVLaby, GameLaby ve MusicLaby sitelerinde ortaktır. Seçtiğin tarz tüm sitelere otomatik yansır.</p>' +
                 '<button type="button" class="laby-cikis-btn" id="laby-cikis-btn">Çıkış Yap</button>';
+            govde.querySelectorAll('#laby-profil-cinsiyet .laby-c-btn').forEach(function (cb) {
+                cb.addEventListener('click', async function () {
+                    var yeniC = cb.getAttribute('data-c') || 'notr';
+                    if (aktifHesap.cinsiyet === yeniC) return;
+                    cb.disabled = true;
+                    try {
+                        var r = await labyApi('/api/laby/cinsiyet', { yontem: 'POST', govde: { cinsiyet: yeniC } });
+                        if (r && r.hesap) {
+                            aktifHesap = r.hesap;
+                            hesapOnbellekYaz(r.hesap);
+                        } else {
+                            aktifHesap.cinsiyet = yeniC;
+                        }
+                        try { localStorage.setItem('laby_cinsiyet', aktifHesap.cinsiyet || yeniC); } catch (_) {}
+                        arayuzuGuncelle();
+                    } catch (_) {
+                        cb.disabled = false;
+                    }
+                });
+            });
             document.getElementById('laby-cikis-btn').addEventListener('click', function () {
                 jetonYaz('');
                 aktifHesap = null;
@@ -1157,10 +1196,19 @@
             '<form id="laby-auth-form">' +
                 '<div class="laby-form-alan"><label for="laby-kadi">Kullanıcı Adı</label><input class="laby-girdi" id="laby-kadi" autocomplete="username" placeholder="kullanici_adi" required></div>' +
                 '<div class="laby-form-alan"><label for="laby-sifre">Şifre</label><input class="laby-girdi" id="laby-sifre" type="password" autocomplete="' + (aktifSekme === 'giris' ? 'current-password' : 'new-password') + '" placeholder="en az 8 karakter" required></div>' +
+                (aktifSekme === 'kayit'
+                    ? '<div class="laby-form-alan"><label>Profil Tarzı / Cinsiyet</label><div class="laby-cinsiyet-bar" id="laby-kayit-cinsiyet"><button type="button" class="laby-c-btn" data-c="erkek">♂ Erkek</button><button type="button" class="laby-c-btn" data-c="kadin">♀ Kadın</button><button type="button" class="laby-c-btn aktif" data-c="notr">✦ Belirtmek İstemiyorum</button></div></div>'
+                    : '') +
                 '<button type="submit" class="laby-ana-btn" id="laby-auth-btn">' + (aktifSekme === 'giris' ? 'Giriş Yap' : 'Laby Hesabı Oluştur') + '</button>' +
                 '<div class="laby-hata" id="laby-auth-hata"></div>' +
             '</form>';
 
+        govde.querySelectorAll('#laby-kayit-cinsiyet .laby-c-btn').forEach(function (cb) {
+            cb.addEventListener('click', function () {
+                govde.querySelectorAll('#laby-kayit-cinsiyet .laby-c-btn').forEach(function (x) { x.classList.remove('aktif'); });
+                cb.classList.add('aktif');
+            });
+        });
         govde.querySelectorAll('[data-laby-s]').forEach(function (b) {
             b.addEventListener('click', function () {
                 aktifSekme = b.getAttribute('data-laby-s');
@@ -1176,10 +1224,13 @@
             var sif = document.getElementById('laby-sifre').value;
             hataEl.classList.remove('acik');
             btn.disabled = true;
+            var secC = 'notr';
+            var secCBtn = document.querySelector('#laby-kayit-cinsiyet .laby-c-btn.aktif');
+            if (secCBtn) secC = secCBtn.getAttribute('data-c') || 'notr';
             try {
                 var r = await labyApi(aktifSekme === 'giris' ? '/api/laby/giris' : '/api/laby/kayit', {
                     yontem: 'POST',
-                    govde: { kullanici_adi: kadi, sifre: sif },
+                    govde: aktifSekme === 'giris' ? { kullanici_adi: kadi, sifre: sif } : { kullanici_adi: kadi, sifre: sif, cinsiyet: secC },
                 });
                 jetonYaz(r.jeton);
                 aktifHesap = r.hesap;

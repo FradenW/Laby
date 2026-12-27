@@ -133,7 +133,7 @@ async function yorumlariGetir(req, res) {
   // gosterilmez (bitis NULL = suresiz).
   const r = await sorgu(
     'SELECT y.id, y.kullanici_id, y.metin, y.olusturma, y.guncelleme, k.kadi, ' +
-    'k.rozet, (k.pro AND (k.pro_bitis IS NULL OR k.pro_bitis > now())) AS sahip_pro ' +
+    'k.rozet, COALESCE(k.cinsiyet, \'notr\') AS cinsiyet, (k.pro AND (k.pro_bitis IS NULL OR k.pro_bitis > now())) AS sahip_pro ' +
     'FROM yorumlar y JOIN kullanicilar k ON k.id = y.kullanici_id ' +
     'WHERE y.film_id = $1 AND y.silen = false ' +
     'ORDER BY y.olusturma DESC LIMIT $2',
@@ -148,6 +148,7 @@ async function yorumlariGetir(req, res) {
     const kayit = {
       id: s.id,
       kadi: s.kadi,
+      cinsiyet: s.cinsiyet || 'notr',
       // Yalnizca aktif Pro rozeti disari cikar; degilse 'yok'.
       rozet: (s.sahip_pro && s.rozet && s.rozet !== 'yok') ? s.rozet : 'yok',
       metin: s.metin,
