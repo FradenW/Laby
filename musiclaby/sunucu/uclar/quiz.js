@@ -330,7 +330,7 @@ async function bugun(req, res) {
         [kulId, gun]
       ),
       veritabani.sorgu(
-        'SELECT xp, quiz_seri, quiz_son_gun FROM kullanicilar WHERE id = $1',
+        'SELECT xp, quiz_seri, quiz_son_gun, cinsiyet FROM kullanicilar WHERE id = $1',
         [kulId]
       ),
     ]);
@@ -346,7 +346,7 @@ async function bugun(req, res) {
     }
     if (kulR.rows.length) {
       const kr = kulR.rows[0];
-      const d = seviyeHesapla(kr.xp, havuz.site);
+      const d = seviyeHesapla(kr.xp, havuz.site, kr.cinsiyet);
       const aktifSeri = (kr.quiz_son_gun === gun || kr.quiz_son_gun === dunGun(gun)) ? (Number(kr.quiz_seri) || 0) : 0;
       kullaniciDurum = Object.assign({}, d, { seri: aktifSeri });
     }
@@ -440,7 +440,7 @@ async function cevapla(req, res) {
     );
 
     const kulR = await db.query(
-      'SELECT kadi_normal, xp, quiz_seri, quiz_son_gun FROM kullanicilar WHERE id = $1',
+      'SELECT kadi_normal, xp, quiz_seri, quiz_son_gun, cinsiyet FROM kullanicilar WHERE id = $1',
       [kulId]
     );
     if (!kulR.rows.length) return { hata: 401 };
@@ -448,6 +448,7 @@ async function cevapla(req, res) {
     const kadiNormal = kulR.rows[0].kadi_normal;
     const eskiXp = Number(kulR.rows[0].xp) || 0;
     const eskiSeri = Number(kulR.rows[0].quiz_seri) || 0;
+    const cinsiyet = kulR.rows[0].cinsiyet || 'notr';
     const sonGun = kulR.rows[0].quiz_son_gun || null;
 
     if (mevcut.rows.length) {
@@ -471,7 +472,7 @@ async function cevapla(req, res) {
         bugunDogru: bugunDogru,
         bugunXp: bugunXp,
         seviyeAtladi: false,
-        kullaniciDurum: Object.assign({}, seviyeHesapla(eskiXp, havuz.site), { seri: aktifSeri }),
+        kullaniciDurum: Object.assign({}, seviyeHesapla(eskiXp, havuz.site, cinsiyet), { seri: aktifSeri }),
       };
     }
 
@@ -521,8 +522,8 @@ async function cevapla(req, res) {
       await db.query('UPDATE kullanicilar SET xp = $1 WHERE id = $2', [yeniXp, kulId]);
     }
 
-    const eskiSev = seviyeHesapla(eskiXp, havuz.site);
-    const yeniSev = seviyeHesapla(yeniXp, havuz.site);
+    const eskiSev = seviyeHesapla(eskiXp, havuz.site, cinsiyet);
+    const yeniSev = seviyeHesapla(yeniXp, havuz.site, cinsiyet);
     const bugunXp = tumCev.rows.reduce((a, r) => a + (Number(r.xp_kazanilan) || 0), 0) + (tamamlamaBonus + kusursuzBonus + seriBonus);
 
     return {
@@ -569,10 +570,10 @@ async function cevapla(req, res) {
 async function liderlik(req, res) {
   const havuz = havuzOku();
   const r = await veritabani.sorgu(
-    'SELECT kadi, xp, quiz_seri, rozet, avatar FROM kullanicilar WHERE xp > 0 ORDER BY xp DESC, quiz_seri DESC, id ASC LIMIT 10'
+    'SELECT kadi, xp, quiz_seri, rozet, avatar, cinsiyet FROM kullanicilar WHERE xp > 0 ORDER BY xp DESC, quiz_seri DESC, id ASC LIMIT 10'
   );
   const liste = r.rows.map(function (row, idx) {
-    const s = seviyeHesapla(row.xp, havuz.site);
+    const s = seviyeHesapla(row.xp, havuz.site, row.cinsiyet);
     return {
       sira: idx + 1,
       kadi: row.kadi,
