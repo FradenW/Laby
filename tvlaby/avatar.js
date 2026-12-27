@@ -63,10 +63,10 @@
     {
       id: 'showrunner',
       ad: 'Usta Showrunner',
-      esik: 75,
+      esik: 50,
       renk: '#fb923c',
       isik: 'rgba(251, 146, 60, 0.75)',
-      aciklama: '75 dizi izlendi · Canlı yayın kulaklığı, mikrofon ve stüdyo kontrolü.',
+      aciklama: '50 dizi izlendi · Canlı yayın kulaklığı, mikrofon ve stüdyo kontrolü.',
       svg:
         '<path d="M7.6 8.2a4.4 4.4 0 0 1 8.8 0" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
         '<circle cx="12" cy="9.2" r="3.2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5"/>' +
@@ -78,10 +78,10 @@
     {
       id: 'primetime',
       ad: 'Prime Time Yıldızı',
-      esik: 150,
+      esik: 75,
       renk: '#e879f9',
       isik: 'rgba(232, 121, 249, 0.80)',
-      aciklama: '150 dizi izlendi · Emmy galası, neon gözlük ve spot ışığı.',
+      aciklama: '75 dizi izlendi · Emmy galası, neon gözlük ve spot ışığı.',
       svg:
         '<circle cx="12" cy="8.2" r="3.5" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.5"/>' +
         '<rect x="9.1" y="7.1" width="2.4" height="1.6" rx="0.5" fill="#140721" stroke="#f5d0fe" stroke-width="0.8"/>' +
@@ -94,10 +94,10 @@
     {
       id: 'efsane',
       ad: 'Televizyon Efsanesi',
-      esik: 250,
+      esik: 100,
       renk: '#f5c84c',
       isik: 'rgba(245, 200, 76, 0.92)',
-      aciklama: '250 dizi izlendi · Altın ekran başlığı, çift yayın anteni ve sonsuz sinyal halesi!',
+      aciklama: '100 dizi izlendi · Altın ekran başlığı, çift yayın anteni ve sonsuz sinyal halesi!',
       svg:
         '<path d="M9.5 6.2L6.6 2.8M14.5 6.2L17.4 2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' +
         '<circle cx="6.2" cy="2.5" r="1" fill="#ff3b6b"/>' +
@@ -116,10 +116,10 @@
     {
       id: 'imparator',
       ad: 'Yayın İmparatoru',
-      esik: 350,
+      esik: 125,
       renk: '#2dd4bf',
       isik: 'rgba(45, 212, 191, 0.94)',
-      aciklama: '350 dizi izlendi · Hologram yayın vizörü, çift frekans dalgası ve canlı sinyal!',
+      aciklama: '125 dizi izlendi · Hologram yayın vizörü, çift frekans dalgası ve canlı sinyal!',
       svg:
         '<path d="M12 5.6V2.5M9.8 3.3a3.2 3.2 0 0 1 4.4 0" stroke="#99f6e4" stroke-width="1.35" stroke-linecap="round"/>' +
         '<path d="M4.2 7.4a4.5 4.5 0 0 0 0 5.2M19.8 7.4a4.5 4.5 0 0 1 0 5.2" stroke="#2dd4bf" stroke-width="1.3" stroke-linecap="round"/>' +
@@ -132,10 +132,10 @@
     {
       id: 'kral',
       ad: 'Dizi Hükümdarı',
-      esik: 500,
+      esik: 150,
       renk: '#f43f5e',
       isik: 'rgba(244, 63, 94, 0.95)',
-      aciklama: '500 dizi izlendi · Demir Taht kılıç-tacı, neon spot ışıkları ve kraliyet pelerini!',
+      aciklama: '150 dizi izlendi · Demir Taht kılıç-tacı, neon spot ışıkları ve kraliyet pelerini!',
       svg:
         '<path d="M3 3l5.5 7.5M21 3l-5.5 7.5" stroke="#fda4af" stroke-width="1" stroke-opacity="0.55" stroke-linecap="round"/>' +
         '<path d="M7.2 6.4L6.4 2.8l2.8 2L12 1.6l2.8 3.2 2.8-2-.8 3.6z" fill="#fbbf24" fill-opacity="0.52" stroke="#fde047" stroke-width="1.15" stroke-linejoin="round"/>' +
@@ -148,10 +148,10 @@
     {
       id: 'kozmik',
       ad: 'Çoklu Evren İzleyicisi',
-      esik: 750,
+      esik: 200,
       renk: '#a78bfa',
       isik: 'rgba(167, 139, 250, 0.96)',
-      aciklama: '750 dizi izlendi · Boyutlararası portal halkası ve yüzen ikiz ekranlar!',
+      aciklama: '200 dizi izlendi · Boyutlararası portal halkası ve yüzen ikiz ekranlar!',
       svg:
         '<circle cx="12" cy="9.8" r="7.6" fill="none" stroke="#c4b5fd" stroke-width="1.1" stroke-dasharray="3.5 2"/>' +
         '<rect x="2.2" y="7.4" width="3.8" height="3" rx="0.7" fill="#150b2e" stroke="#38bdf8" stroke-width="1"/>' +
@@ -164,10 +164,10 @@
     {
       id: 'olumsuz',
       ad: 'Ölümsüz Maratoncu',
-      esik: 1000,
+      esik: 250,
       renk: '#fbbf24',
       isik: 'rgba(251, 191, 36, 1)',
-      aciklama: '1000 dizi izlendi · Zirve! Altın yayın şimşekleri, kristal taç ve ışıklı Play çekirdeği!',
+      aciklama: '250 dizi izlendi · Zirve! Altın yayın şimşekleri, kristal taç ve ışıklı Play çekirdeği!',
       svg:
         '<path d="M4.6 4.2L2.4 8.6h2.2l-1.4 4.2 3.2-5H4.4l1.6-3.6zM19.4 4.2l2.2 4.4h-2.2l1.4 4.2-3.2-5h2l-1.6-3.6z" fill="#fde047" fill-opacity="0.55" stroke="#fffbeb" stroke-width="0.9" stroke-linejoin="round"/>' +
         '<path d="M8 5.8L9.8 2l2.2 2.2L14.2 2 16 5.8" fill="#fbbf24" fill-opacity="0.6" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>' +

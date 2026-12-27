@@ -8,13 +8,13 @@ const AVATAR_ESIKLER = {
   oyuncu: 5,
   kasif: 15,
   buyucu: 35,
-  sovalye: 75,
-  siber: 150,
-  savasci: 250,
-  imparator: 350,
-  kral: 500,
-  kozmik: 750,
-  olumsuz: 1000,
+  sovalye: 50,
+  siber: 75,
+  savasci: 100,
+  imparator: 125,
+  kral: 150,
+  kozmik: 200,
+  olumsuz: 250,
 };
 const AVATAR_SIRA = ['temel', 'oyuncu', 'kasif', 'buyucu', 'sovalye', 'siber', 'savasci', 'imparator', 'kral', 'kozmik', 'olumsuz'];
 const ID_DESEN = /^[a-zA-Z0-9_-]{1,120}$/;
