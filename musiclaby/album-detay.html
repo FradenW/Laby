@@ -321,9 +321,10 @@
     <button type="button" class="ad-cal-btn" id="ml-mp-toggle" aria-label="Duraklat / Oynat">❚❚</button>
     <div class="ml-mp-bilgi">
         <div class="ml-mp-baslik" id="ml-mp-baslik"></div>
-        <div class="ml-mp-alt" id="ml-mp-alt">30 saniyelik önizleme</div>
+        <div class="ml-mp-alt" id="ml-mp-alt">30 saniyelik önizleme · Powered by Deezer</div>
         <div class="ml-mp-bar"><i id="ml-mp-ilerleme"></i></div>
     </div>
+    <a id="ml-mp-deezer" href="https://www.deezer.com" target="_blank" rel="noopener" style="font-size:0.72rem;font-weight:700;color:#8affcb;text-decoration:none;padding:5px 9px;border-radius:999px;border:1px solid rgba(16,217,124,0.45);white-space:nowrap;">Deezer ↗</a>
     <button type="button" class="ad-cal-btn" id="ml-mp-kapat" aria-label="Kapat">✕</button>
 </div>
 
@@ -413,7 +414,7 @@
         satir.classList.add('caliyor');
         if (btn) btn.textContent = '❚❚';
         mpBaslik.textContent = ad;
-        mpAlt.textContent = altMetin;
+        mpAlt.textContent = altMetin + ' · 30sn önizleme (Powered by Deezer)';
         mpToggle.textContent = '❚❚';
         mpIlerleme.style.width = '0%';
         mpEl.classList.add('acik');
@@ -529,6 +530,8 @@
                 }).join('');
 
                 // Onizleme URL'lerini arka planda hemen hazirla -> ilk tikta bile aninda senkron play
+                var dzLink = document.getElementById('ml-mp-deezer');
+                if (dzLink && a.deezerId) dzLink.href = 'https://www.deezer.com/album/' + encodeURIComponent(a.deezerId);
                 if (a.deezerId) onizlemeleriHazirla(a.deezerId);
 
                 kap.querySelectorAll('.ad-cal-btn').forEach(function (btn) {

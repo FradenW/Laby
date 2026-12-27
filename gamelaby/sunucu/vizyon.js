@@ -36,8 +36,7 @@ const PENCERE_GUN = 30;      // standart yeni oyun penceresi (1 ay)
 const DEV_PENCERE = 60;      // ununu koruyan buyuk oyunlar (2 ay)
 const EFSANE_PENCERE = 90;   // jenerasyonluk dev hitler (orn. GTA 6)
 const ONBELLEK_MS = 30 * 60 * 1000;   // 30 dk
-const MC_API_KEY = '1MOZgmNFxvmljaQR1X9KAij9Mo4xAY3u';
-const MC_IMG_BASE = 'https://www.metacritic.com/a/img/catalog';
+// Resmi Steam Store / Web API kaynaklari kullanilir (ucuncu taraf kazima / ozel anahtar kaldirildi)
 
 const AYLAR = {
   oca: 1, 'şub': 2, sub: 2, mar: 3, nis: 4, may: 5, haz: 6,
@@ -441,105 +440,9 @@ function arsivGetir(req, res) {
   res.json({ oyunlar: arsivListesi() });
 }
 
-// ── Konsol + Coklu Platform Kaynagi (Metacritic: PS5, Xbox, Switch 2, PC) ─
+// ── Konsol / Ucuncu Taraf Kazima Devre Disi (Telif / ToS Uyumu) ──────────
 async function metacriticCek() {
-  const buYil = new Date().getFullYear();
-  const [byScore, byDate] = await Promise.all([
-    alJson(
-      'https://backend.metacritic.com/finder/metacritic/web?sortBy=-metaScore&productType=games' +
-      '&releaseYearMin=' + (buYil - 1) + '&releaseYearMax=' + buYil +
-      '&offset=0&limit=80&apiKey=' + MC_API_KEY
-    ),
-    alJson(
-      'https://backend.metacritic.com/finder/metacritic/web?sortBy=-releaseDate&productType=games' +
-      '&releaseYearMin=' + buYil + '&releaseYearMax=' + buYil +
-      '&offset=0&limit=60&apiKey=' + MC_API_KEY
-    ),
-  ]);
-
-  const ham = [
-    ...((byScore && byScore.data && byScore.data.items) || []),
-    ...((byDate && byDate.data && byDate.data.items) || []),
-  ];
-  const tekil = new Map();
-  for (const x of ham) {
-    if (x && x.slug && !tekil.has(x.slug)) tekil.set(x.slug, x);
-  }
-
-  const sonuclar = [];
-  for (const x of tekil.values()) {
-    if (!x.title || !x.releaseDate) continue;
-    const d = new Date(x.releaseDate);
-    if (isNaN(d.getTime())) continue;
-    const gun = yereldeGunFarki(d);
-    if (gun < 0 || gun > EFSANE_PENCERE) continue;
-
-    const bucketPath = x.image && x.image.bucketPath;
-    if (!bucketPath) continue;
-
-    const ozet = x.criticScoreSummary || {};
-    const score = Number(ozet.score) || 0;
-    const revCount = Number(ozet.reviewCount) || 0;
-
-    // Onemsiz / elestirmen incelemesi olmayan oyunlari ele
-    let kabul = false;
-    let populerKoruma = false;
-    let maxGun = PENCERE_GUN;
-
-    if (gun <= 7) {
-      if (revCount >= 5) kabul = true;
-    } else if (gun <= PENCERE_GUN) {
-      if (revCount >= 10) kabul = true;
-    } else if (gun <= DEV_PENCERE) {
-      // 1-2 ay: yalnizca cok konusulan buyuk hitler
-      if (revCount >= 40 && score >= 80) {
-        kabul = true;
-        populerKoruma = true;
-        maxGun = DEV_PENCERE;
-      }
-    } else if (gun <= EFSANE_PENCERE) {
-      // 2-3 ay: jenerasyonluk dev hitler (orn. GTA 6)
-      if (revCount >= 75 && score >= 85) {
-        kabul = true;
-        populerKoruma = true;
-        maxGun = EFSANE_PENCERE;
-      }
-    }
-
-    if (!kabul) continue;
-
-    // Konsol / elestirmen populerlik skoru (Steam skoruyla dengeli)
-    let skor = Math.log10(revCount + 1) * 195;
-    if (score >= 70) skor += (score - 65) * 4.5;
-    if (revCount >= 80) skor += (revCount - 70) * 1.5;
-
-    if (gun <= 7) skor += 35;
-    else if (gun <= 14) skor += 20;
-    else if (gun <= PENCERE_GUN) skor += 10;
-    else skor -= (gun - PENCERE_GUN) * 1.5;
-
-    const platformlar = (x.platforms || []).map((p) => p && p.name).filter(Boolean);
-    const turler = (x.genres || []).map((g) => g && g.name).filter(Boolean);
-
-    sonuclar.push({
-      slug: x.slug,
-      ad: x.title,
-      yil: d.getFullYear(),
-      imdb: score > 0 ? String(score) : null,
-      revCount: revCount,
-      score: score,
-      afis: MC_IMG_BASE + bucketPath,
-      tarih: isoYerel(d),
-      gun: gun,
-      maxGun: maxGun,
-      populer: populerKoruma || revCount >= 50 || score >= 90,
-      platformlar: platformlar,
-      turler: turler,
-      _skor: skor,
-    });
-  }
-
-  return sonuclar;
+  return [];
 }
 
 let onbellekVeri = null;
@@ -1007,81 +910,11 @@ async function steamOyunDetay(appid) {
   return oyun;
 }
 
-// ── Dinamik Metacritic/Konsol oyun detayi (/api/film/mc-<slug>) ──────────
+// ── Arsivlenmis Konsol Oyun Detayi (dis kazima yok, yerel arsiv yedegi) ──
 async function mcOyunDetay(slug) {
   const temizSlug = String(slug || '').replace(/[^a-z0-9-]/gi, '').toLowerCase();
   if (!temizSlug) return null;
-
-  const anahtar = 'mc-' + temizSlug;
-  const eski = detayOnbellek.get(anahtar);
-  if (eski && (Date.now() - eski.zaman) < ONBELLEK_MS) return eski.veri;
-
-  const j = await alJson(
-    'https://backend.metacritic.com/composer/metacritic/pages/games/' + temizSlug +
-    '/web?apiKey=' + MC_API_KEY
-  );
-  const comp = j && Array.isArray(j.components) && j.components.find((c) => c && c.data && c.data.item);
-  const d = comp && comp.data && comp.data.item;
-  if (!d || !d.title) return null;
-
-  const imgs = Array.isArray(d.images) ? d.images : [];
-  const cardImg = imgs.find((im) => im && im.typeName === 'cardImage' && im.bucketPath) || imgs[0];
-  const mainImg = imgs.find((im) => im && im.typeName === 'mainImage' && im.bucketPath);
-  const kapak = (cardImg && cardImg.bucketPath ? (MC_IMG_BASE + cardImg.bucketPath) : '') || yedekAfisBul(anahtar) || '';
-  const kareler = mainImg && mainImg.bucketPath ? [MC_IMG_BASE + mainImg.bucketPath] : [];
-
-  const sirketler = (d.production && Array.isArray(d.production.companies)) ? d.production.companies : [];
-  const gelistiriciler = [...new Set(sirketler.filter((c) => c.typeName === 'Developer').map((c) => c.name))];
-  const yayincilar = [...new Set(sirketler.filter((c) => c.typeName === 'Publisher').map((c) => c.name))];
-  const platformlar = (d.platforms || []).map((p) => p && p.name).filter(Boolean);
-  const turler = (d.genres || []).map((g) => g && turuTurkcelestir(g.name)).filter(Boolean);
-
-  const mcUrl = 'https://www.metacritic.com/game/' + temizSlug + '/';
-  const izle = [];
-  if (platformlar.some((p) => /playstation/i.test(p))) {
-    izle.push({ ad: 'PlayStation Store', url: 'https://store.playstation.com/en-tr/search/' + encodeURIComponent(d.title), tip: 'magaza' });
-  }
-  if (platformlar.some((p) => /xbox/i.test(p))) {
-    izle.push({ ad: 'Xbox Store', url: 'https://www.xbox.com/tr-tr/Search/Results?q=' + encodeURIComponent(d.title), tip: 'magaza' });
-  }
-  if (platformlar.some((p) => /nintendo|switch/i.test(p))) {
-    izle.push({ ad: 'Nintendo eShop', url: 'https://www.nintendo.com/us/search/#q=' + encodeURIComponent(d.title), tip: 'magaza' });
-  }
-  if (platformlar.some((p) => /^pc$/i.test(p))) {
-    izle.push({ ad: 'Steam', url: 'https://store.steampowered.com/search/?term=' + encodeURIComponent(d.title), tip: 'magaza' });
-  }
-  izle.push({ ad: 'Metacritic', url: mcUrl, tip: 'bilgi' });
-
-  const relDate = d.releaseDate ? new Date(d.releaseDate) : null;
-  const yil = relDate && !isNaN(relDate.getTime()) ? relDate.getFullYear() : (d.premiereYear || null);
-  const score = d.criticScoreSummary && d.criticScoreSummary.score;
-  const [ozet, ytId] = await Promise.all([
-    ozetiTurkcelestir(d.description || '', anahtar),
-    ytFragmanBul(d.title || ''),
-  ]);
-
-  const oyun = {
-    id: anahtar,
-    mcSlug: temizSlug,
-    ad: d.title,
-    yil: yil,
-    imdb: score ? String(score) : null,
-    imdb_oy: (d.criticScoreSummary && d.criticScoreSummary.reviewCount) || null,
-    sure: null,
-    turler: turler,
-    ozet: ozet,
-    yonetmen_adi: gelistiriciler.join(', ') || 'Bilinmiyor',
-    oyuncular: yayincilar.join(', ') || '',
-    temalar: [],
-    afis: kapak,
-    izle: izle,
-    fragman: ytId || null,
-    kareler: kareler,
-    analiz: '',
-  };
-
-  detayOnbellek.set(anahtar, { zaman: Date.now(), veri: oyun });
-  return oyun;
+  return hizliBul('mc-' + temizSlug) || null;
 }
 
 function hizliBul(id) {
