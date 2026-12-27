@@ -307,6 +307,20 @@
     var kullaniciSessiz = false;
     var otomatikSessiz = false;
     var duraklatildi = false;
+    var bilgiGizleZaman = null;
+    function bilgiGoster() {
+        if (bilgiGizleZaman) { clearTimeout(bilgiGizleZaman); bilgiGizleZaman = null; }
+        if (katman) katman.classList.remove('kr-oynuyor');
+    }
+    function bilgi3SnSonraGizle() {
+        if (bilgiGizleZaman) { clearTimeout(bilgiGizleZaman); bilgiGizleZaman = null; }
+        if (!katman) return;
+        katman.classList.remove('kr-oynuyor');
+        bilgiGizleZaman = setTimeout(function () {
+            bilgiGizleZaman = null;
+            if (katman && !duraklatildi) katman.classList.add('kr-oynuyor');
+        }, 3000);
+    }
     var gecisKilidi = false;
     var onIsitmaDestekli = true;
     var sonOnIsitmaZamani = 0;
@@ -422,7 +436,7 @@
                 try {
                     if (yedek.pl.getPlayerState && yedek.pl.getPlayerState() === 1) {
                         if (yedek.pl.isMuted && !yedek.pl.isMuted()) yedek.pl.mute();
-                        if (yedek.pl.getPlaybackRate && yedek.pl.getPlaybackRate() !== 0.25) yedek.pl.setPlaybackRate(0.25);
+                        if (yedek.pl.getPlaybackRate && yedek.pl.getPlaybackRate() !== 1) yedek.pl.setPlaybackRate(1);
                         var ytSure = yedek.pl.getCurrentTime ? (yedek.pl.getCurrentTime() || 0) : 0;
                         if (ytSure >= 6) yedek.pl.seekTo(0, true);
                     }
@@ -465,7 +479,7 @@
             var durum = -1;
             try { durum = pl.getPlayerState(); } catch (_) {}
             if (durum === 1) {
-                if (katman) katman.classList.add('kr-oynuyor');
+                if (katman && !duraklatildi && !bilgiGizleZaman && !katman.classList.contains('kr-oynuyor')) bilgi3SnSonraGizle();
                 onizlemeGizle();
                 return;
             }
@@ -616,13 +630,18 @@
         try { durum = pl.getPlayerState(); } catch (_) {}
         if (durum === 1 || durum === 3) {
             duraklatildi = true;
+            bilgiGoster();
             if (katman) katman.classList.add('kr-duraklatildi');
             try { pl.pauseVideo(); } catch (_) {}
             durumIkonGoster(IKON_DURAKLAT);
         } else {
             duraklatildi = false;
-            if (katman) { katman.classList.remove('kr-duraklatildi'); katman.classList.remove('kr-oynuyor'); }
-            try { pl.playVideo(); } catch (_) {}
+            if (katman) katman.classList.remove('kr-duraklatildi');
+            bilgi3SnSonraGizle();
+            try {
+                if (pl.setPlaybackRate) pl.setPlaybackRate(1);
+                pl.playVideo();
+            } catch (_) {}
             durumIkonGoster(IKON_OYNAT);
         }
     }
@@ -665,7 +684,7 @@
                         if (onIsitmaDestekli) {
                             sonOnIsitmaZamani = Date.now();
                             s.pl.loadVideoById(ytId);
-                            if (s.pl.setPlaybackRate) s.pl.setPlaybackRate(0.25);
+                            if (s.pl.setPlaybackRate) s.pl.setPlaybackRate(1);
                         } else {
                             s.pl.cueVideoById(ytId);
                         }
@@ -756,7 +775,7 @@
                                 s.pl.mute();
                                 if (onIsitmaDestekli) {
                                     sonOnIsitmaZamani = Date.now();
-                                    if (s.pl.setPlaybackRate) s.pl.setPlaybackRate(0.25);
+                                    if (s.pl.setPlaybackRate) s.pl.setPlaybackRate(1);
                                     var stY = -1;
                                     try { stY = s.pl.getPlayerState(); } catch (_) {}
                                     if (stY !== 1 && stY !== 3) s.pl.playVideo();
@@ -773,13 +792,15 @@
                             if (ev.data === 1) {
                                 try {
                                     s.pl.mute();
-                                    if (s.pl.setPlaybackRate) s.pl.setPlaybackRate(0.25);
+                                    if (s.pl.setPlaybackRate) s.pl.setPlaybackRate(1);
                                 } catch (_) {}
                             }
                             return;
                         }
                         if (ev.data === 1) {
                             if (bekciZamanlayici) { clearTimeout(bekciZamanlayici); bekciZamanlayici = null; }
+                            try { if (s.pl && s.pl.setPlaybackRate) s.pl.setPlaybackRate(1); } catch (_) {}
+                            if (!duraklatildi) { if (katman) katman.classList.remove('kr-duraklatildi'); bilgi3SnSonraGizle(); }
                             try {
                                 if (s.pl.getPlaybackRate && s.pl.getPlaybackRate() !== 1) s.pl.setPlaybackRate(1);
                             } catch (_) {}
@@ -971,6 +992,8 @@
         var clamped = Math.max(0, Math.min(toplamSlayt - 1, hedefIdx));
         aktifIndeks = clamped;
         duraklatildi = false;
+        if (katman) katman.classList.remove('kr-duraklatildi');
+        bilgiGoster();
         ustBarGuncelle(clamped);
         altHudGuncelle(clamped);
         sesDugmesiGuncelle();
