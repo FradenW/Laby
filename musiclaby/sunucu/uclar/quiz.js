@@ -254,58 +254,93 @@ function deterministikKaristir(dizi, tohum) {
   return a;
 }
 
-// Gunluk 5 soruyu sec: her gun 2-3 Kult Trivia + farkli kategorilerden cesitli sorular,
-// ayni eser ayni gun iki kez gelmez ve ardisik gunlerde sorular tekrar etmez!
-function gununSorulari(gunStr) {
+let desteOnbellek = null;
+
+// Tum havuzu tamamen ayrik (tekrarsiz) 5'li gunluk destelere boler.
+// Her soru tum dongude YALNIZCA 1 kez yer alir, her gunde 5 farkli kategori ve 5 farkli eser olur.
+function gunlukDestelerAl() {
+  if (desteOnbellek) return desteOnbellek;
   const havuz = havuzOku();
   const tum = havuz.sorular || [];
-  if (tum.length < SORU_SAYISI) return [];
+  if (tum.length < SORU_SAYISI) { desteOnbellek = []; return desteOnbellek; }
 
+  const katHarita = new Map();
+  for (const q of tum) {
+    if (!q || !q.qId) continue;
+    const k = q.kategori || 'Genel';
+    if (!katHarita.has(k)) katHarita.set(k, []);
+    katHarita.get(k).push(q);
+  }
+  const kuyruklar = [];
+  for (const [k, liste] of katHarita.entries()) {
+    kuyruklar.push({
+      kat: k,
+      liste: deterministikKaristir(liste, havuz.site + ':deck-v2:' + k),
+      idx: 0,
+    });
+  }
+  kuyruklar.sort((a, b) => b.liste.length - a.liste.length || a.kat.localeCompare(b.kat));
+
+  const desteler = [];
+  let basOffset = 0;
+  while (true) {
+    const gun = [];
+    const gunFilm = new Set();
+    const gunKat = new Set();
+
+    for (let step = 0; step < kuyruklar.length && gun.length < SORU_SAYISI; step++) {
+      const kq = kuyruklar[(basOffset + step) % kuyruklar.length];
+      if (gunKat.has(kq.kat)) continue;
+      let bul = -1;
+      for (let j = kq.idx; j < kq.liste.length; j++) {
+        const fid = kq.liste[j].filmId;
+        if (!fid || !gunFilm.has(fid)) { bul = j; break; }
+      }
+      if (bul !== -1) {
+        const sec = kq.liste[bul];
+        kq.liste[bul] = kq.liste[kq.idx];
+        kq.idx++;
+        gun.push(sec);
+        gunKat.add(kq.kat);
+        if (sec.filmId) gunFilm.add(sec.filmId);
+      }
+    }
+
+    if (gun.length < SORU_SAYISI) {
+      const sirali = kuyruklar.slice().sort((a, b) => (b.liste.length - b.idx) - (a.liste.length - a.idx));
+      for (const kq of sirali) {
+        if (gun.length >= SORU_SAYISI) break;
+        let bul = -1;
+        for (let j = kq.idx; j < kq.liste.length; j++) {
+          const fid = kq.liste[j].filmId;
+          if (!fid || !gunFilm.has(fid)) { bul = j; break; }
+        }
+        if (bul !== -1) {
+          const sec = kq.liste[bul];
+          kq.liste[bul] = kq.liste[kq.idx];
+          kq.idx++;
+          gun.push(sec);
+          if (sec.filmId) gunFilm.add(sec.filmId);
+        }
+      }
+    }
+
+    if (gun.length < SORU_SAYISI) break;
+    desteler.push(gun);
+    basOffset = (basOffset + 1) % kuyruklar.length;
+  }
+
+  desteOnbellek = deterministikKaristir(desteler, havuz.site + ':deck-order-v2');
+  return desteOnbellek;
+}
+
+function gununSorulari(gunStr) {
+  const havuz = havuzOku();
+  const desteler = gunlukDestelerAl();
+  if (!desteler.length) return [];
   const gNo = gunNo(gunStr);
-  const trivia = deterministikKaristir(tum.filter(q => q.kategori === 'Kült Trivia'), havuz.site + ':triv-pool-v1');
-  const diger = deterministikKaristir(tum.filter(q => q.kategori !== 'Kült Trivia'), havuz.site + ':cat-pool-v1');
-
-  const secilen = [];
-  const kullanilanFilm = new Set();
-  const kullanilanQ = new Set();
-
-  function ekle(q) {
-    if (!q || kullanilanQ.has(q.qId) || kullanilanFilm.has(q.filmId)) return false;
-    kullanilanQ.add(q.qId);
-    kullanilanFilm.add(q.filmId);
-    secilen.push(q);
-    return true;
-  }
-
-  // 2 Kult Trivia sorusu (gunNo * 2 kaydirma -> ardisik gunler tamamen farkli!)
-  if (trivia.length >= 2) {
-    const tBas = ((gNo * 2) % trivia.length + trivia.length) % trivia.length;
-    for (let i = 0; i < trivia.length && secilen.length < 2; i++) {
-      ekle(trivia[(tBas + i) % trivia.length]);
-    }
-  }
-
-  // 3 cesitli katalog sorusu (farkli kategoriler oncelikli)
-  if (diger.length) {
-    const dBas = ((gNo * 3) % diger.length + diger.length) % diger.length;
-    const gorulenKat = new Set();
-    for (let i = 0; i < diger.length && secilen.length < SORU_SAYISI; i++) {
-      const cand = diger[(dBas + i) % diger.length];
-      if (gorulenKat.has(cand.kategori)) continue;
-      if (ekle(cand)) gorulenKat.add(cand.kategori);
-    }
-    for (let i = 0; i < diger.length && secilen.length < SORU_SAYISI; i++) {
-      ekle(diger[(dBas + i) % diger.length]);
-    }
-  }
-
-  // Eksik kalirsa genel havuzdan tamamla
-  for (let i = 0; i < tum.length && secilen.length < SORU_SAYISI; i++) {
-    ekle(tum[(gNo * 5 + i) % tum.length]);
-  }
-
-  // Gun icindeki soru sirasini deterministik karistir (hepsi Kult Trivia basta yigilmasin)
-  return deterministikKaristir(secilen.slice(0, SORU_SAYISI), havuz.site + ':order:' + gunStr);
+  const idx = ((gNo % desteler.length) + desteler.length) % desteler.length;
+  return deterministikKaristir(desteler[idx], havuz.site + ':day-order-v2:' + gunStr);
 }
 
 // ── GET /api/quiz/bugun ──────────────────────────────────────────────────
