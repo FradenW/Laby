@@ -803,13 +803,27 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function afisEkle(satir, f) {
-        if (!f.afis) return;
+        var ozel = (typeof window.__labyOzelPosterAl === 'function' && f.film_id) ? window.__labyOzelPosterAl(f.film_id) : null;
+        var src = ozel || f.afis || '';
+        if (!src) {
+            var bos = document.createElement('div');
+            bos.className = 'film-afis';
+            bos.style.cssText = 'display:grid;place-items:center;font-size:1.1rem;color:#6e7681;background:#1b222c;';
+            bos.textContent = '🎮';
+            satir.appendChild(bos);
+            return;
+        }
         var img = document.createElement('img');
         img.className = 'film-afis';
         img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
         img.alt = f.ad || '';
-        img.src = f.afis;
-        img.addEventListener('error', function () { img.style.visibility = 'hidden'; });
+        img.src = src;
+        img.addEventListener('error', function () {
+            if (ozel && f.afis && img.src !== f.afis) { img.src = f.afis; return; }
+            img.style.background = '#1b222c';
+            img.style.objectFit = 'contain';
+        });
         satir.appendChild(img);
     }
 

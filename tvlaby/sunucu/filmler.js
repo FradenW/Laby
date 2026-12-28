@@ -276,10 +276,14 @@ function sabitBul(id) {
   return sozlukAl().get(id) || null;
 }
 
+const tvmazeOnbellek = new Map();
+
 function bul(id) {
   const s = sozlukAl().get(id);
   if (s) return s;
   if (/^tvmaze-\d+$/i.test(String(id || ''))) {
+    const onb = tvmazeOnbellek.get(String(id));
+    if (onb) return onb;
     try {
       const v = require('./vizyon');
       const h = v && v.hizliBul ? v.hizliBul(id) : null;
@@ -288,6 +292,38 @@ function bul(id) {
     return { id: id, ad: String(id), yil: null, imdb: null, afis: '', turler: [], temalar: [] };
   }
   return null;
+}
+
+async function bulAsync(id) {
+  const s = bul(id);
+  if (s && s.afis) return s;
+  const m = /^tvmaze-(\d+)$/i.exec(String(id || ''));
+  if (!m) return s;
+  if (tvmazeOnbellek.has(String(id))) return tvmazeOnbellek.get(String(id));
+  try {
+    const r = await fetch('https://api.tvmaze.com/shows/' + m[1], { signal: AbortSignal.timeout(5000) });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.name) {
+        const kayit = {
+          id: String(id),
+          ad: j.name,
+          yil: j.premiered ? parseInt(String(j.premiered).slice(0, 4), 10) : null,
+          imdb: (j.rating && j.rating.average) ? String(j.rating.average) : null,
+          afis: (j.image && (j.image.medium || j.image.original)) || '',
+          turler: Array.isArray(j.genres) ? j.genres : [],
+          temalar: [],
+        };
+        if (tvmazeOnbellek.size > 400) {
+          const ilk = tvmazeOnbellek.keys().next().value;
+          if (ilk !== undefined) tvmazeOnbellek.delete(ilk);
+        }
+        tvmazeOnbellek.set(String(id), kayit);
+        return kayit;
+      }
+    }
+  } catch (_) {}
+  return s;
 }
 
 function varMi(id) {
@@ -468,6 +504,7 @@ function ara(sorguMetni, enCok) {
 module.exports = {
   hepsi: hepsi,
   bul: bul,
+  bulAsync: bulAsync,
   sabitBul: sabitBul,
   varMi: varMi,
   sozlukAl: sozlukAl,
