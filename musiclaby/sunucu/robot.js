@@ -9,12 +9,16 @@ const GUNLUK_LIMIT_PRO = 80;
 const kullanimSayaci = new Map();
 
 const MODEL_ADAYLARI = [
-  'gemini-2.5-flash',
-  'gemini-flash-latest',
-  'gemini-2.0-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
+  'gemini-3.6-flash',
   'gemini-3-flash-preview',
+  'gemini-flash-latest',
 ];
 let secilenModel = null;
+let sonHata = null;
+let sonHataDetay = null;
 
 function normalle(ad) {
   return String(ad || '').trim().toLocaleLowerCase('tr');
@@ -259,32 +263,45 @@ async function sor(req, res) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: sistem }] },
           contents: icerik,
-          generationConfig: { temperature: 0.75, maxOutputTokens: 1200 },
+          generationConfig: { temperature: 0.6, maxOutputTokens: 2048 },
         }),
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(18000),
       });
       if (!r.ok) {
+        const errTxt = await r.text().catch(() => '');
         sonKod = r.status;
-        if (r.status === 404 || r.status === 429) continue;
-        break;
+        sonHataDetay = model + ': HTTP ' + r.status + ' ' + errTxt.replace(/\s+/g, ' ').slice(0, 120);
+        if (secilenModel === model) secilenModel = null;
+        continue;
       }
       const j = await r.json();
       const cand = j && j.candidates && j.candidates[0];
       const parts = (cand && cand.content && cand.content.parts) || [];
-      const text = parts.map(p => p.text || '').join('').trim();
+      const text = parts.filter(p => p && !p.thought && typeof p.text === 'string').map(p => p.text).join('').trim();
       if (text) {
         secilenModel = model;
+        sonHata = null;
+        sonHataDetay = null;
         yanitMetin = text;
         break;
       }
+      sonHataDetay = model + ': bos yanit';
+      if (secilenModel === model) secilenModel = null;
     } catch (e) {
-      if (e && e.name === 'AbortError') sonKod = 504;
+      if (secilenModel === model) secilenModel = null;
+      if (e && (e.name === 'AbortError' || e.name === 'TimeoutError')) {
+        sonKod = 504;
+        sonHataDetay = model + ': zaman asimi';
+      } else {
+        sonHataDetay = model + ': baglanti hatasi';
+      }
     }
   }
 
   if (!yanitMetin) {
-    if (sonKod === 429) return res.status(429).json({ hata: 'kota_doldu' });
-    if (sonKod === 504) return res.status(504).json({ hata: 'robot_zaman_asimi' });
+    if (sonKod === 429) { sonHata = 'kota_doldu'; return res.status(429).json({ hata: 'kota_doldu' }); }
+    if (sonKod === 504) { sonHata = 'robot_zaman_asimi'; return res.status(504).json({ hata: 'robot_zaman_asimi' }); }
+    sonHata = 'robot_yanit_vermedi';
     return res.status(502).json({ hata: 'robot_yanit_vermedi' });
   }
 
@@ -299,7 +316,7 @@ async function sor(req, res) {
 
 function durum(req, res) {
   const apiKey = process.env.GEMINI_API_KEY || (anahtarMod && typeof anahtarMod.anahtarAl === 'function' ? anahtarMod.anahtarAl() : '');
-  return res.json({ hazir: !!apiKey, proOzel: true });
+  return res.json({ hazir: !!apiKey, proOzel: true, model: secilenModel, sonHata: sonHata, sonHataDetay: sonHataDetay });
 }
 
 module.exports = { sor, durum };

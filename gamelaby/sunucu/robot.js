@@ -42,11 +42,12 @@ const { sorgu } = require('./veritabani');
 // takma adlari (bunlar kendiliginden guncellenir — en dayanikli secenek),
 // en sonda eski adlar (bazi hesaplarda hala acik olabilir).
 const MODEL_ADAYLARI = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
   'gemini-3.6-flash',
   'gemini-3-flash-preview',
   'gemini-flash-latest',
-  'gemini-2.5-flash',
-  'gemini-2.0-flash',
 ];
 
 // Calisan model/strateji hatirlanir; her istekte listeyi bastan denemeyiz.
@@ -156,6 +157,7 @@ let sonKotaTuru = null;
 // Kullanici "hata verdi" dediginde hangi hatayi gordugunu durum ucundan
 // okuyabiliriz — log aramaya gerek kalmaz.
 let sonHata = null;
+let sonHataDetay = null;
 
 function kotaDoldu() {
   kotaDolduZamani = Date.now();
@@ -212,11 +214,11 @@ const GECMIS_EN_COK = 8;        // tasinan son mesaj sayisi (4 tur)
 const BAGLAM_FILM_EN_COK = 12;  // modele verilecek en fazla film kaydi
 const YANIT_EN_COK = 1200;      // govdede kabul edilen en fazla istek boyutu
 
-// Pro karsiliklari — 4x baglam, 2x gecmis, 4x token, 4x hiz.
+// Pro karsiliklari — dengeli baglam ve hizli yanit.
 const PRO_GECMIS_EN_COK = 16;         // 8 tur
-const PRO_BAGLAM_FILM_EN_COK = 48;    // 12 -> 48
+const PRO_BAGLAM_FILM_EN_COK = 18;    // 12 -> 18 (hiz + kalite dengesi)
 const PRO_DAKIKADA_EN_COK = 24;       // 6 -> 24
-const PRO_MAX_TOKEN = 8192;           // ust sinir
+const PRO_MAX_TOKEN = 4096;           // ust sinir
 
 // Pro kullaniciya ozel limit seti. Tek yerden okunur ki tutarsizlik olmasin.
 function sinirlar(pro) {
@@ -445,7 +447,7 @@ function baglamKur(soru, filmSinir) {
 // NOT: guvenlik esikleri BLOCK_ONLY_HIGH. Film siddeti, psikolojik cokuse
 // giren karakterler ve korku icerigi bu sitenin NORMAL konusudur; varsayilan
 // esiklerle robot "cevap veremiyorum" der ve ise yaramaz hale gelir.
-const ZAMAN_ASIMI_MS = 45000;
+const ZAMAN_ASIMI_MS = 18000;
 
 const GUVENLIK = [
   { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
@@ -469,17 +471,16 @@ const GUVENLIK = [
 // serbest. Ikisi de ayni soruya ayni kalitede cevap verir.
 const STRATEJILER = [
   {
-    ad: 'dusunme kapali',
+    ad: 'standart hizli',
     ayar: {
-      temperature: 0.4,
+      temperature: 0.5,
       maxOutputTokens: 2048,
       topP: 0.9,
-      thinkingConfig: { thinkingBudget: 0 },
     },
   },
   {
-    ad: 'dusunme serbest (genis butce)',
-    ayar: { temperature: 0.4, maxOutputTokens: 8192, topP: 0.9 },
+    ad: 'genis butce',
+    ayar: { temperature: 0.5, maxOutputTokens: 4096, topP: 0.9 },
   },
 ];
 
@@ -682,8 +683,9 @@ async function sor(req, res) {
   // ── Onbellek: ayni soruyu tekrar API'ye gonderme ─────────────────────
   // Yalnizca gecmissiz (bagimsiz) sorular. Takip sorulari onceki mesaja
   // bagli oldugu icin onbelleklenemez.
-  const kisiselSoruMu = /(kisili|karakter|benim|beni |izledig|oynadig|dinledig|bu ay|ozetim|rapor|sevdigim|puanlad|listem|zevk|bana |oner)/i.test(soru);
-  const onbellekAnahtari = (gecmisVar || kisiselSoruMu) ? null : ('s:' + soru.toLowerCase());
+  const sadeSoru = filmler.sade(soru);
+  const kisiselSoruMu = /(kisili|karakter|benim|beni |izledig|oynadig|dinledig|bu ay|ozetim|ozet|rapor|sevdigim|puanlad|listem|listeler|zevk|bana |oner|kac film|kac dizi|kac oyun|kac sarki|ne kadar|profilim)/i.test(sadeSoru);
+  const onbellekAnahtari = (gecmisVar || kisiselSoruMu) ? null : ('s:' + sadeSoru);
   if (onbellekAnahtari) {
     const hazir = onbellekAl(onbellekAnahtari);
     if (hazir) {
@@ -711,8 +713,10 @@ async function sor(req, res) {
   }
 
   // ── Baglam: kütüphanede ara ──────────────────────────────────────────
-  // Pro ise 48 film baglami, degilse 12 (sinirlar()).
-  const baglam = baglamKur(soru, L.baglamFilm);
+  const oneriSorusuMu = /(oner|tavsiye|izlesem|oynasam|dinlesem|benzer|ne oyna)/i.test(sadeSoru);
+  const baglam = (kisiselSoruMu && !oneriSorusuMu)
+    ? null
+    : baglamKur(soru, kisiselSoruMu ? 8 : L.baglamFilm);
 
   // ── Gemini icerigi kur ───────────────────────────────────────────────
   // Konusma gecmisi tasinir (kullanici "peki ya 2001?" diyebilsin), ama
@@ -790,66 +794,23 @@ async function sor(req, res) {
   const birincilModel = secilenModel || MODEL_ADAYLARI[0];
   var birincilStrateji = secilenStrateji === null ? 0 : secilenStrateji;
 
-  // ⚠️ PRO DUSUNME KIPI (12 Ekim 2026): ucretsiz kullanici HIZLI yanit alir
-  // (strateji 0: dusunme kapali — bu is icin yeterli). Pro kullanici DERIN
-  // DUSUNME ile baslar (strateji 1: genis butce, 8192 token): daha uzun,
-  // daha gerekceli yanit. Reddedilirse ikinci deneme zaten diger stratejiye
-  // duser (asagidaki denemeler listesi ikisini de tasir).
-  if (pro && birincilStrateji === 0) birincilStrateji = 1;
-
-  const denemeler = [
-    { model: birincilModel, s: birincilStrateji },
-    { model: birincilModel, s: birincilStrateji === 0 ? 1 : 0 },
-  ];
-  {
-    // Birincil model DISINDA kalan butun adaylar, liste sirasiyla.
-    //
-    // DIKKAT: "birincilden SONRAKILER" degil, HEPSI eklenir. Hatirlanan
-    // model listenin ortasinda olabilir (orn. daha once gemini-flash-latest
-    // basarili olmustu) ve sonradan 429 vermeye baslayabilir. Yalnizca
-    // sonrakileri eklersek LISTEDE ONDE GELEN ve muhtemelen calisan adaylar
-    // (gemini-3.6-flash gibi) hic denenmezdi.
-    for (let m = 0; m < MODEL_ADAYLARI.length; m++) {
-      if (MODEL_ADAYLARI[m] === birincilModel) continue;
-      denemeler.push({ model: MODEL_ADAYLARI[m], s: birincilStrateji });
-    }
+  const denemeler = [{ model: birincilModel, s: birincilStrateji }];
+  for (let m = 0; m < MODEL_ADAYLARI.length; m++) {
+    if (MODEL_ADAYLARI[m] === birincilModel) continue;
+    denemeler.push({ model: MODEL_ADAYLARI[m], s: 0 });
   }
 
   let sonuc = null;
   let sonDurum = 502;
-
-  // Bir soru icinde kac kez 429 goruldu. Butun adaylar 429 verirse
-  // gercekten gunluk kota dolmustur; ondan once degil (bkz. 429 blogu).
   let kota429Sayisi = 0;
-
-  // "Siradaki model" denemelerine izin var mi?
-  //
-  // KOTA KORUMASI: d >= 2 olan denemeler siradaki MODELLERI dener. Bu
-  // yalnizca kota yakmayan retlerden sonra mesrulidir:
-  //   429 -> istek islenmedi, kota harcanmadi
-  //   404 -> model yok, istek islenmedi
-  // 400 / 500 / bos yanit ise GERCEK bir islem demektir; onlarin ardindan
-  // model model gezmek kotayi bosa harcar. Bu yuzden orada durulur.
-  let sonrakiModelDene = false;
-
-  // Elenen modeller: 429 (kota reddi) veya 404 (model yok) alanlar.
-  // Ayni modele ikinci stratejiyle tekrar sormak anlamsizdir — ne kota reddi
-  // ne de model yoklugu stratejiyle degisir. Bu kume o denemeyi atlar.
   const elenenModeller = new Set();
-
-  // YALNIZCA 429 (kota reddi) alanlar. "Kota gercekten doldu mu" karari
-  // bunlara bakar — 404 (model yok) kota ile ilgili DEGILDIR ve kilidi
-  // tetiklememelidir.
   const kotaElenenModeller = new Set();
 
   for (let d = 0; d < denemeler.length; d++) {
-    if (d >= 2 && !sonrakiModelDene) break;
-
     const model = denemeler[d].model;
     if (elenenModeller.has(model)) continue;
     const s = denemeler[d].s;
-    const strateji = STRATEJILER[s];
-    const yedekDeneme = d > 0;
+    const strateji = STRATEJILER[s] || STRATEJILER[0];
 
     try {
       const kontrol = new AbortController();
@@ -872,95 +833,64 @@ async function sor(req, res) {
 
       if (!yanit.ok) {
         const t = await yanit.text().catch(function () { return ''; });
-        const kisa = t.replace(/\s+/g, ' ').slice(0, 160);
+        const kisa = t.replace(/\s+/g, ' ').slice(0, 140);
+        sonHataDetay = model + ': HTTP ' + yanit.status + ' ' + kisa;
 
-        // 429 = kota/hiz siniri. GOVDEYI OKURUZ: hangi sinirin asildigini
-        // Google acikca yaziyor (bkz. kotaTuru).
-        //
-        //   'dakikalik' -> saniyeler sonra duzelir; KISA kilit
-        //   'gunluk'    -> saatler surer
-        //   'bilinmiyor'/'dakikalik' -> once diger modeller denenir
-        //
-        // Reddedilen istek kota harcamaz, o yuzden siradaki modeli denemek
-        // bedava. Bunu ancak butun adaylar tukenince kilitleriz.
         if (yanit.status === 429) {
           const tur = kotaTuru(t);
           sonKotaTuru = tur;
-
           kota429Sayisi++;
           elenenModeller.add(model);
           kotaElenenModeller.add(model);
-          sonrakiModelDene = true;
-
-          console.error('[robot] 429 (' + tur + '): ' + model +
-            ' -> sonraki aday deneniyor. Sunucu: ' + kisa);
+          console.error('[robot] 429 (' + tur + '): ' + model + ' -> sonraki aday');
           continue;
         }
 
-        // 404 = model emekliye ayrilmis. Bu bir YAPISAL hatadir: istek
-        // islenmeden reddedilir, kota harcanmaz. O yuzden sonraki modeli
-        // denemek guvenli.
-        //
-        // NOT: `denemeler` listesi zaten SIRADAKI modelleri tasiyor
-        // (asagida kuruluyor), bu yuzden burada liste degistirmeye gerek
-        // yok — yalnizca izni acariz.
-        if (yanit.status === 404) {
-          sonrakiModelDene = true;
-          elenenModeller.add(model);
-          console.error('[robot] model yok (404): ' + model + ' -> sonraki aday');
-          sonDurum = 502;
-          continue;
-        }
-
-        // 503 / 500 = GECICI yogunluk. Son denemeyse bekle ve tekrar et.
-        if (geciciMi(yanit.status)) {
-          console.error('[robot] gecici hata ' + yanit.status + ' (' + model + '/' +
-            strateji.ad + '): ' + kisa);
-          if (!yedekDeneme) {
-            await uyu(ILK_BEKLEME_MS);
-            continue;   // yedek deneme (farkli strateji) hakki kullanilir
-          }
-          sonDurum = 502;
-          continue;
-        }
-
-        // 400 = ayar reddedildi (orn. thinkingConfig desteklenmiyor)
-        console.error('[robot] ' + model + ' "' + strateji.ad + '" reddedildi: ' + kisa);
+        elenenModeller.add(model);
+        if (secilenModel === model) { secilenModel = null; secilenStrateji = null; }
+        console.error('[robot] HTTP ' + yanit.status + ' (' + model + '): ' + kisa + ' -> sonraki aday');
         sonDurum = 502;
-        continue;   // yedek strateji zaten sirada
+        continue;
       }
 
       const veri = await yanit.json();
       const aday = veri.candidates && veri.candidates[0];
       const parcalar = (aday && aday.content && aday.content.parts) || [];
-      const metin = parcalar.map(function (p) { return p.text || ''; }).join('').trim();
+      const metin = parcalar
+        .filter(function (p) { return p && !p.thought && typeof p.text === 'string'; })
+        .map(function (p) { return p.text; })
+        .join('')
+        .trim();
 
       if (!metin) {
         const bitis = aday ? aday.finishReason : null;
-        const token = veri.usageMetadata || {};
-        console.error('[robot] bos yanit (' + model + '/' + strateji.ad + ') bitis=' +
-          bitis + ' dusunme=' + (token.thoughtsTokenCount || 0) +
-          ' cikti=' + (token.candidatesTokenCount || 0));
+        sonHataDetay = model + ': bos yanit (finishReason=' + bitis + ')';
+        console.error('[robot] bos yanit (' + model + ') bitis=' + bitis + ' -> sonraki aday');
+        elenenModeller.add(model);
+        if (secilenModel === model) { secilenModel = null; secilenStrateji = null; }
         sonDurum = 502;
-        continue;   // yedek strateji hakki
+        continue;
       }
 
-      // Basarili
       if (secilenModel !== model || secilenStrateji !== s) {
         secilenModel = model;
         secilenStrateji = s;
         console.log('[robot] kullanilan model: ' + model + ' / ' + strateji.ad);
       }
+      sonHataDetay = null;
       sonuc = metin;
       break;
     } catch (e) {
+      elenenModeller.add(model);
+      if (secilenModel === model) { secilenModel = null; secilenStrateji = null; }
       if (e && e.name === 'AbortError') {
-        console.error('[robot] zaman asimi (' + model + '/' + strateji.ad + ')');
+        sonHataDetay = model + ': zaman asimi (' + ZAMAN_ASIMI_MS + 'ms)';
+        console.error('[robot] zaman asimi (' + model + ') -> sonraki aday');
         sonDurum = 504;
-        continue;   // yedek strateji (dusunme kapali genelde hizli biter)
+        continue;
       }
-      console.error('[robot] baglanti hatasi (' + model + '/' + strateji.ad + '): ' +
-        (e && e.message));
+      sonHataDetay = model + ': baglanti hatasi (' + (e && e.message ? String(e.message).slice(0, 80) : 'hata') + ')';
+      console.error('[robot] baglanti hatasi (' + model + '): ' + (e && e.message));
       sonDurum = 502;
       continue;
     }
@@ -1040,6 +970,7 @@ function durum(req, res) {
     kisaKilit: kisaKilitliMi(),
     sonKotaTuru: sonKotaTuru,        // 'gunluk' | 'dakikalik' | null
     sonHata: sonHata,                // istemciye donen son hata kodu
+    sonHataDetay: sonHataDetay,      // anahtar icermeyen kisa teknik teshis
   });
 }
 
