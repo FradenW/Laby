@@ -498,88 +498,124 @@ function _topSay(map, n) {
 async function kullaniciProfiliKur(kulId) {
   if (!kulId) return '';
   try {
-    const [kulR, izR, puanR, lstR] = await Promise.all([
+    const [kulR, izR, puanR, listelerR] = await Promise.all([
       sorgu("SELECT kadi, COALESCE(cinsiyet,'notr') AS cinsiyet, xp, quiz_seri FROM kullanicilar WHERE id = $1", [kulId]),
-      sorgu('SELECT film_id, olusturma FROM izlenenler WHERE kullanici_id = $1 ORDER BY olusturma DESC LIMIT 250', [kulId]),
-      sorgu('SELECT film_id, puan, guncelleme FROM puanlar WHERE kullanici_id = $1 ORDER BY puan DESC, guncelleme DESC LIMIT 120', [kulId]),
-      sorgu(
-        'SELECT l.ad AS liste_ad, lf.film_id FROM listeler l LEFT JOIN liste_filmler lf ON lf.liste_id = l.id WHERE l.kullanici_id = $1 ORDER BY l.olusturma DESC, lf.sira ASC LIMIT 160',
-        [kulId]
-      ),
+      sorgu('SELECT film_id, olusturma FROM izlenenler WHERE kullanici_id = $1 ORDER BY olusturma DESC LIMIT 2000', [kulId]),
+      sorgu('SELECT film_id, puan, guncelleme FROM puanlar WHERE kullanici_id = $1 ORDER BY puan DESC, guncelleme DESC LIMIT 500', [kulId]),
+      sorgu('SELECT id, ad FROM listeler WHERE kullanici_id = $1 ORDER BY olusturma DESC LIMIT 25', [kulId]),
     ]);
-    const kul = kulR.rows[0] || {};
+
+    const listeIdler = (listelerR.rows || []).map(function (l) { return l.id; });
+    let lfRows = [];
+    if (listeIdler.length) {
+      const lfR = await sorgu(
+        'SELECT liste_id, film_id FROM liste_filmler WHERE liste_id = ANY($1::int[]) ORDER BY liste_id, sira ASC, eklenme ASC',
+        [listeIdler]
+      );
+      lfRows = lfR.rows || [];
+    }
+
+    const kul = (kulR.rows && kulR.rows[0]) || {};
+    const simdi = new Date();
     const otuzGunOnce = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const ayBasi = Date.UTC(simdi.getUTCFullYear(), simdi.getUTCMonth(), 1);
+
     const turTum = new Map(), turAy = new Map();
     const yarTum = new Map(), yarAy = new Map();
     const sonOge = [], buAyOge = [];
+    let buTakvimAyiSayi = 0;
+    let son30GunSayi = 0;
 
-    function ogeIsle(id, tarih, agir) {
-      const f = filmler.bul(id);
-      if (!f) return null;
-      const buAy = tarih ? (new Date(tarih).getTime() >= otuzGunOnce) : false;
-      const yar = f.yonetmen_adi || f.gelistirici || f.yayinci || '';
-      if (yar) {
-        yarTum.set(yar, (yarTum.get(yar) || 0) + agir);
-        if (buAy) yarAy.set(yar, (yarAy.get(yar) || 0) + agir);
+    function ogeCoz(rawId) {
+      const f = filmler.bul(rawId);
+      if (f) {
+        let alb = f;
+        if (false) {
+          const rest = String(rawId).slice(6);
+          const son = rest.lastIndexOf(':');
+          if (son > 0) alb = filmler.bul(rest.slice(0, son)) || f;
+        }
+        return {
+          ad: f.ad || rawId,
+          yil: f.yil || (alb && alb.yil) || '',
+          yar: (alb && (alb.sanatci || alb.yonetmen_adi || alb.gelistirici || alb.yayinci)) || f.yonetmen_adi || f.gelistirici || f.yayinci || '',
+          turler: Array.isArray(alb && alb.turler) ? alb.turler : (Array.isArray(f.turler) ? f.turler : []),
+        };
       }
-      const turler = Array.isArray(f.turler) ? f.turler : [];
-      for (const t of turler) {
-        turTum.set(t, (turTum.get(t) || 0) + agir);
-        if (buAy) turAy.set(t, (turAy.get(t) || 0) + agir);
-      }
-      return { f: f, yar: yar, buAy: buAy };
+      return { ad: String(rawId || ''), yil: '', yar: '', turler: [] };
     }
 
-    for (const r of izR.rows) {
-      const res = ogeIsle(r.film_id, r.olusturma, 2);
-      if (!res) continue;
-      const et = res.f.ad + (res.f.yil ? ' (' + res.f.yil + ')' : '');
-      if (sonOge.length < 18) sonOge.push(et);
-      if (res.buAy && buAyOge.length < 15) buAyOge.push(et);
+    function katkiEkle(coz, tarih, agir) {
+      const ts = tarih ? new Date(tarih).getTime() : 0;
+      const son30 = ts >= otuzGunOnce;
+      const takvimAy = ts >= ayBasi;
+      if (coz.yar) {
+        yarTum.set(coz.yar, (yarTum.get(coz.yar) || 0) + agir);
+        if (son30) yarAy.set(coz.yar, (yarAy.get(coz.yar) || 0) + agir);
+      }
+      for (const t of coz.turler) {
+        turTum.set(t, (turTum.get(t) || 0) + agir);
+        if (son30) turAy.set(t, (turAy.get(t) || 0) + agir);
+      }
+      return { son30: son30, takvimAy: takvimAy };
+    }
+
+    for (const r of (izR.rows || [])) {
+      const coz = ogeCoz(r.film_id);
+      const z = katkiEkle(coz, r.olusturma, 2);
+      if (z.son30) son30GunSayi++;
+      if (z.takvimAy) buTakvimAyiSayi++;
+      const et = coz.ad + (coz.yil ? ' (' + coz.yil + ')' : '') + ('');
+      if (sonOge.length < 22) sonOge.push(et);
+      if (z.son30 && buAyOge.length < 18) buAyOge.push(et);
     }
 
     const yuksekPuan = [];
     let puanTop = 0;
-    for (const r of puanR.rows) {
-      puanTop += Number(r.puan) || 0;
-      const res = ogeIsle(r.film_id, r.guncelleme, Number(r.puan) >= 8 ? 3 : 1);
-      if (!res) continue;
-      if (yuksekPuan.length < 18) {
-        yuksekPuan.push(res.f.ad + (res.f.yil ? ' (' + res.f.yil + ')' : '') + ' [' + r.puan + '/10]');
+    for (const r of (puanR.rows || [])) {
+      const p = Number(r.puan) || 0;
+      puanTop += p;
+      const coz = ogeCoz(r.film_id);
+      katkiEkle(coz, r.guncelleme, p >= 8 ? 3 : 1);
+      if (yuksekPuan.length < 20) {
+        yuksekPuan.push(coz.ad + (coz.yil ? ' (' + coz.yil + ')' : '') + ' [' + p + '/10]');
       }
     }
 
-    const listeMap = new Map();
-    for (const r of lstR.rows) {
-      if (!listeMap.has(r.liste_ad)) listeMap.set(r.liste_ad, []);
-      if (r.film_id) {
-        const res = ogeIsle(r.film_id, null, 1);
-        if (res && listeMap.get(r.liste_ad).length < 8) {
-          listeMap.get(r.liste_ad).push(res.f.ad);
-        }
+    const listeOgeMap = new Map();
+    for (const l of (listelerR.rows || [])) listeOgeMap.set(l.id, { ad: l.ad, toplam: 0, ornekler: [] });
+    for (const row of lfRows) {
+      const hedef = listeOgeMap.get(row.liste_id);
+      if (!hedef) continue;
+      hedef.toplam++;
+      const coz = ogeCoz(row.film_id);
+      katkiEkle(coz, null, 1);
+      if (hedef.ornekler.length < 12) {
+        hedef.ornekler.push(coz.ad + (coz.yil ? ' (' + coz.yil + ')' : ''));
       }
     }
 
     const s = [
-      'KULLANICI KISISEL TVLABY PROFILI & OZETI (GERCEK HESAP VERILERI):',
+      'KULLANICI KISISEL TVLABY PROFILI & OZETI (GERCEK VERITABANI KAYITLARI):',
       '- Kullanici: ' + (kul.kadi || 'Uye') + ' | Quiz XP: ' + (kul.xp || 0) + ' | Seri: ' + (kul.quiz_seri || 0) + ' gun',
-      '- Toplam izlediği dizi: ' + izR.rows.length + ' (son 30 gun: ' + buAyOge.length + ')',
-      '- Toplam puanladigi dizi: ' + puanR.rows.length + (puanR.rows.length ? (' (ortalama ' + (puanTop / puanR.rows.length).toFixed(1) + '/10)') : ''),
+      '- Toplam izlediği dizi: ' + (izR.rows || []).length + ' | Bu takvim ayinda izlediği: ' + buTakvimAyiSayi + ' | Son 30 gunde izlediği: ' + son30GunSayi,
+      '- Toplam puanladigi dizi: ' + (puanR.rows || []).length + ((puanR.rows || []).length ? (' (ortalama ' + (puanTop / puanR.rows.length).toFixed(1) + '/10)') : ''),
     ];
-    if (turTum.size) s.push('- En cok sevdigi turler (tum zamanlar): ' + _topSay(turTum, 7).join(', '));
-    if (turAy.size) s.push('- Bu ay (son 30 gun) en cok izlediği turler: ' + _topSay(turAy, 5).join(', '));
-    if (yarTum.size) s.push('- En cok one cikan yaratıcı/yönetmenler (tum zamanlar): ' + _topSay(yarTum, 7).join(', '));
-    if (yarAy.size) s.push('- Bu ay one cikan yaratıcı/yönetmenler: ' + _topSay(yarAy, 5).join(', '));
-    if (yuksekPuan.length) s.push('- En yuksek puanladiklari: ' + yuksekPuan.slice(0, 12).join(' | '));
-    if (sonOge.length) s.push('- Son izlediği diziler: ' + sonOge.slice(0, 12).join(' | '));
-    if (listeMap.size) {
-      const lo = Array.from(listeMap.entries()).slice(0, 5).map(function (kv) {
-        return '"' + kv[0] + '" (' + (kv[1].slice(0, 5).join(', ') || 'bos') + ')';
+    if (turTum.size) s.push('- En cok sevdigi turler (tum zamanlar): ' + _topSay(turTum, 8).join(', '));
+    if (turAy.size) s.push('- Son 30 gunde en cok izlediği turler: ' + _topSay(turAy, 6).join(', '));
+    if (yarTum.size) s.push('- En cok one cikan yaratıcı/yönetmenler (tum zamanlar): ' + _topSay(yarTum, 8).join(', '));
+    if (yarAy.size) s.push('- Son 30 gunde one cikan yaratıcı/yönetmenler: ' + _topSay(yarAy, 6).join(', '));
+    if (yuksekPuan.length) s.push('- En yuksek puanladiklari: ' + yuksekPuan.join(' | '));
+    if (buAyOge.length) s.push('- Son 30 gunde izlediği diziler: ' + buAyOge.join(' | '));
+    if (sonOge.length) s.push('- Son izlediği diziler: ' + sonOge.join(' | '));
+    if (listeOgeMap.size) {
+      const lo = Array.from(listeOgeMap.values()).slice(0, 8).map(function (l) {
+        return '"' + l.ad + '" [' + l.toplam + ' oge: ' + (l.ornekler.join(', ') || 'bos') + ']';
       });
       s.push('- Kullanicinin kendi listeleri: ' + lo.join(' ; '));
     }
-    if (!izR.rows.length && !puanR.rows.length && !listeMap.size) {
-      s.push('- NOT: Kullanici henuz hic dizi isaretlememis, puanlamamis veya listeye eklememis. Uydurma analiz yapma; samimice once birkac dizi isaretlemesini oner.');
+    if (!(izR.rows || []).length && !(puanR.rows || []).length && !lfRows.length) {
+      s.push('- NOT: Kullanici henuz hic dizi isaretlememis, puanlamamis veya listeye eklememis.');
     }
     return s.join('\n');
   } catch (e) {

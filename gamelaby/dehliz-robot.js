@@ -7,8 +7,7 @@
     var PLACEHOLDER = "Oyuncu kişiliğini, oyun özetini, bir oyunu ya da stüdyoyu sor…";
     var KARSILAMA_METIN = "Merhaba! Oynadığın oyunlara, puanlarına ve listelerine göre kişisel oyuncu analizini çıkarabilir veya kütüphanedeki 10.100+ oyun hakkında sorularını yanıtlayabilirim.";
     var KILIT_ALT = "Oynadığın oyunlara göre oyuncu kişiliği analizi, benzediğin kurgusal oyun karakteri, aylık oyun özetin (Recap) ve sana özel oyun önerileri yalnızca Laby Pro üyelerine özeldir.";
-    var NOT_METIN = "Laby Pro Yapay Zeka · Kişisel verilerin ve 10.100+ oyunluk arşivden üretilir.";
-    var POPULER_SORULAR = [
+        var POPULER_SORULAR = [
         {
                 "ikon": "🧠",
                 "metin": "Oynadığım oyunlara göre nasıl bir oyuncu kişiliğim var?"
@@ -79,7 +78,7 @@
         return k;
     }
 
-    var dugme, panel, liste, altBar, girdi, gonderDugmesi, durumYazisi, kilitKap, sorularBtn, sorularBlok;
+    var dugme, panel, liste, altBar, girdi, gonderDugmesi, kilitKap, sorularBtn, sorularBlok;
     var sohbetBasladi = false;
 
     function iskeletKur() {
@@ -166,11 +165,7 @@
         gonderDugmesi.addEventListener('click', function () { gonder(); });
         altBar.appendChild(gonderDugmesi);
         panel.appendChild(altBar);
-
-        durumYazisi = el('p', 'cm-robot-not', NOT_METIN);
-        panel.appendChild(durumYazisi);
-
-        document.body.appendChild(panel);
+document.body.appendChild(panel);
 
         proGorunumGuncelle();
         kullaniciDinleBagla();
@@ -249,16 +244,14 @@
             kilitKap.style.display = 'none';
             liste.style.display = 'flex';
             altBar.style.display = 'flex';
-            durumYazisi.style.display = 'block';
-            if (sorularBtn) sorularBtn.style.display = 'inline-flex';
+if (sorularBtn) sorularBtn.style.display = 'inline-flex';
             karsilamaKur();
         } else {
             kilitEkraniCiz();
             kilitKap.style.display = 'flex';
             liste.style.display = 'none';
             altBar.style.display = 'none';
-            durumYazisi.style.display = 'none';
-            if (sorularBtn) sorularBtn.style.display = 'none';
+if (sorularBtn) sorularBtn.style.display = 'none';
         }
     }
 

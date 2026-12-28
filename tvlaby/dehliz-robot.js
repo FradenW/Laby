@@ -7,8 +7,7 @@
     var PLACEHOLDER = "Kişiliğini, dizi özetini, bir diziyi ya da oyuncuyu sor…";
     var KARSILAMA_METIN = "Merhaba! İzlediğin dizilere, puanlarına ve listelerine göre kişisel dizi analizini çıkarabilir veya kütüphanedeki 7.100+ dizi hakkında sorularını yanıtlayabilirim.";
     var KILIT_ALT = "İzlediğin dizilere göre kişilik analizi, benzediğin kurgusal dizi karakteri, aylık maraton özetin (Recap) ve sana özel dizi önerileri yalnızca Laby Pro üyelerine özeldir.";
-    var NOT_METIN = "Laby Pro Yapay Zeka · Kişisel verilerin ve 7.100+ dizilik arşivden üretilir.";
-    var POPULER_SORULAR = [
+        var POPULER_SORULAR = [
         {
                 "ikon": "🧠",
                 "metin": "İzlediğim dizilere göre nasıl bir kişiliğim var?"
@@ -79,7 +78,7 @@
         return k;
     }
 
-    var dugme, panel, liste, altBar, girdi, gonderDugmesi, durumYazisi, kilitKap, sorularBtn, sorularBlok;
+    var dugme, panel, liste, altBar, girdi, gonderDugmesi, kilitKap, sorularBtn, sorularBlok;
     var sohbetBasladi = false;
 
     function iskeletKur() {
@@ -166,11 +165,7 @@
         gonderDugmesi.addEventListener('click', function () { gonder(); });
         altBar.appendChild(gonderDugmesi);
         panel.appendChild(altBar);
-
-        durumYazisi = el('p', 'cm-robot-not', NOT_METIN);
-        panel.appendChild(durumYazisi);
-
-        document.body.appendChild(panel);
+document.body.appendChild(panel);
 
         proGorunumGuncelle();
         kullaniciDinleBagla();
@@ -249,16 +244,14 @@
             kilitKap.style.display = 'none';
             liste.style.display = 'flex';
             altBar.style.display = 'flex';
-            durumYazisi.style.display = 'block';
-            if (sorularBtn) sorularBtn.style.display = 'inline-flex';
+if (sorularBtn) sorularBtn.style.display = 'inline-flex';
             karsilamaKur();
         } else {
             kilitEkraniCiz();
             kilitKap.style.display = 'flex';
             liste.style.display = 'none';
             altBar.style.display = 'none';
-            durumYazisi.style.display = 'none';
-            if (sorularBtn) sorularBtn.style.display = 'none';
+if (sorularBtn) sorularBtn.style.display = 'none';
         }
     }
 

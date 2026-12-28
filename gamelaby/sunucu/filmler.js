@@ -55,6 +55,50 @@ function oku() {
   }
   if (diziSon < 0) throw new Error('FILM_KUTUPHANESI dizisinin sonu bulunamadi');
 
+
+  const tamDiziMetni = kaynak.slice(diziBas, diziSon + 1);
+  // Hizli ve %100 kesin yol: veriler.js JSON dizisidir (tirnakli anahtarlar dahil).
+  try {
+    const hamListe = JSON.parse(tamDiziMetni);
+    if (Array.isArray(hamListe) && hamListe.length > 0) {
+      const filmler = hamListe.filter(function (f) { return f && f.id && f.ad; }).map(function (f) {
+        return {
+          id: f.id,
+          ad: f.ad,
+          ad_tr: f.ad_tr || null,
+          yil: f.yil != null ? Number(f.yil) : null,
+          imdb: f.imdb != null ? String(f.imdb) : null,
+          imdb_oy: f.imdb_oy != null ? Number(f.imdb_oy) : null,
+          afis: f.afis || null,
+          yonetmen_adi: f.yonetmen_adi || f.gelistirici || f.yayinci || null,
+          gelistirici: f.gelistirici || null,
+          yayinci: f.yayinci || null,
+          studyo: f.studyo || null,
+          sure: f.sure || null,
+          ozet: f.ozet || null,
+          temalar: Array.isArray(f.temalar) ? f.temalar : [],
+          turler: Array.isArray(f.turler) ? f.turler : [],
+          oyuncular: Array.isArray(f.oyuncular)
+            ? f.oyuncular
+            : (typeof f.oyuncular === 'string'
+                ? f.oyuncular.split(',').map(function (s) { return s.trim(); }).filter(Boolean)
+                : []),
+          roller: (f.roller && typeof f.roller === 'object' && !Array.isArray(f.roller)) ? f.roller : {},
+          tersKose: !!f.tersKose,
+          youtubeId: f.youtubeId || null,
+          tmdbId: f.tmdbId || null,
+          steamId: f.steamId || null,
+          kareler: Array.isArray(f.kareler) ? f.kareler.filter(function (u) { return typeof u === 'string'; }) : [],
+          izle: Array.isArray(f.izle) ? f.izle : [],
+          analiz: f.analiz || null,
+        };
+      });
+      onbellek = filmler;
+      console.log('  filmler: ' + filmler.length + ' kayit okundu (veriler.js JSON)');
+      return filmler;
+    }
+  } catch (_) {}
+
   const diziMetni = kaynak.slice(diziBas + 1, diziSon);
 
   // Her kayit { ... } blogu. Kayitlar ic ice olmadigi icin bu ayristirma
