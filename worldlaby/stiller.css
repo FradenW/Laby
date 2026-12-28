@@ -182,12 +182,28 @@ img { max-width: 100%; }
 }
 .cm-header-pro:hover { transform: translateY(-1px); }
 .wl-hesap-btn {
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 0.82rem; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 11px 4px 5px; border-radius: 20px; font-size: 0.82rem; font-weight: 700;
   background: #161b22; border: 1px solid #30363d; color: #f0f3f6; white-space: nowrap;
-  transition: border-color .16s;
+  max-width: 190px; transition: border-color .16s, box-shadow .16s;
 }
 .wl-hesap-btn:hover { border-color: var(--aksan); }
+.wl-hesap-btn.pro-aktif {
+  border-color: rgba(232, 198, 96, 0.58);
+  box-shadow: 0 0 12px rgba(232, 198, 96, 0.18);
+}
+.wl-hesap-btn.pro-aktif .wl-hesap-ad {
+  background: linear-gradient(90deg, #67e8f9, #fde68a);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  font-weight: 800;
+}
+.wl-hesap-ad { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wl-hesap-rozet {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 1px 5px; border-radius: 999px; font-size: 0.68rem; line-height: 1.2;
+  background: rgba(232, 198, 96, 0.18); border: 1px solid rgba(232, 198, 96, 0.45);
+  color: #fde68a; flex-shrink: 0;
+}
 
 /* ── Sayfa Kapsayici (CineLaby .container ile birebir 1200px) ───────────── */
 .container, .wl-kap { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; padding: 20px 20px 96px; }
@@ -633,15 +649,37 @@ img { max-width: 100%; }
   .cm-header-arama { width: 260px; }
 }
 @media (max-width: 900px) {
-  .cm-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; padding: 0 8px; height: 56px; }
-  body { padding-top: 56px; }
-  .cm-header-ad { font-size: 0.86rem; letter-spacing: 0.4px; }
-  .cm-header-logo { gap: 5px; }
-  .cm-header-logo img { width: 24px; height: 24px; }
-  .cm-header-arama { width: 100%; max-width: 100%; min-width: 0; }
-  .cm-header-arama input { padding: 6px 10px; font-size: 0.76rem; }
-  .cm-header-pro, .wl-hesap-btn { display: none; }
-  .cm-header-laby { padding: 5px 8px; font-size: 0.72rem; }
+  /* CineLaby mobil.css ile birebir 2 satirli ust bar:
+     Satir 1: Logo (sol) + Laby donus & Profil Avatar/Isim/Rozet (sag)
+     Satir 2: Tam genislik Arama Cubugu */
+  .cm-header {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
+    padding: 9px 12px 11px;
+    gap: 8px 6px;
+    align-items: center;
+  }
+  body { padding-top: 106px; }
+  .cm-header-logo { grid-column: 1; grid-row: 1; justify-self: start; gap: 6px; }
+  .cm-header-logo img { width: 28px; height: 28px; }
+  .cm-header-ad { font-size: 0.96rem; letter-spacing: 0.8px; }
+  .cm-header-son {
+    grid-column: 2; grid-row: 1; justify-self: end;
+    display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%;
+  }
+  .cm-header-pro { display: none; }
+  .cm-header-laby { padding: 4px 8px; font-size: 0.72rem; height: 28px; flex-shrink: 0; }
+  .wl-hesap-btn {
+    display: inline-flex; padding: 3px 8px 3px 4px; font-size: 0.74rem; gap: 5px;
+    max-width: 44vw; height: 30px;
+  }
+  .wl-hesap-btn .wl-av-rozet { width: 22px !important; height: 22px !important; }
+  .cm-header-arama {
+    grid-column: 1 / -1; grid-row: 2;
+    width: 100%; max-width: 100%; justify-self: stretch; min-width: 0;
+  }
+  .cm-header-arama input { padding: 8px 14px; font-size: 0.84rem; }
 
   .wl-mobil-bar { display: grid; }
   .wl-ai-fab { bottom: 66px; right: 12px; width: 44px; height: 44px; font-size: 1.15rem; }

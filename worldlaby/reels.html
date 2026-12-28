@@ -3,93 +3,269 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>WorldLaby | 4K Gezi Reels</title>
-  <meta name="theme-color" content="#06b6d4">
+  <title>WorldLaby | Gezi Reels</title>
+  <meta name="theme-color" content="#05080d">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="stylesheet" href="stiller.css">
   <style>
-    .r-kap { max-width: 560px; margin: 0 auto; padding: 18px 14px 96px; display: flex; flex-direction: column; gap: 18px; }
-    .r-kart {
-      position: relative; border-radius: 20px; overflow: hidden;
-      background: #08131f; border: 1px solid rgba(56,189,248,.28);
-      box-shadow: 0 18px 46px rgba(0,0,0,.55);
+    body { padding-top: 0 !important; background: #04070b; overflow: hidden; }
+    .cm-header, .wl-mobil-bar, .wl-ai-fab, .wl-yorum-fab { display: none !important; }
+
+    .reels-sahne {
+      position: fixed; inset: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 40%, rgba(6,182,212,.14), #04070b 70%);
+      touch-action: pan-x;
     }
-    .r-video-sar { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #000; }
-    .r-video-sar iframe { width: 100%; height: 100%; border: 0; display: block; }
-    .r-bilgi {
-      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      transition: opacity 0.35s ease;
+    .reels-cerceve {
+      position: relative; width: min(440px, 100vw); height: min(100dvh, 840px);
+      background: #000; overflow: hidden;
+      border-radius: 18px; border: 1px solid rgba(56,189,248,.22);
+      box-shadow: 0 24px 80px rgba(0,0,0,.85);
     }
-    .r-bilgi.gizli { opacity: 0.25; }
-    .r-bilgi:hover { opacity: 1; }
+    @media (max-width: 640px) {
+      .reels-cerceve { width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
+    }
+    .reels-iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000;
+    }
+    .reels-ust {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 12;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 18px;
+      background: linear-gradient(180deg, rgba(0,0,0,.78), transparent);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      pointer-events: none;
+    }
+    .reels-ust > * { pointer-events: auto; }
+    .reels-hap {
+      padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800;
+      background: rgba(10,16,24,.75); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.18); color: #fff; text-decoration: none;
+    }
+
+    /* Instagram Reels sag dikey aksiyon cubugu */
+    .reels-sag-bar {
+      position: absolute; right: 12px; bottom: 96px; z-index: 14;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .reels-aksiyon {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      background: none; border: 0; color: #fff; cursor: pointer; font: inherit; text-decoration: none;
+    }
+    .reels-aksiyon-daire {
+      width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+      background: rgba(10,16,24,.72); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.22); font-size: 1.15rem; transition: transform .15s, border-color .15s;
+    }
+    .reels-aksiyon:hover .reels-aksiyon-daire { transform: scale(1.08); border-color: #22d3ee; }
+    .reels-aksiyon.aktif .reels-aksiyon-daire { background: rgba(245,158,11,.28); border-color: #fbbf24; color: #fde68a; }
+    .reels-aksiyon span { font-size: .66rem; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,.9); }
+
+    /* Alt bilgi katmani — 3 sn sonra hafifce gizlenir, dokununca geri gelir */
+    .reels-alt {
+      position: absolute; left: 0; right: 64px; bottom: 0; z-index: 12;
+      padding: 28px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(0deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.45) 65%, transparent 100%);
+      transition: opacity .35s ease;
+    }
+    .reels-alt.soluk { opacity: 0.14; }
+    .reels-alt:hover { opacity: 1 !important; }
+    .reels-etiket { font-size: .72rem; font-weight: 900; color: #67e8f9; letter-spacing: .5px; text-transform: uppercase; }
+    .reels-baslik { margin: 4px 0 6px; font-size: 1rem; font-weight: 800; color: #fff; line-height: 1.3; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+    .reels-ipucu { font-size: .72rem; color: #cbd5e1; opacity: .85; }
+
+    /* Yorum cekmecesi */
+    .reels-yorum-cekmece {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 25;
+      max-height: 62%; background: #0e141c; border-top: 1px solid #30363d;
+      border-radius: 18px 18px 0 0; padding: 14px 16px 18px;
+      display: none; flex-direction: column; gap: 10px;
+    }
+    .reels-yorum-cekmece.acik { display: flex; }
   </style>
 </head>
 <body>
-<main class="r-kap">
-  <div class="wl-bolum-bas" style="margin-bottom:0;">
-    <h1 style="margin:0;font-size:1.5rem;font-weight:900;">🎬 HD Gezi Reels</h1>
-    <span style="font-size:.8rem;color:#8fa6bc;">Dünyadan 4K şehir ve doğa turları</span>
+<div class="reels-sahne" id="reels-sahne">
+  <div class="reels-cerceve" id="reels-cerceve">
+    <iframe id="r-iframe" class="reels-iframe" src="" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+    <div class="reels-ust">
+      <a class="reels-hap" href="index.html">← WorldLaby</a>
+      <span class="reels-hap" id="r-sayac" style="color:#fde68a;">1 / 3</span>
+    </div>
+
+    <div class="reels-sag-bar">
+      <button class="reels-aksiyon" id="r-onceki" type="button" title="Önceki Reel">
+        <div class="reels-aksiyon-daire">▲</div>
+        <span>Önceki</span>
+      </button>
+      <button class="reels-aksiyon" id="r-sonraki" type="button" title="Sonraki Reel">
+        <div class="reels-aksiyon-daire">▼</div>
+        <span>Sonraki</span>
+      </button>
+      <button class="reels-aksiyon" id="r-kaydet" type="button" title="Kaydet">
+        <div class="reels-aksiyon-daire" id="r-kaydet-ikon">☆</div>
+        <span id="r-kaydet-yazi">Kaydet</span>
+      </button>
+      <button class="reels-aksiyon" id="r-yorum-btn" type="button" title="Yorumlar">
+        <div class="reels-aksiyon-daire">💬</div>
+        <span>Yorum</span>
+      </button>
+      <a class="reels-aksiyon" id="r-konum" href="#" title="Konumu İncele">
+        <div class="reels-aksiyon-daire">📍</div>
+        <span>İncele</span>
+      </a>
+    </div>
+
+    <div class="reels-alt" id="r-alt">
+      <div class="reels-etiket" id="r-etiket"></div>
+      <div class="reels-baslik" id="r-baslik"></div>
+      <div class="reels-ipucu" id="r-ipucu">Yukarı / aşağı kaydırarak sonraki gezi videosuna geç</div>
+    </div>
+
+    <div class="reels-yorum-cekmece" id="r-yorum-cekmece">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:.9rem;color:#67e8f9;">💬 Gezi Reels Yorumları</strong>
+        <button id="r-yorum-kapat" class="wl-sekme" type="button" style="padding:4px 9px;">✕</button>
+      </div>
+      <div id="r-yorum-liste" style="overflow-y:auto;max-height:220px;display:grid;gap:7px;"></div>
+      <div style="display:flex;gap:8px;">
+        <input id="r-yorum-girdi" class="wl-girdi" type="text" placeholder="Bu yer hakkında yorum yaz…" style="flex:1;">
+        <button id="r-yorum-gonder" class="wl-btn wl-btn-ana" type="button">Gönder</button>
+      </div>
+    </div>
   </div>
-  <div id="wl-reels-liste" style="display:flex;flex-direction:column;gap:18px;"></div>
-</main>
+</div>
 
 <script src="avatar.js" defer></script>
 <script src="ortak.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
   const WL = window.WL;
-  const kap = document.getElementById('wl-reels-liste');
+  const rData = await WL.api('/api/reels').catch(() => ({ reels: [] }));
+  const tum = rData.reels || [];
+  if (!tum.length) return;
+
+  const startId = new URLSearchParams(location.search).get('id');
+  let idx = startId ? Math.max(0, tum.findIndex((x) => x.id === startId)) : 0;
   let kayitli = [];
   try { kayitli = JSON.parse(localStorage.getItem(WL.REELS_KAYIT_KEY) || '[]'); } catch (_) {}
-  const kayitSet = new Set(kayitli.map((x) => x.id));
+  let gizleTimer = null;
 
-  try {
-    const r = await WL.api('/api/reels');
-    const list = r.reels || [];
-    kap.innerHTML = list.map((item) => `
-      <article class="r-kart">
-        <div class="r-video-sar">
-          <iframe src="https://www.youtube.com/embed/${WL.esc(item.youtubeId)}?rel=0&modestbranding=1"
-                  title="${WL.esc(item.baslik)}" loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-        </div>
-        <div class="r-bilgi">
-          <div style="min-width:0;">
-            <span style="font-size:.7rem;color:#67e8f9;font-weight:800;">${WL.esc(item.etiket)} · ${WL.esc(item.konum)}</span>
-            <div style="font-size:.98rem;font-weight:800;margin-top:3px;">${WL.esc(item.baslik)}</div>
-          </div>
-          <div style="display:flex;gap:6px;flex-shrink:0;">
-            <a class="wl-btn" href="detay.html?id=${encodeURIComponent(item.konumId)}" style="padding:7px 11px;font-size:.78rem;">📍 Konuma Git</a>
-            <button class="wl-btn wl-reel-kaydet" data-id="${WL.esc(item.id)}" type="button" style="padding:7px 11px;font-size:.78rem;">
-              ${kayitSet.has(item.id) ? '★ Kayıtlı' : '☆ Kaydet'}
-            </button>
-          </div>
-        </div>
-      </article>
-    `).join('');
-
-    kap.querySelectorAll('.wl-reel-kaydet').forEach((btn) => {
-      btn.onclick = () => {
-        const id = btn.dataset.id;
-        const item = list.find((x) => x.id === id);
-        if (!item) return;
-        if (kayitSet.has(id)) {
-          kayitSet.delete(id);
-          kayitli = kayitli.filter((x) => x.id !== id);
-          btn.textContent = '☆ Kaydet';
-          WL.toast('Kaydedilenlerden çıkarıldı.');
-        } else {
-          kayitSet.add(id);
-          kayitli.push(item);
-          btn.textContent = '★ Kayıtlı';
-          WL.toast('★ Reels hesabına kaydedildi!');
-        }
-        localStorage.setItem(WL.REELS_KAYIT_KEY, JSON.stringify(kayitli));
-      };
-    });
-  } catch (_) {
-    kap.innerHTML = '<p style="color:#8fa6bc;">Reels yüklenemedi.</p>';
+  function maksLimit() {
+    return WL.proMu() ? Math.min(10, tum.length) : Math.min(3, tum.length);
   }
+
+  function altGoster() {
+    const alt = document.getElementById('r-alt');
+    alt.classList.remove('soluk');
+    clearTimeout(gizleTimer);
+    gizleTimer = setTimeout(() => alt.classList.add('soluk'), 3200);
+  }
+
+  function ciz() {
+    const maks = maksLimit();
+    idx = ((idx % maks) + maks) % maks;
+    const cur = tum[idx];
+    const pro = WL.proMu();
+    document.getElementById('r-sayac').textContent = pro ? `${idx + 1} / ${maks} · PRO` : `${idx + 1} / ${maks} · Normal`;
+    document.getElementById('r-iframe').src = `https://www.youtube.com/embed/${cur.youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=${cur.youtubeId}`;
+    document.getElementById('r-etiket').textContent = `${cur.etiket} · ${cur.konum}`;
+    document.getElementById('r-baslik').textContent = cur.baslik;
+    document.getElementById('r-konum').href = 'detay.html?id=' + encodeURIComponent(cur.konumId);
+    const varMi = kayitli.some((x) => x.id === cur.id);
+    document.getElementById('r-kaydet').classList.toggle('aktif', varMi);
+    document.getElementById('r-kaydet-ikon').textContent = varMi ? '★' : '☆';
+    document.getElementById('r-kaydet-yazi').textContent = varMi ? 'Kayıtlı' : 'Kaydet';
+    document.getElementById('r-ipucu').innerHTML = pro
+      ? 'Yukarı / aşağı kaydır · Günde 10 dikey gezi Reels\'i'
+      : 'Yukarı / aşağı kaydır · <a href="pro.html" style="color:#fde68a;text-decoration:underline;">Pro ile günde 10 Reels aç →</a>';
+    altGoster();
+  }
+
+  function git(delta) { idx += delta; ciz(); }
+
+  document.getElementById('r-onceki').onclick = () => git(-1);
+  document.getElementById('r-sonraki').onclick = () => git(1);
+  document.getElementById('r-alt').onclick = altGoster;
+
+  // Klavye + Tekerlek + Dokunmatik Swipe (Instagram Reels hissi!)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') git(1);
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') git(-1);
+  });
+  let tekerKilit = 0;
+  document.getElementById('reels-sahne').addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - tekerKilit < 450 || Math.abs(e.deltaY) < 25) return;
+    tekerKilit = now;
+    git(e.deltaY > 0 ? 1 : -1);
+  }, { passive: true });
+
+  let touchY = 0;
+  document.getElementById('reels-cerceve').addEventListener('touchstart', (e) => {
+    touchY = e.touches[0].clientY;
+  }, { passive: true });
+  document.getElementById('reels-cerceve').addEventListener('touchend', (e) => {
+    const dy = touchY - e.changedTouches[0].clientY;
+    if (Math.abs(dy) > 48) git(dy > 0 ? 1 : -1);
+    else altGoster();
+  }, { passive: true });
+
+  document.getElementById('r-kaydet').onclick = () => {
+    const cur = tum[idx % maksLimit()];
+    if (!cur) return;
+    if (kayitli.some((x) => x.id === cur.id)) {
+      kayitli = kayitli.filter((x) => x.id !== cur.id);
+      WL.toast('Kaydedilenlerden çıkarıldı.');
+    } else {
+      kayitli.push(cur);
+      WL.toast('★ Reels hesabına kaydedildi!');
+    }
+    localStorage.setItem(WL.REELS_KAYIT_KEY, JSON.stringify(kayitli));
+    ciz();
+  };
+
+  // Yorum cekmecesi (konumId uzerinden gercek PostgreSQL yorumlari!)
+  const cekmece = document.getElementById('r-yorum-cekmece');
+  async function yorumlariCek() {
+    const cur = tum[idx % maksLimit()];
+    const liste = document.getElementById('r-yorum-liste');
+    liste.innerHTML = '<div style="color:#8b949e;font-size:.8rem;">Yükleniyor…</div>';
+    try {
+      const r = await WL.api('/api/filmler/' + encodeURIComponent(cur.konumId) + '/yorumlar');
+      const arr = r.yorumlar || [];
+      liste.innerHTML = arr.length
+        ? arr.map((y) => `<div style="padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.05);font-size:.82rem;">
+            <strong style="color:#67e8f9;">${WL.esc(y.kadi)}</strong>
+            <div style="color:#e2e8f0;margin-top:2px;">${WL.esc(y.metin)}</div>
+          </div>`).join('')
+        : '<div style="color:#8b949e;font-size:.8rem;">Henüz yorum yok. İlk yorumu sen yaz!</div>';
+    } catch (_) {
+      liste.innerHTML = '<div style="color:#8b949e;font-size:.8rem;">Yorumlar yüklenemedi.</div>';
+    }
+  }
+  document.getElementById('r-yorum-btn').onclick = () => {
+    cekmece.classList.toggle('acik');
+    if (cekmece.classList.contains('acik')) yorumlariCek();
+  };
+  document.getElementById('r-yorum-kapat').onclick = () => cekmece.classList.remove('acik');
+  document.getElementById('r-yorum-gonder').onclick = async () => {
+    if (!WL.jetonAl()) { WL.toast('Yorum yazmak için giriş yapmalısın.'); return; }
+    const cur = tum[idx % maksLimit()];
+    const inp = document.getElementById('r-yorum-girdi');
+    const metin = (inp.value || '').trim();
+    if (!metin) return;
+    try {
+      await WL.api('/api/filmler/' + encodeURIComponent(cur.konumId) + '/yorum', { method: 'PUT', body: { metin } });
+      inp.value = '';
+      WL.toast('Yorumun kaydedildi!');
+      yorumlariCek();
+    } catch (e) { WL.toast(e.message || 'Gönderilemedi.'); }
+  };
+
+  WL.kullaniciDinle(ciz);
+  ciz();
 });
 </script>
 </body>

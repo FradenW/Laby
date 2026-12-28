@@ -10,16 +10,62 @@
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="stiller.css">
   <style>
-    .ana-quiz-siklar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    .ana-quiz-sik {
-      padding: 11px 13px; border-radius: 10px; font: inherit; font-size: .86rem; font-weight: 700;
-      text-align: left; color: #f0f3f6; background: #0d1117;
-      border: 1px solid #30363d; cursor: pointer; transition: all .16s;
+    /* CineLaby birebir kompakt Quiz giris karti */
+    .gq-giris-kart {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 16px 20px; border-radius: 14px; text-decoration: none; color: #f0f3f6;
+      background: linear-gradient(125deg, rgba(6,182,212,.18) 0%, rgba(6,182,212,.04) 55%, rgba(13,17,23,.96) 100%), #11161f;
+      border: 1px solid rgba(56,189,248,.38);
+      box-shadow: 0 8px 26px rgba(0,0,0,.3); transition: transform .18s, border-color .18s;
     }
-    .ana-quiz-sik:hover:not(:disabled) { border-color: #22d3ee; background: rgba(6,182,212,.16); }
-    .ana-quiz-sik.dogru { background: rgba(16,217,124,.24); border-color: #10d97c; color: #a7f3d0; }
-    .ana-quiz-sik.yanlis { background: rgba(244,63,94,.24); border-color: #f43f5e; color: #fecdd3; }
-    @media (max-width: 640px) { .ana-quiz-siklar { grid-template-columns: 1fr; } }
+    .gq-giris-kart:hover { transform: translateY(-2px); border-color: #22d3ee; }
+    .gq-giris-sol { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+    .gq-giris-ikon {
+      width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(6,182,212,.3), rgba(232,198,96,.18));
+      border: 1px solid rgba(56,189,248,.48); color: #67e8f9; font-size: 1.35rem;
+    }
+    .gq-giris-ust { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 9px; }
+    .gq-giris-baslik { font-size: 1.06rem; font-weight: 800; color: #fff; }
+    .gq-giris-rozet {
+      display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+      font-size: .7rem; font-weight: 800; background: rgba(6,182,212,.18);
+      border: 1px solid rgba(56,189,248,.42); color: #67e8f9; white-space: nowrap;
+    }
+    .gq-giris-rozet.tamam { background: rgba(16,185,129,.18); border-color: rgba(16,185,129,.45); color: #6ee7b7; }
+    .gq-giris-alt { margin: 4px 0 0; font-size: .82rem; color: #9ba4b0; line-height: 1.4; }
+    .gq-giris-cta {
+      display: inline-flex; align-items: center; padding: 10px 18px; border-radius: 10px;
+      background: linear-gradient(135deg, #06b6d4, #67e8f9); color: #051018;
+      font-size: .86rem; font-weight: 900; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* Ana sayfa dikey 9:16 Instagram Reels onizleme karti */
+    .ana-reels-duzen { display: flex; gap: 16px; align-items: center; }
+    .ana-reels-dikey {
+      position: relative; width: 168px; aspect-ratio: 9 / 16; flex-shrink: 0;
+      border-radius: 12px; overflow: hidden; background: #000; border: 1px solid rgba(56,189,248,.35);
+      cursor: pointer;
+    }
+    .ana-reels-dikey img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ana-reels-dikey iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+    .ana-reels-oynat {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      background: radial-gradient(circle, rgba(0,0,0,.35), rgba(0,0,0,.15));
+      transition: background .18s;
+    }
+    .ana-reels-oynat:hover { background: rgba(0,0,0,.22); }
+    .ana-reels-oynat span {
+      width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+      background: rgba(6,182,212,.92); color: #04101a; font-size: 1.3rem; font-weight: 900;
+      box-shadow: 0 0 24px rgba(6,182,212,.65); padding-left: 3px;
+    }
+    @media (max-width: 640px) {
+      .gq-giris-kart { flex-direction: column; align-items: stretch; }
+      .gq-giris-cta { justify-content: center; }
+      .ana-reels-duzen { flex-direction: column; }
+      .ana-reels-dikey { width: min(220px, 68vw); }
+    }
   </style>
 </head>
 <body class="ana-sayfa">
@@ -138,40 +184,54 @@
       </div>
     </section>
 
-    <section id="gunluk-kesit-bolumu" aria-label="Günün gezi kesidi">
+    <section id="gunluk-kesit-bolumu" aria-label="Günün gezi reelsi">
       <div class="gb-bas">
-        <h2>🎬 Günün Gezi Kesidi</h2>
+        <h2>🎬 Günün Gezi Reels'leri</h2>
         <a class="listeler-tumu" href="reels.html">Tam Ekran Reels →</a>
       </div>
       <div class="gb-kutu">
-        <div class="gb-video-sar"><iframe id="wl-r-iframe" src="" allowfullscreen loading="lazy"></iframe></div>
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span id="wl-r-etiket" class="gb-etiket"></span>
-            <span id="wl-reels-sayac" style="font-size:.74rem;color:#67e8f9;font-weight:800;"></span>
+        <div class="ana-reels-duzen">
+          <div class="ana-reels-dikey" id="wl-r-kapak-kutu" title="Oynat">
+            <img id="wl-r-kapak" src="" alt="" loading="lazy">
+            <div class="ana-reels-oynat" id="wl-r-oynat-btn"><span>▶</span></div>
+            <iframe id="wl-r-iframe" src="" style="display:none;" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
           </div>
-          <div id="wl-r-baslik" class="gb-baslik" style="font-size:.98rem;margin-bottom:10px;"></div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap;">
-            <button id="wl-r-onceki" class="wl-btn" type="button" style="padding:7px 11px;">‹</button>
-            <button id="wl-r-sonraki" class="wl-btn wl-btn-ana" type="button" style="padding:7px 12px;">Sonraki ›</button>
-            <a id="wl-r-konum" class="wl-btn" href="#" style="padding:7px 11px;">📍 Konuma Git</a>
-            <button id="wl-r-kaydet" class="wl-btn" type="button" style="padding:7px 11px;">☆ Kaydet</button>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span id="wl-r-etiket" class="gb-etiket"></span>
+              <span id="wl-reels-sayac" style="font-size:.74rem;color:#67e8f9;font-weight:800;"></span>
+            </div>
+            <div id="wl-r-baslik" class="gb-baslik" style="font-size:.98rem;margin-bottom:10px;"></div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button id="wl-r-onceki" class="wl-btn" type="button" style="padding:7px 11px;">‹</button>
+              <button id="wl-r-sonraki" class="wl-btn wl-btn-ana" type="button" style="padding:7px 12px;">Sonraki ›</button>
+              <a id="wl-r-tamekran" class="wl-btn wl-btn-altin" href="reels.html" style="padding:7px 12px;">▶ Reels Aç</a>
+              <a id="wl-r-konum" class="wl-btn" href="#" style="padding:7px 11px;">📍 İncele</a>
+              <button id="wl-r-kaydet" class="wl-btn" type="button" style="padding:7px 11px;">☆ Kaydet</button>
+            </div>
+            <div id="wl-r-pro-not" style="font-size:.75rem;color:#e8c660;margin-top:9px;"></div>
           </div>
-          <div id="wl-r-pro-not" style="font-size:.75rem;color:#e8c660;margin-top:8px;"></div>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- 7) Günün Coğrafya Quizi (CineLaby #gunluk-quiz-bolumu birebir konum) -->
-  <section id="gunluk-quiz-bolumu" aria-label="Günün Quizi">
-    <div class="gb-bas">
-      <h2>🧠 Günün Coğrafya Quizi</h2>
-      <a class="listeler-tumu" href="quiz.html">Tüm Quizler &amp; Liderlik →</a>
-    </div>
-    <div id="wl-ana-quiz" class="wl-panel">
-      <p style="color:#8b949e;margin:0;">Günün sorusu yükleniyor…</p>
-    </div>
+  <!-- 7) Günün 5 Soruluk Coğrafya Quizi (CineLaby #gunluk-quiz-bolumu kompakt kartı birebir) -->
+  <section id="gunluk-quiz-bolumu" aria-label="Günün Quizi" style="margin:0 0 34px;">
+    <a class="gq-giris-kart" id="wl-quiz-banner" href="quiz.html">
+      <div class="gq-giris-sol">
+        <div class="gq-giris-ikon" aria-hidden="true">★</div>
+        <div>
+          <div class="gq-giris-ust">
+            <span class="gq-giris-baslik">Günün Coğrafya Quizi</span>
+            <span class="gq-giris-rozet" id="wl-qz-durum">5 Soru · Her Gün Yeni</span>
+            <span class="gq-giris-rozet" id="wl-qz-lvl" style="display:none;"></span>
+          </div>
+          <p class="gq-giris-alt">Dünyanın ülkeleri, başkentleri ve şehirlerinden 5 günlük şıklı soru — doğru bil, XP kazan, seviye atla!</p>
+        </div>
+      </div>
+      <span class="gq-giris-cta" id="wl-qz-cta">Quiz'e Başla →</span>
+    </a>
   </section>
 
   <!-- 8) Yan Yana Popüler Listeler & Kullanıcı Listeleri (CineLaby .listeler-duzen + dikey ayraç birebir) -->
@@ -312,10 +372,26 @@ document.addEventListener('DOMContentLoaded', async function () {
       rIdx = ((rIdx % maks) + maks) % maks;
       const cur = tumReels[rIdx];
       document.getElementById('wl-reels-sayac').textContent = pro ? `${rIdx + 1}/${maks} · PRO 10x` : `${rIdx + 1}/${maks} · Normal`;
-      document.getElementById('wl-r-iframe').src = `https://www.youtube.com/embed/${cur.youtubeId}?rel=0&modestbranding=1`;
+      const ifr = document.getElementById('wl-r-iframe');
+      const kpk = document.getElementById('wl-r-kapak');
+      const oyn = document.getElementById('wl-r-oynat-btn');
+      ifr.style.display = 'none';
+      ifr.src = '';
+      oyn.style.display = 'grid';
+      kpk.onerror = function () {
+        if (this.src.includes('oar2')) this.src = `https://i.ytimg.com/vi/${cur.youtubeId}/hqdefault.jpg`;
+      };
+      kpk.src = `https://i.ytimg.com/vi/${cur.youtubeId}/oar2.jpg`;
+      oyn.onclick = () => {
+        oyn.style.display = 'none';
+        ifr.style.display = 'block';
+        ifr.src = `https://www.youtube.com/embed/${cur.youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+      };
       document.getElementById('wl-r-etiket').textContent = `${cur.etiket} · ${cur.konum}`;
       document.getElementById('wl-r-baslik').textContent = cur.baslik;
       document.getElementById('wl-r-konum').href = 'detay.html?id=' + encodeURIComponent(cur.konumId);
+      const teBtn = document.getElementById('wl-r-tamekran');
+      if (teBtn) teBtn.href = 'reels.html?id=' + encodeURIComponent(cur.id);
       const varMi = kayitli.some((x) => x.id === cur.id);
       document.getElementById('wl-r-kaydet').textContent = varMi ? '★ Kayıtlı' : '☆ Kaydet';
       document.getElementById('wl-r-pro-not').innerHTML = pro
@@ -343,44 +419,30 @@ document.addEventListener('DOMContentLoaded', async function () {
     cizReel();
   } catch (_) {}
 
-  // 4) Günün Coğrafya Quizi
-  async function miniQuizYukle() {
-    const kap = document.getElementById('wl-ana-quiz');
+  // 4) Günün 5 Soruluk Coğrafya Quizi (CineLaby kompakt giriş kartı durumu)
+  async function quizDurumGuncelle() {
     try {
-      const r = await WL.api('/api/quiz/bugun?kategori=karisik&adet=5');
-      const s = (r.sorular || [])[0];
-      if (!s) return;
-      kap.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.78rem;color:#67e8f9;font-weight:800;">
-          <span>${WL.esc(s.tip)}</span>
-          <a href="quiz.html" style="color:#e8c660;">6 Kategorili Tam Quiz →</a>
-        </div>
-        ${s.gorsel ? `<img src="${WL.esc(s.gorsel)}" alt="" referrerpolicy="no-referrer" style="width:100%;max-height:220px;object-fit:${s.bayrakMi ? 'contain' : 'cover'};border-radius:10px;margin-bottom:12px;background:#0d1117;">` : ''}
-        <div style="font-size:1.04rem;font-weight:800;">${WL.esc(s.soru)}</div>
-        <div class="ana-quiz-siklar">
-          ${s.siklar.map((sec) => `<button class="ana-quiz-sik" type="button" data-val="${WL.esc(sec)}">${WL.esc(sec)}</button>`).join('')}
-        </div>
-        <div id="wl-ana-q-sonuc" style="margin-top:12px;display:none;"></div>
-      `;
-      kap.querySelectorAll('.ana-quiz-sik').forEach((b) => {
-        b.onclick = async () => {
-          kap.querySelectorAll('.ana-quiz-sik').forEach((x) => (x.disabled = true));
-          const cv = await WL.api('/api/quiz/cevapla', { method: 'POST', body: { soru_id: s.id, cevap: b.dataset.val } });
-          if (cv.dogru) b.classList.add('dogru');
-          else {
-            b.classList.add('yanlis');
-            kap.querySelectorAll('.ana-quiz-sik').forEach((x) => { if (x.dataset.val === cv.dogruCevap) x.classList.add('dogru'); });
-          }
-          const sn = document.getElementById('wl-ana-q-sonuc');
-          sn.style.cssText = 'margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
-          sn.innerHTML = `<span style="font-size:.86rem;"><strong style="color:${cv.dogru ? '#10d97c' : '#fb7185'};">${cv.dogru ? '✓ Doğru!' : '✕ Yanlış!'}</strong> ${WL.esc(cv.aciklama)}</span>
-            <button id="wl-ana-q-yeni" class="wl-btn wl-btn-ana" type="button">Yeni Soru →</button>`;
-          document.getElementById('wl-ana-q-yeni').onclick = miniQuizYukle;
-        };
-      });
+      const r = await WL.api('/api/quiz/bugun');
+      const durumEl = document.getElementById('wl-qz-durum');
+      const lvlEl = document.getElementById('wl-qz-lvl');
+      const ctaEl = document.getElementById('wl-qz-cta');
+      if (r.tamamlandi) {
+        durumEl.textContent = `✓ Tamamlandı (${r.bugunDogru}/${r.soruSayisi})`;
+        durumEl.classList.add('tamam');
+        ctaEl.textContent = 'Sonuçları Gör →';
+      } else if (r.cevaplananSayi > 0) {
+        durumEl.textContent = `${r.cevaplananSayi}/${r.soruSayisi} Devam Ediyor`;
+        ctaEl.textContent = 'Devam Et →';
+      }
+      if (r.kullaniciDurum) {
+        const u = r.kullaniciDurum;
+        lvlEl.textContent = `Lv. ${u.level} · ${u.xp} XP${u.seri > 0 ? ' · 🔥' + u.seri : ''}`;
+        lvlEl.style.display = 'inline-flex';
+      }
     } catch (_) {}
   }
-  miniQuizYukle();
+  WL.kullaniciDinle(quizDurumGuncelle);
+  quizDurumGuncelle();
 
   // 5) Popüler Listeler (3'lü 3-fotoğraflı kolaj — CineLaby .liste-kart birebir)
   try {

@@ -3,55 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>WorldLaby | Coğrafya, Bayrak & Şehir Quizleri</title>
-  <meta name="theme-color" content="#06b6d4">
+  <title>WorldLaby | Günün 5 Soruluk Coğrafya Quizi</title>
+  <meta name="theme-color" content="#0c1116">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="stylesheet" href="stiller.css">
   <style>
-    .q-duzen { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; align-items: start; }
-    .q-gorsel { width: 100%; max-height: 310px; object-fit: cover; border-radius: 14px; margin-bottom: 16px; border: 1px solid var(--cizgi); background: #08131f; }
-    .q-gorsel.bayrak { object-fit: contain; max-height: 210px; padding: 14px; background: rgba(255,255,255,0.04); }
-    .q-siklar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-    .q-sik {
-      padding: 13px 14px; border-radius: 12px; font: inherit; font-size: .92rem; font-weight: 700;
-      text-align: left; color: #f0f7ff; background: rgba(15, 32, 48, 0.9);
-      border: 1px solid var(--cizgi); cursor: pointer; transition: all 0.16s;
+    .qz-kap { max-width: 720px; margin: 0 auto; padding: 18px 16px 96px; position: relative; z-index: 2; }
+    .qz-ust-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .qz-oyuncu-bar {
+      display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(6,182,212,.14), rgba(22,27,34,.95));
+      border: 1px solid rgba(56,189,248,.34);
     }
-    .q-sik:hover:not(:disabled) { border-color: #22d3ee; background: rgba(6, 182, 212, 0.18); }
-    .q-sik.dogru { background: rgba(16, 217, 124, 0.25); border-color: #10d97c; color: #a7f3d0; }
-    .q-sik.yanlis { background: rgba(244, 63, 94, 0.25); border-color: #f43f5e; color: #fecdd3; }
-    @media (max-width: 820px) {
-      .q-duzen { grid-template-columns: 1fr; }
-      .q-siklar { grid-template-columns: 1fr; }
+    .qz-lvl-rozet {
+      padding: 8px 13px; border-radius: 11px; font-weight: 900; font-size: .94rem;
+      background: linear-gradient(135deg, #06b6d4, #2563eb); color: #04101a; flex-shrink: 0;
     }
+    .qz-xp-orta { flex: 1; min-width: 0; }
+    .qz-xp-ust { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; font-weight: 700; flex-wrap: wrap; }
+    .qz-xp-bar { width: 100%; height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; margin-top: 6px; }
+    .qz-xp-dolgu { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #06b6d4, #fbbf24); transition: width .4s ease; }
+    .qz-seri-hap { padding: 5px 10px; border-radius: 999px; background: rgba(245,158,11,.18); border: 1px solid rgba(245,158,11,.45); color: #fde68a; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+
+    .qz-adimlar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+    .qz-adim {
+      padding: 8px 4px; border-radius: 10px; text-align: center; font-weight: 800; font-size: .82rem;
+      background: #161b22; border: 1.5px solid #28323e; color: #8b949e; cursor: pointer;
+    }
+    .qz-adim.aktif { border-color: #22d3ee; color: #fff; background: rgba(6,182,212,.16); }
+    .qz-adim.dogru { border-color: #10d97c; color: #6ee7b7; background: rgba(16,217,124,.16); }
+    .qz-adim.yanlis { border-color: #f43f5e; color: #fda4af; background: rgba(244,63,94,.16); }
+
+    .qz-soru-kart { background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 20px; }
+    .qz-gorsel { width: 100%; max-height: 270px; border-radius: 12px; margin-bottom: 14px; background: #0d1117; display: block; }
+    .qz-siklar { display: grid; gap: 10px; margin-top: 16px; }
+    .qz-sik {
+      display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 15px; border-radius: 12px;
+      background: #0d1117; border: 1.5px solid #30363d; color: #f0f3f6;
+      font: inherit; font-size: .92rem; font-weight: 700; text-align: left; cursor: pointer; transition: all .16s;
+    }
+    .qz-sik:hover:not(:disabled) { border-color: #22d3ee; background: rgba(6,182,212,.12); }
+    .qz-sik:disabled { cursor: default; }
+    .qz-harf {
+      width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0;
+      background: rgba(255,255,255,.07); font-size: .82rem; font-weight: 900; color: #67e8f9;
+    }
+    .qz-sik.dogru { border-color: #10d97c; background: rgba(16,217,124,.2); color: #a7f3d0; }
+    .qz-sik.dogru .qz-harf { background: #10d97c; color: #04150d; }
+    .qz-sik.yanlis { border-color: #f43f5e; background: rgba(244,63,94,.2); color: #fecdd3; }
+    .qz-sik.yanlis .qz-harf { background: #f43f5e; color: #fff; }
+
+    .qz-sonuc-bant {
+      margin-top: 16px; padding: 14px 16px; border-radius: 12px;
+      background: rgba(6,182,212,.1); border: 1px solid rgba(56,189,248,.32);
+    }
+    .qz-levelup {
+      margin-bottom: 14px; padding: 14px 16px; border-radius: 14px; text-align: center;
+      background: linear-gradient(135deg, rgba(245,158,11,.25), rgba(6,182,212,.22));
+      border: 1.5px solid #fbbf24; color: #fef08a; font-weight: 900;
+    }
+    .qz-lider-satir {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.04); margin-bottom: 7px;
+    }
+    .qz-lider-satir.ilk3 { border: 1px solid rgba(245,158,11,.42); background: rgba(245,158,11,.08); }
   </style>
 </head>
 <body>
-<main class="wl-kap">
-  <div class="wl-bolum-bas">
-    <h1 style="margin:0;font-size:1.7rem;font-weight:900;">🧠 Coğrafya & Dünya Quizleri</h1>
-    <div id="wl-q-kul" style="font-size:.86rem;color:#67e8f9;font-weight:800;"></div>
-  </div>
-
-  <div class="wl-sekmeler" id="wl-q-kat">
-    <button class="wl-sekme aktif" data-kat="karisik">🌍 Karışık Dünya</button>
-    <button class="wl-sekme" data-kat="bayrak">🚩 Bayrak Quizi</button>
-    <button class="wl-sekme" data-kat="baskent">🏛️ Başkent Quizi</button>
-    <button class="wl-sekme" data-kat="ulke-kita">🌐 Ülke & Kıta</button>
-    <button class="wl-sekme" data-kat="turkiye">🇹🇷 Türkiye İl & İlçe</button>
-    <button class="wl-sekme" data-kat="unlu-yerler">📸 HD Ünlü Yerler</button>
-  </div>
-
-  <div class="q-duzen">
-    <div class="wl-panel" id="wl-q-alan">
-      <p style="color:#8fa6bc;text-align:center;padding:30px 0;">Sorular hazırlanıyor…</p>
-    </div>
-
-    <div class="wl-panel">
-      <h3>🏆 En İyi Kaşifler (Liderlik Tablosu)</h3>
-      <div id="wl-liderlik"><p style="color:#8fa6bc;font-size:.84rem;">Yükleniyor…</p></div>
-    </div>
-  </div>
+<main class="qz-kap" id="qz-kok">
+  <p style="text-align:center;color:#8b949e;padding:50px 0;">Günün 5 sorusu hazırlanıyor…</p>
 </main>
 
 <script src="avatar.js" defer></script>
@@ -59,118 +79,277 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   const WL = window.WL;
-  let kat = 'karisik';
-  let sorular = [];
-  let idx = 0;
-  let dogruSayi = 0;
+  const kok = document.getElementById('qz-kok');
+  const HARF = ['A', 'B', 'C', 'D'];
+  let durum = null;
+  let aktifIdx = 0;
+  let finalModu = false;
+  let liderAcik = false;
+  let liderListe = null;
+  let mesgul = false;
+  let seviyeAtladi = false;
+  let sonBonus = { tamamlama: 0, kusursuz: 0, seri: 0 };
 
-  const alan = document.getElementById('wl-q-alan');
-  const kulEl = document.getElementById('wl-q-kul');
-
-  async function liderlikYukle() {
-    try {
-      const r = await WL.api('/api/quiz/liderlik');
-      const list = r.liste || [];
-      document.getElementById('wl-liderlik').innerHTML = list.length
-        ? list.map((x) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:6px;font-size:.86rem;">
-            <div><strong style="color:#fde68a;margin-right:8px;">#${x.sira}</strong><strong>${WL.esc(x.kadi)}</strong> <span style="font-size:.74rem;color:#8fa6bc;">· Lv.${x.level} ${WL.esc(x.unvan)}</span></div>
-            <strong style="color:#67e8f9;">${x.xp} XP</strong>
-          </div>`).join('')
-        : '<p style="color:#8fa6bc;font-size:.84rem;">Henüz skor yok. İlk lider sen ol!</p>';
-    } catch (_) {}
+  function sureBicim(sn) {
+    const s = Math.max(0, Math.floor(sn || 0));
+    const sa = Math.floor(s / 3600);
+    const dk = Math.floor((s % 3600) / 60);
+    return `${sa}s ${dk < 10 ? '0' : ''}${dk}dk`;
   }
 
-  async function turBaslat() {
-    idx = 0; dogruSayi = 0;
-    alan.innerHTML = '<p style="color:#8fa6bc;text-align:center;padding:30px 0;">Yeni sorular hazırlanıyor…</p>';
-    try {
-      const r = await WL.api('/api/quiz/bugun?kategori=' + encodeURIComponent(kat) + '&adet=8');
-      sorular = r.sorular || [];
-      if (r.kullanici) {
-        kulEl.textContent = `Lv.${r.kullanici.level} ${r.kullanici.unvan} · ${r.kullanici.xp} XP · 🔥 ${r.kullanici.seri} Seri`;
+  function misafirKey(gun) { return 'wl_quiz_misafir_' + (gun || ''); }
+  function misafirOku(gun) { try { return JSON.parse(localStorage.getItem(misafirKey(gun)) || '{}'); } catch (_) { return {}; } }
+  function misafirYaz(gun, obj) { try { localStorage.setItem(misafirKey(gun), JSON.stringify(obj)); } catch (_) {} }
+
+  function misafirBirlestir(d) {
+    if (!d || d.kullaniciDurum) return;
+    const m = misafirOku(d.gun);
+    let cev = 0, dog = 0, xp = 0;
+    (d.sorular || []).forEach((q) => {
+      if (m[q.index]) {
+        Object.assign(q, m[q.index], { cevaplandi: true });
+        cev++;
+        if (q.dogruMu) dog++;
+        xp += Number(q.xpKazanilan) || 0;
       }
-      soruCiz();
-    } catch (e) {
-      alan.innerHTML = '<p style="color:#fb7185;">Quiz yüklenemedi.</p>';
-    }
+    });
+    d.cevaplananSayi = cev;
+    d.bugunDogru = dog;
+    d.bugunXp = xp;
+    d.tamamlandi = cev >= (d.sorular || []).length;
   }
 
-  function soruCiz() {
-    if (idx >= sorular.length) {
-      alan.innerHTML = `
-        <div style="text-align:center;padding:26px 10px;">
-          <div style="font-size:2.6rem;margin-bottom:8px;">🎉</div>
-          <h2 style="margin:0 0 8px;">Tur Tamamlandı!</h2>
-          <p style="color:#cbd5e1;font-size:1rem;margin:0 0 18px;"><strong>${sorular.length}</strong> sorudan <strong>${dogruSayi}</strong> doğru yaptın!</p>
-          <button id="wl-q-tekrar" class="wl-btn wl-btn-ana" type="button">Yeni Sorularla Tekrar Oyna →</button>
-        </div>`;
-      document.getElementById('wl-q-tekrar').onclick = () => { turBaslat(); liderlikYukle(); };
-      return;
+  function oyuncuBarHtml() {
+    const u = durum && durum.kullaniciDurum;
+    if (u) {
+      return `
+        <div class="qz-oyuncu-bar">
+          <div class="qz-lvl-rozet">Lv. ${u.level}</div>
+          <div class="qz-xp-orta">
+            <div class="qz-xp-ust">
+              <span style="color:#67e8f9;">${WL.esc(u.levelAd)}</span>
+              <span style="color:#cbd5e1;">${u.seviyeIciXp} / ${u.sonrakiSeviyeXp} XP · Toplam ${u.xp}</span>
+            </div>
+            <div class="qz-xp-bar"><div class="qz-xp-dolgu" style="width:${Math.max(4, u.yuzde || 0)}%;"></div></div>
+          </div>
+          ${u.seri > 0 ? `<span class="qz-seri-hap">🔥 ${u.seri} Gün Seri</span>` : ''}
+        </div>
+      `;
+    }
+    return `
+      <div class="wl-panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 15px;margin-bottom:14px;">
+        <span style="font-size:.84rem;color:#cbd5e1;">Soruları hemen çözebilirsin! <strong>XP kazanmak ve seviye atlamak</strong> için giriş yap.</span>
+        <a class="wl-btn wl-btn-ana" href="hesap.html" style="padding:7px 14px;font-size:.8rem;">Giriş Yap</a>
+      </div>
+    `;
+  }
+
+  function liderHtml() {
+    if (!liderAcik) return '';
+    if (!liderListe) return '<div class="wl-panel"><p style="margin:0;color:#8b949e;">Sıralama yükleniyor…</p></div>';
+    return `
+      <div class="wl-panel">
+        <h3>🏆 En Yüksek Seviyeler</h3>
+        ${liderListe.length
+          ? liderListe.map((l) => `
+            <div class="qz-lider-satir ${l.sira <= 3 ? 'ilk3' : ''}">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <strong style="color:#fde68a;width:26px;">#${l.sira}</strong>
+                <strong>${WL.esc(l.kadi)}</strong>
+                ${l.seri > 1 ? `<span style="font-size:.74rem;color:#fbbf24;">🔥${l.seri}</span>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:.82rem;">
+                <span style="color:#67e8f9;font-weight:700;">Lv.${l.level} · ${WL.esc(l.levelAd)}</span>
+                <strong style="color:#fde68a;">${l.xp} XP</strong>
+              </div>
+            </div>`).join('')
+          : '<p style="margin:0;color:#8b949e;font-size:.85rem;">Henüz XP kazanan gezgin yok — ilk sırayı sen kap!</p>'}
+      </div>
+    `;
+  }
+
+  function ciz() {
+    if (!durum) return;
+    const sorular = durum.sorular || [];
+    const dogru = sorular.filter((x) => x.dogruMu).length;
+    const cevaplanan = sorular.filter((x) => x.cevaplandi).length;
+    const hepsiBitti = cevaplanan >= sorular.length;
+
+    let icHtml = '';
+    if (finalModu && hepsiBitti) {
+      const u = durum.kullaniciDurum;
+      icHtml = `
+        ${seviyeAtladi && u ? `<div class="qz-levelup">🎉 SEVİYE ATLADIN! Artık Lv. ${u.level} — ${WL.esc(u.levelAd)}!</div>` : ''}
+        <div class="qz-soru-kart" style="text-align:center;">
+          <div style="font-size:2.4rem;margin-bottom:6px;">${dogru === 5 ? '🏆' : (dogru >= 3 ? '🧭' : '🌍')}</div>
+          <h2 style="margin:0 0 6px;font-size:1.5rem;">Günün Quizi Tamamlandı!</h2>
+          <p style="margin:0 0 16px;color:#8b949e;font-size:.9rem;">
+            <strong style="color:#10d97c;">${dogru} / ${sorular.length} Doğru</strong> · Kazanılan: <strong style="color:#fde68a;">+${durum.bugunXp || 0} XP</strong>
+          </p>
+          ${(sonBonus.tamamlama || sonBonus.kusursuz || sonBonus.seri) ? `
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+              ${sonBonus.tamamlama ? `<span class="qz-seri-hap">+${sonBonus.tamamlama} XP Tamamlama</span>` : ''}
+              ${sonBonus.kusursuz ? `<span class="qz-seri-hap">★ +${sonBonus.kusursuz} XP 5/5 Kusursuz!</span>` : ''}
+              ${sonBonus.seri ? `<span class="qz-seri-hap">🔥 +${sonBonus.seri} XP Seri</span>` : ''}
+            </div>` : ''}
+          <div style="text-align:left;margin:16px 0;display:grid;gap:8px;">
+            ${sorular.map((q) => `
+              <div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border-left:3px solid ${q.dogruMu ? '#10d97c' : '#f43f5e'};">
+                <div style="font-size:.82rem;font-weight:800;">${q.index + 1}. ${WL.esc(q.soru)}</div>
+                <div style="font-size:.76rem;color:#94a3b8;margin-top:3px;">${q.dogruMu ? '✓ Doğru' : '✕ Yanlış'} · ${WL.esc(q.aciklama || '')}</div>
+              </div>`).join('')}
+          </div>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <button id="qz-sorulara-bak" class="wl-btn" type="button">Soruları İncele</button>
+            <a class="wl-btn wl-btn-ana" href="index.html">Ana Sayfaya Dön</a>
+          </div>
+        </div>
+      `;
+    } else {
+      const q = sorular[aktifIdx] || sorular[0];
+      const sonrakiIdx = sorular.findIndex((x, i) => i > aktifIdx && !x.cevaplandi);
+      const ilkBos = sorular.findIndex((x) => !x.cevaplandi);
+      const hedefIdx = sonrakiIdx >= 0 ? sonrakiIdx : ilkBos;
+
+      icHtml = `
+        <div class="qz-soru-kart">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.8rem;font-weight:800;color:#67e8f9;">
+            <span>${WL.esc(q.tip)}</span>
+            <span>Soru ${aktifIdx + 1} / ${sorular.length}</span>
+          </div>
+          ${q.gorsel ? `<img class="qz-gorsel" src="${WL.esc(q.gorsel)}" alt="" referrerpolicy="no-referrer" style="object-fit:${q.bayrakMi ? 'contain' : 'cover'};padding:${q.bayrakMi ? '14px' : '0'};">` : ''}
+          <h2 style="margin:0;font-size:1.15rem;line-height:1.4;">${WL.esc(q.soru)}</h2>
+          <div class="qz-siklar">
+            ${q.siklar.map((s, i) => {
+              let cls = '';
+              if (q.cevaplandi) {
+                if (i === q.dogruIndex) cls = 'dogru';
+                else if (i === q.secilen) cls = 'yanlis';
+              }
+              return `<button class="qz-sik ${cls}" type="button" data-sec="${i}" ${q.cevaplandi ? 'disabled' : ''}>
+                <span class="qz-harf">${HARF[i]}</span>
+                <span>${WL.esc(s)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          ${q.cevaplandi ? `
+            <div class="qz-sonuc-bant">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                <strong style="color:${q.dogruMu ? '#10d97c' : '#fb7185'};font-size:.94rem;">
+                  ${q.dogruMu ? '✓ Doğru Cevap!' : '✕ Yanlış Cevap!'}
+                </strong>
+                <span style="font-size:.82rem;font-weight:900;color:#fde68a;">+${q.xpKazanilan || 0} XP</span>
+              </div>
+              <p style="margin:0 0 12px;font-size:.86rem;color:#cbd5e1;line-height:1.5;">${WL.esc(q.aciklama || '')}</p>
+              <button id="qz-ileri-btn" class="wl-btn wl-btn-ana" type="button" style="width:100%;">
+                ${hepsiBitti ? 'Sonuçları ve XP Özetini Gör →' : `Sonraki Soru (${hedefIdx + 1}/5) →`}
+              </button>
+            </div>` : ''}
+        </div>
+      `;
     }
 
-    const s = sorular[idx];
-    alan.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:.82rem;color:#8fa6bc;">
-        <span>${WL.esc(s.tip)}</span>
-        <strong>Soru ${idx + 1} / ${sorular.length} · Doğru: ${dogruSayi}</strong>
+    kok.innerHTML = `
+      <div class="qz-ust-bar">
+        <a class="wl-btn" href="index.html" style="padding:7px 12px;font-size:.8rem;">← Ana Sayfa</a>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:.78rem;color:#8b949e;font-weight:700;">⏳ Yeni sorulara: ${sureBicim(durum.kalanSaniye)}</span>
+          <button id="qz-lider-btn" class="wl-btn wl-btn-altin" type="button" style="padding:7px 12px;font-size:.8rem;">🏆 Sıralama</button>
+        </div>
       </div>
-      ${s.gorsel ? `<img class="q-gorsel ${s.bayrakMi ? 'bayrak' : ''}" src="${WL.esc(s.gorsel)}" alt="" referrerpolicy="no-referrer">` : ''}
-      <h2 style="margin:0 0 6px;font-size:1.18rem;line-height:1.35;">${WL.esc(s.soru)}</h2>
-      <div class="q-siklar" id="wl-q-siklar">
-        ${s.siklar.map((sec) => `<button class="q-sik" type="button" data-val="${WL.esc(sec)}">${WL.esc(sec)}</button>`).join('')}
+
+      ${oyuncuBarHtml()}
+      ${liderHtml()}
+
+      <div class="qz-adimlar">
+        ${sorular.map((q) => {
+          const cls = q.cevaplandi ? (q.dogruMu ? 'dogru' : 'yanlis') : (q.index === aktifIdx && !finalModu ? 'aktif' : '');
+          return `<button class="qz-adim ${cls}" type="button" data-adim="${q.index}">${q.index + 1}${q.cevaplandi ? (q.dogruMu ? ' ✓' : ' ✕') : ''}</button>`;
+        }).join('')}
       </div>
-      <div id="wl-q-geri" style="margin-top:14px;display:none;"></div>
+
+      ${icHtml}
     `;
 
-    alan.querySelectorAll('.q-sik').forEach((btn) => {
-      btn.onclick = async () => {
-        alan.querySelectorAll('.q-sik').forEach((b) => (b.disabled = true));
+    document.getElementById('qz-lider-btn').onclick = async () => {
+      liderAcik = !liderAcik;
+      ciz();
+      if (liderAcik && !liderListe) {
         try {
-          const res = await WL.api('/api/quiz/cevapla', {
-            method: 'POST',
-            body: { soru_id: s.id, cevap: btn.dataset.val },
-          });
-          if (res.dogru) {
-            dogruSayi++;
-            btn.classList.add('dogru');
-          } else {
-            btn.classList.add('yanlis');
-            alan.querySelectorAll('.q-sik').forEach((b) => {
-              if (b.dataset.val === res.dogruCevap) b.classList.add('dogru');
-            });
+          const r = await WL.api('/api/quiz/liderlik');
+          liderListe = r.liderler || r.liste || [];
+          ciz();
+        } catch (_) {}
+      }
+    };
+
+    kok.querySelectorAll('[data-adim]').forEach((b) => {
+      b.onclick = () => { finalModu = false; aktifIdx = Number(b.dataset.adim); ciz(); };
+    });
+
+    const bSorulara = document.getElementById('qz-sorulara-bak');
+    if (bSorulara) bSorulara.onclick = () => { finalModu = false; aktifIdx = 0; ciz(); };
+
+    const bIleri = document.getElementById('qz-ileri-btn');
+    if (bIleri) {
+      bIleri.onclick = () => {
+        const bos = sorular.findIndex((x) => !x.cevaplandi);
+        if (bos >= 0) { aktifIdx = bos; finalModu = false; }
+        else { finalModu = true; }
+        ciz();
+      };
+    }
+
+    kok.querySelectorAll('[data-sec]').forEach((btn) => {
+      btn.onclick = async () => {
+        if (mesgul) return;
+        mesgul = true;
+        const secilen = Number(btn.dataset.sec);
+        const q = sorular[aktifIdx];
+        try {
+          const r = await WL.api('/api/quiz/cevapla', { method: 'POST', body: { soruIndex: q.index, secilen } });
+          q.cevaplandi = true;
+          q.secilen = secilen;
+          q.dogruMu = !!r.dogruMu;
+          q.dogruIndex = r.dogruIndex;
+          q.aciklama = r.aciklama;
+          q.xpKazanilan = r.xpKazanilan || 0;
+          durum.bugunXp = (durum.bugunXp || 0) + q.xpKazanilan +
+            ((r.bonuslar && (r.bonuslar.tamamlama + r.bonuslar.kusursuz + r.bonuslar.seri)) || 0);
+          if (r.bonuslar) sonBonus = r.bonuslar;
+          if (r.seviyeAtladi) seviyeAtladi = true;
+          if (r.kullaniciDurum) durum.kullaniciDurum = r.kullaniciDurum;
+          else {
+            const m = misafirOku(durum.gun);
+            m[q.index] = { secilen, dogruMu: q.dogruMu, dogruIndex: q.dogruIndex, aciklama: q.aciklama, xpKazanilan: q.xpKazanilan };
+            misafirYaz(durum.gun, m);
           }
-          if (res.xp !== null && res.xp !== undefined) {
-            kulEl.textContent = `Lv.${res.level} · ${res.xp} XP · 🔥 ${res.seri} Seri`;
+          if (r.seviyeAtladi && r.kullaniciDurum) {
+            WL.toast(`🎉 SEVİYE ATLADIN! Artık Lv. ${r.kullaniciDurum.level}!`);
           }
-          const geri = document.getElementById('wl-q-geri');
-          geri.style.display = 'block';
-          geri.innerHTML = `
-            <div style="padding:12px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:10px;font-size:.88rem;line-height:1.5;">
-              <strong style="color:${res.dogru ? '#10d97c' : '#fb7185'};">${res.dogru ? '✓ Doğru!' : '✕ Yanlış!'}</strong>
-              ${res.kazanilanXp ? ` <span style="color:#fde68a;">(+${res.kazanilanXp} XP)</span>` : ''}<br>
-              ${WL.esc(res.aciklama || '')}
-            </div>
-            <button id="wl-q-ileri" class="wl-btn wl-btn-ana" type="button" style="width:100%;">Sonraki Soru →</button>
-          `;
-          document.getElementById('wl-q-ileri').onclick = () => { idx++; soruCiz(); };
-        } catch (_) {
-          idx++; soruCiz();
+          ciz();
+        } catch (e) {
+          WL.toast(e.message || 'Cevap gönderilemedi.');
+        } finally {
+          mesgul = false;
         }
       };
     });
   }
 
-  document.querySelectorAll('#wl-q-kat .wl-sekme').forEach((b) => {
-    b.onclick = () => {
-      document.querySelectorAll('#wl-q-kat .wl-sekme').forEach((x) => x.classList.remove('aktif'));
-      b.classList.add('aktif');
-      kat = b.dataset.kat;
-      turBaslat();
-    };
-  });
-
-  turBaslat();
-  liderlikYukle();
+  async function yukle() {
+    try {
+      durum = await WL.api('/api/quiz/bugun');
+      misafirBirlestir(durum);
+      const ilkBos = (durum.sorular || []).findIndex((x) => !x.cevaplandi);
+      if (ilkBos >= 0) { aktifIdx = ilkBos; finalModu = false; }
+      else { aktifIdx = 0; finalModu = true; }
+      ciz();
+    } catch (e) {
+      kok.innerHTML = '<div class="wl-panel" style="text-align:center;">Quiz yüklenemedi. Lütfen yenile.</div>';
+    }
+  }
+  yukle();
 });
 </script>
 </body>

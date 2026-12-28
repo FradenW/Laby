@@ -271,16 +271,28 @@
   }
 
   // ── CineLaby / LABY Ağı Birebir 3 Bölgeli Sabit Header + 7 Öğeli Kaydırmasız Alt Bar ──
+  const ROZET_IKON = {
+    tac: '👑', elmas: '💎', yildiz: '⭐', parilti: '✦', sinema: '🧭', spot: '🌍', film: '✈️'
+  };
+
   function hesapButonGuncelle() {
     const btn = document.getElementById('wl-hesap-btn');
     if (!btn) return;
     const c = _kullanici && _kullanici.cinsiyet;
     if (_kullanici && _kullanici.kadi) {
       const avHtml = window.WLAvatar ? window.WLAvatar.svgHtml(_kullanici.avatar || 'kasif-0', 26, c) : '';
-      btn.innerHTML = `${avHtml}<span>${esc(_kullanici.kadi)}</span>`;
+      const pro = proMu();
+      const rozetKey = _kullanici.rozet && _kullanici.rozet !== 'yok' ? _kullanici.rozet : (pro ? 'tac' : '');
+      const rozetIkon = rozetKey ? (ROZET_IKON[rozetKey] || '✦') : '';
+      const rozetHtml = rozetIkon
+        ? `<span class="wl-hesap-rozet" title="${pro ? 'Laby Pro' : 'Rozet'}">${rozetIkon}</span>`
+        : '';
+      btn.classList.toggle('pro-aktif', pro);
+      btn.innerHTML = `${avHtml}<span class="wl-hesap-ad">${esc(_kullanici.kadi)}</span>${rozetHtml}`;
     } else {
       const avHtml = window.WLAvatar ? window.WLAvatar.svgHtml('kasif-0', 26) : '';
-      btn.innerHTML = `${avHtml}<span>Hesabım</span>`;
+      btn.classList.remove('pro-aktif');
+      btn.innerHTML = `${avHtml}<span class="wl-hesap-ad">Hesabım</span>`;
     }
   }
 

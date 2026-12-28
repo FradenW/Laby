@@ -78,18 +78,28 @@ const GUNUN_BILGILERI = [
   { baslik: 'Antarktika\'nın Sessizliği', metin: 'Antarktika hiçbir ülkeye ait değildir ve 1959 Antarktika Antlaşması ile yalnızca barışçıl bilimsel araştırmalara ayrılmıştır.' },
 ];
 
-// ── Gezi Reels Havuzu (4K/HD Gezi Klipleri) ──────────────────────────────
+// ── Dikey 9:16 Instagram Reels Tarzi Kisa Gezi Klipleri (~30-60 sn YouTube Shorts) ──
 const REELS_HAVUZU = [
-  { id: 'r-ist', baslik: 'İstanbul 4K — Boğaz & Tarihi Yarımada', konumId: 'tr-istanbul', konum: 'İstanbul, Türkiye', youtubeId: 'NMUmVWk-jPE', etiket: 'Türkiye' },
-  { id: 'r-kap', baslik: 'Kapadokya — Gün Doğumu & Balonlar', konumId: 'tr-nevsehir', konum: 'Nevşehir, Türkiye', youtubeId: 'drOB0LS8DYI', etiket: 'UNESCO' },
-  { id: 'r-tok', baslik: 'Tokyo Gece Işıkları — Shibuya & Shinjuku', konumId: 'tokyo', konum: 'Tokyo, Japonya', youtubeId: 'n3Dru5y3ROc', etiket: 'Asya' },
-  { id: 'r-par', baslik: 'Paris — Eyfel Kulesi & Seine Nehri', konumId: 'paris', konum: 'Paris, Fransa', youtubeId: 'AQ6GmpMu5L8', etiket: 'Avrupa' },
-  { id: 'r-rom', baslik: 'Roma — Kolezyum & Antik Sokaklar', konumId: 'roma', konum: 'Roma, İtalya', youtubeId: 'oSexfR0Ubzw', etiket: 'Avrupa' },
-  { id: 'r-san', baslik: 'Santorini — Ege\'nin Beyaz Terasları', konumId: 'santorini', konum: 'Santorini, Yunanistan', youtubeId: 'r6TQegzZ4zA', etiket: 'Akdeniz' },
-  { id: 'r-ny',  baslik: 'New York — Manhattan & Times Square', konumId: 'new-york', konum: 'New York, ABD', youtubeId: 'MtCMtC50gwY', etiket: 'Amerika' },
-  { id: 'r-kyo', baslik: 'Kyoto — Tapınaklar & Bambu Ormanı', konumId: 'kyoto', konum: 'Kyoto, Japonya', youtubeId: '3gX-umzVl9s', etiket: 'Asya' },
-  { id: 'r-nor', baslik: 'Norveç Fiyortları — 4K Doğa Turu', konumId: 'bergen', konum: 'Bergen, Norveç', youtubeId: 'crCk4oMJW7c', etiket: 'Doğa' },
-  { id: 'r-mp',  baslik: 'Machu Picchu — Bulutların Üstündeki İnka Kenti', konumId: 'cusco', konum: 'Cusco, Peru', youtubeId: 'cnMa-Sm9H4k', etiket: 'Dünya Harikası' },
+  { id: 'r-ger-metro', baslik: 'Berlin\'in İkonik Sarı U-Bahn Metro Çıkışı 🚇', konumId: 'berlin', konum: 'Berlin, Almanya', youtubeId: 'b50AOG2yQn0', etiket: 'Almanya' },
+  { id: 'r-nor-lof',   baslik: 'Lofoten Adaları — Kuzey Kutup Kıyısında Yürüyüş 🇳🇴', konumId: 'bergen', konum: 'Lofoten, Norveç', youtubeId: 'KCyrkrZt1Xc', etiket: 'İskandinavya' },
+  { id: 'r-ch-laut',   baslik: 'Lauterbrunnen — 72 Şelaleli Masal Vadisi 🇨🇭', konumId: 'zurih', konum: 'Lauterbrunnen, İsviçre', youtubeId: '_l2jlwm9smI', etiket: 'Alpler' },
+  { id: 'r-is-skog',   baslik: 'Skógafoss — İzlanda\'nın Büyülü Şelalesi 🇮🇸', konumId: 'reykjavik', konum: 'Skógafoss, İzlanda', youtubeId: 'rIqA9kc__qg', etiket: 'İskandinavya' },
+  { id: 'r-se-stoc',   baslik: 'Stockholm — Işıl Işıl İskandinav Sokakları 🇸🇪', konumId: 'stockholm', konum: 'Stockholm, İsveç', youtubeId: '7bfqeU9gpjM', etiket: 'İskandinavya' },
+  { id: 'r-dk-cope',   baslik: 'Kopenhag — Renkli Kanal Sokakları 🇩🇰', konumId: 'kopenhag', konum: 'Kopenhag, Danimarka', youtubeId: 'Yuxq3HuPE2E', etiket: 'İskandinavya' },
+  { id: 'r-it-dolo',   baslik: 'İtalya Dolomitler — Bulutların Üstündeki Zirveler 🇮🇹', konumId: 'venedik', konum: 'Dolomitler, İtalya', youtubeId: 't_a5ZSOdfb4', etiket: 'Avrupa' },
+  { id: 'r-at-hall',   baslik: 'Hallstatt — Avrupa\'nın En Güzel Göl Köyü 🇦🇹', konumId: 'viyana', konum: 'Hallstatt, Avusturya', youtubeId: 'GIa8G9jsRIs', etiket: 'Avrupa' },
+  { id: 'r-nl-amst',   baslik: 'Amsterdam Kanalları — Tekne & Sokak Turu 🇳🇱', konumId: 'amsterdam', konum: 'Amsterdam, Hollanda', youtubeId: 'nb3pamvsAGQ', etiket: 'Avrupa' },
+  { id: 'r-jp-kyot',   baslik: 'Kyoto Gece Yürüyüşü — Geleneksel Japon Sokakları 🇯🇵', konumId: 'kyoto', konum: 'Kyoto, Japonya', youtubeId: 'QxrKzHizI30', etiket: 'Asya' },
+  { id: 'r-tr-ist',    baslik: 'İstanbul — Eşsiz Boğaz & Tarihi Yarımada 🇹🇷', konumId: 'tr-istanbul', konum: 'İstanbul, Türkiye', youtubeId: 'Sxs2OQ_C6v4', etiket: 'Türkiye' },
+  { id: 'r-tr-kap',    baslik: 'Kapadokya — Büyülü Gün Doğumu & Balonlar 🇹🇷', konumId: 'tr-nevsehir', konum: 'Kapadokya, Türkiye', youtubeId: 'XjsYQAcgT58', etiket: 'Türkiye' },
+  { id: 'r-fr-par',    baslik: 'Paris — Gece Parlayan Eyfel Kulesi 🇫🇷', konumId: 'paris', konum: 'Paris, Fransa', youtubeId: 'EtpmmXaa_qY', etiket: 'Avrupa' },
+  { id: 'r-cz-prag',   baslik: 'Prag — Karl Köprüsü & Eski Şehir Yürüyüşü 🇨🇿', konumId: 'prag', konum: 'Prag, Çekya', youtubeId: '1leT8PhOuLg', etiket: 'Avrupa' },
+  { id: 'r-it-amal',   baslik: 'Positano — Amalfi Kıyısı\'nın Renkli Terasları 🇮🇹', konumId: 'napoli', konum: 'Amalfi, İtalya', youtubeId: 'r9-NiSpcBFM', etiket: 'Akdeniz' },
+  { id: 'r-it-ven',    baslik: 'Venedik — Büyük Kanal\'da Akşamüstü 🇮🇹', konumId: 'venedik', konum: 'Venedik, İtalya', youtubeId: 'Qakkdy45BFg', etiket: 'Avrupa' },
+  { id: 'r-gr-sant',   baslik: 'Santorini — Mavi Basamaklarda Gün Batımı 🇬🇷', konumId: 'santorini', konum: 'Santorini, Yunanistan', youtubeId: 'y2PtRnpO-FI', etiket: 'Akdeniz' },
+  { id: 'r-jp-tok',    baslik: 'Tokyo Shibuya — Gece Işıkları Sürüşü 🇯🇵', konumId: 'tokyo', konum: 'Tokyo, Japonya', youtubeId: 'TZbLIxChmSI', etiket: 'Asya' },
+  { id: 'r-jp-fuji',   baslik: 'Fuji Dağı — Japonya\'nın İkonik Manzarası 🇯🇵', konumId: 'tokyo', konum: 'Fuji Dağı, Japonya', youtubeId: 'xNTx5fIQHAk', etiket: 'Asya' },
+  { id: 'r-gb-scot',   baslik: 'İskoçya Yaylaları — Sisli Sabah Manzarası 🏴󠁧󠁢󠁳󠁣󠁴󠁿', konumId: 'edinburgh', konum: 'Highlands, İskoçya', youtubeId: 'z_JaULvHn1c', etiket: 'Avrupa' },
 ];
 
 // ── Saglik ───────────────────────────────────────────────────────────────
@@ -402,7 +412,13 @@ app.get('/api/gunun-bilgisi', function (req, res) {
 });
 
 app.get('/api/reels', function (req, res) {
-  res.json({ reels: REELS_HAVUZU });
+  // Her gun 20 dikey kisa gezi Reels havuzundan gunluk rotasyonla 10 taze video (Pro 10 / Normal 3)
+  const gunIdx = Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % REELS_HAVUZU.length;
+  const sirali = [];
+  for (let i = 0; i < REELS_HAVUZU.length; i++) {
+    sirali.push(REELS_HAVUZU[(gunIdx + i) % REELS_HAVUZU.length]);
+  }
+  res.json({ reels: sirali });
 });
 
 // ── Populer Kurator Listeleri ────────────────────────────────────────────

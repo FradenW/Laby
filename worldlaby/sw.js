@@ -1,5 +1,5 @@
 // sw.js — WorldLaby Servis Iscisi (Siyah Ekran Korumali + Aninda Onbellek SWR + Uyanma Ekrani)
-const SURUM = 'worldlaby-v8';
+const SURUM = 'worldlaby-v9';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 
