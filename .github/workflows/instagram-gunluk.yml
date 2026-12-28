@@ -1,0 +1,63 @@
+name: LABY Gunluk Instagram Paylasimi (5 Hesap)
+
+on:
+  schedule:
+    # Her gun Turkiye saatiyle 19:30 (UTC 16:30) — aksam etkilesim zirvesi
+    - cron: '30 16 * * *'
+  workflow_dispatch:
+    inputs:
+      yayinla:
+        description: 'Instagram Graph API uzerinden canli yayinla (false = sadece gorsel/metin uret)'
+        required: true
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  gunluk-instagram:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu cek
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 5 hesap icin gunluk gorsel ve metinleri uret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node instagram/gunluk.js
+
+      - name: Uretilen gorselleri ve gecmisi repoya kaydet
+        run: |
+          git config user.name "LABY Instagram Bot"
+          git config user.email "bot@laby.local"
+          git add instagram/gecmis.json instagram/cikti/
+          if ! git diff --cached --quiet; then
+            git commit -m "Otomatik: gunluk 5 Instagram gonderisi uretildi"
+            git push
+          fi
+
+      - name: 5 Instagram hesabinda yayinla
+        if: ${{ github.event_name == 'schedule' || inputs.yayinla == 'true' }}
+        env:
+          IG_LABY_ID: ${{ secrets.IG_LABY_ID }}
+          IG_LABY_TOKEN: ${{ secrets.IG_LABY_TOKEN }}
+          IG_CINELABY_ID: ${{ secrets.IG_CINELABY_ID }}
+          IG_CINELABY_TOKEN: ${{ secrets.IG_CINELABY_TOKEN }}
+          IG_GAMELABY_ID: ${{ secrets.IG_GAMELABY_ID }}
+          IG_GAMELABY_TOKEN: ${{ secrets.IG_GAMELABY_TOKEN }}
+          IG_TVLABY_ID: ${{ secrets.IG_TVLABY_ID }}
+          IG_TVLABY_TOKEN: ${{ secrets.IG_TVLABY_TOKEN }}
+          IG_MUSICLABY_ID: ${{ secrets.IG_MUSICLABY_ID }}
+          IG_MUSICLABY_TOKEN: ${{ secrets.IG_MUSICLABY_TOKEN }}
+          IMGBB_API_KEY: ${{ secrets.IMGBB_API_KEY }}
+          IG_PUBLIC_BASE_URL: ${{ secrets.IG_PUBLIC_BASE_URL }}
+        run: node instagram/gunluk.js --sadece-yayinla

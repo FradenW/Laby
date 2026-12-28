@@ -1,0 +1,88 @@
+{
+  "tarih": "2026-12-28",
+  "tarihEtiket": "28 Ara 2026",
+  "secimler": {
+    "cinelaby": {
+      "id": "song-of-the-sea",
+      "ad": "Song of the Sea",
+      "yil": 2014,
+      "puan": "6.9",
+      "oy": 160884,
+      "yaratici": "Tomm Moore",
+      "turler": [
+        "Aile",
+        "Animasyon",
+        "Fantastik"
+      ],
+      "ozet": "Tomm Moore'ün Song of the Sea'sı, kucuk bir kizin denizde kaybolan annesi ve ailesiyle iliskisini anlatan bir animasyondur. Film, Irlanda mitolojisini ve halk sanatini merkeze alir.",
+      "afis": "https://image.tmdb.org/t/p/w500/weVvNPfk6FM9vBg3BXtRtNAmiYM.jpg"
+    },
+    "gamelaby": {
+      "id": "psycutlery",
+      "ad": "Psycutlery",
+      "yil": 2025,
+      "puan": "100",
+      "oy": 127,
+      "yaratici": "Skye June",
+      "turler": [
+        "Ücretsiz"
+      ],
+      "ozet": "Grab, throw, eat, and UTTERLY WRECK everything using a mind-controlled spork in this quirky, story-driven, console-styled platforming dramedy. With an emphasis on variety and a grand sense of adventure, Psycutlery offers",
+      "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3577630/30db1b65b3d6ae0ddd636181ed1bbdca67e950aa/library_600x900_2x.jpg?t=1776780706"
+    },
+    "tvlaby": {
+      "id": "the-sopranos",
+      "ad": "The Sopranos",
+      "yil": 1999,
+      "puan": "8.8",
+      "oy": 120000,
+      "yaratici": "David Chase",
+      "turler": [
+        "Dram",
+        "Suç"
+      ],
+      "ozet": "Yazar-yapımcı-yönetmen David Chase'in sıra dışı televizyon dizisi The Sopranos, sözde bir şehir gangster draması, ancak gerçek etkisi eve daha yakından vuruyor: 1999'un diğer ekran mihenk taşı Amerikan Güzeli gibi, HBO d",
+      "afis": "https://static.tvmaze.com/uploads/images/medium_portrait/4/11341.jpg"
+    },
+    "musiclaby": {
+      "id": "taylor-swift-reputation",
+      "ad": "reputation",
+      "yil": 2017,
+      "puan": "9.8",
+      "yaratici": "Taylor Swift",
+      "turler": [
+        "Pop"
+      ],
+      "sarkiSayisi": 0,
+      "ozet": "Taylor Swift imzalı \"reputation\", 2017 yılında Taylor Swift etiketiyle yayımlanan 15 parçalık (55 dk) bir Pop stüdyo albümüdür.",
+      "afis": "https://cdn-images.dzcdn.net/images/cover/e6f3afd8a5c3d8ea797f458694166e47/500x500-000000-80-0-0.jpg"
+    }
+  },
+  "dosyalar": [
+    {
+      "hesap": "laby",
+      "gorsel": "laby.jpg",
+      "metin": "laby.txt"
+    },
+    {
+      "hesap": "cinelaby",
+      "gorsel": "cinelaby.jpg",
+      "metin": "cinelaby.txt"
+    },
+    {
+      "hesap": "gamelaby",
+      "gorsel": "gamelaby.jpg",
+      "metin": "gamelaby.txt"
+    },
+    {
+      "hesap": "tvlaby",
+      "gorsel": "tvlaby.jpg",
+      "metin": "tvlaby.txt"
+    },
+    {
+      "hesap": "musiclaby",
+      "gorsel": "musiclaby.jpg",
+      "metin": "musiclaby.txt"
+    }
+  ]
+}
