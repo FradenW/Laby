@@ -1,5 +1,5 @@
 // sw.js — MusicLaby Servis Iscisi (Siyah Ekran Korumali + Cold-Start Uyanma Ekrani + SWR)
-const SURUM = 'musiclaby-v43';
+const SURUM = 'musiclaby-v44';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 
@@ -17,6 +17,13 @@ const CEKIRDEK_DOSYALAR = [
   "/pro-uygula.js",
   "/offline.html",
   "/logo.svg",
+  "/rozet.js",
+  "/avatar.js",
+  "/pro-uygula.css",
+  "/ikonlar.css",
+  "/ikonlar.js",
+  "/gunluk-kesit.css",
+  "/gunluk-quiz.css",
   "/manifest.json"
 ];
 
@@ -107,7 +114,7 @@ function hizliSun(e, cacheAdi, req, anahtar, htmlMi, yedekFn) {
       var c = sonuc.c;
       var onb = sonuc.onb;
 
-      var agIstegi = (htmlMi && !onb ? zamanAsimliFetch(req, 4500) : fetch(req)).then(function (yanit) {
+      var agIstegi = (!onb ? zamanAsimliFetch(req, htmlMi ? 3000 : 5000) : fetch(req)).then(function (yanit) {
         if (yanit && yanit.status === 200) {
           c.put(hedef, yanit.clone());
           return yanit;

@@ -1029,8 +1029,8 @@
     var TABAN_KEY = 'laby_ortak_taban';
     var HESAP_ONBELLEK_KEY = 'laby_ortak_hesap_onbellek';
     var API_TABANLAR = (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
-        ? ['http://localhost:3000', 'https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com', 'https://musiclaby.onrender.com']
-        : ['https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com', 'https://musiclaby.onrender.com'];
+        ? ['http://localhost:3000', 'https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com', 'https://musiclaby.onrender.com', 'https://worldlaby.onrender.com']
+        : ['https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com', 'https://musiclaby.onrender.com', 'https://worldlaby.onrender.com'];
 
     if (location.protocol === 'file:') {
         var gl = document.getElementById('kart-gamelaby');
@@ -1327,7 +1327,7 @@
     });
 
     // Girisli kullanici bir alt site kartina tikladiginda tek kullanimlik SSO ile otomatik giris yap!
-    ['kart-cinelaby', 'kart-gamelaby', 'kart-tvlaby', 'kart-musiclaby'].forEach(function (id) {
+    ['kart-cinelaby', 'kart-gamelaby', 'kart-tvlaby', 'kart-musiclaby', 'kart-worldlaby'].forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('click', async function (ev) {
@@ -1342,7 +1342,8 @@
                 var r = await labyApi('/api/laby/sso-olustur', { yontem: 'POST' });
                 if (r && r.kod) {
                     var ayirac = hedef.indexOf('?') >= 0 ? '&' : '?';
-                    sonUrl = hedef + ayirac + 'laby_sso=' + encodeURIComponent(r.kod);
+                    var paramAd = id === 'kart-worldlaby' ? 'sso' : 'laby_sso';
+                    sonUrl = hedef + ayirac + paramAd + '=' + encodeURIComponent(r.kod);
                 }
             } catch (_) {}
             if (yeniSekme && !yeniSekme.closed) {

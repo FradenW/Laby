@@ -2,8 +2,8 @@ name: Render Servislerini Uyanik Tut
 
 on:
   schedule:
-    # Her 10 dakikada bir tum LABY Render servislerini pingler (15 dk uyku esiginin altinda)
-    - cron: '*/10 * * * *'
+    # Her 5 dakikada bir tum LABY Render servislerini pingler (GitHub cron gecikmesinde bile 15 dk uyku esiginin altinda kalir)
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:

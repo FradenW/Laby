@@ -533,6 +533,23 @@ async function baslat() {
   filmler.tumSanatcilar();
   app.listen(PORT, '0.0.0.0', function () {
     console.log('MusicLaby sunucusu hazir: http://localhost:' + PORT);
+
+    // LABY agi capraz uyanik tutma: her 8 dk'da diger 4 Render servisinin /api/saglik ucunu pingler
+    if (process.env.RENDER || process.env.NODE_ENV === 'production') {
+      const DIGER_SITELER = [
+        'https://cinemaze.onrender.com/api/saglik',
+        'https://tvlaby.onrender.com/api/saglik',
+        'https://gamelaby.onrender.com/api/saglik',
+        'https://worldlaby.onrender.com/api/saglik',
+      ];
+      const agiUyanikTut = function () {
+        DIGER_SITELER.forEach(function (u) {
+          try { fetch(u, { signal: AbortSignal.timeout(15000) }).catch(function () {}); } catch (_) {}
+        });
+      };
+      setTimeout(agiUyanikTut, 25000).unref();
+      setInterval(agiUyanikTut, 8 * 60 * 1000).unref();
+    }
   });
 }
 
