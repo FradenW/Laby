@@ -133,20 +133,52 @@ app.get('/api/vitrin', istegeBagliKimlik, sarmala(async function (req, res) {
   });
 }));
 
+function siralaUygula(list, sirala) {
+  const arr = list.slice();
+  if (sirala === 'ad') {
+    return arr.sort((a, b) => String(a.ad || '').localeCompare(String(b.ad || ''), 'tr'));
+  }
+  if (sirala === 'ad-ters') {
+    return arr.sort((a, b) => String(b.ad || '').localeCompare(String(a.ad || ''), 'tr'));
+  }
+  if (sirala === 'alan') {
+    return arr.sort((a, b) =>
+      (b.alan || 0) - (a.alan || 0) ||
+      (b.nufus || 0) - (a.nufus || 0) ||
+      String(a.ad || '').localeCompare(String(b.ad || ''), 'tr')
+    );
+  }
+  if (sirala === 'plaka') {
+    return arr.sort((a, b) =>
+      (a.plaka || 9999) - (b.plaka || 9999) ||
+      (b.nufus || 0) - (a.nufus || 0) ||
+      String(a.ad || '').localeCompare(String(b.ad || ''), 'tr')
+    );
+  }
+  // Varsayilan: nufus
+  return arr.sort((a, b) =>
+    (b.nufus || 0) - (a.nufus || 0) ||
+    String(a.ad || '').localeCompare(String(b.ad || ''), 'tr')
+  );
+}
+
 app.get('/api/kitalar', istegeBagliKimlik, sarmala(async function (req, res) {
   const ulk = dunya.ulkeler();
   const seh = dunya.sehirler();
   const yer = dunya.yerler();
+  const q = dunya.sade(req.query.q || '');
+  const sirala = String(req.query.sirala || 'nufus');
   const kulSet = await izlenenler.kullaniciGezilenSet(req.kullanici && req.kullanici.alt);
-  res.json({
-    kitalar: dunya.kitalar().map((k) => Object.assign({}, k, {
-      tip: 'kita',
-      ulkeSayisi: ulk.filter((u) => u.kita === k.id).length,
-      sehirSayisi: seh.filter((s) => s.kita === k.id).length,
-      yerSayisi: yer.filter((y) => y.kita === k.id).length,
-      ilerleme: dunya.kitaIlerleme(k.id, kulSet),
-    })),
-  });
+  let list = dunya.kitalar().map((k) => Object.assign({}, k, {
+    tip: 'kita',
+    ulkeSayisi: ulk.filter((u) => u.kita === k.id).length,
+    sehirSayisi: seh.filter((s) => s.kita === k.id).length,
+    yerSayisi: yer.filter((y) => y.kita === k.id).length,
+    ilerleme: dunya.kitaIlerleme(k.id, kulSet),
+  }));
+  if (q) list = list.filter((k) => dunya.sade(k.ad + ' ' + k.en).includes(q));
+  list = siralaUygula(list, sirala);
+  res.json({ kitalar: list });
 }));
 
 app.get('/api/ulkeler', istegeBagliKimlik, sarmala(async function (req, res) {
@@ -156,8 +188,7 @@ app.get('/api/ulkeler', istegeBagliKimlik, sarmala(async function (req, res) {
   let list = dunya.ulkeler();
   if (kita) list = list.filter((u) => u.kita === kita);
   if (q) list = list.filter((u) => dunya.sade(u.ad + ' ' + u.en + ' ' + u.baskent).includes(q));
-  if (sirala === 'ad') list = list.slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-  else if (sirala === 'alan') list = list.slice().sort((a, b) => (b.alan || 0) - (a.alan || 0));
+  list = siralaUygula(list, sirala);
   const kulSet = await izlenenler.kullaniciGezilenSet(req.kullanici && req.kullanici.alt);
   res.json({
     toplam: list.length,
@@ -169,10 +200,12 @@ app.get('/api/eyaletler', function (req, res) {
   const kita = String(req.query.kita || '').trim();
   const ulke = String(req.query.ulke || '').trim().toUpperCase();
   const q = dunya.sade(req.query.q || '');
+  const sirala = String(req.query.sirala || 'nufus');
   let list = dunya.eyaletler();
   if (kita) list = list.filter((e) => e.kita === kita);
   if (ulke) list = list.filter((e) => e.ulkeKod === ulke);
   if (q) list = list.filter((e) => dunya.sade(e.ad + ' ' + e.en + ' ' + e.ulkeAd).includes(q));
+  list = siralaUygula(list, sirala);
   res.json({ toplam: list.length, eyaletler: list.map((e) => Object.assign({ tip: 'eyalet' }, e)) });
 });
 
@@ -189,9 +222,7 @@ app.get('/api/sehirler', function (req, res) {
   if (sadeceTr) list = list.filter((s) => s.turkiyeIli);
   if (sadeceDunya) list = list.filter((s) => !s.turkiyeIli);
   if (q) list = list.filter((s) => dunya.sade(s.ad + ' ' + s.en + ' ' + s.ulkeAd + ' ' + (s.bolge || '')).includes(q));
-  if (sirala === 'plaka') list = list.slice().sort((a, b) => (a.plaka || 999) - (b.plaka || 999));
-  else if (sirala === 'ad') list = list.slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-  else list = list.slice().sort((a, b) => (b.nufus || 0) - (a.nufus || 0));
+  list = siralaUygula(list, sirala);
   res.json({ toplam: list.length, sehirler: list });
 });
 
@@ -201,6 +232,7 @@ app.get('/api/ilceler', function (req, res) {
   const ulke = String(req.query.ulke || '').trim().toUpperCase();
   const q = dunya.sade(req.query.q || '');
   const populer = req.query.populer === '1';
+  const sirala = String(req.query.sirala || 'nufus');
   const sayfa = Math.max(1, parseInt(req.query.sayfa || '1', 10) || 1);
   const limit = Math.min(200, Math.max(12, parseInt(req.query.limit || '60', 10) || 60));
 
@@ -211,11 +243,14 @@ app.get('/api/ilceler', function (req, res) {
   if (populer) list = list.filter((d) => d.populer);
   if (q) list = list.filter((d) => dunya.sade(d.ad + ' ' + d.ilAd + ' ' + (d.ulkeAd || '')).includes(q));
 
-  // Un sirasina gore: once kuresel + populer ilceler, sonra nufusa gore
-  list = list.slice().sort((a, b) =>
-    (b.kuresel ? 2 : (b.populer ? 1 : 0)) - (a.kuresel ? 2 : (a.populer ? 1 : 0)) ||
-    (b.nufus || 0) - (a.nufus || 0)
-  );
+  if (sirala === 'nufus' && !req.query.sirala) {
+    list = list.slice().sort((a, b) =>
+      (b.kuresel ? 2 : (b.populer ? 1 : 0)) - (a.kuresel ? 2 : (a.populer ? 1 : 0)) ||
+      (b.nufus || 0) - (a.nufus || 0)
+    );
+  } else {
+    list = siralaUygula(list, sirala);
+  }
   const toplam = list.length;
   const bas = (sayfa - 1) * limit;
   res.json({ toplam, sayfa, limit, ilceler: list.slice(bas, bas + limit) });
@@ -227,12 +262,14 @@ app.get('/api/yerler', function (req, res) {
   const sehir = String(req.query.sehir || '').trim();
   const kat = dunya.sade(req.query.kategori || '');
   const q = dunya.sade(req.query.q || '');
+  const sirala = String(req.query.sirala || '');
   let list = dunya.yerler();
   if (kita) list = list.filter((y) => y.kita === kita);
   if (ulke) list = list.filter((y) => y.ulkeKod === ulke);
   if (sehir) list = list.filter((y) => y.sehirId === sehir);
   if (kat) list = list.filter((y) => dunya.sade(y.kategori).includes(kat));
   if (q) list = list.filter((y) => dunya.sade(y.ad + ' ' + y.sehirAd + ' ' + y.ulkeAd + ' ' + y.kategori).includes(q));
+  if (sirala) list = siralaUygula(list, sirala);
   res.json({ toplam: list.length, yerler: list });
 });
 
