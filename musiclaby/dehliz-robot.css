@@ -418,3 +418,196 @@ body.cm-robot-acik { overflow: hidden; }
     }
     .cm-yorum-dugme.acik { display: none; }
 }
+
+
+/* LABY-AI-PRO-RECAP */
+.cm-robot-dugme {
+    position: fixed;
+}
+.cm-robot-dugme-pro {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: #0d1117;
+    color: #ffd166;
+    border: 1px solid rgba(255, 209, 102, 0.75);
+    font-size: 0.54rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+    pointer-events: none;
+}
+.cm-robot-pro-rozet {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.64rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.22), rgba(217, 164, 65, 0.14));
+    border: 1px solid rgba(255, 209, 102, 0.55);
+    color: #ffd166;
+}
+.cm-robot-bas-sag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.cm-robot-sorular-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--aksan-rgb, 217, 164, 65), 0.4);
+    background: rgba(var(--aksan-rgb, 217, 164, 65), 0.12);
+    color: var(--aksan, #d9a441);
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+.cm-robot-sorular-toggle:hover {
+    background: rgba(var(--aksan-rgb, 217, 164, 65), 0.24);
+    border-color: var(--aksan, #d9a441);
+}
+
+/* En Cok Sorulan Sorular (YouTube Music Recap tarzi) */
+.cm-robot-sorular-kutu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(var(--aksan-rgb, 217, 164, 65), 0.24);
+}
+.cm-robot-sorular-baslik {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--aksan, #d9a441);
+    text-transform: uppercase;
+}
+.cm-robot-sorular-izgara {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.cm-robot-soru-cip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid #2b323b;
+    background: #141a22;
+    color: #e6edf3;
+    font-family: inherit;
+    font-size: 0.79rem;
+    font-weight: 600;
+    line-height: 1.32;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, transform .12s;
+}
+.cm-robot-soru-cip:hover:not(.kilitli) {
+    border-color: var(--aksan, #d9a441);
+    background: rgba(var(--aksan-rgb, 217, 164, 65), 0.14);
+    transform: translateY(-1px);
+}
+.cm-robot-soru-cip.kilitli {
+    opacity: 0.8;
+    cursor: default;
+}
+.cm-robot-soru-ikon {
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+.cm-robot-soru-metin {
+    flex: 1;
+    min-width: 0;
+}
+.cm-robot-soru-kilit {
+    font-size: 0.75rem;
+    opacity: 0.75;
+    flex-shrink: 0;
+}
+
+/* Pro Kilit Ekrani */
+.cm-robot-kilit {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: radial-gradient(ellipse 90% 50% at 50% 0%, rgba(255, 209, 102, 0.1), transparent 65%);
+}
+.cm-robot-kilit-rozet {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 209, 102, 0.16);
+    border: 1px solid rgba(255, 209, 102, 0.5);
+    color: #ffd166;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+}
+.cm-robot-kilit-baslik {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+}
+.cm-robot-kilit-metin {
+    margin: 0;
+    font-size: 0.83rem;
+    line-height: 1.5;
+    color: #b1bac4;
+}
+.cm-robot-kilit-aksiyon {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+}
+.cm-robot-kilit-cta {
+    display: block;
+    text-align: center;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ffd166, #d9a441);
+    color: #0d1117;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 900;
+    transition: transform .15s, filter .15s;
+}
+.cm-robot-kilit-cta:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+.cm-robot-kilit-ikincil {
+    display: block;
+    text-align: center;
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.cm-robot-kilit-ikincil:hover {
+    border-color: var(--aksan, #d9a441);
+    color: #ffffff;
+}

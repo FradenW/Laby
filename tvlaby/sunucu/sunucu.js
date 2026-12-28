@@ -248,7 +248,7 @@ app.get('/api/begendigim-listeler', zorunluKimlik, sarmala(listeler.begendigimLi
 // Anahtar tanimli degilse durum.hazir=false doner ve arayuz dugmeyi gostermez.
 const robot = require('./robot');
 app.get('/api/robot/durum', sarmala(robot.durum));
-app.post('/api/robot', sarmala(robot.sor));
+app.post('/api/robot', istegeBagliKimlik, sarmala(robot.sor));
 
 // ── Yorum Kutusu (geri bildirim) ─────────────────────────────────────────
 // GONDERME giris GEREKTIRIR (9 Ekim 2026): yonetici mesaji kimin yazdigini

@@ -1,44 +1,64 @@
-// dehliz-robot.js — CineLaby yapay zeka rehberi (istemci arayuzu)
-//
-// NE YAPAR: Sag altta yuzen bir dugme koyar. Tiklayinca sohbet paneli acilir;
-// kullanici sorusunu yazar, sunucudaki /api/robot'a gonderilir, cevap
-// baloncuk olarak gelir. Cevabin altinda "kaynak albümler" kisayollari cikar.
-//
-// NEDEN AYRI DOSYA: film-detay.js ve dehliz-puan.js zaten kendi islerini
-// yapiyor; robot HER sayfada calismali. Ayri bir kendine-yeten modul, her
-// sayfaya tek <script> etiketiyle eklenir.
-//
-// GORUNURLUK KARARI: Panel HER sayfada var — kullanici film detayinda,
-// turler sayfasinda ya da ana sayfada soru sorabilmeli. Mobilde tam ekran
-// olur (alt bar'i kapatmaz, ustunde durur).
-//
-// BAGIMSIZLIK: window.CM'e IHTIYAC DUYMAZ (giris gerektirmiyor). Yalnizca
-// kendi API cagrisini yapar. CM varsa bildir() ile toast gosterir.
-
+// dehliz-robot.js — MusicLaby Laby Pro Yapay Zeka Rehberi & Kişisel Recap Asistanı
 (function () {
     'use strict';
 
-    // API adresi: kullanici.js (CM) varsa oradan alinir — boylece jetonlu
-    // istekler ve ortam farki (localhost / Render) dogru cozulur.
-    // CM YOKSA bos birakilir: ayni origin'e istek gider, bu da dogru
-    // davranistir (sayfa zaten ayni sunucudan servis ediliyor).
-    //
-    // NOT: bu dosya `defer` ile ve kullanici.js'ten SONRA yuklenir, yani
-    // pratikte CM hazirdir. Yine de okuma anlik yapilmaz — asagida
-    // apiAl() ile HER istekte taze okunur.
+    var SITE_AD = "MusicLaby";
+    var DETAY_SAYFA = "album-detay.html";
+    var PLACEHOLDER = "Müzik kişiliğini, bu ayki özetini, bir grubu ya da albümü sor…";
+    var KARSILAMA_METIN = "Merhaba! Dinlediğin şarkılara, puanlarına ve listelerine göre kişisel müzik analizini çıkarabilir veya 15.200+ albümlük arşiv hakkında sorularını yanıtlayabilirim.";
+    var KILIT_ALT = "Dinlediğin şarkılara göre kişilik analizi, benzediğin kurgusal karakter, bu ay en çok hangi tarzı ve grubu dinlediğinin özeti (Recap) yalnızca Laby Pro üyelerine özeldir.";
+    var NOT_METIN = "Laby Pro Yapay Zeka · Kişisel müzik geçmişin ve 15.200+ albümlük arşivden üretilir.";
+    var POPULER_SORULAR = [
+        {
+                "ikon": "🧠",
+                "metin": "Dinlediğim müziklere göre nasıl bir kişiliğim var?"
+        },
+        {
+                "ikon": "🎸",
+                "metin": "Beni hangi kurgusal karaktere veya müzik ikonuna benzetiyorsun?"
+        },
+        {
+                "ikon": "📊",
+                "metin": "Bu ay en çok ne tarz dinledim ve hangi grubu dinledim?"
+        },
+        {
+                "ikon": "❤️",
+                "metin": "En çok hangi grubu/sanatçıyı seviyorum, müzik ruhum ne?"
+        },
+        {
+                "ikon": "🎵",
+                "metin": "Zevkime göre keşfetmem gereken 5 albüm ve grup öner"
+        },
+        {
+                "ikon": "🏆",
+                "metin": "Müzik özetimi çıkar (MusicLaby Recap)"
+        }
+];
+
     function apiAl() {
         return (window.CM && window.CM.API) || '';
     }
 
-    // ── Durum ────────────────────────────────────────────────────────────
-    var panelAcik = false;
-    var gecmis = [];          // [{rol:'kullanici'|'robot', metin}] — en fazla 8 tasinir
-    var bekliyor = false;
-    var hazir = null;         // sunucuda robot yapilandirilmis mi (null = bilinmiyor)
+    function jetonAl() {
+        try { return localStorage.getItem('cinemaze_jeton') || ''; } catch (_) { return ''; }
+    }
 
+    function kullaniciAl() {
+        return (window.CM && typeof window.CM.kullaniciAl === 'function') ? window.CM.kullaniciAl() : null;
+    }
+
+    function proMu() {
+        var k = kullaniciAl();
+        if (k && (k.pro || k.labyPro || k.yonetici || String(k.kadi || '').toLowerCase() === 'fraden')) return true;
+        return false;
+    }
+
+    var panelAcik = false;
+    var gecmis = [];
+    var bekliyor = false;
+    var hazir = null;
     var EN_COK_SORU = 500;
 
-    // ── Kucuk yardimcilar ────────────────────────────────────────────────
     function el(etiket, sinif, metin) {
         var e = document.createElement(etiket);
         if (sinif) e.className = sinif;
@@ -46,47 +66,38 @@
         return e;
     }
 
-    // Metni guvenli HTML'e cevirir: satir sonlari <br>, **kalin** -> <strong>.
-    // GUVENLIK: once TUM HTML kacirilir, sonra yalnizca izin verdigimiz iki
-    // kalip geri acilir. Model cikti uretiyor ama yine de guvenmeyiz —
-    // zararli bir <script> etiketi sayfaya sizamaz.
     function guvenliHtml(metin) {
         var k = String(metin)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
-
-        // **kalin** -> <strong>
         k = k.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
-        // `kod` -> <code>
         k = k.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-        // Satir basindaki "- " veya "* " -> madde isareti
         k = k.replace(/^\s*[-*]\s+/gm, '• ');
         k = k.replace(/\n/g, '<br>');
         return k;
     }
 
-    // ── Panel iskeleti ───────────────────────────────────────────────────
-    var dugme, panel, liste, girdi, gonderDugmesi, durumYazisi;
+    var dugme, panel, liste, altBar, girdi, gonderDugmesi, durumYazisi, kilitKap, sorularBtn, sorularBlok;
+    var sohbetBasladi = false;
 
     function iskeletKur() {
         if (dugme) return;
 
-        // Yuzen dugme
         dugme = el('button', 'cm-robot-dugme');
         dugme.type = 'button';
-        dugme.setAttribute('aria-label', 'MusicLaby rehberine sor');
-        dugme.title = 'MusicLaby rehberine sor';
+        dugme.setAttribute('aria-label', SITE_AD + ' Pro Yapay Zeka Rehberi');
+        dugme.title = SITE_AD + ' Pro Yapay Zeka Rehberi';
         if (window.CMIkon) dugme.innerHTML = CMIkon.html('parilti', 24);
-        else dugme.textContent = '?';
+        else dugme.textContent = '✦';
+        dugme.appendChild(el('span', 'cm-robot-dugme-pro', 'PRO'));
         dugme.addEventListener('click', acKapa);
         document.body.appendChild(dugme);
 
-        // Panel
         panel = el('div', 'cm-robot-panel');
         panel.setAttribute('role', 'dialog');
-        panel.setAttribute('aria-label', 'MusicLaby rehberi');
+        panel.setAttribute('aria-label', SITE_AD + ' Yapay Zeka Rehberi');
         panel.style.display = 'none';
 
         // Baslik
@@ -94,9 +105,20 @@
         var basSol = el('div', 'cm-robot-bas-sol');
         var basIkon = el('span', 'cm-robot-bas-ikon');
         if (window.CMIkon) basIkon.innerHTML = CMIkon.html('girdap', 18);
+        else basIkon.textContent = '✦';
         basSol.appendChild(basIkon);
-        basSol.appendChild(el('span', 'cm-robot-bas-ad', 'MusicLaby Rehberi'));
+        basSol.appendChild(el('span', 'cm-robot-bas-ad', SITE_AD + ' AI'));
+        basSol.appendChild(el('span', 'cm-robot-pro-rozet', '✦ PRO'));
         bas.appendChild(basSol);
+
+        var basSag = el('div', 'cm-robot-bas-sag');
+        sorularBtn = el('button', 'cm-robot-sorular-toggle', '🔥 Sorular');
+        sorularBtn.type = 'button';
+        sorularBtn.title = 'En çok sorulan soruları göster';
+        sorularBtn.addEventListener('click', function () {
+            populerSorulariEkle(true);
+        });
+        basSag.appendChild(sorularBtn);
 
         var kapat = el('button', 'cm-robot-kapat');
         kapat.type = 'button';
@@ -104,81 +126,165 @@
         if (window.CMIkon) kapat.innerHTML = CMIkon.html('capraz', 16);
         else kapat.textContent = '✕';
         kapat.addEventListener('click', acKapa);
-        bas.appendChild(kapat);
+        basSag.appendChild(kapat);
+        bas.appendChild(basSag);
         panel.appendChild(bas);
 
-        // Mesaj listesi
+        // Pro Kilit Ekrani (ucretsiz veya girissiz kullanici icin)
+        kilitKap = el('div', 'cm-robot-kilit');
+        kilitKap.style.display = 'none';
+        panel.appendChild(kilitKap);
+
+        // Mesaj listesi (Pro kullanicilar icin)
         liste = el('div', 'cm-robot-liste');
         liste.setAttribute('aria-live', 'polite');
         panel.appendChild(liste);
 
         // Alt: giris alani
-        var alt = el('div', 'cm-robot-alt');
+        altBar = el('div', 'cm-robot-alt');
         girdi = el('textarea', 'cm-robot-girdi');
-        girdi.placeholder = 'Bir albüm, grup, müzisyen ya da yıl sor…';
+        girdi.placeholder = PLACEHOLDER;
         girdi.rows = 1;
         girdi.maxLength = EN_COK_SORU;
         girdi.addEventListener('input', function () {
-            // Alan icerige gore buyusun (tek satirdan en fazla ~4 satira)
             girdi.style.height = 'auto';
             girdi.style.height = Math.min(girdi.scrollHeight, 96) + 'px';
         });
         girdi.addEventListener('keydown', function (e) {
-            // Enter gonderir, Shift+Enter alt satir (yaygin sohbet aliskanligi)
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 gonder();
             }
         });
-        alt.appendChild(girdi);
+        altBar.appendChild(girdi);
 
         gonderDugmesi = el('button', 'cm-robot-gonder');
         gonderDugmesi.type = 'button';
         gonderDugmesi.setAttribute('aria-label', 'Gönder');
         if (window.CMIkon) gonderDugmesi.innerHTML = CMIkon.html('ileri', 18);
         else gonderDugmesi.textContent = '→';
-        gonderDugmesi.addEventListener('click', gonder);
-        alt.appendChild(gonderDugmesi);
-        panel.appendChild(alt);
+        gonderDugmesi.addEventListener('click', function () { gonder(); });
+        altBar.appendChild(gonderDugmesi);
+        panel.appendChild(altBar);
 
-        // Alt not
-        durumYazisi = el('p', 'cm-robot-not',
-            'Cevaplar sitenin kendi kütüphanesinden üretilir.');
+        durumYazisi = el('p', 'cm-robot-not', NOT_METIN);
         panel.appendChild(durumYazisi);
 
         document.body.appendChild(panel);
 
-        // Karsilama mesaji
-        karsilama();
+        proGorunumGuncelle();
+        kullaniciDinleBagla();
     }
 
-    function karsilama() {
-        baloncukEkle('robot',
-            'Merhaba. MusicLaby kütüphanesindeki albümleri, müzisyenleri, ' +
-            'grupları, türleri ve yılları sorabilirsin.\n\n' +
-            'Örnek: "Metallica en çok hangi albümleriyle tanınır?"');
+    function kilitEkraniCiz() {
+        var kul = kullaniciAl();
+        kilitKap.innerHTML = '';
+
+        var rozet = el('div', 'cm-robot-kilit-rozet', '✦ LABY PRO ÖZEL');
+        kilitKap.appendChild(rozet);
+        kilitKap.appendChild(el('h3', 'cm-robot-kilit-baslik', SITE_AD + ' Yapay Zeka & Kişisel Recap'));
+        kilitKap.appendChild(el('p', 'cm-robot-kilit-metin', KILIT_ALT));
+
+        var onizBas = el('div', 'cm-robot-sorular-baslik', '🔥 En Çok Sorulan Sorular (Pro)');
+        kilitKap.appendChild(onizBas);
+
+        var onizListe = el('div', 'cm-robot-sorular-izgara');
+        POPULER_SORULAR.slice(0, 4).forEach(function (s) {
+            var item = el('div', 'cm-robot-soru-cip kilitli');
+            item.appendChild(el('span', 'cm-robot-soru-ikon', s.ikon));
+            item.appendChild(el('span', 'cm-robot-soru-metin', s.metin));
+            item.appendChild(el('span', 'cm-robot-soru-kilit', '🔒'));
+            onizListe.appendChild(item);
+        });
+        kilitKap.appendChild(onizListe);
+
+        var aksiyon = el('div', 'cm-robot-kilit-aksiyon');
+        var proBtn = el('a', 'cm-robot-kilit-cta', '✦ Laby Pro\'ya Geç →');
+        proBtn.href = 'pro.html';
+        aksiyon.appendChild(proBtn);
+
+        if (!kul) {
+            var girisBtn = el('a', 'cm-robot-kilit-ikincil', 'Zaten Pro musun? Giriş Yap');
+            girisBtn.href = 'hesap.html';
+            aksiyon.appendChild(girisBtn);
+        }
+        kilitKap.appendChild(aksiyon);
     }
 
-    // ── Mesaj baloncuklari ───────────────────────────────────────────────
+    function populerSorulariEkle(yenile) {
+        if (!liste) return;
+        if (yenile && sorularBlok && sorularBlok.parentNode) {
+            sorularBlok.parentNode.removeChild(sorularBlok);
+        }
+        sorularBlok = el('div', 'cm-robot-sorular-kutu');
+        sorularBlok.appendChild(el('div', 'cm-robot-sorular-baslik', '🔥 En Çok Sorulan Sorular'));
+        var izgara = el('div', 'cm-robot-sorular-izgara');
+        POPULER_SORULAR.forEach(function (s) {
+            var btn = el('button', 'cm-robot-soru-cip');
+            btn.type = 'button';
+            btn.appendChild(el('span', 'cm-robot-soru-ikon', s.ikon));
+            btn.appendChild(el('span', 'cm-robot-soru-metin', s.metin));
+            btn.addEventListener('click', function () {
+                if (bekliyor) return;
+                gonder(s.metin);
+            });
+            izgara.appendChild(btn);
+        });
+        sorularBlok.appendChild(izgara);
+        liste.appendChild(sorularBlok);
+        kaydir();
+    }
+
+    function karsilamaKur() {
+        if (sohbetBasladi) return;
+        sohbetBasladi = true;
+        baloncukEkle('robot', KARSILAMA_METIN);
+        populerSorulariEkle(false);
+    }
+
+    function proGorunumGuncelle() {
+        if (!panel) return;
+        var acik = proMu();
+        if (acik) {
+            kilitKap.style.display = 'none';
+            liste.style.display = 'flex';
+            altBar.style.display = 'flex';
+            durumYazisi.style.display = 'block';
+            if (sorularBtn) sorularBtn.style.display = 'inline-flex';
+            karsilamaKur();
+        } else {
+            kilitEkraniCiz();
+            kilitKap.style.display = 'flex';
+            liste.style.display = 'none';
+            altBar.style.display = 'none';
+            durumYazisi.style.display = 'none';
+            if (sorularBtn) sorularBtn.style.display = 'none';
+        }
+    }
+
+    var dinleyiciBagli = false;
+    function kullaniciDinleBagla() {
+        if (dinleyiciBagli) return;
+        if (window.CM && typeof window.CM.kullaniciDinle === 'function') {
+            dinleyiciBagli = true;
+            window.CM.kullaniciDinle(function () { proGorunumGuncelle(); });
+        } else {
+            setTimeout(kullaniciDinleBagla, 200);
+        }
+    }
+
     function baloncukEkle(rol, metin, kaynaklar) {
         var sar = el('div', 'cm-robot-satir cm-robot-' + rol);
         var b = el('div', 'cm-robot-baloncuk');
-        if (rol === 'robot') {
-            // Model ciktisi: guvenliHtml'den gecer (bkz. yukarisi)
-            b.innerHTML = guvenliHtml(metin);
-        } else {
-            b.textContent = metin;
-        }
+        if (rol === 'robot') b.innerHTML = guvenliHtml(metin);
+        else b.textContent = metin;
         sar.appendChild(b);
 
-        // Kaynak filmler: tek tikla filme giden kucuk cipler.
-        // NEDEN: cevabin dayanagi gorunur olsun; kullanici "nereden biliyor"
-        // diye sormak zorunda kalmasin.
         if (kaynaklar && kaynaklar.length) {
             var kaynakKutu = el('div', 'cm-robot-kaynaklar');
             kaynaklar.forEach(function (f) {
                 var a = el('a', 'cm-robot-kaynak');
-                a.href = 'album-detay.html?id=' + encodeURIComponent(f.id);
+                a.href = DETAY_SAYFA + '?id=' + encodeURIComponent(f.id);
                 a.textContent = f.ad + (f.yil ? ' (' + f.yil + ')' : '');
                 kaynakKutu.appendChild(a);
             });
@@ -191,10 +297,9 @@
     }
 
     function kaydir() {
-        liste.scrollTop = liste.scrollHeight;
+        if (liste) liste.scrollTop = liste.scrollHeight;
     }
 
-    // "Yaziyor..." gostergesi — kullanici bekledigini anlasin
     var bekleyenSatir = null;
     function bekleyenGoster() {
         if (bekleyenSatir) return;
@@ -215,83 +320,83 @@
         bekleyenSatir = null;
     }
 
-    // ── Gonderme ─────────────────────────────────────────────────────────
-    function gonder() {
-        var soru = girdi.value.trim();
+    function gonder(hazirSoru) {
+        if (!proMu()) {
+            proGorunumGuncelle();
+            return;
+        }
+        var soru = (typeof hazirSoru === 'string' ? hazirSoru : girdi.value).trim();
         if (!soru || bekliyor) return;
 
         baloncukEkle('kullanici', soru);
-        girdi.value = '';
-        girdi.style.height = 'auto';
+        if (typeof hazirSoru !== 'string') {
+            girdi.value = '';
+            girdi.style.height = 'auto';
+        }
 
         bekliyor = true;
         gonderDugmesi.disabled = true;
         girdi.disabled = true;
         bekleyenGoster();
 
-        // Gecmisi gonder: sunucu son birkac turu tasir, "peki ya 2001?" gibi
-        // takip sorulari baglam bulabilsin.
-        var istekGovdesi = {
-            soru: soru,
-            gecmis: gecmis.slice(-6),
-        };
+        var basliklar = { 'Content-Type': 'application/json' };
+        var jeton = jetonAl();
+        if (jeton) basliklar['Authorization'] = 'Bearer ' + jeton;
 
         fetch(apiAl() + '/api/robot', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(istekGovdesi),
+            headers: basliklar,
+            body: JSON.stringify({
+                soru: soru,
+                mesaj: soru,
+                gecmis: gecmis.slice(-8),
+            }),
         })
             .then(function (y) {
-                return y.json().then(function (v) { return { kod: y.status, veri: v }; });
+                return y.json().catch(function () { return {}; }).then(function (v) { return { kod: y.status, veri: v }; });
             })
             .then(function (s) {
                 bekleyenGizle();
-
-                if (s.kod === 200 && s.veri.cevap) {
-                    baloncukEkle('robot', s.veri.cevap, s.veri.kaynaklar);
+                var yanitMetin = s.veri && (s.veri.cevap || s.veri.yanit);
+                if (s.kod === 200 && yanitMetin) {
+                    baloncukEkle('robot', yanitMetin, s.veri.kaynaklar);
                     gecmis.push({ rol: 'kullanici', metin: soru });
-                    gecmis.push({ rol: 'robot', metin: s.veri.cevap });
-                    if (gecmis.length > 8) gecmis = gecmis.slice(-8);
+                    gecmis.push({ rol: 'robot', metin: yanitMetin });
+                    if (gecmis.length > 10) gecmis = gecmis.slice(-10);
+                } else if (s.kod === 403 && s.veri && s.veri.hata === 'pro_gerekli') {
+                    proGorunumGuncelle();
+                    baloncukEkle('robot', 'Bu özellik yalnızca Laby Pro üyelerine özeldir.');
                 } else {
                     baloncukEkle('robot', hataMetni(s.kod, s.veri));
                 }
             })
             .catch(function () {
                 bekleyenGizle();
-                baloncukEkle('robot',
-                    'Bağlantı kurulamadı. İnternet bağlantını kontrol edip ' +
-                    'tekrar dener misin?');
+                baloncukEkle('robot', 'Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dener misin?');
             })
             .then(function () {
                 bekliyor = false;
                 gonderDugmesi.disabled = false;
                 girdi.disabled = false;
-                girdi.focus();
+                if (proMu() && panelAcik) girdi.focus();
             });
     }
 
-    // Sunucu hata kodlarini kullanici diliyle karsilar.
-    // NEDEN: "robot_yanit_vermedi" gibi ham kod kullaniciya hicbir sey demez.
     function hataMetni(kod, veri) {
         var h = veri && veri.hata;
-
-        // KOTA DOLDU: bizim hiz sinirimizden FARKLI. Gunluk ucretsiz
-        // kullanim hakki bitti demektir; beklemek dakikalar degil saatler
-        // surer. Kullaniciya bunu acikca soylemek gerekir.
-        if (h === 'kota_doldu') {
-            return 'Rehberin günlük kullanım hakkı doldu. Yarın tekrar ' +
-                   'deneyebilirsin — kütüphane ve sitenin geri kalanı ' +
-                   'normal çalışmaya devam ediyor.';
+        if (h === 'pro_gerekli' || kod === 403) {
+            return 'Yapay Zeka Rehberi yalnızca Laby Pro üyelerine özeldir.';
         }
-
+        if (h === 'kota_doldu' || h === 'gunluk_tavan') {
+            return 'Rehberin günlük kullanım hakkı doldu. Yarın tekrar deneyebilirsin.';
+        }
         if (kod === 429 || h === 'cok_fazla_soru') {
             return 'Çok hızlı soruyorsun. Bir dakika bekleyip tekrar dener misin?';
         }
         if (kod === 504 || h === 'robot_zaman_asimi') {
-            return 'Cevap beklenenden uzun sürdü. Soruyu biraz daha kısa ' +
-                   'sorup tekrar dener misin?';
+            return 'Cevap beklenenden uzun sürdü. Soruyu biraz daha kısa sorup tekrar dener misin?';
         }
-        if (kod === 503 || h === 'robot_yapilandirilmamis') {
+        if (kod === 503 || h === 'robot_yapilandirilmamis' || h === 'robot_kapali') {
             return 'Rehber şu an kullanılamıyor.';
         }
         if (h === 'soru_uzun') {
@@ -300,7 +405,6 @@
         return 'Şu an cevap veremiyorum. Birazdan tekrar dener misin?';
     }
 
-    // ── Ac / kapa ────────────────────────────────────────────────────────
     function acKapa() {
         panelAcik = !panelAcik;
         panel.style.display = panelAcik ? 'flex' : 'none';
@@ -308,9 +412,9 @@
         document.body.classList.toggle('cm-robot-acik', panelAcik);
 
         if (panelAcik) {
-            // Klavye kisayolu: Esc kapatir
+            proGorunumGuncelle();
             document.addEventListener('keydown', escDinle);
-            setTimeout(function () { girdi.focus(); }, 60);
+            if (proMu()) setTimeout(function () { girdi.focus(); }, 60);
             kaydir();
         } else {
             document.removeEventListener('keydown', escDinle);
@@ -321,29 +425,16 @@
         if (e.key === 'Escape' && panelAcik) acKapa();
     }
 
-    // ── Baslat ───────────────────────────────────────────────────────────
-    // Sunucuya once "robot hazir mi" diye sorariz.
-    //
-    // KARAR: hazir=false ise dugme HIC gosterilmez. NEDEN: anahtar
-    // tanimlanmamis bir kurulumda kalici olarak bozuk bir dugme gostermek
-    // kullaniciyi yaniltir. Sunucu "bu ozellik kapali" diyorsa kapali kalsin.
-    //
-    // ANCAK ag hatasinda (durum sorgusu hic ulasmadi) davranis FARKLI
-    // olmali: bu gecici bir durumdur ve kullanici yine de denemek isteyebilir.
-    // O durumda dugmeyi gosteririz; sohbet acilinca hata mesaji cikar.
     function basla() {
         fetch(apiAl() + '/api/robot/durum')
             .then(function (y) { return y.json(); })
             .then(function (v) {
                 hazir = !!(v && v.hazir);
                 if (hazir) iskeletKur();
-                // hazir === false: anahtar yok, dugme gosterme (dogru karar)
             })
             .catch(function () {
-                // Sunucuya ulasilamadi: gecici olabilir, dugmeyi goster.
                 hazir = true;
                 iskeletKur();
-                durumYazisi.textContent = 'Sunucuya ulaşılamıyor.';
             });
     }
 

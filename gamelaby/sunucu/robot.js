@@ -315,9 +315,15 @@ const SISTEM = [
   '5. Turkce yaz. Kisa ve net ol: gereksiz giris cumlesi kurma, madde isaretleri kullan.',
   '6. Oyun adlarini yazarken yilini de ekle: "Disco Elysium (2019)".',
   '7. Emin olmadigin hicbir seyi kesin dille soyleme.',
+  '8. KISISEL ANALIZ & OZET (RECAP): Kullanici kendi kisiligini, benzedigi kurgusal karakteri,',
+  '   bu ay veya tum zamanlarda en cok ne tarz oynadığıni, favori geliştirici/stüdyolarini ya da',
+  '   zevkine gore kisisel oneri sorarsa, mutlaka verilen KULLANICI KISISEL PROFILI verilerini',
+  '   analiz et. Gercek oyunlerini, turlerini ve puanlarini ornek gostererek eglenceli,',
+  '   zekice ve icgorulu (YouTube Music Recap / Wrapped tadinda) cevap ver. Hic kaydi yoksa',
+  '   istatistik uydurma; once birkac oyun isaretlemesini nazikce oner.',
   '',
   'SITE BILGISI:',
-  '- Kütüphanede 40 oyun var. Her oyunun adi, yili, Metacritic puani, gelistiricisi,',
+  '- Kütüphanede 10.100+ oyun var. Her oyunun adi, yili, Metacritic puani, gelistiricisi,',
   '  yayincisi, turleri ve temalari tutulur.',
   '- Puanlama sistemi "oyun derinligi" adiyla 1-10 arasidir (yildiz degil).',
 ].join('\n');
@@ -479,6 +485,107 @@ const STRATEJILER = [
 
 // ── Ana uc ────────────────────────────────────────────────────────────────
 // POST /api/robot  { soru, gecmis: [{rol:'kullanici'|'robot', metin}] }
+
+function _topSay(map, n) {
+  return Array.from(map.entries())
+    .sort(function (a, b) { return b[1] - a[1]; })
+    .slice(0, n)
+    .map(function (kv) { return kv[0] + ' (' + kv[1] + ')'; });
+}
+
+async function kullaniciProfiliKur(kulId) {
+  if (!kulId) return '';
+  try {
+    const [kulR, izR, puanR, lstR] = await Promise.all([
+      sorgu("SELECT kadi, COALESCE(cinsiyet,'notr') AS cinsiyet, xp, quiz_seri FROM kullanicilar WHERE id = $1", [kulId]),
+      sorgu('SELECT film_id, olusturma FROM izlenenler WHERE kullanici_id = $1 ORDER BY olusturma DESC LIMIT 250', [kulId]),
+      sorgu('SELECT film_id, puan, guncelleme FROM puanlar WHERE kullanici_id = $1 ORDER BY puan DESC, guncelleme DESC LIMIT 120', [kulId]),
+      sorgu(
+        'SELECT l.ad AS liste_ad, lf.film_id FROM listeler l LEFT JOIN liste_filmler lf ON lf.liste_id = l.id WHERE l.kullanici_id = $1 ORDER BY l.olusturma DESC, lf.sira ASC LIMIT 160',
+        [kulId]
+      ),
+    ]);
+    const kul = kulR.rows[0] || {};
+    const otuzGunOnce = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const turTum = new Map(), turAy = new Map();
+    const yarTum = new Map(), yarAy = new Map();
+    const sonOge = [], buAyOge = [];
+
+    function ogeIsle(id, tarih, agir) {
+      const f = filmler.bul(id);
+      if (!f) return null;
+      const buAy = tarih ? (new Date(tarih).getTime() >= otuzGunOnce) : false;
+      const yar = f.yonetmen_adi || f.gelistirici || f.yayinci || '';
+      if (yar) {
+        yarTum.set(yar, (yarTum.get(yar) || 0) + agir);
+        if (buAy) yarAy.set(yar, (yarAy.get(yar) || 0) + agir);
+      }
+      const turler = Array.isArray(f.turler) ? f.turler : [];
+      for (const t of turler) {
+        turTum.set(t, (turTum.get(t) || 0) + agir);
+        if (buAy) turAy.set(t, (turAy.get(t) || 0) + agir);
+      }
+      return { f: f, yar: yar, buAy: buAy };
+    }
+
+    for (const r of izR.rows) {
+      const res = ogeIsle(r.film_id, r.olusturma, 2);
+      if (!res) continue;
+      const et = res.f.ad + (res.f.yil ? ' (' + res.f.yil + ')' : '');
+      if (sonOge.length < 18) sonOge.push(et);
+      if (res.buAy && buAyOge.length < 15) buAyOge.push(et);
+    }
+
+    const yuksekPuan = [];
+    let puanTop = 0;
+    for (const r of puanR.rows) {
+      puanTop += Number(r.puan) || 0;
+      const res = ogeIsle(r.film_id, r.guncelleme, Number(r.puan) >= 8 ? 3 : 1);
+      if (!res) continue;
+      if (yuksekPuan.length < 18) {
+        yuksekPuan.push(res.f.ad + (res.f.yil ? ' (' + res.f.yil + ')' : '') + ' [' + r.puan + '/10]');
+      }
+    }
+
+    const listeMap = new Map();
+    for (const r of lstR.rows) {
+      if (!listeMap.has(r.liste_ad)) listeMap.set(r.liste_ad, []);
+      if (r.film_id) {
+        const res = ogeIsle(r.film_id, null, 1);
+        if (res && listeMap.get(r.liste_ad).length < 8) {
+          listeMap.get(r.liste_ad).push(res.f.ad);
+        }
+      }
+    }
+
+    const s = [
+      'KULLANICI KISISEL GAMELABY PROFILI & OZETI (GERCEK HESAP VERILERI):',
+      '- Kullanici: ' + (kul.kadi || 'Uye') + ' | Quiz XP: ' + (kul.xp || 0) + ' | Seri: ' + (kul.quiz_seri || 0) + ' gun',
+      '- Toplam oynadığı oyun: ' + izR.rows.length + ' (son 30 gun: ' + buAyOge.length + ')',
+      '- Toplam puanladigi oyun: ' + puanR.rows.length + (puanR.rows.length ? (' (ortalama ' + (puanTop / puanR.rows.length).toFixed(1) + '/10)') : ''),
+    ];
+    if (turTum.size) s.push('- En cok sevdigi turler (tum zamanlar): ' + _topSay(turTum, 7).join(', '));
+    if (turAy.size) s.push('- Bu ay (son 30 gun) en cok oynadığı turler: ' + _topSay(turAy, 5).join(', '));
+    if (yarTum.size) s.push('- En cok one cikan geliştirici/stüdyolar (tum zamanlar): ' + _topSay(yarTum, 7).join(', '));
+    if (yarAy.size) s.push('- Bu ay one cikan geliştirici/stüdyolar: ' + _topSay(yarAy, 5).join(', '));
+    if (yuksekPuan.length) s.push('- En yuksek puanladiklari: ' + yuksekPuan.slice(0, 12).join(' | '));
+    if (sonOge.length) s.push('- Son oynadığı oyunler: ' + sonOge.slice(0, 12).join(' | '));
+    if (listeMap.size) {
+      const lo = Array.from(listeMap.entries()).slice(0, 5).map(function (kv) {
+        return '"' + kv[0] + '" (' + (kv[1].slice(0, 5).join(', ') || 'bos') + ')';
+      });
+      s.push('- Kullanicinin kendi listeleri: ' + lo.join(' ; '));
+    }
+    if (!izR.rows.length && !puanR.rows.length && !listeMap.size) {
+      s.push('- NOT: Kullanici henuz hic oyun isaretlememis, puanlamamis veya listeye eklememis. Uydurma analiz yapma; samimice once birkac oyun isaretlemesini oner.');
+    }
+    return s.join('\n');
+  } catch (e) {
+    console.warn('[robot] profil okuma hatasi:', e && e.message);
+    return '';
+  }
+}
+
 async function sor(req, res) {
   const anahtar = anahtarModul.anahtarAl();
   if (!anahtar) {
@@ -495,14 +602,22 @@ async function sor(req, res) {
   if (kullaniciId) {
     try {
       const r = await sorgu(
-        'SELECT kadi_normal, pro, pro_bitis, yonetici FROM kullanicilar WHERE id = $1', [kullaniciId]);
+        'SELECT kadi, kadi_normal, pro, pro_bitis, yonetici FROM kullanicilar WHERE id = $1', [kullaniciId]);
       const satir = r.rows[0];
       const labyP = (satir && satir.kadi_normal) ? await require('./uclar/laby-ortak').labyProAktifMi(satir.kadi_normal) : false;
-      pro = !!(labyP || (satir && satir.yonetici) || (satir && satir.pro && (!satir.pro_bitis || new Date(satir.pro_bitis) > new Date())));
+      const yoneticiMi = !!(satir && (satir.yonetici || String(satir.kadi || '').toLowerCase() === 'fraden'));
+      pro = !!(labyP || yoneticiMi || (satir && satir.pro && (!satir.pro_bitis || new Date(satir.pro_bitis) > new Date())));
     } catch (e) {
       // DB hatasi robotu DURDURMASIN — ucretsiz limitlerle devam et.
       console.log('robot: pro sorgusu basarisiz — ' + (e && e.message));
     }
+  }
+
+  if (!pro) {
+    return res.status(403).json({
+      hata: 'pro_gerekli',
+      mesaj: 'Yapay Zeka Rehberi ve kişisel analizler yalnızca Laby Pro üyelerine özeldir.',
+    });
   }
 
   const L = sinirlar(pro);
@@ -531,7 +646,8 @@ async function sor(req, res) {
   // ── Onbellek: ayni soruyu tekrar API'ye gonderme ─────────────────────
   // Yalnizca gecmissiz (bagimsiz) sorular. Takip sorulari onceki mesaja
   // bagli oldugu icin onbelleklenemez.
-  const onbellekAnahtari = gecmisVar ? null : ('s:' + soru.toLowerCase());
+  const kisiselSoruMu = /(kisili|karakter|benim|beni |izledig|oynadig|dinledig|bu ay|ozetim|rapor|sevdigim|puanlad|listem|zevk|bana |oner)/i.test(soru);
+  const onbellekAnahtari = (gecmisVar || kisiselSoruMu) ? null : ('s:' + soru.toLowerCase());
   if (onbellekAnahtari) {
     const hazir = onbellekAl(onbellekAnahtari);
     if (hazir) {
@@ -588,6 +704,7 @@ async function sor(req, res) {
 
   // Son kullanici mesaji = baglam + soru. Gecmiste bos kalmasin diye
   // baglam HER ZAMAN son mesaja eklenir.
+  const profilMetni = await kullaniciProfiliKur(kullaniciId);
   let sonMetin;
   if (baglam) {
     sonMetin = [
@@ -607,6 +724,7 @@ async function sor(req, res) {
   }
   // Son mesaj daima 'user' olmali; gecmisin sonu 'user' ile bitiyorsa
   // birlestir (ayni rolden ardisik iki mesaj Gemini'de 400 verir).
+  if (profilMetni) sonMetin = profilMetni + '\n\n' + sonMetin;
   const sonOnceki = icerik[icerik.length - 1];
   if (sonOnceki && sonOnceki.role === 'user') {
     sonOnceki.parts[0].text += '\n\n' + sonMetin;
@@ -867,6 +985,7 @@ async function sor(req, res) {
 function durum(req, res) {
   res.json({
     hazir: anahtarModul.anahtarVarMi(),
+    proOzel: true,
     // Teshis icin: hangi model/strateji secildi (henuz denenmediyse null).
     // Anahtar degeri ASLA donmez.
     model: secilenModel,
