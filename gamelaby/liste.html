@@ -102,31 +102,30 @@
            ⚠️ SATIR SINIRI KALDIRILDI (23 Ekim 2026 — kullanıcı: "film
            isimleri her yerde tam olmalı"). line-clamp: 2 kaldırıldı; ad
            kaç satır sürüyorsa görünür. */
-        .film-ad { font-size: 0.86rem; font-weight: 700; color: #f0f3f6;
+        .film-ad { font-size: 0.84rem; font-weight: 700; color: #f0f3f6;
                    text-decoration: none; margin-bottom: 3px;
-                   line-height: 1.25;
-                   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
-                   overflow: hidden; min-height: 3.75em; max-height: 3.75em;
-                   white-space: normal; overflow-wrap: break-word; word-break: normal; }
+                   line-height: 1.24;
+                   display: block; overflow: visible;
+                   white-space: normal; overflow-wrap: break-word; word-break: normal; hyphens: none; }
         .film-ad:hover { color: var(--aksan); }
         .film-yan { font-size: 0.72rem; color: #8b949e;
                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em; }
 
         /* ── Sıralama ve çıkarma butonları ────────────────────────── */
-        .film-islem { display: flex; gap: 4px; padding: 0 7px 8px; margin-top: auto; flex-shrink: 0; }
+        .film-islem { display: flex; gap: 3px; padding: 0 5px 5px; margin-top: auto; flex-shrink: 0; }
 
-        .ok { flex: 1; height: 32px; display: flex; align-items: center;
-              justify-content: center; font-size: 1rem; color: #c9d1d9;
+        .ok { flex: 1; height: 22px; display: flex; align-items: center;
+              justify-content: center; font-size: 0.72rem; color: #c9d1d9;
               background: #0d1117; border: 1px solid #30363d;
-              border-radius: 8px; cursor: pointer;
+              border-radius: 5px; padding: 0; cursor: pointer;
               transition: border-color .18s, color .18s; }
         .ok:hover:not(:disabled) { border-color: var(--aksan); color: var(--aksan); }
         .ok:disabled { opacity: .3; cursor: default; }
 
-        .cikar { flex: 1; height: 32px; display: flex; align-items: center;
-                 justify-content: center; font-size: 0.95rem; color: #8b949e;
+        .cikar { flex: 1; height: 22px; display: flex; align-items: center;
+                 justify-content: center; font-size: 0.72rem; color: #8b949e;
                  background: none; border: 1px solid #30363d;
-                 border-radius: 8px; cursor: pointer; transition: all .18s; }
+                 border-radius: 5px; padding: 0; cursor: pointer; transition: all .18s; }
         .cikar:hover { border-color: #ff7b72; color: #ff7b72; }
 
         .bos { padding: 50px 20px; text-align: center; color: #8b949e;
@@ -184,31 +183,34 @@
                        font-size: 0.68rem; background: rgba(12,17,22,.82); }
             /* 2px yatay dolgu (20 Ekim 2026): 390px'te Pro=4 sütunu 88px;
                6px dolgu adı 74px'e sıkıştırıyordu. */
-            .film-bilgi { padding: 7px 6px 6px; }
-            .film-ad { font-size: 0.78rem; }
+            .film-bilgi { padding: 5px 5px 5px; }
+            .film-ad { font-size: 0.66rem; line-height: 1.2; }
             .film-yan { display: none; }
 
-            /* İşlem düğmeleri: tam genişlik alt şerit, eşit paylaşımlı */
-            .film-islem { gap: 0; padding: 0 4px 6px; }
-            .ok, .cikar { flex: 1; width: auto; height: 32px; }
+            /* İşlem düğmeleri: kompakt alt şerit */
+            .film-islem { gap: 3px; padding: 0 4px 5px; }
+            .ok, .cikar { flex: 1; width: auto; height: 20px; font-size: 0.66rem; border-radius: 4px; padding: 0; }
         }
     
-/* 4'lu kompakt liste izgarasi (Pro --pro-sutun uyumlu) + dinamik tasmayan yazi */
-.izgara, .filmler, .filmler-izgara, .albümler-izgara {
+/* 4'lu kompakt liste izgarasi (Pro --pro-sutun uyumlu) + tam kirpilmayan baslik */
+.izgara, .filmler, .filmler-izgara, .diziler-izgara, .oyunlar-izgara, .albümler-izgara {
   grid-template-columns: repeat(var(--pro-sutun, 4), minmax(0, 1fr));
   gap: 11px;
 }
 .kart, .satir, .film-satir { min-width: 0; }
-.kart .bilgi, .film-satir .film-bilgi { min-width: 0; }
-.kart .bilgi h3, .satir .ad, .film-satir .film-ad {
-  font-size: clamp(0.72rem, 1.15vw, 0.84rem);
-  line-height: 1.25;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+.kart .bilgi, .kart .kart-bilgi, .film-satir .film-bilgi, .satir .satir-bilgi { min-width: 0; }
+.kart .bilgi h3, .kart .kart-ad, .satir .ad, .satir .satir-ad, .film-satir .film-ad {
+  font-size: 0.82rem;
+  line-height: 1.24;
+  display: block;
+  -webkit-line-clamp: unset;
+  max-height: none;
+  min-height: 0;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
   white-space: normal;
 }
 .kart .bilgi p, .satir .alt, .film-satir .film-yan {
@@ -218,11 +220,15 @@
   white-space: nowrap;
 }
 @media (max-width: 720px) {
-  .izgara, .filmler, .filmler-izgara, .albümler-izgara {
-    grid-template-columns: repeat(var(--pro-sutun, 2), minmax(0, 1fr));
-    gap: 8px;
+  .izgara, .filmler, .filmler-izgara, .diziler-izgara, .oyunlar-izgara, .albümler-izgara {
+    grid-template-columns: repeat(var(--pro-sutun, 3), minmax(0, 1fr));
+    gap: 7px;
   }
-  .kart .bilgi { padding: 8px 9px 10px; }
+  .kart .bilgi, .kart .kart-bilgi { padding: 6px 6px 8px; }
+  .kart .bilgi h3, .kart .kart-ad, .satir .ad, .satir .satir-ad, .film-satir .film-ad {
+    font-size: 0.66rem;
+    line-height: 1.2;
+  }
 }
 </style>
     <link rel="stylesheet" href="oyun-efekt.css">

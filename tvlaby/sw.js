@@ -1,5 +1,5 @@
 // sw.js — TVLaby Servis Iscisi (Siyah Ekran Korumali + Cold-Start Uyanma Ekrani + SWR)
-const SURUM = 'tvlaby-v53';
+const SURUM = 'tvlaby-v54';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 

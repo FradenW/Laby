@@ -268,25 +268,65 @@ html[data-pro-yogun] .grid-ikili .film-yan { display: none; }
     html[data-pro-izgara] .oyunlar-izgara {
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     }
-    /* 3 sütunda punto bir tık küçülür — en uzun kelime rahat sığsın. */
-    html[data-pro-izgara] .oyunlar .satir-ad,
-    html[data-pro-izgara] .oyunlar-izgara .film-ad {
-        font-size: 0.78rem !important;
-    }
 }
 
-/* laby-pro-dinamik-metin */
+/* laby-liste-tam-baslik — kelime bolmeden, kirpmadan tam baslik (tum filmler/diziler/oyunlar ile ayni) */
+.izgara .kart .bilgi h3,
+.izgara .kart .kart-ad,
+.filmler .satir .satir-ad,
+.diziler .satir .satir-ad,
+.oyunlar .satir .satir-ad,
+.filmler-izgara .film-ad,
+.diziler-izgara .film-ad,
+.oyunlar-izgara .film-ad,
+.albümler-izgara .film-ad,
 html[data-pro-izgara] .izgara .kart .bilgi h3,
-html[data-pro-izgara] .filmler .satir .ad,
+html[data-pro-izgara] .izgara .kart .kart-ad,
+html[data-pro-izgara] .filmler .satir .satir-ad,
+html[data-pro-izgara] .diziler .satir .satir-ad,
+html[data-pro-izgara] .oyunlar .satir .satir-ad,
 html[data-pro-izgara] .filmler-izgara .film-ad,
+html[data-pro-izgara] .diziler-izgara .film-ad,
+html[data-pro-izgara] .oyunlar-izgara .film-ad,
 html[data-pro-izgara] .albümler-izgara .film-ad {
-    font-size: clamp(0.68rem, 1.1vw, 0.84rem);
-    line-height: 1.24;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    white-space: normal;
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    -webkit-box-orient: initial !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    hyphens: none !important;
+    font-size: 0.82rem !important;
+    line-height: 1.24 !important;
+}
+@media (max-width: 720px) {
+    .izgara .kart .bilgi h3,
+    .izgara .kart .kart-ad,
+    .filmler .satir .satir-ad,
+    .diziler .satir .satir-ad,
+    .oyunlar .satir .satir-ad,
+    .filmler-izgara .film-ad,
+    .diziler-izgara .film-ad,
+    .oyunlar-izgara .film-ad,
+    .albümler-izgara .film-ad,
+    html[data-pro-izgara] .izgara .kart .bilgi h3,
+    html[data-pro-izgara] .izgara .kart .kart-ad,
+    html[data-pro-izgara] .filmler .satir .satir-ad,
+    html[data-pro-izgara] .diziler .satir .satir-ad,
+    html[data-pro-izgara] .oyunlar .satir .satir-ad,
+    html[data-pro-izgara] .filmler-izgara .film-ad,
+    html[data-pro-izgara] .diziler-izgara .film-ad,
+    html[data-pro-izgara] .oyunlar-izgara .film-ad,
+    html[data-pro-izgara] .albümler-izgara .film-ad {
+        font-size: 0.66rem !important;
+        line-height: 1.2 !important;
+    }
+    .film-satir .film-bilgi,
+    .satir .satir-bilgi {
+        padding: 5px 5px 6px !important;
+    }
 }
