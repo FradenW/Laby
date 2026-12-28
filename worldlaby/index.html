@@ -4,144 +4,163 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>WorldLaby — Dünya Gezi & Coğrafya Rehberi</title>
-  <meta name="description" content="Dünyadaki tüm kıtalar, 250 ülke, şehirler, Türkiye'nin 81 ili ve 973 ilçesi, HD fotoğraflar, gezilecek ünlü yerler, haritalar ve coğrafya quizleri.">
+  <meta name="description" content="Dünyadaki tüm kıtalar, 250 ülke, eyaletler, şehirler, ilçeler, HD fotoğraflar, gezilecek ünlü yerler, haritalar ve coğrafya quizleri.">
   <meta name="theme-color" content="#06b6d4">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="stiller.css">
+  <style>
+    .ana-reels-kutu {
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: center;
+      background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; padding: 16px;
+    }
+    .ana-reels-video { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+    .ana-reels-video iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .ana-quiz-siklar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .ana-quiz-sik {
+      padding: 11px 12px; border-radius: 11px; font: inherit; font-size: .86rem; font-weight: 700;
+      text-align: left; color: #f0f7ff; background: rgba(15,32,48,.9);
+      border: 1px solid var(--cizgi); cursor: pointer; transition: all .16s;
+    }
+    .ana-quiz-sik:hover:not(:disabled) { border-color: #22d3ee; background: rgba(6,182,212,.18); }
+    .ana-quiz-sik.dogru { background: rgba(16,217,124,.24); border-color: #10d97c; color: #a7f3d0; }
+    .ana-quiz-sik.yanlis { background: rgba(244,63,94,.24); border-color: #f43f5e; color: #fecdd3; }
+    @media (max-width: 820px) {
+      .ana-reels-kutu { grid-template-columns: 1fr; }
+      .ana-quiz-siklar { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 <main class="wl-kap">
-  <section class="wl-hero">
-    <div class="wl-hero-rozet">🌍 LABY AĞI · DÜNYA GEZİ REHBERİ</div>
-    <h1>Dünyayı <span>HD Keşfet</span>, Gezdiğin Yerleri İşaretle</h1>
-    <p>7 kıta, 250 ülke, dünyanın en güzel şehirleri, Türkiye'nin 81 ili ve 973 ilçesi — hepsi HD fotoğraflar, gezilecek ünlü yerler, harita konumları, avatar seviyeleri ve coğrafya quizleriyle tek arşivde.</p>
-    <div class="wl-hero-aksiyon">
-      <a class="wl-btn wl-btn-ana" href="kesfet.html?sekme=ulkeler">🌍 Ülkeleri Keşfet</a>
-      <a class="wl-btn" href="kesfet.html?sekme=turkiye">🇹🇷 Türkiye 81 İl & 973 İlçe</a>
-      <button id="wl-rastgele-hero" class="wl-btn wl-btn-altin" type="button">🎲 Rastgele Rota Seç</button>
-      <a class="wl-btn" href="quiz.html">🧠 Coğrafya Quizi</a>
-      <a class="wl-btn" href="reels.html">🎬 Gezi Reels</a>
+  <!-- Efektli Büyük WorldLaby Ana Başlığı (diğer LABY siteleriyle aynı stil) -->
+  <section class="wl-ana-baslik-alani">
+    <div class="wl-ana-logo-sar">
+      <img src="logo.svg" alt="WorldLaby">
+      <h1 class="wl-ana-baslik">WorldLaby</h1>
     </div>
+    <p class="wl-ana-alt">Kıtalar, ülkeler, eyaletler, şehirler, ilçeler ve HD gezi rehberi</p>
     <div id="wl-sayilar" class="wl-stat-serit"></div>
   </section>
 
-  <!-- Gunun Cografya Bilgisi -->
+  <!-- Günün Coğrafya Bilgisi (Normal 1x / Pro 10x sayısı görünür) -->
   <section id="wl-bilgi-alani" class="wl-bilgi-kutu" style="display:none;">
     <div>
-      <div class="wl-bilgi-etiket">✦ GÜNÜN COĞRAFYA BİLGİSİ <span id="wl-bilgi-sayac"></span></div>
+      <div class="wl-bilgi-etiket">✦ GÜNÜN BİLGİSİ · <span id="wl-bilgi-sayac"></span></div>
       <div id="wl-bilgi-baslik" class="wl-bilgi-baslik"></div>
       <p id="wl-bilgi-metin" class="wl-bilgi-metin"></p>
     </div>
-    <button id="wl-bilgi-sonraki" class="wl-btn" type="button" style="flex-shrink:0;">Sonraki Bilgi →</button>
-  </section>
-
-  <!-- 7 Kita -->
-  <section class="wl-bolum">
-    <div class="wl-bolum-bas">
-      <h2>🌐 Dünyanın 7 Kıtası</h2>
-      <a class="wl-tumu-link" href="kesfet.html?sekme=kitalar">Tüm Kıtalar →</a>
+    <div style="display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap;">
+      <button id="wl-bilgi-sonraki" class="wl-btn" type="button">Sonraki →</button>
+      <a id="wl-bilgi-pro" class="wl-btn wl-btn-altin" href="pro.html" style="display:none;">✦ 10x Bilgi için Pro</a>
     </div>
-    <div id="wl-kitalar" class="wl-izgara-kitalar"></div>
   </section>
 
-  <!-- Gunun Sehirleri -->
-  <section class="wl-bolum">
-    <div class="wl-bolum-bas">
-      <h2>🏙️ Günün Dünya Şehirleri</h2>
-      <a class="wl-tumu-link" href="kesfet.html?sekme=sehirler">Tüm Şehirler →</a>
-    </div>
-    <div id="wl-gun-sehirler" class="wl-izgara-3"></div>
-  </section>
-
-  <!-- Gunun Turkiye Illeri & Ilceleri -->
-  <section class="wl-bolum">
-    <div class="wl-bolum-bas">
-      <h2>🇹🇷 Günün Türkiye İlleri ve İlçeleri</h2>
-      <a class="wl-tumu-link" href="kesfet.html?sekme=ilceler">973 İlçenin Tamamı →</a>
-    </div>
-    <div id="wl-gun-ilceler" class="wl-izgara"></div>
-  </section>
-
-  <!-- Gunun Gezilecek Unlu Yerleri -->
-  <section class="wl-bolum">
-    <div class="wl-bolum-bas">
-      <h2>🏛️ Günün Gezilecek Ünlü Yerleri</h2>
-      <a class="wl-tumu-link" href="kesfet.html?sekme=yerler">Tüm Ünlü Yerler →</a>
-    </div>
-    <div id="wl-gun-yerler" class="wl-izgara-3"></div>
-  </section>
-
-  <!-- Gunun Ulkeleri -->
+  <!-- Günün Ülkeleri (3'lü tek satır) -->
   <section class="wl-bolum">
     <div class="wl-bolum-bas">
       <h2>🚩 Günün Ülkeleri</h2>
-      <a class="wl-tumu-link" href="kesfet.html?sekme=ulkeler">250 Ülkenin Tamamı →</a>
+      <a class="wl-tumu-link" href="kesfet.html?sekme=ulkeler">Tüm Ülkeler (250) →</a>
     </div>
-    <div id="wl-gun-ulkeler" class="wl-izgara"></div>
+    <div id="wl-gun-ulkeler" class="wl-uc-satir"></div>
   </section>
 
-  <!-- Populer Gezi Listeleri -->
+  <!-- Günün Şehirleri (3'lü tek satır) -->
+  <section class="wl-bolum">
+    <div class="wl-bolum-bas">
+      <h2>🏙️ Günün Şehirleri</h2>
+      <a class="wl-tumu-link" href="kesfet.html?sekme=sehirler">Tüm Şehirler →</a>
+    </div>
+    <div id="wl-gun-sehirler" class="wl-uc-satir"></div>
+  </section>
+
+  <!-- Günün İlçeleri (3'lü tek satır — Dünya geneli!) -->
+  <section class="wl-bolum">
+    <div class="wl-bolum-bas">
+      <h2>📍 Günün İlçeleri</h2>
+      <a class="wl-tumu-link" href="kesfet.html?sekme=ilceler">Tüm İlçeler →</a>
+    </div>
+    <div id="wl-gun-ilceler" class="wl-uc-satir"></div>
+  </section>
+
+  <!-- Günün Eyaletleri (3'lü tek satır) -->
+  <section class="wl-bolum">
+    <div class="wl-bolum-bas">
+      <h2>🗺️ Günün Eyaletleri & Bölgeleri</h2>
+      <a class="wl-tumu-link" href="kesfet.html?sekme=eyaletler">Tüm Eyaletler →</a>
+    </div>
+    <div id="wl-gun-eyaletler" class="wl-uc-satir"></div>
+  </section>
+
+  <!-- Popüler Gezi Listeleri (3'lü tek satır) -->
   <section class="wl-bolum">
     <div class="wl-bolum-bas">
       <h2>📌 Popüler Gezi Listeleri</h2>
+      <a class="wl-tumu-link" href="kesfet.html?sekme=yerler">Ünlü Yerler →</a>
     </div>
-    <div id="wl-populer-listeler" class="wl-izgara-3"></div>
+    <div id="wl-populer-listeler" class="wl-uc-satir"></div>
+  </section>
+
+  <!-- Ana Sayfa Gezi Reels Bölümü (Normal 3x / Pro 10x sayısı görünür) -->
+  <section class="wl-bolum">
+    <div class="wl-bolum-bas">
+      <h2>🎬 Günün Gezi Reels'leri <span id="wl-reels-sayac" style="font-size:.78rem;color:#fde68a;"></span></h2>
+      <a class="wl-tumu-link" href="reels.html">Tam Ekran Reels →</a>
+    </div>
+    <div id="wl-ana-reels" class="ana-reels-kutu">
+      <div class="ana-reels-video"><iframe id="wl-r-iframe" src="" allowfullscreen loading="lazy"></iframe></div>
+      <div>
+        <div id="wl-r-etiket" style="font-size:.74rem;color:#67e8f9;font-weight:800;"></div>
+        <h3 id="wl-r-baslik" style="margin:6px 0 12px;font-size:1.12rem;"></h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button id="wl-r-onceki" class="wl-btn" type="button">‹ Önceki</button>
+          <button id="wl-r-sonraki" class="wl-btn wl-btn-ana" type="button">Sonraki ›</button>
+          <a id="wl-r-konum" class="wl-btn" href="#">📍 Konuma Git</a>
+          <button id="wl-r-kaydet" class="wl-btn" type="button">☆ Kaydet</button>
+        </div>
+        <div id="wl-r-pro-not" style="font-size:.78rem;color:#fde68a;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ana Sayfa Coğrafya Quizi Bölümü -->
+  <section class="wl-bolum">
+    <div class="wl-bolum-bas">
+      <h2>🧠 Günün Coğrafya Quizi</h2>
+      <a class="wl-tumu-link" href="quiz.html">Tüm Quizler & Liderlik →</a>
+    </div>
+    <div id="wl-ana-quiz" class="wl-panel">
+      <p style="color:#8fa6bc;margin:0;">Günün sorusu yükleniyor…</p>
+    </div>
   </section>
 </main>
 
+<script src="avatar.js" defer></script>
 <script src="ortak.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
   const WL = window.WL;
 
-  // Rastgele rota butonu
-  document.getElementById('wl-rastgele-hero').addEventListener('click', async () => {
-    try {
-      const tipler = ['sehir', 'ulke', 'yer', 'turkiye', 'ilce'];
-      const tip = tipler[Math.floor(Math.random() * tipler.length)];
-      const r = await WL.api('/api/rastgele?tip=' + tip);
-      if (r.oge && r.oge.id) location.href = 'detay.html?id=' + encodeURIComponent(r.oge.id);
-    } catch (_) {}
-  });
-
-  // Vitrin verisini yukle
+  // 1) Vitrin (3'lu tek satirlar)
   try {
     const data = await WL.api('/api/vitrin');
     const s = data.sayilar || {};
     document.getElementById('wl-sayilar').innerHTML = [
-      `<span class="wl-stat-hap"><strong>${s.kita || 7}</strong>Kıta</span>`,
-      `<span class="wl-stat-hap"><strong>${s.ulke || 250}</strong>Ülke</span>`,
-      `<span class="wl-stat-hap"><strong>${s.sehir || 242}</strong>Şehir & İl</span>`,
-      `<span class="wl-stat-hap"><strong>${s.ilce || 973}</strong>Türkiye İlçesi</span>`,
-      `<span class="wl-stat-hap"><strong>${s.yer || 113}+</strong>Ünlü Yer</span>`,
+      `<a class="wl-stat-hap" href="kesfet.html?sekme=kitalar"><strong>${s.kita || 7}</strong>Kıta</a>`,
+      `<a class="wl-stat-hap" href="kesfet.html?sekme=ulkeler"><strong>${s.ulke || 250}</strong>Ülke</a>`,
+      `<a class="wl-stat-hap" href="kesfet.html?sekme=eyaletler"><strong>${s.eyalet || 85}</strong>Eyalet</a>`,
+      `<a class="wl-stat-hap" href="kesfet.html?sekme=sehirler"><strong>${s.sehir || 242}</strong>Şehir</a>`,
+      `<a class="wl-stat-hap" href="kesfet.html?sekme=ilceler"><strong>${s.ilce || 1038}</strong>İlçe</a>`,
     ].join('');
 
-    document.getElementById('wl-kitalar').innerHTML = (data.kitalar || []).map((k) =>
-      WL.kartHtml(Object.assign({ tip: 'kita' }, k))
-    ).join('');
-
     const v = data.vitrin || {};
-    document.getElementById('wl-gun-sehirler').innerHTML = (v.sehirler || []).map((x) =>
-      WL.kartHtml(Object.assign({ tip: 'sehir' }, x))
-    ).join('');
+    document.getElementById('wl-gun-ulkeler').innerHTML = (v.ulkeler || []).slice(0, 3).map(WL.kartHtml).join('');
+    document.getElementById('wl-gun-sehirler').innerHTML = (v.sehirler || []).slice(0, 3).map((x) => WL.kartHtml(Object.assign({ tip: 'sehir' }, x))).join('');
+    document.getElementById('wl-gun-ilceler').innerHTML = (v.ilceler || []).slice(0, 3).map((x) => WL.kartHtml(Object.assign({ tip: 'ilce' }, x))).join('');
+    document.getElementById('wl-gun-eyaletler').innerHTML = (v.eyaletler || []).slice(0, 3).map((x) => WL.kartHtml(Object.assign({ tip: 'eyalet' }, x))).join('');
+  } catch (e) { console.error(e); }
 
-    const trKarma = (v.turkiyeIller || []).slice(0, 4).map((x) => Object.assign({ tip: 'sehir' }, x))
-      .concat((v.ilceler || []).slice(0, 4).map((x) => Object.assign({ tip: 'ilce' }, x)));
-    document.getElementById('wl-gun-ilceler').innerHTML = trKarma.map(WL.kartHtml).join('');
-
-    document.getElementById('wl-gun-yerler').innerHTML = (v.yerler || []).map((x) =>
-      WL.kartHtml(Object.assign({ tip: 'yer' }, x))
-    ).join('');
-
-    document.getElementById('wl-gun-ulkeler').innerHTML = (v.ulkeler || []).map((x) =>
-      WL.kartHtml(Object.assign({ tip: 'ulke' }, x))
-    ).join('');
-  } catch (e) {
-    console.error(e);
-  }
-
-  // Gunun bilgisi (Normal 1x / Pro 10x)
+  // 2) Gunun Bilgisi (Normal 1/1, Pro 1/10)
   try {
     const bData = await WL.api('/api/gunun-bilgisi');
     const bilgiler = bData.bilgiler || [];
@@ -149,28 +168,29 @@ document.addEventListener('DOMContentLoaded', async function () {
       let idx = 0;
       const kutu = document.getElementById('wl-bilgi-alani');
       const btn = document.getElementById('wl-bilgi-sonraki');
-      function ciz() {
-        const maks = WL.proMu() ? Math.min(10, bilgiler.length) : 1;
+      const proBtn = document.getElementById('wl-bilgi-pro');
+      function cizBilgi() {
+        const pro = WL.proMu();
+        const maks = pro ? Math.min(10, bilgiler.length) : 1;
         const cur = bilgiler[idx % maks];
         document.getElementById('wl-bilgi-baslik').textContent = cur.baslik;
         document.getElementById('wl-bilgi-metin').textContent = cur.metin;
-        document.getElementById('wl-bilgi-sayac').textContent = maks > 1 ? `(${(idx % maks) + 1}/${maks} · PRO)` : '';
-        btn.style.display = maks > 1 ? 'inline-flex' : 'none';
+        document.getElementById('wl-bilgi-sayac').textContent = pro ? `${(idx % maks) + 1} / ${maks} (PRO 10x)` : `1 / 1 (Normal)`;
+        btn.style.display = pro ? 'inline-flex' : 'none';
+        proBtn.style.display = pro ? 'none' : 'inline-flex';
         kutu.style.display = 'flex';
       }
-      btn.onclick = () => { idx++; ciz(); };
-      WL.kullaniciDinle(ciz);
-      ciz();
+      btn.onclick = () => { idx++; cizBilgi(); };
+      WL.kullaniciDinle(cizBilgi);
+      cizBilgi();
     }
   } catch (_) {}
 
-  // Populer listeler
+  // 3) Populer Listeler (3'lu tek satir)
   try {
     const pData = await WL.api('/api/populer-listeler');
-    const kap = document.getElementById('wl-populer-listeler');
-    kap.innerHTML = (pData.listeler || []).map((l) => {
+    document.getElementById('wl-populer-listeler').innerHTML = (pData.listeler || []).slice(0, 3).map((l) => {
       const kapak = (l.ogeler && l.ogeler[0] && l.ogeler[0].foto) || '';
-      const ilkId = (l.ogeler && l.ogeler[0] && l.ogeler[0].id) || '';
       return `<a class="wl-kart" href="kesfet.html?liste=${encodeURIComponent(l.id)}">
         <div class="wl-kart-foto-sar">
           ${kapak ? `<img class="wl-kart-foto" src="${WL.esc(kapak)}" alt="${WL.esc(l.ad)}" loading="lazy" referrerpolicy="no-referrer">` : ''}
@@ -183,6 +203,92 @@ document.addEventListener('DOMContentLoaded', async function () {
       </a>`;
     }).join('');
   } catch (_) {}
+
+  // 4) Ana Sayfa Gezi Reels (Normal 3 / Pro 10)
+  try {
+    const rData = await WL.api('/api/reels');
+    const tumReels = rData.reels || [];
+    let rIdx = 0;
+    let kayitli = [];
+    try { kayitli = JSON.parse(localStorage.getItem(WL.REELS_KAYIT_KEY) || '[]'); } catch (_) {}
+
+    function cizReel() {
+      if (!tumReels.length) return;
+      const pro = WL.proMu();
+      const maks = pro ? Math.min(10, tumReels.length) : Math.min(3, tumReels.length);
+      rIdx = ((rIdx % maks) + maks) % maks;
+      const cur = tumReels[rIdx];
+      document.getElementById('wl-reels-sayac').textContent = pro ? `(${rIdx + 1}/${maks} · PRO 10x)` : `(${rIdx + 1}/${maks} · Normal)`;
+      document.getElementById('wl-r-iframe').src = `https://www.youtube.com/embed/${cur.youtubeId}?rel=0&modestbranding=1`;
+      document.getElementById('wl-r-etiket').textContent = `${cur.etiket} · ${cur.konum}`;
+      document.getElementById('wl-r-baslik').textContent = cur.baslik;
+      document.getElementById('wl-r-konum').href = 'detay.html?id=' + encodeURIComponent(cur.konumId);
+      const varMi = kayitli.some((x) => x.id === cur.id);
+      document.getElementById('wl-r-kaydet').textContent = varMi ? '★ Kayıtlı' : '☆ Kaydet';
+      document.getElementById('wl-r-pro-not').innerHTML = pro
+        ? '✦ Laby Pro aktif: Günde 10 HD Gezi Reels izlenebilir.'
+        : 'Normal modda 3 Reels · <a href="pro.html" style="text-decoration:underline;color:#fde68a;">Laby Pro ile 10 Reels aç →</a>';
+    }
+    document.getElementById('wl-r-onceki').onclick = () => { rIdx--; cizReel(); };
+    document.getElementById('wl-r-sonraki').onclick = () => { rIdx++; cizReel(); };
+    document.getElementById('wl-r-kaydet').onclick = () => {
+      const pro = WL.proMu();
+      const maks = pro ? Math.min(10, tumReels.length) : Math.min(3, tumReels.length);
+      const cur = tumReels[rIdx % maks];
+      if (!cur) return;
+      if (kayitli.some((x) => x.id === cur.id)) {
+        kayitli = kayitli.filter((x) => x.id !== cur.id);
+        WL.toast('Kaydedilenlerden çıkarıldı.');
+      } else {
+        kayitli.push(cur);
+        WL.toast('★ Reels hesabına kaydedildi!');
+      }
+      localStorage.setItem(WL.REELS_KAYIT_KEY, JSON.stringify(kayitli));
+      cizReel();
+    };
+    WL.kullaniciDinle(cizReel);
+    cizReel();
+  } catch (_) {}
+
+  // 5) Ana Sayfa Mini Cografya Quizi
+  async function miniQuizYukle() {
+    const kap = document.getElementById('wl-ana-quiz');
+    try {
+      const r = await WL.api('/api/quiz/bugun?kategori=karisik&adet=5');
+      const s = (r.sorular || [])[0];
+      if (!s) return;
+      kap.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.78rem;color:#67e8f9;font-weight:800;">
+          <span>${WL.esc(s.tip)}</span>
+          <a href="quiz.html" style="color:#fde68a;">6 Kategorili Tam Quiz →</a>
+        </div>
+        ${s.gorsel ? `<img src="${WL.esc(s.gorsel)}" alt="" referrerpolicy="no-referrer" style="width:100%;max-height:220px;object-fit:${s.bayrakMi ? 'contain' : 'cover'};border-radius:12px;margin-bottom:12px;background:rgba(255,255,255,.04);">` : ''}
+        <div style="font-size:1.06rem;font-weight:800;">${WL.esc(s.soru)}</div>
+        <div class="ana-quiz-siklar">
+          ${s.siklar.map((sec) => `<button class="ana-quiz-sik" type="button" data-val="${WL.esc(sec)}">${WL.esc(sec)}</button>`).join('')}
+        </div>
+        <div id="wl-ana-q-sonuc" style="margin-top:12px;display:none;"></div>
+      `;
+      kap.querySelectorAll('.ana-quiz-sik').forEach((b) => {
+        b.onclick = async () => {
+          kap.querySelectorAll('.ana-quiz-sik').forEach((x) => (x.disabled = true));
+          const cv = await WL.api('/api/quiz/cevapla', { method: 'POST', body: { soru_id: s.id, cevap: b.dataset.val } });
+          if (cv.dogru) b.classList.add('dogru');
+          else {
+            b.classList.add('yanlis');
+            kap.querySelectorAll('.ana-quiz-sik').forEach((x) => { if (x.dataset.val === cv.dogruCevap) x.classList.add('dogru'); });
+          }
+          const sn = document.getElementById('wl-ana-q-sonuc');
+          sn.style.display = 'flex';
+          sn.style.cssText = 'margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
+          sn.innerHTML = `<span style="font-size:.86rem;"><strong style="color:${cv.dogru ? '#10d97c' : '#fb7185'};">${cv.dogru ? '✓ Doğru!' : '✕ Yanlış!'}</strong> ${WL.esc(cv.aciklama)}</span>
+            <button id="wl-ana-q-yeni" class="wl-btn wl-btn-ana" type="button">Yeni Soru →</button>`;
+          document.getElementById('wl-ana-q-yeni').onclick = miniQuizYukle;
+        };
+      });
+    } catch (_) {}
+  }
+  miniQuizYukle();
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

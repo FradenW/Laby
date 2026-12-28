@@ -1,6 +1,6 @@
 // sw.js — WorldLaby Service Worker
-const SURUM = 'worldlaby-v1';
-const CEKIRDEK = ['/', '/index.html', '/stiller.css', '/ortak.js', '/logo.svg', '/manifest.json'];
+const SURUM = 'worldlaby-v2';
+const CEKIRDEK = ['/', '/index.html', '/stiller.css', '/avatar.js', '/ortak.js', '/pro.html', '/logo.svg', '/manifest.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SURUM).then((c) => c.addAll(CEKIRDEK)).catch(() => {}));

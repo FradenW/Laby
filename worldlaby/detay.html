@@ -15,6 +15,7 @@
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="avatar.js" defer></script>
 <script src="ortak.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
@@ -32,6 +33,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   }
 
   const o = veri.oge;
+  const il = veri.ilerleme || null;
   document.title = `WorldLaby | ${o.ad}`;
   const fotoListe = o.foto ? [{ url: o.foto, baslik: o.ad }] : [];
 
@@ -49,7 +51,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   if (o.baskent) bilgiler.push(['Başkent', o.baskent]);
   if (o.plaka) bilgiler.push(['Plaka Kodu', String(o.plaka).padStart(2, '0')]);
   if (o.bolge) bilgiler.push(['Bölge', o.bolge]);
-  if (o.ilAd) bilgiler.push(['Bağlı İl', o.ilAd]);
+  if (o.ilAd) bilgiler.push(['Bağlı Şehir/İl', o.ilAd]);
   if (o.ulkeAd && o.tip !== 'ulke') bilgiler.push(['Ülke', o.ulkeAd]);
   if (o.kategori) bilgiler.push(['Kategori', o.kategori]);
   if (o.nufus) bilgiler.push(['Nüfus', WL.sayiBicim(o.nufus)]);
@@ -57,6 +59,70 @@ document.addEventListener('DOMContentLoaded', async function () {
   if (o.paraBirimi) bilgiler.push(['Para Birimi', o.paraBirimi]);
   if (o.diller) bilgiler.push(['Diller', o.diller]);
   if (o.lat && o.lng) bilgiler.push(['Koordinat', `${Number(o.lat).toFixed(4)}, ${Number(o.lng).toFixed(4)}`]);
+
+  // 3'lu tek satir + "Tumunu Gor" bolum olusturucu
+  function bolumHtml(bolumId, baslik, liste) {
+    if (!liste || !liste.length) return '';
+    const fazlasi = liste.length > 3;
+    return `
+      <div class="wl-panel" id="panel-${bolumId}">
+        <h3>
+          <span>${baslik} (${liste.length})</span>
+          ${fazlasi ? `<button class="wl-tumu-link" type="button" data-ac="${bolumId}">Tümünü Gör (${liste.length}) →</button>` : ''}
+        </h3>
+        <div class="wl-uc-satir" id="izgara-${bolumId}">
+          ${liste.slice(0, 3).map(WL.kartHtml).join('')}
+        </div>
+      </div>`;
+  }
+
+  // Ulke / Kita icin Legendary Tamamlama Kutusu (manuel tik yok, 0/N zorunlu!)
+  let legendaryHtml = '';
+  const manuelGezdimGoster = !(il && !il.manuel);
+  if (il && (o.tip === 'ulke' || o.tip === 'kita')) {
+    const yuzde = il.hedef > 0 ? Math.min(100, Math.round((il.gezilen / il.hedef) * 100)) : 0;
+    const unvanAd = o.tip === 'kita'
+      ? `👑 ULTRA-LEGENDARY ${o.ad.toUpperCase()} HÜKÜMDARI`
+      : `🏆 LEGENDARY: Efsanevi ${o.ad} Fatihi`;
+    legendaryHtml = `
+      <div class="wl-legendary-kutu">
+        <div style="flex:1;min-width:220px;">
+          <div style="font-size:.76rem;font-weight:900;color:#fde68a;letter-spacing:.6px;">
+            ${il.tamamlandi ? '✓ TAMAMLANDI · ' + unvanAd : '🔒 LEGENDARY HEDEF · ' + unvanAd}
+          </div>
+          <div style="font-size:.82rem;color:#cbd5e1;margin-top:3px;">
+            ${o.tip === 'kita'
+              ? `Bu kıtayı gezdim saymak için içindeki tüm ülkeleri tamamlamalısın: <strong>${il.gezilen} / ${il.hedef} Ülke</strong> (%${yuzde})`
+              : `Bu ülkeyi gezdim saymak için tüm ${il.birim.toLowerCase()}lerini gezmelisin: <strong>${il.gezilen} / ${il.hedef} ${il.birim}</strong> (%${yuzde})`}
+          </div>
+          <div class="wl-legendary-bar"><div class="wl-legendary-dolgu" style="width:${yuzde}%;"></div></div>
+        </div>
+        ${il.tamamlandi ? '<span class="wl-legendary-rozet">🏆 LEGENDARY AÇIK</span>' : `<span class="wl-stat-hap" style="border-color:rgba(245,158,11,.5);color:#fde68a;"><strong>${il.gezilen}/${il.hedef}</strong>${WL.esc(il.birim)}</span>`}
+      </div>`;
+  }
+
+  // Kademeli hiyerarsi sirasi:
+  // Kita -> SADECE Ulkeler
+  // Ulke -> Eyaletler (varsa) + Sehirler
+  // Eyalet -> Sehirler
+  // Sehir -> Ilceler + Gezilecek Unlu Yerler
+  // Ilce -> Gezilecek Unlu Yerler
+  let altBolumlerHtml = '';
+  if (o.tip === 'kita') {
+    altBolumlerHtml = bolumHtml('ulkeler', '🚩 Kıtadaki Ülkeler', veri.altUlkeler);
+  } else if (o.tip === 'ulke') {
+    altBolumlerHtml =
+      bolumHtml('eyaletler', '🗺️ Eyaletler & Bölgeler', veri.altEyaletler) +
+      bolumHtml('sehirler', o.kod === 'TR' ? '🏙️ Türkiye İlleri' : '🏙️ Şehirler', veri.altSehirler);
+  } else if (o.tip === 'eyalet') {
+    altBolumlerHtml = bolumHtml('sehirler', '🏙️ Şehirler', veri.altSehirler);
+  } else if (o.tip === 'sehir') {
+    altBolumlerHtml =
+      bolumHtml('ilceler', '📍 İlçeler & Bölgeler (Ün Sırasına Göre)', veri.altIlceler) +
+      bolumHtml('yerler', '🏛️ Gezilecek Ünlü Yerler', veri.altYerler);
+  } else if (o.tip === 'ilce') {
+    altBolumlerHtml = bolumHtml('yerler', '🏛️ Çevredeki Ünlü Yerler', veri.altYerler);
+  }
 
   kok.innerHTML = `
     <div class="wl-detay-hero" id="wl-hero-kutu">
@@ -66,63 +132,42 @@ document.addEventListener('DOMContentLoaded', async function () {
       <div class="wl-detay-hero-ic">
         <div class="wl-breadcrumb">${crumb.join(' › ')}</div>
         <h1>
-          ${o.bayrak ? `<img src="${WL.esc(o.bayrak)}" alt="" style="width:44px;height:30px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:10px;border:1px solid rgba(255,255,255,.3);">` : ''}
+          ${o.bayrak ? `<img src="${WL.esc(o.bayrak)}" alt="" style="width:42px;height:28px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:10px;border:1px solid rgba(255,255,255,.3);">` : ''}
           ${WL.esc(o.ad)}
         </h1>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
-          <button id="wl-gezdim-btn" class="wl-btn wl-btn-gezdim" type="button">🧭 Gezdim</button>
+        <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:10px;">
+          ${manuelGezdimGoster ? '<button id="wl-gezdim-btn" class="wl-btn wl-btn-gezdim" type="button">🧭 Gezdim</button>' : ''}
           <a class="wl-btn wl-btn-ana" href="${mapsUrl}" target="_blank" rel="noopener">📍 Google Haritalar</a>
           <button id="wl-liste-btn" class="wl-btn" type="button">＋ Listeye Ekle</button>
         </div>
+        ${legendaryHtml}
       </div>
     </div>
 
     <div class="wl-detay-duzen">
       <div>
+        ${altBolumlerHtml}
+
+        ${(o.tip === 'sehir' || o.tip === 'ilce') ? `
+          <div class="wl-panel" id="wl-yakin-panel" style="display:none;">
+            <h3>
+              <span>📍 Yakındaki Gezilecek Yerler (Canlı HD)</span>
+              <button class="wl-tumu-link" id="wl-yakin-tumu" type="button" style="display:none;">Tümünü Gör →</button>
+            </h3>
+            <div id="wl-yakin-izgara" class="wl-uc-satir"></div>
+          </div>` : ''}
+
         <div class="wl-panel">
           <h3>📖 Gezi Rehberi & Özet</h3>
-          <p id="wl-ozet-metin" style="margin:0;color:#cbd5e1;line-height:1.68;font-size:.94rem;">${WL.esc(o.ozet || o.aciklama || 'Bilgiler yükleniyor...')}</p>
+          <p id="wl-ozet-metin" style="margin:0;color:#cbd5e1;line-height:1.68;font-size:.92rem;">${WL.esc(o.ozet || o.aciklama || 'Bilgiler yükleniyor...')}</p>
         </div>
 
         <div class="wl-panel">
-          <h3>📸 HD Fotoğraf Galerisi <span id="wl-galeri-durum" style="font-size:.76rem;color:#8fa6bc;font-weight:600;">(HD yükleniyor…)</span></h3>
+          <h3><span>📸 HD Fotoğraf Galerisi</span><span id="wl-galeri-durum" style="font-size:.74rem;color:#8fa6bc;font-weight:600;">(HD yükleniyor…)</span></h3>
           <div id="wl-galeri" class="wl-galeri-izgara">
             ${o.foto ? `<img class="wl-galeri-foto" src="${WL.esc(o.foto)}" alt="${WL.esc(o.ad)}" referrerpolicy="no-referrer">` : ''}
           </div>
         </div>
-
-        ${veri.altYerler && veri.altYerler.length ? `
-          <div class="wl-panel">
-            <h3>🏛️ Gezilecek Ünlü Yerler (${veri.altYerler.length})</h3>
-            <div class="wl-izgara-3">${veri.altYerler.map((y) => WL.kartHtml(Object.assign({ tip: 'yer' }, y))).join('')}</div>
-          </div>
-        ` : ''}
-
-        <div class="wl-panel" id="wl-yakin-panel" style="display:none;">
-          <h3>📍 Çevredeki Gezilecek Yerler & Anıtlar (Canlı HD)</h3>
-          <div id="wl-yakin-izgara" class="wl-izgara-3"></div>
-        </div>
-
-        ${veri.altSehirler && veri.altSehirler.length ? `
-          <div class="wl-panel">
-            <h3>🏙️ Şehirler & İller (${veri.altSehirler.length})</h3>
-            <div class="wl-izgara-3">${veri.altSehirler.map((s) => WL.kartHtml(Object.assign({ tip: 'sehir' }, s))).join('')}</div>
-          </div>
-        ` : ''}
-
-        ${veri.altIlceler && veri.altIlceler.length ? `
-          <div class="wl-panel">
-            <h3>📍 Tüm İlçeler (${veri.altIlceler.length})</h3>
-            <div class="wl-izgara-3">${veri.altIlceler.map((d) => WL.kartHtml(Object.assign({ tip: 'ilce' }, d))).join('')}</div>
-          </div>
-        ` : ''}
-
-        ${veri.altUlkeler && veri.altUlkeler.length ? `
-          <div class="wl-panel">
-            <h3>🚩 Kıtadaki Ülkeler (${veri.altUlkeler.length})</h3>
-            <div class="wl-izgara-3">${veri.altUlkeler.map((u) => WL.kartHtml(Object.assign({ tip: 'ulke' }, u))).join('')}</div>
-          </div>
-        ` : ''}
       </div>
 
       <div>
@@ -130,8 +175,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           <div class="wl-panel">
             <h3>🗺️ Konum & İnteraktif Harita</h3>
             <div id="wl-harita" class="wl-harita"></div>
-          </div>
-        ` : ''}
+          </div>` : ''}
 
         ${bilgiler.length ? `
           <div class="wl-panel">
@@ -139,13 +183,12 @@ document.addEventListener('DOMContentLoaded', async function () {
             <div class="wl-bilgi-grid">
               ${bilgiler.map(([k, v]) => `<div class="wl-bilgi-oge"><span>${WL.esc(k)}</span><strong>${WL.esc(v)}</strong></div>`).join('')}
             </div>
-          </div>
-        ` : ''}
+          </div>` : ''}
 
         <div class="wl-panel">
           <h3>⭐ Keşif Puanın (1–10)</h3>
           <div id="wl-puan-bar" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
-          <div id="wl-puan-ozet" style="font-size:.82rem;color:#8fa6bc;"></div>
+          <div id="wl-puan-ozet" style="font-size:.8rem;color:#8fa6bc;"></div>
         </div>
 
         <div class="wl-panel">
@@ -158,24 +201,45 @@ document.addEventListener('DOMContentLoaded', async function () {
     </div>
   `;
 
+  // "Tumunu Gor" genisletme butonlari
+  const veriMap = {
+    ulkeler: veri.altUlkeler,
+    eyaletler: veri.altEyaletler,
+    sehirler: veri.altSehirler,
+    ilceler: veri.altIlceler,
+    yerler: veri.altYerler,
+  };
+  kok.querySelectorAll('[data-ac]').forEach((btn) => {
+    let acik = false;
+    btn.onclick = () => {
+      const k = btn.dataset.ac;
+      const list = veriMap[k] || [];
+      acik = !acik;
+      document.getElementById('izgara-' + k).innerHTML = (acik ? list : list.slice(0, 3)).map(WL.kartHtml).join('');
+      btn.textContent = acik ? 'Daha Az Göster ↑' : `Tümünü Gör (${list.length}) →`;
+    };
+  });
+
   // Hero tikla -> HD Lightbox
   document.getElementById('wl-hero-kutu').addEventListener('click', (e) => {
     if (e.target.closest('button, a')) return;
     WL.lightboxAc(fotoListe, 0);
   });
 
-  // Gezdim butonu
+  // Gezdim butonu (sadece manuel isaretlenebilenlerde)
   const gezBtn = document.getElementById('wl-gezdim-btn');
-  function gezBtnCiz(durum) {
-    gezBtn.classList.toggle('aktif', !!durum);
-    gezBtn.textContent = durum ? '✓ Gezdim (İşaretli)' : '🧭 Gezdim Olarak İşaretle';
+  if (gezBtn) {
+    function gezBtnCiz(durum) {
+      gezBtn.classList.toggle('aktif', !!durum);
+      gezBtn.textContent = durum ? '✓ Gezdim (İşaretli)' : '🧭 Gezdim Olarak İşaretle';
+    }
+    gezBtnCiz(WL.gezildiMi(o.id));
+    WL.api('/api/izlendi/' + encodeURIComponent(o.id)).then((r) => gezBtnCiz(r.gezildi)).catch(() => {});
+    gezBtn.onclick = async () => {
+      const r = await WL.gezdimDegistir(o.id);
+      if (r) gezBtnCiz(r.gezildi);
+    };
   }
-  gezBtnCiz(WL.gezildiMi(o.id));
-  WL.api('/api/izlendi/' + encodeURIComponent(o.id)).then((r) => gezBtnCiz(r.gezildi)).catch(() => {});
-  gezBtn.onclick = async () => {
-    const r = await WL.gezdimDegistir(o.id);
-    if (r) gezBtnCiz(r.gezildi);
-  };
 
   // Listeye ekle
   document.getElementById('wl-liste-btn').onclick = async () => {
@@ -190,9 +254,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       const hedef = listeler[0];
       await WL.api(`/api/listeler/${hedef.id}/filmler`, { method: 'POST', body: { film_id: o.id } });
       WL.toast(`"${hedef.ad}" listesine eklendi!`);
-    } catch (e) {
-      WL.toast(e.message || 'Eklenemedi.');
-    }
+    } catch (e) { WL.toast(e.message || 'Eklenemedi.'); }
   };
 
   // Puanlama
@@ -210,7 +272,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       b.type = 'button';
       b.className = 'wl-sekme' + (i === benim ? ' aktif' : '');
       b.textContent = String(i);
-      b.style.padding = '6px 10px';
+      b.style.padding = '5px 9px';
       b.onclick = async () => {
         if (!WL.jetonAl()) { WL.toast('Puan vermek için giriş yap.'); return; }
         await WL.api('/api/filmler/' + encodeURIComponent(o.id) + '/puan', { method: 'PUT', body: { puan: i } });
@@ -219,7 +281,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       };
       puanBar.appendChild(b);
     }
-    puanOzet.textContent = adet ? `Ortalama: ★ ${Number(ort).toFixed(1)}/10 (${adet} gezgin)` : 'Henüz puan verilmemiş. İlk puanı sen ver!';
+    puanOzet.textContent = adet ? `Ortalama: ★ ${Number(ort).toFixed(1)}/10 (${adet} gezgin)` : 'Henüz puan verilmemiş.';
   }
   puanYukle();
 
@@ -231,10 +293,10 @@ document.addEventListener('DOMContentLoaded', async function () {
       const list = r.yorumlar || [];
       kap.innerHTML = list.length
         ? list.map((y) => `<div style="padding:10px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:8px;">
-            <div style="font-size:.8rem;font-weight:800;color:#67e8f9;margin-bottom:4px;">${WL.esc(y.kadi)}</div>
-            <div style="font-size:.86rem;color:#e2e8f0;line-height:1.5;">${WL.esc(y.metin)}</div>
+            <div style="font-size:.78rem;font-weight:800;color:#67e8f9;margin-bottom:4px;">${WL.esc(y.kadi)}</div>
+            <div style="font-size:.84rem;color:#e2e8f0;line-height:1.5;">${WL.esc(y.metin)}</div>
           </div>`).join('')
-        : '<div style="font-size:.82rem;color:#8fa6bc;">Henüz yorum yok.</div>';
+        : '<div style="font-size:.8rem;color:#8fa6bc;">Henüz yorum yok.</div>';
     } catch (_) {}
   }
   yorumYukle();
@@ -250,10 +312,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     } catch (e) { WL.toast(e.message); }
   };
 
-  // Interaktif Leaflet Harita
+  // Harita
   let harita = null;
   if (o.lat && o.lng && window.L) {
-    const zoom = o.tip === 'kita' ? 3 : (o.tip === 'ulke' ? 5 : (o.tip === 'yer' ? 14 : 11));
+    const zoom = o.tip === 'kita' ? 3 : (o.tip === 'ulke' ? 5 : (o.tip === 'eyalet' ? 6 : (o.tip === 'yer' ? 14 : 11)));
     harita = L.map('wl-harita').setView([o.lat, o.lng], zoom);
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
       attribution: '&copy; OpenStreetMap &copy; CARTO',
@@ -261,7 +323,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     }).addTo(harita);
     L.marker([o.lat, o.lng]).addTo(harita).bindPopup(`<strong>${WL.esc(o.ad)}</strong>`).openPopup();
 
-    // Alt unlu yerleri haritaya pinle
     (veri.altYerler || []).forEach((y) => {
       if (y.lat && y.lng) {
         L.circleMarker([y.lat, y.lng], { radius: 7, color: '#f59e0b', fillColor: '#fbbf24', fillOpacity: 0.9 })
@@ -271,7 +332,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   }
 
-  // Canli HD Wikimedia Commons Galeri + Yakindaki Yerler
+  // Canli HD Wikimedia Galeri + Yakindaki Yerler (sadece sehir/ilce icin)
   try {
     const g = await WL.api('/api/galeri/' + encodeURIComponent(o.id));
     if (g.detayOzet && g.detayOzet.length > (o.ozet || '').length) {
@@ -291,23 +352,21 @@ document.addEventListener('DOMContentLoaded', async function () {
       galKap.querySelectorAll('img').forEach((im) => {
         im.onclick = () => WL.lightboxAc(fotoListe, Number(im.dataset.idx) || 0);
       });
-      document.getElementById('wl-galeri-durum').textContent = `(${hdFotolar.length} HD fotoğraf — büyütmek için tıkla)`;
+      document.getElementById('wl-galeri-durum').textContent = `(${hdFotolar.length} HD fotoğraf)`;
     } else {
       document.getElementById('wl-galeri-durum').textContent = '';
     }
 
-    // Cevredeki canli Wikipedia yerleri
-    if (g.yakindakiYerler && g.yakindakiYerler.length) {
-      const yPanel = document.getElementById('wl-yakin-panel');
-      const yIzgara = document.getElementById('wl-yakin-izgara');
+    const yPanel = document.getElementById('wl-yakin-panel');
+    if (yPanel && g.yakindakiYerler && g.yakindakiYerler.length) {
       yPanel.style.display = 'block';
-      yIzgara.innerHTML = g.yakindakiYerler.map((y) => {
+      const tumY = g.yakindakiYerler;
+      const yIzgara = document.getElementById('wl-yakin-izgara');
+      const yBtn = document.getElementById('wl-yakin-tumu');
+      let yAcik = false;
+
+      function yakinKart(y) {
         const gUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(y.lat + ',' + y.lng)}`;
-        if (harita && y.lat && y.lng) {
-          L.circleMarker([y.lat, y.lng], { radius: 6, color: '#06b6d4', fillColor: '#22d3ee', fillOpacity: 0.85 })
-            .addTo(harita)
-            .bindPopup(`<strong>${WL.esc(y.ad)}</strong><br><a href="${gUrl}" target="_blank" style="color:#0284c7;">Google Haritalar ↗</a>`);
-        }
         return `<a class="wl-kart" href="${gUrl}" target="_blank" rel="noopener">
           <div class="wl-kart-foto-sar">
             <img class="wl-kart-foto" src="${WL.esc(y.foto)}" alt="${WL.esc(y.ad)}" loading="lazy" referrerpolicy="no-referrer">
@@ -318,10 +377,29 @@ document.addEventListener('DOMContentLoaded', async function () {
             <div class="wl-kart-meta">${WL.esc(y.ozet || 'Konumu Google Haritalar\'da aç')}</div>
           </div>
         </a>`;
-      }).join('');
+      }
+      tumY.forEach((y) => {
+        if (harita && y.lat && y.lng) {
+          const gUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(y.lat + ',' + y.lng)}`;
+          L.circleMarker([y.lat, y.lng], { radius: 6, color: '#06b6d4', fillColor: '#22d3ee', fillOpacity: 0.85 })
+            .addTo(harita)
+            .bindPopup(`<strong>${WL.esc(y.ad)}</strong><br><a href="${gUrl}" target="_blank" style="color:#0284c7;">Google Haritalar ↗</a>`);
+        }
+      });
+      yIzgara.innerHTML = tumY.slice(0, 3).map(yakinKart).join('');
+      if (tumY.length > 3) {
+        yBtn.style.display = 'inline';
+        yBtn.textContent = `Tümünü Gör (${tumY.length}) →`;
+        yBtn.onclick = () => {
+          yAcik = !yAcik;
+          yIzgara.innerHTML = (yAcik ? tumY : tumY.slice(0, 3)).map(yakinKart).join('');
+          yBtn.textContent = yAcik ? 'Daha Az Göster ↑' : `Tümünü Gör (${tumY.length}) →`;
+        };
+      }
     }
   } catch (_) {
-    document.getElementById('wl-galeri-durum').textContent = '';
+    const gd = document.getElementById('wl-galeri-durum');
+    if (gd) gd.textContent = '';
   }
 });
 </script>

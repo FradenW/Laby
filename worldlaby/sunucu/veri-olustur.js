@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const { EYALETLER_RAW, DUNYA_ILCELERI_RAW } = require('./eyalet-ve-ilce-ek');
 
 const UA = 'WorldLaby/1.0 (https://worldlaby.onrender.com; contact@laby.app)';
 
@@ -525,7 +526,14 @@ async function main() {
     }
   }
   const trIlceWikiTr = await wikiBatch('tr', trPopIlceTitles, 1280);
-  console.log(`   HD gorsel haritalari hazir! (ulke:${ulkeWikiEn.size}, sehir:${sehirWikiEn.size}, yer:${yerWikiEn.size}, trIl:${trIlWikiTr.size}, trIlce:${trIlceWikiTr.size})`);
+
+  // Dunya eyaletleri & dunya ilceleri HD fotolari
+  const eyaletWikiEn = await wikiBatch('en', EYALETLER_RAW.map((e) => e[1]), 1280);
+  const eyaletWikiTr = await wikiBatch('tr', EYALETLER_RAW.map((e) => e[0]), 1280);
+  const dunyaIlceWikiEn = await wikiBatch('en', DUNYA_ILCELERI_RAW.map((d) => d[1]), 1280);
+  const dunyaIlceWikiTr = await wikiBatch('tr', DUNYA_ILCELERI_RAW.map((d) => d[0]), 1280);
+
+  console.log(`   HD gorsel haritalari hazir! (ulke:${ulkeWikiEn.size}, eyalet:${eyaletWikiEn.size}, sehir:${sehirWikiEn.size}, dIlce:${dunyaIlceWikiEn.size}, yer:${yerWikiEn.size}, trIl:${trIlWikiTr.size}, trIlce:${trIlceWikiTr.size})`);
 
   // ── Veriyi birlestir ──
   const kitalar = KITALAR_RAW.map((k) => {
@@ -663,6 +671,54 @@ async function main() {
     });
   }
 
+  // Eyaletler / Bolgeler
+  const eyaletler = EYALETLER_RAW.map((e) => {
+    const [adTr, wikiEn, kod, kitaId, lat, lng, nufus] = e;
+    const ulke = ulkeByCode.get(kod);
+    const wEn = eyaletWikiEn.get(wikiEn) || {};
+    const wTr = eyaletWikiTr.get(adTr) || {};
+    return {
+      id: 'eyalet-' + slugify(adTr),
+      ad: adTr,
+      en: wikiEn,
+      ulkeKod: kod,
+      ulkeAd: ulke ? ulke.ad : kod,
+      kita: kitaId,
+      nufus,
+      lat: wEn.lat || lat,
+      lng: wEn.lng || lng,
+      foto: wEn.foto || wTr.foto || (ulke && ulke.foto) || '',
+      ozet: (wTr.ozet || wEn.ozet || `${adTr}, ${ulke ? ulke.ad : ''} ülkesinin öne çıkan eyalet/bölgesidir.`).slice(0, 420),
+    };
+  });
+
+  // Dunya ilceleri / semtleri (kuresel!)
+  const sehirMapTemp = new Map(sehirler.map((s) => [s.id, s]));
+  for (const d of DUNYA_ILCELERI_RAW) {
+    const [adTr, wikiEn, sehirId, sehirAd, kod, kitaId, lat, lng, nufus] = d;
+    const ulke = ulkeByCode.get(kod);
+    const seh = sehirMapTemp.get(sehirId);
+    const wEn = dunyaIlceWikiEn.get(wikiEn) || {};
+    const wTr = dunyaIlceWikiTr.get(adTr) || {};
+    ilceler.unshift({
+      id: 'ilce-' + slugify(kod + '-' + adTr),
+      ad: adTr,
+      en: wikiEn,
+      ilId: sehirId,
+      ilAd: sehirAd,
+      ulkeKod: kod,
+      ulkeAd: ulke ? ulke.ad : kod,
+      kita: kitaId,
+      nufus,
+      lat: wEn.lat || lat,
+      lng: wEn.lng || lng,
+      populer: true,
+      kuresel: true,
+      foto: wEn.foto || wTr.foto || (seh && seh.foto) || (ulke && ulke.foto) || '',
+      ozet: (wTr.ozet || wEn.ozet || `${adTr}, ${sehirAd} (${ulke ? ulke.ad : ''}) şehrinin en ünlü ilçe ve bölgelerinden biridir.`).slice(0, 360),
+    });
+  }
+
   // Unlu yerler (gezilecek yerler)
   const sehirById = new Map(sehirler.map((x) => [x.id, x]));
   const yerler = UNLU_YERLER.map((y) => {
@@ -702,6 +758,7 @@ async function main() {
     olusturma: new Date().toISOString(),
     kitalar,
     ulkeler,
+    eyaletler,
     sehirler,
     ilceler,
     yerler,
@@ -712,16 +769,18 @@ async function main() {
   fs.writeFileSync(outPath, gz);
 
   const fUlke = ulkeler.filter((x) => x.foto && !/flagcdn/i.test(x.foto)).length;
+  const fEyalet = eyaletler.filter((x) => x.foto).length;
   const fSehir = sehirler.filter((x) => x.foto).length;
   const fYer = yerler.filter((x) => x.foto).length;
 
   console.log('\n=== WORLDLABY VERITABANI HAZIR ===');
-  console.log(`Dosya   : ${outPath} (${Math.round(gz.length / 1024)} KB)`);
-  console.log(`Kitalar : ${kitalar.length}`);
-  console.log(`Ulkeler : ${ulkeler.length} (HD fotograf: ${fUlke})`);
-  console.log(`Sehirler: ${sehirler.length} (81 TR ili + ${sehirler.length - 81} dunya sehri, HD foto: ${fSehir})`);
-  console.log(`Ilceler : ${ilceler.length} (Tum Turkiye 973 ilce!)`);
-  console.log(`Yerler  : ${yerler.length} (HD foto: ${fYer})`);
+  console.log(`Dosya    : ${outPath} (${Math.round(gz.length / 1024)} KB)`);
+  console.log(`Kitalar  : ${kitalar.length}`);
+  console.log(`Ulkeler  : ${ulkeler.length} (HD fotograf: ${fUlke})`);
+  console.log(`Eyaletler: ${eyaletler.length} (HD fotograf: ${fEyalet})`);
+  console.log(`Sehirler : ${sehirler.length} (81 TR ili + ${sehirler.length - 81} dunya sehri, HD foto: ${fSehir})`);
+  console.log(`Ilceler  : ${ilceler.length} (Kuresel + Tum Turkiye 973 ilce!)`);
+  console.log(`Yerler   : ${yerler.length} (HD foto: ${fYer})`);
 }
 
 main().catch((e) => {

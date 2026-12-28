@@ -8,18 +8,18 @@
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="stylesheet" href="stiller.css">
   <style>
-    .av-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+    .av-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(134px, 1fr)); gap: 10px; }
     .av-kart {
-      padding: 12px 10px; border-radius: 14px; text-align: center;
+      padding: 13px 10px; border-radius: 14px; text-align: center;
       background: rgba(15, 30, 46, 0.85); border: 1.5px solid var(--cizgi);
       cursor: pointer; transition: all 0.16s;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
     }
     .av-kart:hover { border-color: #22d3ee; transform: translateY(-2px); }
     .av-kart.secili { border-color: #10d97c; background: rgba(16, 217, 124, 0.14); }
     .av-kart.kilitli { opacity: 0.48; cursor: not-allowed; }
-    .av-ikon { font-size: 2.1rem; line-height: 1.1; margin-bottom: 6px; }
     .av-ad { font-size: 0.78rem; font-weight: 800; color: #fff; }
-    .av-esik { font-size: 0.68rem; color: #8fa6bc; margin-top: 3px; }
+    .av-esik { font-size: 0.68rem; color: #8fa6bc; }
   </style>
 </head>
 <body>
@@ -27,6 +27,7 @@
   <p style="text-align:center;color:#8fa6bc;padding:50px 0;">Hesap yükleniyor…</p>
 </main>
 
+<script src="avatar.js" defer></script>
 <script src="ortak.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -37,7 +38,7 @@ document.addEventListener('DOMContentLoaded', function () {
     kok.innerHTML = `
       <div class="wl-panel" style="max-width:440px;margin:30px auto;">
         <h2 style="margin:0 0 6px;">🧭 WorldLaby / LABY Hesabı</h2>
-        <p style="margin:0 0 16px;font-size:.85rem;color:#8fa6bc;">Tek LABY hesabınla giriş yap — gezdiğin şehirleri işaretle, avatarlarını aç ve quiz puanlarını biriktir.</p>
+        <p style="margin:0 0 16px;font-size:.85rem;color:#8fa6bc;">Tek LABY hesabınla giriş yap — gezdiğin şehirleri işaretle, LABY avatarlarını ve Legendary ülke/kıta unvanlarını aç.</p>
         <div class="wl-sekmeler">
           <button id="tab-giris" class="wl-sekme aktif" type="button">Giriş Yap</button>
           <button id="tab-kayit" class="wl-sekme" type="button">Kayıt Ol</button>
@@ -97,39 +98,54 @@ document.addEventListener('DOMContentLoaded', function () {
       WL.kulYaz(kul);
       const ist = izR.istatistik || {};
       const gezilenler = izR.filmler || [];
+      const tamUlkeler = izR.tamamlananUlkeler || [];
+      const tamKitalar = izR.tamamlananKitalar || [];
       const yonetici = !!(kul.yonetici || String(kul.kadi || '').toLowerCase() === 'fraden');
-      const seciliAv = WL.AVATARLAR.find((a) => a.id === kul.avatar) || WL.AVATARLAR[0];
+      const seciliAv = window.WLAvatar.bul(kul.avatar || 'kasif-0');
       let kayitliReels = [];
       try { kayitliReels = JSON.parse(localStorage.getItem(WL.REELS_KAYIT_KEY) || '[]'); } catch (_) {}
 
       kok.innerHTML = `
         <div class="wl-panel" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
           <div style="display:flex;align-items:center;gap:16px;">
-            <div style="width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:2.2rem;background:rgba(6,182,212,.18);border:2px solid ${seciliAv.renk};">${seciliAv.ikon}</div>
+            ${window.WLAvatar.svgHtml(seciliAv.id, 66)}
             <div>
-              <h1 style="margin:0;font-size:1.5rem;">${WL.esc(kul.kadi)} ${WL.proMu() ? '<span style="font-size:.74rem;padding:3px 9px;border-radius:999px;background:#f59e0b;color:#080c12;vertical-align:middle;">✦ LABY PRO</span>' : ''}</h1>
-              <div style="color:#67e8f9;font-size:.86rem;font-weight:700;margin-top:3px;">${WL.esc(seciliAv.ad)} · Quiz Lv.${(kul.quiz && kul.quiz.level) || 1} (${kul.xp || 0} XP)</div>
+              <h1 style="margin:0;font-size:1.5rem;">${WL.esc(kul.kadi)} ${WL.proMu() ? '<span style="font-size:.72rem;padding:3px 9px;border-radius:999px;background:#f59e0b;color:#080c12;vertical-align:middle;">✦ LABY PRO</span>' : ''}</h1>
+              <div style="color:#67e8f9;font-size:.86rem;font-weight:700;margin-top:3px;">${WL.esc(window.WLAvatar.adAl(seciliAv, kul.cinsiyet))} · Quiz Lv.${(kul.quiz && kul.quiz.level) || 1} (${kul.xp || 0} XP)</div>
             </div>
           </div>
-          <button id="wl-cikis" class="wl-btn" type="button" style="border-color:rgba(244,63,94,.5);color:#fda4af;">Çıkış Yap</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="wl-btn wl-btn-altin" href="pro.html">✦ Laby Pro</a>
+            <button id="wl-cikis" class="wl-btn" type="button" style="border-color:rgba(244,63,94,.5);color:#fda4af;">Çıkış Yap</button>
+          </div>
         </div>
 
-        <div class="wl-stat-serit" style="margin:0 0 22px;">
+        <div class="wl-stat-serit" style="justify-content:flex-start;margin:0 0 20px;">
           <span class="wl-stat-hap"><strong>${ist.toplamYer || 0}</strong>Gezilen Konum</span>
-          <span class="wl-stat-hap"><strong>${ist.ulkeSayisi || 0}</strong>Ülke</span>
-          <span class="wl-stat-hap"><strong>${ist.kitaSayisi || 0} / 7</strong>Kıta</span>
-          <span class="wl-stat-hap"><strong>${ist.turkiyeIlSayisi || 0} / 81</strong>Türkiye İli</span>
+          <span class="wl-stat-hap"><strong>${ist.sehirSayisi || 0}</strong>Şehir</span>
+          <span class="wl-stat-hap" style="border-color:rgba(245,158,11,.5);color:#fde68a;"><strong>${ist.tamamlananUlkeSayisi || 0}</strong>🏆 Tamamlanan Ülke</span>
+          <span class="wl-stat-hap" style="border-color:rgba(245,158,11,.5);color:#fde68a;"><strong>${ist.tamamlananKitaSayisi || 0} / 7</strong>👑 Tamamlanan Kıta</span>
         </div>
 
         <div class="wl-panel">
-          <h3>🎖️ Gezgin Avatarları (Gezdim işaretledikçe açılır)</h3>
+          <h3>🏆 Legendary Ülke & Kıta Unvanlarım</h3>
+          ${(tamKitalar.length || tamUlkeler.length)
+            ? `<div style="display:flex;flex-wrap:wrap;gap:8px;">
+                ${tamKitalar.map((k) => `<span class="wl-legendary-rozet">${WL.esc(k.unvan)}</span>`).join('')}
+                ${tamUlkeler.map((u) => `<span class="wl-legendary-rozet">${WL.esc(u.unvan)}</span>`).join('')}
+              </div>`
+            : '<p style="margin:0;color:#8fa6bc;font-size:.86rem;">Henüz Legendary unvan açılmadı. Bir ülkenin tüm şehirlerini gezdiğinde <strong>🏆 Efsanevi Ülke Fatihi</strong>, bir kıtadaki tüm ülkeleri tamamladığında <strong>👑 ULTRA-LEGENDARY KITA HÜKÜMDARI</strong> unvanı kazanırsın!</p>'}
+        </div>
+
+        <div class="wl-panel">
+          <h3>🎖️ WorldLaby Gezgin Avatarları</h3>
           <div class="av-izgara" id="wl-av-izgara">
-            ${WL.AVATARLAR.map((a) => {
+            ${window.WLAvatar.SEVIYELER.map((a) => {
               const acik = yonetici || (ist.toplamYer || 0) >= a.esik;
               const sec = seciliAv.id === a.id;
-              return `<div class="av-kart ${sec ? 'secili' : ''} ${acik ? '' : 'kilitli'}" data-av="${a.id}" data-acik="${acik ? '1' : '0'}">
-                <div class="av-ikon">${a.ikon}</div>
-                <div class="av-ad">${WL.esc(a.ad)}</div>
+              return `<div class="av-kart ${sec ? 'secili' : ''} ${acik ? '' : 'kilitli'}" data-av="${a.id}" data-acik="${acik ? '1' : '0'}" title="${WL.esc(a.aciklama)}">
+                ${window.WLAvatar.svgHtml(a.id, 52)}
+                <div class="av-ad">${WL.esc(window.WLAvatar.adAl(a, kul.cinsiyet))}</div>
                 <div class="av-esik">${acik ? (sec ? '✓ Seçili' : 'Açık') : `🔒 ${a.esik} yer`}</div>
               </div>`;
             }).join('')}
@@ -140,8 +156,8 @@ document.addEventListener('DOMContentLoaded', function () {
           <h3>🧭 Gezdiğim Yerler (${gezilenler.length})</h3>
           <div class="wl-sekmeler" id="wl-gez-filtre">
             <button class="wl-sekme aktif" data-tip="">Tümü</button>
-            <button class="wl-sekme" data-tip="ulke">Ülkeler</button>
-            <button class="wl-sekme" data-tip="sehir">Şehirler & İller</button>
+            <button class="wl-sekme" data-tip="sehir">Şehirler</button>
+            <button class="wl-sekme" data-tip="eyalet">Eyaletler</button>
             <button class="wl-sekme" data-tip="ilce">İlçeler</button>
             <button class="wl-sekme" data-tip="yer">Ünlü Yerler</button>
           </div>
@@ -172,8 +188,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <strong>${WL.esc(r.baslik)}</strong><span style="color:#67e8f9;font-size:.8rem;">${WL.esc(r.konum)} →</span>
               </a>`).join('')}
             </div>
-          </div>
-        ` : ''}
+          </div>` : ''}
       `;
 
       document.getElementById('wl-cikis').onclick = () => {
@@ -195,7 +210,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const filtreli = tip ? gezilenler.filter((x) => x.tip === tip) : gezilenler;
         document.getElementById('wl-gez-izgara').innerHTML = filtreli.length
           ? filtreli.map(WL.kartHtml).join('')
-          : '<p style="grid-column:1/-1;color:#8fa6bc;font-size:.86rem;">Bu kategoride henüz gezdiğin yer yok. Keşfet sayfasından işaretlemeye başla!</p>';
+          : '<p style="grid-column:1/-1;color:#8fa6bc;font-size:.86rem;">Bu kategoride henüz gezdiğin yer yok.</p>';
       }
       gezCiz('');
       document.querySelectorAll('#wl-gez-filtre .wl-sekme').forEach((b) => {

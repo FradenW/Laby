@@ -100,6 +100,7 @@ app.get('/api/saglik', sarmala(async function (req, res) {
     site: 'worldlaby',
     kita: dunya.kitalar().length,
     ulke: dunya.ulkeler().length,
+    eyalet: dunya.eyaletler().length,
     sehir: dunya.sehirler().length,
     ilce: dunya.ilceler().length,
     yer: dunya.yerler().length,
@@ -107,35 +108,48 @@ app.get('/api/saglik', sarmala(async function (req, res) {
 }));
 
 // ── WorldLaby Katalog API'leri ───────────────────────────────────────────
-app.get('/api/vitrin', function (req, res) {
+app.get('/api/vitrin', istegeBagliKimlik, sarmala(async function (req, res) {
   const v = dunya.gununVitrini();
+  const kulSet = await izlenenler.kullaniciGezilenSet(req.kullanici && req.kullanici.alt);
+  const zenginUlke = (u) => Object.assign({ tip: 'ulke', ilerleme: dunya.ulkeIlerleme(u.kod, kulSet) }, u);
+  const zenginKita = (k) => Object.assign({ tip: 'kita', ilerleme: dunya.kitaIlerleme(k.id, kulSet) }, k);
   res.json({
     sayilar: {
       kita: dunya.kitalar().length,
       ulke: dunya.ulkeler().length,
+      eyalet: dunya.eyaletler().length,
       sehir: dunya.sehirler().length,
       ilce: dunya.ilceler().length,
       yer: dunya.yerler().length,
     },
-    kitalar: dunya.kitalar(),
-    vitrin: v,
+    kitalar: dunya.kitalar().map(zenginKita),
+    vitrin: {
+      ulkeler: (v.ulkeler || []).map(zenginUlke),
+      eyaletler: v.eyaletler || [],
+      sehirler: v.sehirler || [],
+      ilceler: v.ilceler || [],
+      yerler: v.yerler || [],
+    },
   });
-});
+}));
 
-app.get('/api/kitalar', function (req, res) {
+app.get('/api/kitalar', istegeBagliKimlik, sarmala(async function (req, res) {
   const ulk = dunya.ulkeler();
   const seh = dunya.sehirler();
   const yer = dunya.yerler();
+  const kulSet = await izlenenler.kullaniciGezilenSet(req.kullanici && req.kullanici.alt);
   res.json({
     kitalar: dunya.kitalar().map((k) => Object.assign({}, k, {
+      tip: 'kita',
       ulkeSayisi: ulk.filter((u) => u.kita === k.id).length,
       sehirSayisi: seh.filter((s) => s.kita === k.id).length,
       yerSayisi: yer.filter((y) => y.kita === k.id).length,
+      ilerleme: dunya.kitaIlerleme(k.id, kulSet),
     })),
   });
-});
+}));
 
-app.get('/api/ulkeler', function (req, res) {
+app.get('/api/ulkeler', istegeBagliKimlik, sarmala(async function (req, res) {
   const kita = String(req.query.kita || '').trim();
   const q = dunya.sade(req.query.q || '');
   const sirala = String(req.query.sirala || 'nufus');
@@ -144,7 +158,22 @@ app.get('/api/ulkeler', function (req, res) {
   if (q) list = list.filter((u) => dunya.sade(u.ad + ' ' + u.en + ' ' + u.baskent).includes(q));
   if (sirala === 'ad') list = list.slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
   else if (sirala === 'alan') list = list.slice().sort((a, b) => (b.alan || 0) - (a.alan || 0));
-  res.json({ toplam: list.length, ulkeler: list });
+  const kulSet = await izlenenler.kullaniciGezilenSet(req.kullanici && req.kullanici.alt);
+  res.json({
+    toplam: list.length,
+    ulkeler: list.map((u) => Object.assign({ tip: 'ulke', ilerleme: dunya.ulkeIlerleme(u.kod, kulSet) }, u)),
+  });
+}));
+
+app.get('/api/eyaletler', function (req, res) {
+  const kita = String(req.query.kita || '').trim();
+  const ulke = String(req.query.ulke || '').trim().toUpperCase();
+  const q = dunya.sade(req.query.q || '');
+  let list = dunya.eyaletler();
+  if (kita) list = list.filter((e) => e.kita === kita);
+  if (ulke) list = list.filter((e) => e.ulkeKod === ulke);
+  if (q) list = list.filter((e) => dunya.sade(e.ad + ' ' + e.en + ' ' + e.ulkeAd).includes(q));
+  res.json({ toplam: list.length, eyaletler: list.map((e) => Object.assign({ tip: 'eyalet' }, e)) });
 });
 
 app.get('/api/sehirler', function (req, res) {
@@ -168,6 +197,8 @@ app.get('/api/sehirler', function (req, res) {
 
 app.get('/api/ilceler', function (req, res) {
   const il = String(req.query.il || '').trim();
+  const kita = String(req.query.kita || '').trim();
+  const ulke = String(req.query.ulke || '').trim().toUpperCase();
   const q = dunya.sade(req.query.q || '');
   const populer = req.query.populer === '1';
   const sayfa = Math.max(1, parseInt(req.query.sayfa || '1', 10) || 1);
@@ -175,10 +206,16 @@ app.get('/api/ilceler', function (req, res) {
 
   let list = dunya.ilceler();
   if (il) list = list.filter((d) => d.ilId === il || String(d.plaka) === il);
+  if (kita) list = list.filter((d) => d.kita === kita);
+  if (ulke) list = list.filter((d) => d.ulkeKod === ulke);
   if (populer) list = list.filter((d) => d.populer);
-  if (q) list = list.filter((d) => dunya.sade(d.ad + ' ' + d.ilAd).includes(q));
+  if (q) list = list.filter((d) => dunya.sade(d.ad + ' ' + d.ilAd + ' ' + (d.ulkeAd || '')).includes(q));
 
-  list = list.slice().sort((a, b) => (b.populer ? 1 : 0) - (a.populer ? 1 : 0) || (b.nufus || 0) - (a.nufus || 0));
+  // Un sirasina gore: once kuresel + populer ilceler, sonra nufusa gore
+  list = list.slice().sort((a, b) =>
+    (b.kuresel ? 2 : (b.populer ? 1 : 0)) - (a.kuresel ? 2 : (a.populer ? 1 : 0)) ||
+    (b.nufus || 0) - (a.nufus || 0)
+  );
   const toplam = list.length;
   const bas = (sayfa - 1) * limit;
   res.json({ toplam, sayfa, limit, ilceler: list.slice(bas, bas + limit) });
@@ -211,6 +248,7 @@ app.get('/api/rastgele', function (req, res) {
   let havuz = [];
   if (tip === 'kita') havuz = dunya.kitalar();
   else if (tip === 'ulke') havuz = dunya.ulkeler().filter((u) => u.foto);
+  else if (tip === 'eyalet') havuz = dunya.eyaletler();
   else if (tip === 'ilce') havuz = dunya.ilceler();
   else if (tip === 'turkiye') havuz = dunya.sehirler().filter((s) => s.turkiyeIli);
   else if (tip === 'yer') havuz = dunya.yerler();
@@ -220,39 +258,67 @@ app.get('/api/rastgele', function (req, res) {
   res.json({ oge: Object.assign({ tip: tip === 'turkiye' ? 'sehir' : tip }, sec) });
 });
 
-app.get('/api/detay/:id', function (req, res) {
+app.get('/api/detay/:id', istegeBagliKimlik, sarmala(async function (req, res) {
   const o = dunya.bul(req.params.id);
   if (!o) return res.status(404).json({ hata: 'bulunamadi' });
 
+  const kulSet = await izlenenler.kullaniciGezilenSet(req.kullanici && req.kullanici.alt);
+  let ilerleme = null;
   let altUlkeler = [];
+  let altEyaletler = [];
   let altSehirler = [];
   let altIlceler = [];
   let altYerler = [];
 
+  // Kademeli hiyerarsi:
+  //   Kita   -> SADECE Ulkeler
+  //   Ulke   -> Eyaletler (varsa) + Sehirler
+  //   Eyalet -> Sehirler (o ulkenin/eyaletin sehirleri)
+  //   Sehir  -> Ilceler (un sirasina gore) + Gezilecek Unlu Yerler (un sirasina gore)
+  //   Ilce   -> Gezilecek Unlu Yerler
   if (o.tip === 'kita') {
-    altUlkeler = dunya.ulkeler().filter((u) => u.kita === o.id).slice(0, 60);
-    altSehirler = dunya.sehirler().filter((s) => s.kita === o.id).slice(0, 32);
-    altYerler = dunya.yerler().filter((y) => y.kita === o.id).slice(0, 24);
+    ilerleme = dunya.kitaIlerleme(o.id, kulSet);
+    altUlkeler = dunya.ulkeler()
+      .filter((u) => u.kita === o.id)
+      .map((u) => Object.assign({ tip: 'ulke', ilerleme: dunya.ulkeIlerleme(u.kod, kulSet) }, u));
   } else if (o.tip === 'ulke') {
-    altSehirler = dunya.sehirler().filter((s) => s.ulkeKod === o.kod);
-    altYerler = dunya.yerler().filter((y) => y.ulkeKod === o.kod);
+    ilerleme = dunya.ulkeIlerleme(o.kod, kulSet);
+    altEyaletler = dunya.eyaletler()
+      .filter((e) => e.ulkeKod === o.kod)
+      .map((e) => Object.assign({ tip: 'eyalet' }, e));
+    altSehirler = dunya.sehirler()
+      .filter((s) => s.ulkeKod === o.kod)
+      .sort((a, b) => (b.nufus || 0) - (a.nufus || 0))
+      .map((s) => Object.assign({ tip: 'sehir' }, s));
+  } else if (o.tip === 'eyalet') {
+    altSehirler = dunya.sehirler()
+      .filter((s) => s.ulkeKod === o.ulkeKod)
+      .sort((a, b) => (b.nufus || 0) - (a.nufus || 0))
+      .map((s) => Object.assign({ tip: 'sehir' }, s));
   } else if (o.tip === 'sehir') {
-    if (o.turkiyeIli) {
-      altIlceler = dunya.ilceler().filter((d) => d.ilId === o.id);
-    }
-    altYerler = dunya.yerler().filter((y) => y.sehirId === o.id);
+    altIlceler = dunya.ilceler()
+      .filter((d) => d.ilId === o.id)
+      .sort((a, b) => (b.populer ? 1 : 0) - (a.populer ? 1 : 0) || (b.nufus || 0) - (a.nufus || 0))
+      .map((d) => Object.assign({ tip: 'ilce' }, d));
+    altYerler = dunya.yerler()
+      .filter((y) => y.sehirId === o.id)
+      .map((y) => Object.assign({ tip: 'yer' }, y));
   } else if (o.tip === 'ilce') {
-    altYerler = dunya.yerler().filter((y) => y.sehirId === o.ilId).slice(0, 12);
+    altYerler = dunya.yerler()
+      .filter((y) => y.sehirId === o.ilId)
+      .map((y) => Object.assign({ tip: 'yer' }, y));
   }
 
   res.json({
-    oge: o,
+    oge: Object.assign({}, o, ilerleme ? { ilerleme } : {}),
+    ilerleme,
     altUlkeler,
+    altEyaletler,
     altSehirler,
     altIlceler,
     altYerler,
   });
-});
+}));
 
 // Canli HD Wikimedia Commons Galeri + Yakindaki Gezilecek Yerler
 app.get('/api/galeri/:id', sarmala(async function (req, res) {

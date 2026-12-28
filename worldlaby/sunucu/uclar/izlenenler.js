@@ -1,5 +1,6 @@
 'use strict';
-// worldlaby/sunucu/uclar/izlenenler.js — "Gezdim" (Visited) & Gezgin Avatar Seviyeleri
+// worldlaby/sunucu/uclar/izlenenler.js
+// "Gezdim" + Zorunlu Ulke/Kita Tamamlama (0/N Sehir -> Legendary Ulke Unvani, 0/N Ulke -> Ultra-Legendary Kita Unvani)
 const { sorgu } = require('../veritabani');
 const dunya = require('../dunya');
 
@@ -17,35 +18,74 @@ const AVATAR_ESIKLERI = {
   'kasif-400': 400,
 };
 
+async function kullaniciGezilenSet(kulId) {
+  if (!kulId) return new Set();
+  const r = await sorgu('SELECT film_id FROM izlenenler WHERE kullanici_id = $1 LIMIT 3000', [kulId]);
+  return new Set((r.rows || []).map((x) => x.film_id));
+}
+
 async function gezilenSayisi(kulId) {
   const r = await sorgu('SELECT COUNT(*)::int AS n FROM izlenenler WHERE kullanici_id = $1', [kulId]);
   return (r.rows[0] && r.rows[0].n) || 0;
 }
 
+function buyukBas(s) {
+  const t = String(s || '').trim();
+  return t ? t.charAt(0).toLocaleUpperCase('tr') + t.slice(1) : '';
+}
+
+function legendaryHesapla(gezilenSet) {
+  const tamamlananUlkeler = [];
+  for (const u of dunya.ulkeler()) {
+    const il = dunya.ulkeIlerleme(u.kod, gezilenSet);
+    if (il.tamamlandi) {
+      tamamlananUlkeler.push({
+        id: u.id,
+        kod: u.kod,
+        ad: buyukBas(u.ad),
+        bayrak: u.bayrak,
+        unvan: `🏆 Efsanevi ${buyukBas(u.ad)} Fatihi`,
+        hedef: il.hedef,
+      });
+    }
+  }
+  const tamamlananKitalar = [];
+  for (const k of dunya.kitalar()) {
+    const il = dunya.kitaIlerleme(k.id, gezilenSet);
+    if (il.tamamlandi) {
+      tamamlananKitalar.push({
+        id: k.id,
+        ad: k.ad,
+        unvan: `👑 ULTRA-LEGENDARY ${k.ad.toUpperCase()} HÜKÜMDARI`,
+        hedef: il.hedef,
+      });
+    }
+  }
+  return { tamamlananUlkeler, tamamlananKitalar };
+}
+
 async function izlediklerim(req, res) {
   const r = await sorgu(
-    'SELECT film_id, olusturma FROM izlenenler WHERE kullanici_id = $1 ORDER BY olusturma DESC LIMIT 2000',
+    'SELECT film_id, olusturma FROM izlenenler WHERE kullanici_id = $1 ORDER BY olusturma DESC LIMIT 3000',
     [req.kullanici.alt]
   );
   const ogeler = [];
-  const ulkeSet = new Set();
-  const kitaSet = new Set();
+  const gezilenSet = new Set();
   const ilSet = new Set();
+  const sehirSet = new Set();
 
   for (const row of (r.rows || [])) {
+    gezilenSet.add(row.film_id);
     const o = dunya.bul(row.film_id);
     if (!o) continue;
-    if (o.ulkeKod) ulkeSet.add(o.ulkeKod);
-    if (o.kod) ulkeSet.add(o.kod);
-    if (o.kita) kitaSet.add(o.kita);
-    if (o.tip === 'kita') kitaSet.add(o.id);
     if (o.turkiyeIli) ilSet.add(o.id);
-    if (o.ilId) ilSet.add(o.ilId);
+    if (o.tip === 'sehir') sehirSet.add(o.id);
     ogeler.push({
       id: o.id,
       ad: o.ad,
       tip: o.tip,
       afis: o.foto || o.afis || '',
+      foto: o.foto || o.afis || '',
       bayrak: o.bayrak || '',
       ulkeAd: o.ulkeAd || '',
       ilAd: o.ilAd || '',
@@ -54,30 +94,42 @@ async function izlediklerim(req, res) {
     });
   }
 
+  const { tamamlananUlkeler, tamamlananKitalar } = legendaryHesapla(gezilenSet);
+
   res.json({
     toplam: ogeler.length,
     istatistik: {
       toplamYer: ogeler.length,
-      ulkeSayisi: ulkeSet.size,
-      kitaSayisi: kitaSet.size,
+      sehirSayisi: sehirSet.size,
+      tamamlananUlkeSayisi: tamamlananUlkeler.length,
+      tamamlananKitaSayisi: tamamlananKitalar.length,
       turkiyeIlSayisi: ilSet.size,
     },
+    tamamlananUlkeler,
+    tamamlananKitalar,
     filmler: ogeler,
-    idler: ogeler.map((x) => x.id),
+    idler: Array.from(gezilenSet),
   });
 }
 
 async function izlendiDurum(req, res) {
   const id = String(req.params.filmId || '').trim();
-  if (!dunya.bul(id)) return res.status(404).json({ hata: 'bulunamadi' });
-  if (!req.kullanici || !req.kullanici.alt) {
-    return res.json({ izlendi: false, gezildi: false });
+  const o = dunya.bul(id);
+  if (!o) return res.status(404).json({ hata: 'bulunamadi' });
+
+  const kulId = req.kullanici && req.kullanici.alt;
+  const set = await kullaniciGezilenSet(kulId);
+
+  if (o.tip === 'kita') {
+    const il = dunya.kitaIlerleme(o.id, set);
+    return res.json({ izlendi: il.tamamlandi, gezildi: il.tamamlandi, ilerleme: il, legendary: true });
   }
-  const r = await sorgu(
-    'SELECT 1 FROM izlenenler WHERE kullanici_id = $1 AND film_id = $2',
-    [req.kullanici.alt, id]
-  );
-  const ok = r.rows.length > 0;
+  if (o.tip === 'ulke') {
+    const il = dunya.ulkeIlerleme(o.kod, set);
+    return res.json({ izlendi: il.tamamlandi, gezildi: il.tamamlandi, ilerleme: il, legendary: true });
+  }
+
+  const ok = set.has(id);
   res.json({ izlendi: ok, gezildi: ok });
 }
 
@@ -87,6 +139,31 @@ async function izlendiDegistir(req, res) {
   if (!o) return res.status(404).json({ hata: 'bulunamadi' });
 
   const kulId = req.kullanici.alt;
+
+  // Kita manuel isaretlenemez -> icindeki tum ulkeleri tamamlamak zorunlu!
+  if (o.tip === 'kita') {
+    const set = await kullaniciGezilenSet(kulId);
+    const il = dunya.kitaIlerleme(o.id, set);
+    return res.status(400).json({
+      hata: 'kita_tamamlama_gerekli',
+      mesaj: `${o.ad} kıtasını tamamlamak için içindeki tüm ülkeleri (${il.gezilen}/${il.hedef}) bitirmelisin!`,
+      ilerleme: il,
+    });
+  }
+
+  // Ulke, icinde sehir varsa manuel isaretlenemez -> tum sehirlerini gezmek zorunlu!
+  if (o.tip === 'ulke') {
+    const set = await kullaniciGezilenSet(kulId);
+    const il = dunya.ulkeIlerleme(o.kod, set);
+    if (!il.manuel) {
+      return res.status(400).json({
+        hata: 'ulke_tamamlama_gerekli',
+        mesaj: `${o.ad} ülkesini tamamlamak için tüm ${il.birim.toLowerCase()}lerini (${il.gezilen}/${il.hedef}) gezmelisin!`,
+        ilerleme: il,
+      });
+    }
+  }
+
   const mevcut = await sorgu(
     'SELECT 1 FROM izlenenler WHERE kullanici_id = $1 AND film_id = $2',
     [kulId, id]
@@ -105,7 +182,17 @@ async function izlendiDegistir(req, res) {
   }
 
   const sayi = await gezilenSayisi(kulId);
-  res.json({ izlendi: durum, gezildi: durum, toplam: sayi, izlenen_sayisi: sayi });
+  let yeniLegendary = null;
+  if (durum && o.ulkeKod) {
+    const yeniSet = await kullaniciGezilenSet(kulId);
+    const ulkeIl = dunya.ulkeIlerleme(o.ulkeKod, yeniSet);
+    if (ulkeIl.tamamlandi) {
+      const ulkeObj = dunya.bul('ulke-' + o.ulkeKod.toLowerCase());
+      if (ulkeObj) yeniLegendary = `🏆 LEGENDARY UNVAN AÇILDI: Efsanevi ${buyukBas(ulkeObj.ad)} Fatihi!`;
+    }
+  }
+
+  res.json({ izlendi: durum, gezildi: durum, toplam: sayi, izlenen_sayisi: sayi, yeniLegendary });
 }
 
 async function avatarSec(req, res) {
@@ -136,6 +223,8 @@ async function avatarSec(req, res) {
 
 module.exports = {
   AVATAR_ESIKLERI,
+  kullaniciGezilenSet,
+  legendaryHesapla,
   izlediklerim,
   izlendiDurum,
   izlendiDegistir,

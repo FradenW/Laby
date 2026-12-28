@@ -42,6 +42,11 @@ function yukle() {
     _byId.set(o.id, o);
     _hepsi.push(o);
   }
+  for (const e of (_veri.eyaletler || [])) {
+    const o = Object.assign({ tip: 'eyalet', afis: e.foto }, e);
+    _byId.set(o.id, o);
+    _hepsi.push(o);
+  }
   for (const s of _veri.sehirler) {
     const o = Object.assign({ tip: 'sehir', afis: s.foto }, s);
     _byId.set(o.id, o);
@@ -60,13 +65,15 @@ function yukle() {
 
   console.log(
     `  worldlaby: ${_veri.kitalar.length} kita, ${_veri.ulkeler.length} ulke, ` +
-    `${_veri.sehirler.length} sehir/il, ${_veri.ilceler.length} ilce, ${_veri.yerler.length} unlu yer yuklendi.`
+    `${(_veri.eyaletler || []).length} eyalet, ${_veri.sehirler.length} sehir/il, ` +
+    `${_veri.ilceler.length} ilce, ${_veri.yerler.length} unlu yer yuklendi.`
   );
   return _veri;
 }
 
 function kitalar() { return yukle().kitalar; }
 function ulkeler() { return yukle().ulkeler; }
+function eyaletler() { return yukle().eyaletler || []; }
 function sehirler() { return yukle().sehirler; }
 function ilceler() { return yukle().ilceler; }
 function yerler() { return yukle().yerler; }
@@ -146,18 +153,66 @@ function gunlukSec(liste, adet, ek) {
 
 function gununVitrini() {
   yukle();
-  const kaliteliUlkeler = _veri.ulkeler.filter((u) => u.foto && !/flagcdn/i.test(u.foto) && (u.nufus || 0) > 500000);
-  const kaliteliSehirler = _veri.sehirler.filter((s) => s.foto && !s.turkiyeIli);
-  const kaliteliTrIller = _veri.sehirler.filter((s) => s.foto && s.turkiyeIli);
+  const kaliteliUlkeler = _veri.ulkeler.filter((u) => u.foto && !/flagcdn/i.test(u.foto) && (u.nufus || 0) > 1000000);
+  const kaliteliEyaletler = (_veri.eyaletler || []).filter((e) => e.foto);
+  const kaliteliSehirler = _veri.sehirler.filter((s) => s.foto);
+  // Kuresel ilceler + Turkiye populer ilceler karisik (sadece Turkiye degil!)
   const kaliteliIlceler = _veri.ilceler.filter((d) => d.populer && d.foto);
+  const kureselIlceler = kaliteliIlceler.filter((d) => d.kuresel);
+  const karmaIlceler = kureselIlceler.length >= 2
+    ? gunlukSec(kureselIlceler, 2, 'ilceler-kuresel').concat(gunlukSec(kaliteliIlceler.filter((d) => !d.kuresel), 1, 'ilceler-tr'))
+    : gunlukSec(kaliteliIlceler, 3, 'ilceler');
   const kaliteliYerler = _veri.yerler.filter((y) => y.foto);
 
   return {
-    ulkeler: gunlukSec(kaliteliUlkeler, 4, 'ulkeler'),
-    sehirler: gunlukSec(kaliteliSehirler, 6, 'sehirler'),
-    turkiyeIller: gunlukSec(kaliteliTrIller, 4, 'tr-iller'),
-    ilceler: gunlukSec(kaliteliIlceler, 6, 'ilceler'),
-    yerler: gunlukSec(kaliteliYerler, 6, 'yerler'),
+    ulkeler: gunlukSec(kaliteliUlkeler, 3, 'ulkeler'),
+    eyaletler: gunlukSec(kaliteliEyaletler, 3, 'eyaletler'),
+    sehirler: gunlukSec(kaliteliSehirler, 3, 'sehirler'),
+    ilceler: karmaIlceler.slice(0, 3),
+    yerler: gunlukSec(kaliteliYerler, 3, 'yerler'),
+  };
+}
+
+function ulkeSehirleri(ulkeKod) {
+  yukle();
+  const kod = String(ulkeKod || '').toUpperCase();
+  return _veri.sehirler.filter((s) => s.ulkeKod === kod);
+}
+
+function ulkeIlerleme(ulkeKod, gezilenSet) {
+  const kod = String(ulkeKod || '').toUpperCase();
+  const sehs = ulkeSehirleri(kod);
+  const set = gezilenSet || new Set();
+  if (sehs.length > 0) {
+    let gez = 0;
+    for (const s of sehs) if (set.has(s.id)) gez++;
+    return {
+      gezilen: gez,
+      hedef: sehs.length,
+      birim: kod === 'TR' ? 'İl' : 'Şehir',
+      tamamlandi: gez >= sehs.length,
+      manuel: false,
+    };
+  }
+  const uid = 'ulke-' + kod.toLowerCase();
+  const ok = set.has(uid);
+  return { gezilen: ok ? 1 : 0, hedef: 1, birim: 'Ülke', tamamlandi: ok, manuel: true };
+}
+
+function kitaIlerleme(kitaId, gezilenSet) {
+  yukle();
+  const ulks = _veri.ulkeler.filter((u) => u.kita === kitaId);
+  const set = gezilenSet || new Set();
+  let tam = 0;
+  for (const u of ulks) {
+    if (ulkeIlerleme(u.kod, set).tamamlandi) tam++;
+  }
+  return {
+    gezilen: tam,
+    hedef: ulks.length,
+    birim: 'Ülke',
+    tamamlandi: ulks.length > 0 && tam >= ulks.length,
+    manuel: false,
   };
 }
 
@@ -320,6 +375,7 @@ module.exports = {
   sade,
   kitalar,
   ulkeler,
+  eyaletler,
   sehirler,
   ilceler,
   yerler,
@@ -327,5 +383,8 @@ module.exports = {
   bul,
   ara,
   gununVitrini,
+  ulkeSehirleri,
+  ulkeIlerleme,
+  kitaIlerleme,
   wikiHdGaleriCek,
 };

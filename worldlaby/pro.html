@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>WorldLaby | Laby Pro</title>
+  <meta name="theme-color" content="#06b6d4">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="stiller.css">
+  <style>
+    .pro-hero {
+      text-align: center; padding: 36px 22px; border-radius: 20px; margin-bottom: 24px;
+      background: linear-gradient(135deg, rgba(6,182,212,.22), rgba(245,158,11,.16));
+      border: 1px solid rgba(245,158,11,.48);
+    }
+    .pro-fiyat { font-size: 2.3rem; font-weight: 900; color: #fde68a; margin: 8px 0 4px; }
+    .pro-ozellik-izgara { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+    @media (max-width: 780px) { .pro-ozellik-izgara { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main class="wl-kap">
+  <section class="pro-hero">
+    <div style="font-size:.78rem;font-weight:900;letter-spacing:2px;color:#fde68a;">✦ TEK ABONELİK · 5 LABY SİTESİ</div>
+    <h1 style="margin:8px 0 6px;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;">Laby Pro · WorldLaby</h1>
+    <p style="margin:0 auto 14px;max-width:600px;color:#cbd5e1;font-size:.94rem;">
+      Laby Pro ile CineLaby, TVLaby, GameLaby, MusicLaby ve WorldLaby'nin tamamında tüm sınırları kaldır!
+    </p>
+    <div id="wl-pro-durum-kutu"></div>
+  </section>
+
+  <section class="pro-ozellik-izgara">
+    <div class="wl-panel">
+      <h3>🧠 10x Günün Coğrafya Bilgisi</h3>
+      <p style="margin:0;color:#cbd5e1;font-size:.88rem;line-height:1.55;">Ücretsiz modda günde 1 bilgi yerine Pro modda her gün <strong>10 farklı coğrafya ve kültür bilgisi</strong> keşfet.</p>
+    </div>
+    <div class="wl-panel">
+      <h3>🎬 10x HD Gezi Reels</h3>
+      <p style="margin:0;color:#cbd5e1;font-size:.88rem;line-height:1.55;">Normal modda günde 3 gezi klibi yerine Pro ile <strong>10 adet 4K/HD şehir ve doğa turu Reels</strong> izle ve kaydet.</p>
+    </div>
+    <div class="wl-panel">
+      <h3>🧭 Yapay Zeka Seyahat Rehberi</h3>
+      <p style="margin:0;color:#cbd5e1;font-size:.88rem;line-height:1.55;">Gezdiğin şehir ve ülkelere göre kişilik analizi (Gezgin Recap), kişisel 3 günlük gezi rotaları ve sınırsız seyahat önerileri.</p>
+    </div>
+    <div class="wl-panel">
+      <h3>🏆 Legendary Takip & Rozetler</h3>
+      <p style="margin:0;color:#cbd5e1;font-size:.88rem;line-height:1.55;">Ülke ve kıta tamamlama ilerlemeleri, efsanevi kaşif unvanları ve profilinde parlayan Pro rozeti.</p>
+    </div>
+    <div class="wl-panel">
+      <h3>🌐 5 Sitede Tek Üyelik</h3>
+      <p style="margin:0;color:#cbd5e1;font-size:.88rem;line-height:1.55;">Ayrı ayrı ödeme yok: tek bir Laby Pro hesabı tüm LABY ağında anında aktif olur.</p>
+    </div>
+    <div class="wl-panel">
+      <h3>⚡ Reklamsız & Hızlı</h3>
+      <p style="margin:0;color:#cbd5e1;font-size:.88rem;line-height:1.55;">Tam ekran HD fotoğraf galerileri, kesintisiz haritalar ve öncelikli yeni özellik erişimi.</p>
+    </div>
+  </section>
+</main>
+
+<script src="avatar.js" defer></script>
+<script src="ortak.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const WL = window.WL;
+  const kutu = document.getElementById('wl-pro-durum-kutu');
+  function ciz() {
+    if (WL.proMu()) {
+      kutu.innerHTML = '<div style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:rgba(16,217,124,.2);border:1px solid #10d97c;color:#6ee7b7;font-weight:900;">✓ Laby Pro Hesabında Aktif (10x Bilgi · 10x Reels · AI Rehber Açık)</div>';
+    } else {
+      kutu.innerHTML = `
+        <div class="pro-fiyat">300 TL <span style="font-size:1rem;color:#cbd5e1;font-weight:700;">/ ay</span></div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <a class="wl-btn wl-btn-altin" href="https://laby-portal.onrender.com">✦ LABY Portal'dan Pro'ya Geç →</a>
+          <a class="wl-btn" href="hesap.html">Zaten Pro musun? Giriş Yap</a>
+        </div>`;
+    }
+  }
+  WL.kullaniciDinle(ciz);
+  ciz();
+});
+</script>
+</body>
+</html>
