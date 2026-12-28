@@ -229,20 +229,101 @@ document.addEventListener('DOMContentLoaded', async function () {
     };
   }
 
-  // Listeye ekle
+  // Listeye ekle — diger LABY sitelerindeki gibi kullanici kendi listesini secer veya olusturur (otomatik liste OLUSTURULMAZ!)
+  function listeModalKapat() {
+    const m = document.getElementById('wl-liste-modal');
+    if (m) m.remove();
+  }
   document.getElementById('wl-liste-btn').onclick = async () => {
     if (!WL.jetonAl()) { WL.toast('Liste için giriş yapmalısın.'); location.href = 'hesap.html'; return; }
-    try {
-      const lr = await WL.api('/api/listelerim');
-      let listeler = lr.listeler || [];
-      if (!listeler.length) {
-        const yeni = await WL.api('/api/listeler', { method: 'POST', body: { ad: 'Gitmek İstediğim Yerler', aciklama: 'WorldLaby gezi rotam', gizli: false } });
-        listeler = [yeni.liste || yeni];
+    listeModalKapat();
+
+    const perde = document.createElement('div');
+    perde.id = 'wl-liste-modal';
+    perde.style.cssText = 'position:fixed;inset:0;z-index:10040;background:rgba(4,9,14,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;';
+    perde.innerHTML = `
+      <div style="width:min(440px,100%);background:#161b22;border:1px solid #30363d;border-radius:16px;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.75);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <strong style="font-size:1rem;color:#f0f3f6;">📋 Listeye Ekle · ${WL.esc(gorunenAd)}</strong>
+          <button id="wl-lm-kapat" class="wl-sekme" type="button" style="padding:4px 9px;">✕</button>
+        </div>
+        <div id="wl-lm-listeler" style="max-height:220px;overflow-y:auto;margin-bottom:14px;">
+          <div style="color:#8b949e;font-size:.84rem;">Listelerin yükleniyor…</div>
+        </div>
+        <div style="border-top:1px solid #28323e;padding-top:12px;">
+          <div style="font-size:.78rem;font-weight:700;color:#67e8f9;margin-bottom:8px;">＋ Yeni Liste Oluştur ve Ekle</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input id="wl-lm-yeni-ad" class="wl-girdi" type="text" placeholder="Liste adı (örn. Balkan Turu)" style="flex:1;min-width:0;">
+            <button id="wl-lm-olustur" class="wl-btn wl-btn-ana" type="button">Oluştur</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:#8b949e;cursor:pointer;">
+            <input id="wl-lm-gizli" type="checkbox"> Sadece ben göreyim (gizli)
+          </label>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(perde);
+    perde.addEventListener('click', (e) => { if (e.target === perde) listeModalKapat(); });
+    document.getElementById('wl-lm-kapat').onclick = listeModalKapat;
+
+    async function listeleriCiz() {
+      const kap = document.getElementById('wl-lm-listeler');
+      try {
+        const lr = await WL.api('/api/listelerim');
+        const listeler = lr.listeler || [];
+        if (!listeler.length) {
+          kap.innerHTML = '<div style="padding:12px;border:1px dashed #30363d;border-radius:10px;color:#8b949e;font-size:.82rem;text-align:center;">Henüz listen yok. Aşağıdan kendi listeni oluşturabilirsin.</div>';
+          return;
+        }
+        kap.innerHTML = listeler.map((l) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid #28323e;margin-bottom:7px;">
+            <div style="min-width:0;">
+              <div style="font-size:.88rem;font-weight:700;color:#f0f3f6;">${WL.esc(l.ad)}</div>
+              <div style="font-size:.72rem;color:#8b949e;">${l.film_sayisi || 0} yer${l.gizli ? ' · Gizli' : ''}</div>
+            </div>
+            <button class="wl-btn wl-btn-ana" type="button" data-ekle-lid="${l.id}" data-ekle-ad="${WL.esc(l.ad)}" style="padding:6px 12px;font-size:.78rem;">+ Ekle</button>
+          </div>
+        `).join('');
+        kap.querySelectorAll('[data-ekle-lid]').forEach((b) => {
+          b.onclick = async () => {
+            b.disabled = true;
+            try {
+              await WL.api(`/api/listeler/${b.dataset.ekleLid}/filmler`, { method: 'POST', body: { film_id: o.id } });
+              WL.toast(`"${b.dataset.ekleAd}" listesine eklendi!`);
+              listeModalKapat();
+            } catch (e) {
+              WL.toast(e.message || 'Eklenemedi.');
+              b.disabled = false;
+            }
+          };
+        });
+      } catch (e) {
+        kap.innerHTML = '<div style="color:#fb7185;font-size:.82rem;">Listeler alınamadı.</div>';
       }
-      const hedef = listeler[0];
-      await WL.api(`/api/listeler/${hedef.id}/filmler`, { method: 'POST', body: { film_id: o.id } });
-      WL.toast(`"${hedef.ad}" listesine eklendi!`);
-    } catch (e) { WL.toast(e.message || 'Eklenemedi.'); }
+    }
+    listeleriCiz();
+
+    document.getElementById('wl-lm-olustur').onclick = async () => {
+      const ad = (document.getElementById('wl-lm-yeni-ad').value || '').trim();
+      if (ad.length < 2) { WL.toast('Liste adı en az 2 karakter olmalı.'); return; }
+      const gizli = !!document.getElementById('wl-lm-gizli').checked;
+      const btn = document.getElementById('wl-lm-olustur');
+      btn.disabled = true;
+      try {
+        const yeni = await WL.api('/api/listeler', { method: 'POST', body: { ad, aciklama: '', gizli } });
+        const lid = (yeni.liste && yeni.liste.id) || yeni.id;
+        if (lid) {
+          await WL.api(`/api/listeler/${lid}/filmler`, { method: 'POST', body: { film_id: o.id } });
+          WL.toast(`"${ad}" oluşturuldu ve eklendi!`);
+          listeModalKapat();
+        } else {
+          listeleriCiz();
+        }
+      } catch (e) {
+        WL.toast(e.message || 'Oluşturulamadı.');
+        btn.disabled = false;
+      }
+    };
   };
 
   // Puanlama

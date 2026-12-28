@@ -1,5 +1,5 @@
 // sw.js — WorldLaby Service Worker
-const SURUM = 'worldlaby-v5';
+const SURUM = 'worldlaby-v6';
 const CEKIRDEK = ['/', '/index.html', '/stiller.css', '/avatar.js', '/ortak.js', '/pro.html', '/logo.svg', '/manifest.json'];
 
 self.addEventListener('install', (e) => {
