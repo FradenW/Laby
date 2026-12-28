@@ -24,6 +24,86 @@ function sade(s) {
     .trim();
 }
 
+function slug(s) {
+  return sade(s).replace(/\s+/g, '-').slice(0, 72);
+}
+
+function canliYerKaydet(yer) {
+  if (!yer || !yer.id) return null;
+  yukle();
+  const mevcut = _byId.get(yer.id);
+  if (mevcut) return mevcut;
+  const o = Object.assign({
+    tip: 'yer',
+    kategori: 'Gezilecek Yer',
+    afis: yer.foto || '',
+  }, yer);
+  _byId.set(o.id, o);
+  return o;
+}
+
+function canliYerleriYukle(satirlar) {
+  yukle();
+  let n = 0;
+  for (const r of (satirlar || [])) {
+    if (!r || !r.id || _byId.has(r.id)) continue;
+    canliYerKaydet({
+      id: r.id,
+      ad: r.ad,
+      en: r.en || r.ad,
+      sehirId: r.sehir_id || '',
+      sehirAd: r.sehir_ad || '',
+      ulkeKod: r.ulke_kod || '',
+      ulkeAd: r.ulke_ad || '',
+      kita: r.kita || '',
+      foto: r.foto || '',
+      afis: r.foto || '',
+      ozet: r.ozet || '',
+    });
+    n++;
+  }
+  if (n > 0) console.log(`  worldlaby: ${n} kalici canli gezilecek yer bellege yuklendi.`);
+}
+
+async function canliYerWikiCek(id, baslik, sehirId) {
+  if (!id || !baslik) return null;
+  yukle();
+  const mevcut = _byId.get(id);
+  if (mevcut) return mevcut;
+  const sehirObj = sehirId ? _byId.get(sehirId) : null;
+  const diller = (sehirObj && sehirObj.ulkeKod === 'TR') ? ['tr', 'en'] : ['en', 'tr'];
+  for (const lang of diller) {
+    try {
+      const p = new URLSearchParams({
+        action: 'query', format: 'json', formatversion: '2', redirects: '1',
+        prop: 'pageimages|extracts', piprop: 'thumbnail', pithumbsize: '960',
+        exintro: '1', explaintext: '1', exsentences: '4', titles: baslik,
+      });
+      const r = await fetch(`https://${lang}.wikipedia.org/w/api.php?${p.toString()}`, {
+        headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(7000),
+      });
+      if (!r.ok) continue;
+      const j = await r.json();
+      const pg = j.query && j.query.pages && j.query.pages[0];
+      if (!pg || pg.missing) continue;
+      const foto = temizFotoUrl(pg.thumbnail && pg.thumbnail.source);
+      return canliYerKaydet({
+        id,
+        ad: pg.title || baslik,
+        en: pg.title || baslik,
+        sehirId: sehirObj ? sehirObj.id : '',
+        sehirAd: sehirObj ? sehirObj.ad : '',
+        ulkeKod: sehirObj ? sehirObj.ulkeKod : '',
+        ulkeAd: sehirObj ? sehirObj.ulkeAd : '',
+        kita: sehirObj ? sehirObj.kita : '',
+        foto: foto || (sehirObj && sehirObj.foto) || '',
+        ozet: (pg.extract || '').replace(/\s+/g, ' ').trim(),
+      });
+    } catch (_) {}
+  }
+  return null;
+}
+
 function yukle() {
   if (_veri) return _veri;
   const raw = zlib.gunzipSync(fs.readFileSync(VERI_YOL));
@@ -316,9 +396,15 @@ async function wikiHdGaleriCek(oge) {
     }
   } catch (_) {}
 
-  // 3) Sehir ve ilceler icin canli gezilecek yerler (eksiksiz dogrulanmis 960px Wikimedia fotograflariyla!)
+  // 3) Sehir ve ilceler icin canli gezilecek yerler (her biri tiklanabilir, incelenebilir, gezdim/liste/puan/yorum destekli!)
   if (oge.lat && oge.lng && (oge.tip === 'sehir' || oge.tip === 'ilce')) {
+    const sehirId = oge.tip === 'sehir' ? oge.id : (oge.ilId || '');
+    const sehirAd = oge.tip === 'sehir' ? oge.ad : (oge.ilAd || oge.ad);
     const eklenenAd = new Set([sade(oge.ad), sade(oge.en || '')]);
+    // Ayni sehirdeki sabit yerlerle ciftlenmesin
+    for (const sy of yerler()) {
+      if (sy.sehirId === sehirId) eklenenAd.add(sade(sy.ad));
+    }
     const diller = oge.ulkeKod === 'TR' ? ['tr', 'en'] : ['en', 'tr'];
     for (const langGeo of diller) {
       if (yakindakiYerler.length >= 24) break;
@@ -336,7 +422,7 @@ async function wikiHdGaleriCek(oge) {
           pithumbsize: '960',
           exintro: '1',
           explaintext: '1',
-          exsentences: '2',
+          exsentences: '3',
         });
         const r3 = await fetch(`https://${langGeo}.wikipedia.org/w/api.php?${p3.toString()}`, {
           headers: { 'User-Agent': UA },
@@ -353,11 +439,25 @@ async function wikiHdGaleriCek(oge) {
           const img = pg.thumbnail && pg.thumbnail.source ? temizFotoUrl(pg.thumbnail.source) : '';
           if (!img) continue;
           eklenenAd.add(kAd);
-          yakindakiYerler.push({
+          const ySlug = slug(pg.title);
+          if (!ySlug) continue;
+          const yid = `canli-yer-${String(oge.ulkeKod || 'xx').toLowerCase()}-${ySlug}`;
+          const yerObj = canliYerKaydet({
+            id: yid,
+            tip: 'yer',
             ad: pg.title,
+            en: pg.title,
+            sehirId,
+            sehirAd,
+            ulkeKod: oge.ulkeKod || '',
+            ulkeAd: oge.ulkeAd || '',
+            kita: oge.kita || '',
+            kategori: 'Gezilecek Yer',
             foto: img,
-            ozet: (pg.extract || '').replace(/\s+/g, ' ').trim().slice(0, 200),
+            afis: img,
+            ozet: (pg.extract || '').replace(/\s+/g, ' ').trim().slice(0, 260),
           });
+          if (yerObj) yakindakiYerler.push(yerObj);
           if (yakindakiYerler.length >= 24) break;
         }
       } catch (_) {}
@@ -389,5 +489,8 @@ module.exports = {
   ulkeSehirleri,
   ulkeIlerleme,
   kitaIlerleme,
+  canliYerKaydet,
+  canliYerleriYukle,
+  canliYerWikiCek,
   wikiHdGaleriCek,
 };

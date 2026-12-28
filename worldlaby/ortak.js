@@ -123,7 +123,12 @@
     }
 
     const foto = o.foto || o.afis || o.bayrak || '';
-    return `<a class="wl-kart" href="detay.html?id=${encodeURIComponent(o.id)}" data-wl-id="${esc(o.id)}">
+    let detayUrl = `detay.html?id=${encodeURIComponent(o.id)}`;
+    if (String(o.id || '').startsWith('canli-yer-')) {
+      detayUrl += `&w=${encodeURIComponent(o.en || o.ad || '')}`;
+      if (o.sehirId) detayUrl += `&sid=${encodeURIComponent(o.sehirId)}`;
+    }
+    return `<a class="wl-kart" href="${detayUrl}" data-wl-id="${esc(o.id)}">
       <div class="wl-kart-foto-sar">
         ${foto ? `<img class="wl-kart-foto" src="${esc(foto)}" alt="${esc(o.ad)}" loading="lazy" referrerpolicy="no-referrer">` : ''}
         <span class="wl-kart-rozet">${esc(rozet)}</span>
@@ -567,7 +572,70 @@
     kullaniciDinle: (fn) => _dinleyiciler.push(fn),
   };
 
+  // ── Gorunur Dunya & Gezi Arka Plan Efektleri (Kure, Ucus Rotalari, Pusula, Aurora) ──
+  function efektSahnesiKur() {
+    if (document.getElementById('wl-efekt-sahne')) return;
+    const sahne = document.createElement('div');
+    sahne.id = 'wl-efekt-sahne';
+    sahne.className = 'wl-efekt-sahne';
+    sahne.setAttribute('aria-hidden', 'true');
+    sahne.innerHTML = `
+      <div class="wl-aurora"><span></span><span></span><span></span></div>
+      <div class="wl-atlas-izgara"></div>
+      <svg class="wl-kure-bg" viewBox="0 0 400 400" fill="none">
+        <defs>
+          <radialGradient id="wlKureParla" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.22"/>
+            <stop offset="70%" stop-color="#0284c7" stop-opacity="0.08"/>
+            <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="200" cy="200" r="185" fill="url(#wlKureParla)"/>
+        <g class="wl-kure-donen" stroke="#38bdf8" stroke-opacity="0.26" stroke-width="1.2">
+          <circle cx="200" cy="200" r="165"/>
+          <ellipse cx="200" cy="200" rx="165" ry="52"/>
+          <ellipse cx="200" cy="200" rx="165" ry="112"/>
+          <ellipse cx="200" cy="200" rx="58" ry="165"/>
+          <ellipse cx="200" cy="200" rx="118" ry="165"/>
+          <line x1="35" y1="200" x2="365" y2="200"/>
+          <line x1="200" y1="35" x2="200" y2="365"/>
+        </g>
+        <circle cx="200" cy="200" r="180" stroke="#e8c660" stroke-opacity="0.28" stroke-width="1.3" stroke-dasharray="6 10" class="wl-yorunge-donen"/>
+      </svg>
+      <svg class="wl-pusula-bg" viewBox="0 0 220 220" fill="none">
+        <circle cx="110" cy="110" r="96" stroke="#e8c660" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="3 6"/>
+        <circle cx="110" cy="110" r="72" stroke="#22d3ee" stroke-opacity="0.2" stroke-width="1"/>
+        <g class="wl-pusula-igne">
+          <polygon points="110,20 122,110 110,126 98,110" fill="#e8c660" fill-opacity="0.28"/>
+          <polygon points="110,200 122,110 110,94 98,110" fill="#22d3ee" fill-opacity="0.22"/>
+          <polygon points="20,110 110,98 126,110 110,122" fill="#38bdf8" fill-opacity="0.16"/>
+          <polygon points="200,110 110,98 94,110 110,122" fill="#38bdf8" fill-opacity="0.16"/>
+          <circle cx="110" cy="110" r="7" fill="#e8c660" fill-opacity="0.5"/>
+        </g>
+      </svg>
+      <svg class="wl-rota-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+        <path id="wlRota1" class="wl-rota-cizgi" d="M -40,680 Q 380,260 760,420 T 1500,190" stroke="#22d3ee" stroke-opacity="0.32" stroke-width="1.8" stroke-dasharray="8 10"/>
+        <path id="wlRota2" class="wl-rota-cizgi wl-rota-cizgi-2" d="M -60,260 Q 420,580 900,280 T 1520,560" stroke="#e8c660" stroke-opacity="0.26" stroke-width="1.6" stroke-dasharray="6 12"/>
+        <g fill="#67e8f9">
+          <circle r="4"><animateMotion dur="22s" repeatCount="indefinite"><mpath href="#wlRota1"/></animateMotion></circle>
+          <circle r="9" fill-opacity="0.25"><animateMotion dur="22s" repeatCount="indefinite"><mpath href="#wlRota1"/></animateMotion></circle>
+        </g>
+        <g fill="#fde68a">
+          <circle r="3.5"><animateMotion dur="28s" repeatCount="indefinite"><mpath href="#wlRota2"/></animateMotion></circle>
+          <circle r="8" fill-opacity="0.22"><animateMotion dur="28s" repeatCount="indefinite"><mpath href="#wlRota2"/></animateMotion></circle>
+        </g>
+        <circle class="wl-pin-nabiz" cx="290" cy="430" r="3.5" fill="#67e8f9"/>
+        <circle class="wl-pin-nabiz" cx="760" cy="420" r="4" fill="#fde68a" style="animation-delay:1.2s"/>
+        <circle class="wl-pin-nabiz" cx="1140" cy="295" r="3.5" fill="#67e8f9" style="animation-delay:2.4s"/>
+        <circle class="wl-pin-nabiz" cx="510" cy="410" r="3" fill="#fde68a" style="animation-delay:3.1s"/>
+        <circle class="wl-pin-nabiz" cx="980" cy="390" r="3.5" fill="#22d3ee" style="animation-delay:0.7s"/>
+      </svg>
+    `;
+    document.body.prepend(sahne);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    efektSahnesiKur();
     navKur();
     aiWidgetKur();
     yorumKutusuKur();

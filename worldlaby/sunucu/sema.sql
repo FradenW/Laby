@@ -267,3 +267,18 @@ CREATE INDEX IF NOT EXISTS ozel_posterler_kul_idx ON ozel_posterler (kullanici_i
 
 -- ── Kullanici cinsiyet tercihi (erkek | kadin | notr) ────────────────────
 ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS cinsiyet TEXT NOT NULL DEFAULT 'notr';
+
+-- ── Canli kesfedilen gezilecek yerler (kalici detay, gezdim, liste, puan, yorum icin) ──
+CREATE TABLE IF NOT EXISTS canli_yerler (
+  id        TEXT PRIMARY KEY,
+  ad        TEXT NOT NULL,
+  en        TEXT,
+  sehir_id  TEXT,
+  sehir_ad  TEXT,
+  ulke_kod  TEXT,
+  ulke_ad   TEXT,
+  kita      TEXT,
+  foto      TEXT,
+  ozet      TEXT,
+  olusturma TIMESTAMPTZ NOT NULL DEFAULT now()
+);

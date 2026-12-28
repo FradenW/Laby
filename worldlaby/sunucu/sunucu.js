@@ -295,8 +295,32 @@ app.get('/api/rastgele', function (req, res) {
   res.json({ oge: Object.assign({ tip: tip === 'turkiye' ? 'sehir' : tip }, sec) });
 });
 
+async function canliYerDbKaydet(y) {
+  if (!y || !y.id || !String(y.id).startsWith('canli-yer-')) return;
+  try {
+    await veritabani.sorgu(
+      `INSERT INTO canli_yerler (id, ad, en, sehir_id, sehir_ad, ulke_kod, ulke_ad, kita, foto, ozet)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
+      [y.id, y.ad, y.en || y.ad, y.sehirId || '', y.sehirAd || '', y.ulkeKod || '', y.ulkeAd || '', y.kita || '', y.foto || '', y.ozet || '']
+    );
+  } catch (_) {}
+}
+
 app.get('/api/detay/:id', istegeBagliKimlik, sarmala(async function (req, res) {
-  const o = dunya.bul(req.params.id);
+  let o = dunya.bul(req.params.id);
+  if (!o && String(req.params.id || '').startsWith('canli-yer-')) {
+    try {
+      const rDb = await veritabani.sorgu('SELECT * FROM canli_yerler WHERE id = $1', [req.params.id]);
+      if (rDb.rows && rDb.rows[0]) {
+        dunya.canliYerleriYukle(rDb.rows);
+        o = dunya.bul(req.params.id);
+      }
+    } catch (_) {}
+    if (!o && req.query.w) {
+      o = await dunya.canliYerWikiCek(req.params.id, String(req.query.w), String(req.query.sid || ''));
+      if (o) canliYerDbKaydet(o);
+    }
+  }
   if (!o) return res.status(404).json({ hata: 'bulunamadi' });
 
   const kulSet = await izlenenler.kullaniciGezilenSet(req.kullanici && req.kullanici.alt);
@@ -357,11 +381,14 @@ app.get('/api/detay/:id', istegeBagliKimlik, sarmala(async function (req, res) {
   });
 }));
 
-// Canli HD Wikimedia Commons Galeri + Yakindaki Gezilecek Yerler
+// Canli HD Wikimedia Commons Galeri + Yakindaki Gezilecek Yerler (kalici PostgreSQL kaydiyla)
 app.get('/api/galeri/:id', sarmala(async function (req, res) {
   const o = dunya.bul(req.params.id);
   if (!o) return res.status(404).json({ hata: 'bulunamadi' });
   const veri = await dunya.wikiHdGaleriCek(o);
+  if (veri.yakindakiYerler && veri.yakindakiYerler.length) {
+    Promise.all(veri.yakindakiYerler.map(canliYerDbKaydet)).catch(() => {});
+  }
   res.json(veri);
 }));
 
@@ -496,6 +523,10 @@ app.use(function (err, req, res, next) {
 async function baslat() {
   dunya.yukle();
   await veritabani.baslat();
+  try {
+    const cy = await veritabani.sorgu('SELECT * FROM canli_yerler ORDER BY olusturma DESC LIMIT 5000');
+    dunya.canliYerleriYukle(cy.rows || []);
+  } catch (_) {}
   app.listen(PORT, function () {
     console.log(`WorldLaby sunucusu hazir: http://localhost:${PORT}`);
 

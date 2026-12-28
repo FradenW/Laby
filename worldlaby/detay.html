@@ -19,12 +19,16 @@
 document.addEventListener('DOMContentLoaded', async function () {
   const WL = window.WL;
   const kok = document.getElementById('wl-detay-kok');
-  const id = new URLSearchParams(location.search).get('id');
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
   if (!id) { kok.innerHTML = '<p style="text-align:center;padding:60px;">İçerik bulunamadı.</p>'; return; }
 
+  const qs = [];
+  if (params.get('w')) qs.push('w=' + encodeURIComponent(params.get('w')));
+  if (params.get('sid')) qs.push('sid=' + encodeURIComponent(params.get('sid')));
   let veri;
   try {
-    veri = await WL.api('/api/detay/' + encodeURIComponent(id));
+    veri = await WL.api('/api/detay/' + encodeURIComponent(id) + (qs.length ? '?' + qs.join('&') : ''));
   } catch (_) {
     kok.innerHTML = '<p style="text-align:center;padding:60px;color:#fb7185;">Bu yer bulunamadı.</p>';
     return;
@@ -114,9 +118,9 @@ document.addEventListener('DOMContentLoaded', async function () {
   } else if (o.tip === 'sehir') {
     altBolumlerHtml =
       bolumHtml('ilceler', '📍 İlçeler & Bölgeler', veri.altIlceler) +
-      bolumHtml('yerler', '🏛️ Gezilecek Ünlü Yerler', veri.altYerler);
+      bolumHtml('yerler', '🏛️ Gezilecek Yerler', veri.altYerler);
   } else if (o.tip === 'ilce') {
-    altBolumlerHtml = bolumHtml('yerler', '🏛️ Çevredeki Ünlü Yerler', veri.altYerler);
+    altBolumlerHtml = bolumHtml('yerler', '🏛️ Gezilecek Yerler', veri.altYerler);
   }
 
   kok.innerHTML = `
@@ -142,13 +146,13 @@ document.addEventListener('DOMContentLoaded', async function () {
       <div>
         ${altBolumlerHtml}
 
-        ${(o.tip === 'sehir' || o.tip === 'ilce') ? `
-          <div class="wl-panel" id="wl-yakin-panel" style="display:none;">
+        ${(o.tip === 'sehir' || o.tip === 'ilce') && !(veri.altYerler && veri.altYerler.length) ? `
+          <div class="wl-panel" id="panel-yerler" style="display:none;">
             <h3>
-              <span id="wl-yakin-baslik">🏛️ Gezilecek Diğer Yerler</span>
-              <button class="wl-tumu-link" id="wl-yakin-tumu" type="button" style="display:none;">Tümünü Gör →</button>
+              <span id="baslik-yerler">🏛️ Gezilecek Yerler</span>
+              <button class="wl-tumu-link" type="button" data-ac="yerler" style="display:none;">Tümünü Gör →</button>
             </h3>
-            <div id="wl-yakin-izgara" class="wl-uc-satir"></div>
+            <div class="wl-uc-satir" id="izgara-yerler"></div>
           </div>` : ''}
 
         <div class="wl-panel">
@@ -191,20 +195,44 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   // "Tumunu Gor" genisletme butonlari
   const veriMap = {
-    ulkeler: veri.altUlkeler,
-    eyaletler: veri.altEyaletler,
-    sehirler: veri.altSehirler,
-    ilceler: veri.altIlceler,
-    yerler: veri.altYerler,
+    ulkeler: (veri.altUlkeler || []).slice(),
+    eyaletler: (veri.altEyaletler || []).slice(),
+    sehirler: (veri.altSehirler || []).slice(),
+    ilceler: (veri.altIlceler || []).slice(),
+    yerler: (veri.altYerler || []).slice(),
   };
+  const acikDurum = {};
+  function bolumYenile(k) {
+    const panel = document.getElementById('panel-' + k);
+    const iz = document.getElementById('izgara-' + k);
+    if (!panel || !iz) return;
+    const list = veriMap[k] || [];
+    if (!list.length) return;
+    panel.style.display = 'block';
+    const basSpan = panel.querySelector('h3 > span');
+    if (basSpan && k === 'yerler') basSpan.textContent = `🏛️ Gezilecek Yerler (${list.length})`;
+    const btn = panel.querySelector('[data-ac="' + k + '"]');
+    const acik = !!acikDurum[k];
+    iz.innerHTML = (acik ? list : list.slice(0, 3)).map(WL.kartHtml).join('');
+    if (btn) {
+      btn.style.display = list.length > 3 ? 'inline' : 'none';
+      btn.textContent = acik ? 'Daha Az Göster ↑' : `Tümünü Gör (${list.length}) →`;
+    } else if (list.length > 3) {
+      const h3 = panel.querySelector('h3');
+      const nb = document.createElement('button');
+      nb.className = 'wl-tumu-link';
+      nb.type = 'button';
+      nb.setAttribute('data-ac', k);
+      nb.textContent = `Tümünü Gör (${list.length}) →`;
+      nb.onclick = () => { acikDurum[k] = !acikDurum[k]; bolumYenile(k); };
+      h3.appendChild(nb);
+    }
+  }
   kok.querySelectorAll('[data-ac]').forEach((btn) => {
-    let acik = false;
     btn.onclick = () => {
       const k = btn.dataset.ac;
-      const list = veriMap[k] || [];
-      acik = !acik;
-      document.getElementById('izgara-' + k).innerHTML = (acik ? list : list.slice(0, 3)).map(WL.kartHtml).join('');
-      btn.textContent = acik ? 'Daha Az Göster ↑' : `Tümünü Gör (${list.length}) →`;
+      acikDurum[k] = !acikDurum[k];
+      bolumYenile(k);
     };
   });
 
@@ -406,45 +434,16 @@ document.addEventListener('DOMContentLoaded', async function () {
       document.getElementById('wl-galeri-durum').textContent = '';
     }
 
-    const yPanel = document.getElementById('wl-yakin-panel');
-    if (yPanel && g.yakindakiYerler && g.yakindakiYerler.length) {
-      yPanel.style.display = 'block';
-      const tumY = g.yakindakiYerler;
-      const yIzgara = document.getElementById('wl-yakin-izgara');
-      const yBtn = document.getElementById('wl-yakin-tumu');
-      document.getElementById('wl-yakin-baslik').textContent = `🏛️ Gezilecek Yerler (${tumY.length})`;
-      let yAcik = false;
-
-      const yFotolar = tumY.map((y) => ({ url: y.foto, baslik: y.ad + (y.ozet ? ' — ' + y.ozet : '') }));
-      function yakinKart(y, i) {
-        return `<div class="wl-kart" role="button" tabindex="0" data-yidx="${i}" style="cursor:pointer;">
-          <div class="wl-kart-foto-sar">
-            <img class="wl-kart-foto" src="${WL.esc(y.foto)}" alt="${WL.esc(y.ad)}" loading="lazy" referrerpolicy="no-referrer">
-            <span class="wl-kart-rozet">🔍 HD Gör</span>
-          </div>
-          <div class="wl-kart-govde">
-            <div class="wl-kart-ad">${WL.esc(y.ad)}</div>
-            ${y.ozet ? `<div class="wl-kart-meta">${WL.esc(y.ozet)}</div>` : ''}
-          </div>
-        </div>`;
+    // Canli kesfedilen tum yerleri ayni "Gezilecek Yerler" paneline ekle (her biri tam tiklanabilir detay + gezdim + liste + puan + yorum!)
+    if ((o.tip === 'sehir' || o.tip === 'ilce') && g.yakindakiYerler && g.yakindakiYerler.length) {
+      const mevcutIdler = new Set(veriMap.yerler.map((x) => x.id));
+      for (const y of g.yakindakiYerler) {
+        if (y && y.id && !mevcutIdler.has(y.id)) {
+          mevcutIdler.add(y.id);
+          veriMap.yerler.push(y);
+        }
       }
-      function yCiz() {
-        const goster = yAcik ? tumY : tumY.slice(0, 3);
-        yIzgara.innerHTML = goster.map((y, i) => yakinKart(y, i)).join('');
-        yIzgara.querySelectorAll('[data-yidx]').forEach((el) => {
-          el.onclick = () => WL.lightboxAc(yFotolar, Number(el.dataset.yidx) || 0);
-        });
-      }
-      yCiz();
-      if (tumY.length > 3) {
-        yBtn.style.display = 'inline';
-        yBtn.textContent = `Tümünü Gör (${tumY.length}) →`;
-        yBtn.onclick = () => {
-          yAcik = !yAcik;
-          yCiz();
-          yBtn.textContent = yAcik ? 'Daha Az Göster ↑' : `Tümünü Gör (${tumY.length}) →`;
-        };
-      }
+      bolumYenile('yerler');
     }
   } catch (_) {
     const gd = document.getElementById('wl-galeri-durum');

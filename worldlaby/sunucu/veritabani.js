@@ -17,7 +17,7 @@ const fs = require('fs');
 const SEMA_DOSYA = path.join(__dirname, 'sema.sql');
 // Izole PostgreSQL semasi: WorldLaby tablolari ayri `worldlaby` semasinda tutulur.
 const SEMA_ADI = (process.env.PG_SCHEMA || 'worldlaby').replace(/[^a-zA-Z0-9_]/g, '') || 'worldlaby';
-const TABLO_RE = /\b(FROM|JOIN|INTO|UPDATE|REFERENCES|TABLE(?:\s+IF\s+NOT\s+EXISTS)?|ON)\s+(kullanicilar|listeler|liste_filmler|puanlar|yorumlar|liste_begeniler|geri_bildirim|play_satinalmalar|izlenenler|quiz_cevaplar|ozel_posterler)\b/gi;
+const TABLO_RE = /\b(FROM|JOIN|INTO|UPDATE|REFERENCES|TABLE(?:\s+IF\s+NOT\s+EXISTS)?|ON)\s+(kullanicilar|listeler|liste_filmler|puanlar|yorumlar|liste_begeniler|geri_bildirim|play_satinalmalar|izlenenler|quiz_cevaplar|ozel_posterler|canli_yerler)\b/gi;
 
 function semaOnEkle(sql) {
   if (!SEMA_ADI || SEMA_ADI === 'public') return sql;
