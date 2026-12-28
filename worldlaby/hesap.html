@@ -218,7 +218,37 @@ document.addEventListener('DOMContentLoaded', function () {
               </a>`).join('')}
             </div>
           </div>` : ''}
+
+        ${yonetici ? `
+          <div class="wl-panel" id="wl-admin-gb-panel">
+            <h3>📥 Yorum Kutusu — Gelen Mesajlar</h3>
+            <div id="wl-admin-gb-liste" style="color:#8b949e;font-size:.84rem;">Yükleniyor…</div>
+          </div>` : ''}
       `;
+
+      if (yonetici) {
+        WL.api('/api/geri-bildirim').then((gb) => {
+          const kap = document.getElementById('wl-admin-gb-liste');
+          const list = gb.mesajlar || [];
+          if (!list.length) { kap.textContent = 'Henüz gelen yorum/öneri mesajı yok.'; return; }
+          kap.innerHTML = list.map((m) => `
+            <div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid ${m.okundu ? 'rgba(255,255,255,.07)' : 'rgba(232,198,96,.45)'};margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;gap:8px;font-size:.76rem;color:#67e8f9;margin-bottom:4px;">
+                <strong>${WL.esc(m.kullanici_adi || 'Gezgin')} · ${WL.esc(m.sayfa || '/')}</strong>
+                <button class="wl-tumu-link" type="button" data-gb-sil="${m.id}" style="color:#fb7185;">Sil</button>
+              </div>
+              <div style="color:#e2e8f0;font-size:.85rem;line-height:1.5;">${WL.esc(m.mesaj)}</div>
+            </div>
+          `).join('');
+          kap.querySelectorAll('[data-gb-sil]').forEach((b) => {
+            b.onclick = async () => {
+              await WL.api('/api/geri-bildirim/' + b.dataset.gbSil, { method: 'DELETE' });
+              WL.toast('Mesaj silindi.');
+              profilYukle();
+            };
+          });
+        }).catch(() => {});
+      }
 
       document.getElementById('wl-cikis').onclick = () => {
         WL.jetonYaz(''); WL.kulYaz(null); girisEkraniCiz();

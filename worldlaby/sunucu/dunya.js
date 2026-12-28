@@ -220,13 +220,16 @@ function kitaIlerleme(kitaId, gezilenSet) {
 const wikiOnbellek = new Map();
 const WIKI_TTL_MS = 24 * 60 * 60 * 1000;
 
-function hdYukselt(url) {
+// Wikimedia standart thumbnail boyutlarini bozmadan koru (1400px gibi standart disi boyutlar HTTP 400 verir!)
+function temizFotoUrl(url) {
   if (!url) return '';
-  if (url.includes('/thumb/') && /\/\d+px-/.test(url)) {
-    return url.replace(/\/(\d+)px-/, (_, w) => `/${Math.max(Number(w), 1400)}px-`);
-  }
+  if (/\.svg(\.png)?$/i.test(url)) return '';
+  if (/Flag_of_|Coat_of_arms|Locator_map|Map_of_|location_map|Commons-logo|Wikipedia-logo|Wiki_letter|Blank_map|BlankMap/i.test(url)) return '';
   return url;
 }
+
+const GEZILECEK_YASAK_RE = /^(Battle of|Siege of|Bombing of|Capture of|Fall of|Liberation of|Socialist Republic|People's Republic|Kingdom of|Empire of|List of|History of|Economy of|Demographics of|Geography of|Climate of|Education in|Sport in|Transport in|Politics of|Coat of arms|Flag of|\d{4}\s)/i;
+const GEZILECEK_IC_YASAK_RE = /\b(Banovina|Statistical Region|Electoral|Election|Earthquake|Massacre|Treaty of|Airlines|Football Club|FK |FC |Basketball|Volleyball|University of|Municipality)\b/i;
 
 async function wikiHdGaleriCek(oge) {
   const key = oge.id;
@@ -236,12 +239,10 @@ async function wikiHdGaleriCek(oge) {
   const fotolar = [];
   const seen = new Set();
   function fotoEkle(u, baslik) {
-    if (!u) return;
-    if (/\.svg(\.png)?$/i.test(u) || /Flag_of_|Coat_of_arms|Locator_map|Map_of_|location_map|Commons-logo|Wikipedia-logo|Wiki_letter/i.test(u)) return;
-    const hd = hdYukselt(u);
-    if (seen.has(hd)) return;
-    seen.add(hd);
-    fotolar.push({ url: hd, baslik: baslik || oge.ad });
+    const clean = temizFotoUrl(u);
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    fotolar.push({ url: clean, baslik: baslik || oge.ad });
   }
 
   if (oge.foto) fotoEkle(oge.foto, oge.ad);
@@ -250,7 +251,7 @@ async function wikiHdGaleriCek(oge) {
     ? `${oge.ad} ${oge.ilAd}`
     : (oge.en && oge.en !== oge.ad ? oge.en : oge.ad);
 
-  // 1) Wikimedia Commons HD fotograf aramasi (1400px genislik, gercek yuksek cozunurluk!)
+  // 1) Wikimedia Commons HD fotograf aramasi (standart 1280px genislik, HTTP 200 garantili)
   try {
     const p = new URLSearchParams({
       action: 'query',
@@ -259,10 +260,10 @@ async function wikiHdGaleriCek(oge) {
       generator: 'search',
       gsrnamespace: '6',
       gsrsearch: aramaTerimi,
-      gsrlimit: '12',
+      gsrlimit: '16',
       prop: 'imageinfo',
       iiprop: 'url|size|mime',
-      iiurlwidth: '1400',
+      iiurlwidth: '1280',
     });
     const r = await fetch(`https://commons.wikimedia.org/w/api.php?${p.toString()}`, {
       headers: { 'User-Agent': UA },
@@ -275,21 +276,19 @@ async function wikiHdGaleriCek(oge) {
         const ii = pg.imageinfo && pg.imageinfo[0];
         if (!ii) continue;
         if (!/^image\/(jpeg|webp|png)$/i.test(ii.mime || '')) continue;
-        if ((ii.width || 0) < 800 || (ii.height || 0) < 500) continue;
+        if ((ii.width || 0) < 700 || (ii.height || 0) < 420) continue;
         const temizAd = String(pg.title || '').replace(/^File:/i, '').replace(/\.[^.]+$/, '').replace(/_/g, ' ');
         fotoEkle(ii.thumburl || ii.url, temizAd);
-        if (fotolar.length >= 8) break;
+        if (fotolar.length >= 12) break;
       }
     }
   } catch (_) {}
 
-  // 2) Wikipedia detayli Turkce ozet + yakindaki gezilecek yerler (koordinat varsa)
+  // 2) Wikipedia detayli Turkce ozet + ana foto
   let detayOzet = oge.ozet || '';
   const yakindakiYerler = [];
 
   try {
-    const lang = (oge.ulkeKod === 'TR' || oge.tip === 'ilce') ? 'tr' : 'tr';
-    const baslik = oge.tip === 'ilce' ? oge.ad : oge.ad;
     const p2 = new URLSearchParams({
       action: 'query',
       format: 'json',
@@ -300,10 +299,10 @@ async function wikiHdGaleriCek(oge) {
       explaintext: '1',
       exsentences: '5',
       piprop: 'thumbnail',
-      pithumbsize: '1400',
-      titles: baslik,
+      pithumbsize: '960',
+      titles: oge.ad,
     });
-    const r2 = await fetch(`https://${lang}.wikipedia.org/w/api.php?${p2.toString()}`, {
+    const r2 = await fetch(`https://tr.wikipedia.org/w/api.php?${p2.toString()}`, {
       headers: { 'User-Agent': UA },
       signal: AbortSignal.timeout(6000),
     });
@@ -317,51 +316,55 @@ async function wikiHdGaleriCek(oge) {
     }
   } catch (_) {}
 
-  // 3) Koordinat bazli yakindaki Wikipedia turistik yerleri (geosearch!)
+  // 3) Sehir ve ilceler icin canli gezilecek yerler (eksiksiz dogrulanmis 960px Wikimedia fotograflariyla!)
   if (oge.lat && oge.lng && (oge.tip === 'sehir' || oge.tip === 'ilce')) {
-    try {
-      const langGeo = oge.ulkeKod === 'TR' ? 'tr' : 'en';
-      const p3 = new URLSearchParams({
-        action: 'query',
-        format: 'json',
-        formatversion: '2',
-        generator: 'geosearch',
-        ggscoord: `${oge.lat}|${oge.lng}`,
-        ggsradius: '10000',
-        ggslimit: '12',
-        prop: 'pageimages|coordinates|extracts',
-        piprop: 'thumbnail',
-        pithumbsize: '900',
-        exintro: '1',
-        explaintext: '1',
-        exsentences: '2',
-      });
-      const r3 = await fetch(`https://${langGeo}.wikipedia.org/w/api.php?${p3.toString()}`, {
-        headers: { 'User-Agent': UA },
-        signal: AbortSignal.timeout(7000),
-      });
-      if (r3.ok) {
+    const eklenenAd = new Set([sade(oge.ad), sade(oge.en || '')]);
+    const diller = oge.ulkeKod === 'TR' ? ['tr', 'en'] : ['en', 'tr'];
+    for (const langGeo of diller) {
+      if (yakindakiYerler.length >= 24) break;
+      try {
+        const p3 = new URLSearchParams({
+          action: 'query',
+          format: 'json',
+          formatversion: '2',
+          generator: 'geosearch',
+          ggscoord: `${oge.lat}|${oge.lng}`,
+          ggsradius: '10000',
+          ggslimit: '50',
+          prop: 'pageimages|extracts',
+          piprop: 'thumbnail',
+          pithumbsize: '960',
+          exintro: '1',
+          explaintext: '1',
+          exsentences: '2',
+        });
+        const r3 = await fetch(`https://${langGeo}.wikipedia.org/w/api.php?${p3.toString()}`, {
+          headers: { 'User-Agent': UA },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!r3.ok) continue;
         const j3 = await r3.json();
         const pages = (j3.query && j3.query.pages) || [];
         for (const pg of pages) {
-          if (!pg.title || sade(pg.title) === sade(oge.ad)) continue;
-          const img = pg.thumbnail && pg.thumbnail.source ? hdYukselt(pg.thumbnail.source) : '';
-          if (!img || /\.svg/i.test(img)) continue;
-          const co = pg.coordinates && pg.coordinates[0];
+          if (!pg.title) continue;
+          const kAd = sade(pg.title);
+          if (eklenenAd.has(kAd)) continue;
+          if (GEZILECEK_YASAK_RE.test(pg.title) || GEZILECEK_IC_YASAK_RE.test(pg.title)) continue;
+          const img = pg.thumbnail && pg.thumbnail.source ? temizFotoUrl(pg.thumbnail.source) : '';
+          if (!img) continue;
+          eklenenAd.add(kAd);
           yakindakiYerler.push({
             ad: pg.title,
             foto: img,
-            lat: co ? co.lat : oge.lat,
-            lng: co ? co.lon : oge.lng,
-            ozet: (pg.extract || '').replace(/\s+/g, ' ').trim().slice(0, 180),
+            ozet: (pg.extract || '').replace(/\s+/g, ' ').trim().slice(0, 200),
           });
-          if (yakindakiYerler.length >= 8) break;
+          if (yakindakiYerler.length >= 24) break;
         }
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
   }
 
-  const sonuc = { fotolar: fotolar.slice(0, 8), detayOzet, yakindakiYerler };
+  const sonuc = { fotolar: fotolar.slice(0, 12), detayOzet, yakindakiYerler };
   if (wikiOnbellek.size > 400) {
     const ilk = wikiOnbellek.keys().next().value;
     if (ilk !== undefined) wikiOnbellek.delete(ilk);

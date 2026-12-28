@@ -4,17 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>WorldLaby | Gezi Rehberi</title>
-  <meta name="theme-color" content="#06b6d4">
+  <meta name="theme-color" content="#0c1116">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="stiller.css">
 </head>
 <body>
 <main class="wl-kap" id="wl-detay-kok">
-  <p style="text-align:center;color:#8fa6bc;padding:60px 0;">HD gezi rehberi yükleniyor…</p>
+  <p style="text-align:center;color:#8b949e;padding:60px 0;">HD gezi rehberi yükleniyor…</p>
 </main>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="avatar.js" defer></script>
 <script src="ortak.js" defer></script>
 <script>
@@ -22,43 +20,40 @@ document.addEventListener('DOMContentLoaded', async function () {
   const WL = window.WL;
   const kok = document.getElementById('wl-detay-kok');
   const id = new URLSearchParams(location.search).get('id');
-  if (!id) { kok.innerHTML = '<p style="text-align:center;padding:60px;">Konum bulunamadı.</p>'; return; }
+  if (!id) { kok.innerHTML = '<p style="text-align:center;padding:60px;">İçerik bulunamadı.</p>'; return; }
 
   let veri;
   try {
     veri = await WL.api('/api/detay/' + encodeURIComponent(id));
   } catch (_) {
-    kok.innerHTML = '<p style="text-align:center;padding:60px;color:#fb7185;">Bu konum bulunamadı.</p>';
+    kok.innerHTML = '<p style="text-align:center;padding:60px;color:#fb7185;">Bu yer bulunamadı.</p>';
     return;
   }
 
   const o = veri.oge;
   const il = veri.ilerleme || null;
-  document.title = `WorldLaby | ${o.ad}`;
-  const fotoListe = o.foto ? [{ url: o.foto, baslik: o.ad }] : [];
+  const gorunenAd = WL.capTr(o.ad);
+  document.title = `WorldLaby | ${gorunenAd}`;
+  const fotoListe = o.foto ? [{ url: o.foto, baslik: gorunenAd }] : [];
 
   const crumb = ['<a href="index.html">Dünya</a>'];
   if (o.kita && o.tip !== 'kita') crumb.push(`<a href="detay.html?id=${encodeURIComponent(o.kita)}">${WL.esc(o.kita.toUpperCase())}</a>`);
-  if (o.ulkeKod && o.tip !== 'ulke') crumb.push(`<a href="detay.html?id=ulke-${o.ulkeKod.toLowerCase()}">${WL.esc(o.ulkeAd || o.ulkeKod)}</a>`);
-  if (o.ilId && o.tip === 'ilce') crumb.push(`<a href="detay.html?id=${encodeURIComponent(o.ilId)}">${WL.esc(o.ilAd)}</a>`);
-  if (o.sehirId && o.tip === 'yer') crumb.push(`<a href="detay.html?id=${encodeURIComponent(o.sehirId)}">${WL.esc(o.sehirAd)}</a>`);
+  if (o.ulkeKod && o.tip !== 'ulke') crumb.push(`<a href="detay.html?id=ulke-${o.ulkeKod.toLowerCase()}">${WL.esc(WL.capTr(o.ulkeAd || o.ulkeKod))}</a>`);
+  if (o.ilId && o.tip === 'ilce') crumb.push(`<a href="detay.html?id=${encodeURIComponent(o.ilId)}">${WL.esc(WL.capTr(o.ilAd))}</a>`);
+  if (o.sehirId && o.tip === 'yer') crumb.push(`<a href="detay.html?id=${encodeURIComponent(o.sehirId)}">${WL.esc(WL.capTr(o.sehirAd))}</a>`);
 
-  const mapsUrl = (o.lat && o.lng)
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.lat + ',' + o.lng)}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.ad + ' ' + (o.ulkeAd || ''))}`;
-
+  // Temel bilgiler (konum/koordinat bilgisi kaldırıldı!)
   const bilgiler = [];
   if (o.baskent) bilgiler.push(['Başkent', o.baskent]);
   if (o.plaka) bilgiler.push(['Plaka Kodu', String(o.plaka).padStart(2, '0')]);
   if (o.bolge) bilgiler.push(['Bölge', o.bolge]);
-  if (o.ilAd) bilgiler.push(['Bağlı Şehir/İl', o.ilAd]);
-  if (o.ulkeAd && o.tip !== 'ulke') bilgiler.push(['Ülke', o.ulkeAd]);
+  if (o.ilAd) bilgiler.push(['Bağlı Şehir/İl', WL.capTr(o.ilAd)]);
+  if (o.ulkeAd && o.tip !== 'ulke') bilgiler.push(['Ülke', WL.capTr(o.ulkeAd)]);
   if (o.kategori) bilgiler.push(['Kategori', o.kategori]);
   if (o.nufus) bilgiler.push(['Nüfus', WL.sayiBicim(o.nufus)]);
   if (o.alan) bilgiler.push(['Yüzölçümü', WL.sayiBicim(o.alan) + ' km²']);
   if (o.paraBirimi) bilgiler.push(['Para Birimi', o.paraBirimi]);
   if (o.diller) bilgiler.push(['Diller', o.diller]);
-  if (o.lat && o.lng) bilgiler.push(['Koordinat', `${Number(o.lat).toFixed(4)}, ${Number(o.lng).toFixed(4)}`]);
 
   // 3'lu tek satir + "Tumunu Gor" bolum olusturucu
   function bolumHtml(bolumId, baslik, liste) {
@@ -82,8 +77,8 @@ document.addEventListener('DOMContentLoaded', async function () {
   if (il && (o.tip === 'ulke' || o.tip === 'kita')) {
     const yuzde = il.hedef > 0 ? Math.min(100, Math.round((il.gezilen / il.hedef) * 100)) : 0;
     const unvanAd = o.tip === 'kita'
-      ? `👑 ULTRA-LEGENDARY ${o.ad.toUpperCase()} HÜKÜMDARI`
-      : `🏆 LEGENDARY: Efsanevi ${o.ad} Fatihi`;
+      ? `👑 ULTRA-LEGENDARY ${gorunenAd.toUpperCase()} HÜKÜMDARI`
+      : `🏆 LEGENDARY: Efsanevi ${gorunenAd} Fatihi`;
     legendaryHtml = `
       <div class="wl-legendary-kutu">
         <div style="flex:1;min-width:220px;">
@@ -118,7 +113,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     altBolumlerHtml = bolumHtml('sehirler', '🏙️ Şehirler', veri.altSehirler);
   } else if (o.tip === 'sehir') {
     altBolumlerHtml =
-      bolumHtml('ilceler', '📍 İlçeler & Bölgeler (Ün Sırasına Göre)', veri.altIlceler) +
+      bolumHtml('ilceler', '📍 İlçeler & Bölgeler', veri.altIlceler) +
       bolumHtml('yerler', '🏛️ Gezilecek Ünlü Yerler', veri.altYerler);
   } else if (o.tip === 'ilce') {
     altBolumlerHtml = bolumHtml('yerler', '🏛️ Çevredeki Ünlü Yerler', veri.altYerler);
@@ -126,18 +121,17 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   kok.innerHTML = `
     <div class="wl-detay-hero" id="wl-hero-kutu">
-      ${o.foto ? `<img class="wl-detay-hero-img" id="wl-hero-img" src="${WL.esc(o.foto)}" alt="${WL.esc(o.ad)}" referrerpolicy="no-referrer">` : ''}
+      ${o.foto ? `<img class="wl-detay-hero-img" id="wl-hero-img" src="${WL.esc(o.foto)}" alt="${WL.esc(gorunenAd)}" referrerpolicy="no-referrer">` : ''}
       <div class="wl-detay-hero-perde"></div>
       <span class="wl-hd-etiket">🔍 Tam Ekran HD Gör</span>
       <div class="wl-detay-hero-ic">
         <div class="wl-breadcrumb">${crumb.join(' › ')}</div>
         <h1>
           ${o.bayrak ? `<img src="${WL.esc(o.bayrak)}" alt="" style="width:42px;height:28px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:10px;border:1px solid rgba(255,255,255,.3);">` : ''}
-          ${WL.esc(o.ad)}
+          ${WL.esc(gorunenAd)}
         </h1>
         <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:10px;">
           ${manuelGezdimGoster ? '<button id="wl-gezdim-btn" class="wl-btn wl-btn-gezdim" type="button">🧭 Gezdim</button>' : ''}
-          <a class="wl-btn wl-btn-ana" href="${mapsUrl}" target="_blank" rel="noopener">📍 Google Haritalar</a>
           <button id="wl-liste-btn" class="wl-btn" type="button">＋ Listeye Ekle</button>
         </div>
         ${legendaryHtml}
@@ -151,32 +145,26 @@ document.addEventListener('DOMContentLoaded', async function () {
         ${(o.tip === 'sehir' || o.tip === 'ilce') ? `
           <div class="wl-panel" id="wl-yakin-panel" style="display:none;">
             <h3>
-              <span>📍 Yakındaki Gezilecek Yerler (Canlı HD)</span>
+              <span id="wl-yakin-baslik">🏛️ Gezilecek Diğer Yerler</span>
               <button class="wl-tumu-link" id="wl-yakin-tumu" type="button" style="display:none;">Tümünü Gör →</button>
             </h3>
             <div id="wl-yakin-izgara" class="wl-uc-satir"></div>
           </div>` : ''}
 
         <div class="wl-panel">
-          <h3>📖 Gezi Rehberi & Özet</h3>
+          <h3>📖 Gezi Rehberi &amp; Özet</h3>
           <p id="wl-ozet-metin" style="margin:0;color:#cbd5e1;line-height:1.68;font-size:.92rem;">${WL.esc(o.ozet || o.aciklama || 'Bilgiler yükleniyor...')}</p>
         </div>
 
         <div class="wl-panel">
-          <h3><span>📸 HD Fotoğraf Galerisi</span><span id="wl-galeri-durum" style="font-size:.74rem;color:#8fa6bc;font-weight:600;">(HD yükleniyor…)</span></h3>
+          <h3><span>📸 HD Fotoğraf Galerisi</span><span id="wl-galeri-durum" style="font-size:.74rem;color:#8b949e;font-weight:600;">(HD yükleniyor…)</span></h3>
           <div id="wl-galeri" class="wl-galeri-izgara">
-            ${o.foto ? `<img class="wl-galeri-foto" src="${WL.esc(o.foto)}" alt="${WL.esc(o.ad)}" referrerpolicy="no-referrer">` : ''}
+            ${o.foto ? `<img class="wl-galeri-foto" src="${WL.esc(o.foto)}" alt="${WL.esc(gorunenAd)}" referrerpolicy="no-referrer">` : ''}
           </div>
         </div>
       </div>
 
       <div>
-        ${o.lat && o.lng ? `
-          <div class="wl-panel">
-            <h3>🗺️ Konum & İnteraktif Harita</h3>
-            <div id="wl-harita" class="wl-harita"></div>
-          </div>` : ''}
-
         ${bilgiler.length ? `
           <div class="wl-panel">
             <h3>ℹ️ Temel Bilgiler</h3>
@@ -188,7 +176,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         <div class="wl-panel">
           <h3>⭐ Keşif Puanın (1–10)</h3>
           <div id="wl-puan-bar" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
-          <div id="wl-puan-ozet" style="font-size:.8rem;color:#8fa6bc;"></div>
+          <div id="wl-puan-ozet" style="font-size:.8rem;color:#8b949e;"></div>
         </div>
 
         <div class="wl-panel">
@@ -226,7 +214,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     WL.lightboxAc(fotoListe, 0);
   });
 
-  // Gezdim butonu (sadece manuel isaretlenebilenlerde)
+  // Gezdim butonu
   const gezBtn = document.getElementById('wl-gezdim-btn');
   if (gezBtn) {
     function gezBtnCiz(durum) {
@@ -296,7 +284,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             <div style="font-size:.78rem;font-weight:800;color:#67e8f9;margin-bottom:4px;">${WL.esc(y.kadi)}</div>
             <div style="font-size:.84rem;color:#e2e8f0;line-height:1.5;">${WL.esc(y.metin)}</div>
           </div>`).join('')
-        : '<div style="font-size:.8rem;color:#8fa6bc;">Henüz yorum yok.</div>';
+        : '<div style="font-size:.8rem;color:#8b949e;">Henüz yorum yok.</div>';
     } catch (_) {}
   }
   yorumYukle();
@@ -312,27 +300,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     } catch (e) { WL.toast(e.message); }
   };
 
-  // Harita
-  let harita = null;
-  if (o.lat && o.lng && window.L) {
-    const zoom = o.tip === 'kita' ? 3 : (o.tip === 'ulke' ? 5 : (o.tip === 'eyalet' ? 6 : (o.tip === 'yer' ? 14 : 11)));
-    harita = L.map('wl-harita').setView([o.lat, o.lng], zoom);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      maxZoom: 19,
-    }).addTo(harita);
-    L.marker([o.lat, o.lng]).addTo(harita).bindPopup(`<strong>${WL.esc(o.ad)}</strong>`).openPopup();
-
-    (veri.altYerler || []).forEach((y) => {
-      if (y.lat && y.lng) {
-        L.circleMarker([y.lat, y.lng], { radius: 7, color: '#f59e0b', fillColor: '#fbbf24', fillOpacity: 0.9 })
-          .addTo(harita)
-          .bindPopup(`<a href="detay.html?id=${encodeURIComponent(y.id)}" style="color:#0284c7;font-weight:700;">${WL.esc(y.ad)}</a>`);
-      }
-    });
-  }
-
-  // Canli HD Wikimedia Galeri + Yakindaki Yerler (sadece sehir/ilce icin)
+  // Canli HD Wikimedia Galeri + Gezilecek Diger Yerler (eksiksiz dogrulanmis fotograflarla!)
   try {
     const g = await WL.api('/api/galeri/' + encodeURIComponent(o.id));
     if (g.detayOzet && g.detayOzet.length > (o.ozet || '').length) {
@@ -363,36 +331,36 @@ document.addEventListener('DOMContentLoaded', async function () {
       const tumY = g.yakindakiYerler;
       const yIzgara = document.getElementById('wl-yakin-izgara');
       const yBtn = document.getElementById('wl-yakin-tumu');
+      document.getElementById('wl-yakin-baslik').textContent = `🏛️ Gezilecek Yerler (${tumY.length})`;
       let yAcik = false;
 
-      function yakinKart(y) {
-        const gUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(y.lat + ',' + y.lng)}`;
-        return `<a class="wl-kart" href="${gUrl}" target="_blank" rel="noopener">
+      const yFotolar = tumY.map((y) => ({ url: y.foto, baslik: y.ad + (y.ozet ? ' — ' + y.ozet : '') }));
+      function yakinKart(y, i) {
+        return `<div class="wl-kart" role="button" tabindex="0" data-yidx="${i}" style="cursor:pointer;">
           <div class="wl-kart-foto-sar">
             <img class="wl-kart-foto" src="${WL.esc(y.foto)}" alt="${WL.esc(y.ad)}" loading="lazy" referrerpolicy="no-referrer">
-            <span class="wl-kart-rozet">📍 Haritada Gör</span>
+            <span class="wl-kart-rozet">🔍 HD Gör</span>
           </div>
           <div class="wl-kart-govde">
             <div class="wl-kart-ad">${WL.esc(y.ad)}</div>
-            <div class="wl-kart-meta">${WL.esc(y.ozet || 'Konumu Google Haritalar\'da aç')}</div>
+            ${y.ozet ? `<div class="wl-kart-meta">${WL.esc(y.ozet)}</div>` : ''}
           </div>
-        </a>`;
+        </div>`;
       }
-      tumY.forEach((y) => {
-        if (harita && y.lat && y.lng) {
-          const gUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(y.lat + ',' + y.lng)}`;
-          L.circleMarker([y.lat, y.lng], { radius: 6, color: '#06b6d4', fillColor: '#22d3ee', fillOpacity: 0.85 })
-            .addTo(harita)
-            .bindPopup(`<strong>${WL.esc(y.ad)}</strong><br><a href="${gUrl}" target="_blank" style="color:#0284c7;">Google Haritalar ↗</a>`);
-        }
-      });
-      yIzgara.innerHTML = tumY.slice(0, 3).map(yakinKart).join('');
+      function yCiz() {
+        const goster = yAcik ? tumY : tumY.slice(0, 3);
+        yIzgara.innerHTML = goster.map((y, i) => yakinKart(y, i)).join('');
+        yIzgara.querySelectorAll('[data-yidx]').forEach((el) => {
+          el.onclick = () => WL.lightboxAc(yFotolar, Number(el.dataset.yidx) || 0);
+        });
+      }
+      yCiz();
       if (tumY.length > 3) {
         yBtn.style.display = 'inline';
         yBtn.textContent = `Tümünü Gör (${tumY.length}) →`;
         yBtn.onclick = () => {
           yAcik = !yAcik;
-          yIzgara.innerHTML = (yAcik ? tumY : tumY.slice(0, 3)).map(yakinKart).join('');
+          yCiz();
           yBtn.textContent = yAcik ? 'Daha Az Göster ↑' : `Tümünü Gör (${tumY.length}) →`;
         };
       }

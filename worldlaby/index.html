@@ -95,24 +95,24 @@
     <div class="sidebar-box">
       <h3>🌐 Dünya Arşivi</h3>
       <ul class="sidebar-links">
-        <li><a href="kesfet.html?sekme=kitalar">→ Tüm Kıtalar (7)</a></li>
-        <li><a href="kesfet.html?sekme=ulkeler">→ Tüm Ülkeler (250)</a></li>
+        <li><a href="kesfet.html?sekme=kitalar" id="wl-link-kita">→ Tüm Kıtalar</a></li>
+        <li><a href="kesfet.html?sekme=ulkeler" id="wl-link-ulke">→ Tüm Ülkeler</a></li>
       </ul>
     </div>
 
     <div class="sidebar-box">
       <h3>🏙️ Şehirler &amp; Bölgeler</h3>
       <ul class="sidebar-links">
-        <li><a href="kesfet.html?sekme=sehirler&alt=sehirler">→ Tüm Şehirler (242)</a></li>
-        <li><a href="kesfet.html?sekme=sehirler&alt=eyaletler">→ Tüm Eyaletler (85)</a></li>
+        <li><a href="kesfet.html?sekme=sehirler&alt=sehirler" id="wl-link-sehir">→ Tüm Şehirler</a></li>
+        <li><a href="kesfet.html?sekme=sehirler&alt=eyaletler" id="wl-link-eyalet">→ Tüm Eyaletler</a></li>
       </ul>
     </div>
 
     <div class="sidebar-box">
       <h3>📍 Derin Keşif</h3>
       <ul class="sidebar-links">
-        <li><a href="kesfet.html?sekme=ilceler">→ Tüm İlçeler (1.038)</a></li>
-        <li><a href="kesfet.html?sekme=yerler">→ Ünlü Gezilecek Yerler (113)</a></li>
+        <li><a href="kesfet.html?sekme=ilceler" id="wl-link-ilce">→ Tüm İlçeler</a></li>
+        <li><a href="kesfet.html?sekme=yerler" id="wl-link-yer">→ Ünlü Gezilecek Yerler</a></li>
       </ul>
     </div>
   </div>
@@ -218,19 +218,26 @@ document.addEventListener('DOMContentLoaded', async function () {
       WL.api('/api/yerler').catch(() => ({ yerler: [] })),
     ]);
     const v = data.vitrin || {};
+    const say = data.sayilar || {};
+    if (say.kita) document.getElementById('wl-link-kita').textContent = `→ Tüm Kıtalar (${WL.sayiBicim(say.kita)})`;
+    if (say.ulke) document.getElementById('wl-link-ulke').textContent = `→ Tüm Ülkeler (${WL.sayiBicim(say.ulke)})`;
+    if (say.sehir) document.getElementById('wl-link-sehir').textContent = `→ Tüm Şehirler (${WL.sayiBicim(say.sehir)})`;
+    if (say.eyalet) document.getElementById('wl-link-eyalet').textContent = `→ Tüm Eyaletler (${WL.sayiBicim(say.eyalet)})`;
+    if (say.ilce) document.getElementById('wl-link-ilce').textContent = `→ Tüm İlçeler (${WL.sayiBicim(say.ilce)})`;
+    if (say.yer) document.getElementById('wl-link-yer').textContent = `→ Ünlü Gezilecek Yerler (${WL.sayiBicim(say.yer)})`;
 
     // Sol: Gunun Sehirleri (3 kart)
     document.getElementById('wl-gun-sehirler').innerHTML =
       (v.sehirler || []).slice(0, 3).map((x) => WL.kartHtml(Object.assign({ tip: 'sehir' }, x))).join('');
 
-    // Sag Kutu 1: Gunun Ulkeleri (3 fotografli satir — CineLaby Gunun Yonetmenleri stili)
+    // Sag Kutu 1: Gunun Ulkeleri (3 fotografli tek satir — Gunun Ilceleri ile birebir simetrik!)
     document.getElementById('wl-gun-ulkeler').innerHTML = (v.ulkeler || []).slice(0, 3).map((u) => `
       <li>
         <a href="detay.html?id=${encodeURIComponent(u.id)}">
-          <img class="ry-avatar" src="${WL.esc(u.foto || u.bayrak || '')}" alt="${WL.esc(u.ad)}" loading="lazy" referrerpolicy="no-referrer">
+          <img class="ry-avatar" src="${WL.esc(u.foto || u.bayrak || '')}" alt="${WL.esc(WL.capTr(u.ad))}" loading="lazy" referrerpolicy="no-referrer">
           <div class="ry-metin">
             <div class="ry-ad">${WL.esc(WL.capTr(u.ad))}</div>
-            <div class="ry-alt">${WL.esc(u.baskent ? 'Başkent: ' + u.baskent : (u.kitaAd || 'Ülke'))}${u.ilerleme ? ` · ${u.ilerleme.gezilen}/${u.ilerleme.hedef}` : ''}</div>
+            <div class="ry-alt">${WL.esc(u.baskent || u.kitaAd || 'Ülke')}${u.ilerleme ? ` · ${u.ilerleme.gezilen}/${u.ilerleme.hedef}` : ''}</div>
           </div>
         </a>
       </li>

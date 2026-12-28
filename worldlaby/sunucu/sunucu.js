@@ -479,6 +479,10 @@ app.get('/api/quiz/liderlik', sarmala(quiz.liderlik));
 app.get('/api/robot/durum', robot.durum);
 app.post('/api/robot', istegeBagliKimlik, sarmala(robot.sor));
 app.post('/api/geri-bildirim', zorunluKimlik, sarmala(geriBildirim.gonder));
+app.get('/api/geri-bildirim', zorunluKimlik, sarmala(geriBildirim.listele));
+app.patch('/api/geri-bildirim/:id', zorunluKimlik, sarmala(geriBildirim.okunduIsaretle));
+app.delete('/api/geri-bildirim/:id', zorunluKimlik, sarmala(geriBildirim.sil));
+app.get('/api/geri-bildirim/ben-yonetici-miyim', istegeBagliKimlik, sarmala(geriBildirim.benYoneticiMiyim));
 
 // Statik dosyalar
 app.use(express.static(KOK, { index: 'index.html' }));

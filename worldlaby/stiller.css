@@ -171,26 +171,29 @@ img { max-width: 100%; }
 }
 .sidebar-box h3 {
   margin: 0 0 14px 0; padding-bottom: 8px; border-bottom: 1px solid #21262d;
-  color: #ffffff; font-size: 0.94rem; font-weight: 800;
+  color: #ffffff; font-size: 0.84rem; font-weight: 800; white-space: nowrap;
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
 }
-.sidebar-links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; }
+.sidebar-links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
 .sidebar-links li { margin: 0; }
 .sidebar-links a {
-  display: flex; align-items: center; gap: 12px; color: #dfe6ee;
+  display: flex; align-items: center; gap: 10px; color: #dfe6ee;
   text-decoration: none; min-width: 0; transition: color .16s;
 }
 .sidebar-links a:hover { color: var(--aksan-2); }
 .ry-avatar {
-  width: 56px; height: 56px; max-width: 56px; border-radius: 50%; object-fit: cover;
+  width: 50px; height: 50px; max-width: 50px; border-radius: 50%; object-fit: cover;
   flex-shrink: 0; border: 1.5px solid #30363d; background: #0d1117;
 }
-.ry-metin { flex: 1; min-width: 0; }
+.ry-metin { flex: 1; min-width: 0; overflow: hidden; }
 .ry-ad {
-  font-size: 0.88rem; font-weight: 700; color: #f0f3f6; line-height: 1.25;
-  white-space: normal; word-break: normal; overflow-wrap: break-word;
+  font-size: 0.82rem; font-weight: 700; color: #f0f3f6; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.ry-alt { font-size: 0.76rem; color: #8b949e; margin-top: 3px; line-height: 1.25; }
+.ry-alt {
+  font-size: 0.71rem; color: #8b949e; margin-top: 2px; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 
 /* ── Yatay Kaydırmalı Şeritler (CineLaby Yeni Filmler & Platformlar şablonu) ─ */
 .wl-serit-bolum { margin-top: 38px; }
@@ -480,14 +483,30 @@ img { max-width: 100%; }
 .wl-lightbox-ok.sol { left: 18px; top: 50%; transform: translateY(-50%); }
 .wl-lightbox-ok.sag { right: 18px; top: 50%; transform: translateY(-50%); }
 
-/* ── Yuzen AI Seyahat Rehberi ───────────────────────────────────────────── */
+/* ── Yuzen AI Seyahat Rehberi + Yorum Kutusu (CineLaby birebir desen) ───── */
 .wl-ai-fab {
   position: fixed; right: 18px; bottom: 20px; z-index: 9900;
-  width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid rgba(103, 232, 249, 0.6);
+  width: 50px; height: 50px; border-radius: 50%; border: 1.5px solid rgba(103, 232, 249, 0.6);
   background: linear-gradient(135deg, #06b6d4, #2563eb); color: #04101a;
-  font-size: 1.4rem; cursor: pointer; box-shadow: 0 10px 30px rgba(6, 182, 212, 0.4);
+  font-size: 1.35rem; cursor: pointer; box-shadow: 0 10px 28px rgba(6, 182, 212, 0.4);
   display: grid; place-items: center;
 }
+.wl-yorum-fab {
+  position: fixed; right: 18px; bottom: 80px; z-index: 9900;
+  width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(232, 198, 96, 0.65);
+  background: linear-gradient(135deg, #1b2430, #111822); color: #fde68a;
+  font-size: 1.22rem; cursor: pointer; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  display: grid; place-items: center; transition: transform .15s, border-color .15s;
+}
+.wl-yorum-fab:hover { transform: scale(1.06); border-color: #fbbf24; }
+.wl-yorum-panel {
+  position: fixed; right: 18px; bottom: 138px; z-index: 9955;
+  width: min(360px, calc(100vw - 24px));
+  background: #0d131a; border: 1px solid rgba(232, 198, 96, 0.45);
+  border-radius: 16px; box-shadow: 0 24px 64px rgba(0,0,0,0.78);
+  display: none; flex-direction: column; overflow: hidden;
+}
+.wl-yorum-panel.acik { display: flex; }
 .wl-ai-panel {
   position: fixed; right: 18px; bottom: 82px; z-index: 9950;
   width: min(400px, calc(100vw - 24px)); height: min(550px, calc(100dvh - 110px));
@@ -555,8 +574,10 @@ img { max-width: 100%; }
   .cm-header-laby { padding: 5px 8px; font-size: 0.72rem; }
 
   .wl-mobil-bar { display: grid; }
-  .wl-ai-fab { bottom: 68px; right: 12px; width: 46px; height: 46px; font-size: 1.2rem; }
-  .wl-ai-panel { bottom: 122px; right: 10px; }
+  .wl-ai-fab { bottom: 66px; right: 12px; width: 44px; height: 44px; font-size: 1.15rem; }
+  .wl-yorum-fab { bottom: 118px; right: 12px; width: 42px; height: 42px; font-size: 1.08rem; }
+  .wl-ai-panel { bottom: 118px; right: 10px; }
+  .wl-yorum-panel { bottom: 168px; right: 10px; }
 
   .main-content-layout { flex-direction: column; gap: 18px; }
   .right-content { width: 100%; margin-top: 0; gap: 10px; }
@@ -581,11 +602,11 @@ img { max-width: 100%; }
   .wl-kart-meta { font-size: 0.6rem; }
   .wl-kart-rozet, .wl-kart-ilerleme, .wl-kart-gezdim-isaret { font-size: 0.56rem; padding: 2px 5px; }
   .wl-kart-bayrak { width: 22px; height: 15px; }
-  .ry-avatar { width: 40px; height: 40px; max-width: 40px; }
-  .ry-ad { font-size: 0.76rem; }
-  .ry-alt { font-size: 0.66rem; }
-  .sidebar-box { padding: 12px 10px; }
-  .sidebar-box h3 { font-size: 0.82rem; }
+  .ry-avatar { width: 38px; height: 38px; max-width: 38px; }
+  .ry-ad { font-size: 0.72rem; }
+  .ry-alt { font-size: 0.62rem; }
+  .sidebar-box { padding: 11px 9px; }
+  .sidebar-box h3 { font-size: 0.74rem; }
   .liste-izgara { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .liste-bilgi { padding: 7px 6px 8px; }
   .liste-bilgi h3 { font-size: 0.72rem; }

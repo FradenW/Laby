@@ -472,6 +472,81 @@
     });
   }
 
+  // ── Yuzen Site Yorum / Geri Bildirim Kutusu (CineLaby yorum-kutusu.js birebir) ──
+  function yorumKutusuKur() {
+    const fab = document.createElement('button');
+    fab.className = 'wl-yorum-fab';
+    fab.type = 'button';
+    fab.title = 'Yorum Kutusu — öneri, şikâyet ya da yorum yaz';
+    fab.setAttribute('aria-label', 'Yorum Kutusu');
+    fab.textContent = '💬';
+    document.body.appendChild(fab);
+
+    const panel = document.createElement('div');
+    panel.className = 'wl-yorum-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Yorum Kutusu');
+    panel.innerHTML = `
+      <div class="wl-ai-ust">
+        <strong style="font-size:.9rem;color:#fde68a;">💬 Yorum Kutusu</strong>
+        <button id="wl-yk-kapat" class="wl-sekme" type="button" style="padding:4px 9px;font-size:.72rem;">✕</button>
+      </div>
+      <div id="wl-yk-govde" style="padding:14px;"></div>
+    `;
+    document.body.appendChild(panel);
+
+    function cizGovde() {
+      const govde = document.getElementById('wl-yk-govde');
+      if (!jetonAl()) {
+        govde.innerHTML = `
+          <p style="margin:0 0 12px;font-size:.84rem;color:#cbd5e1;line-height:1.5;">
+            Öneri, şikâyet veya geri bildirim göndermek için giriş yapmalısın.
+          </p>
+          <a class="wl-btn wl-btn-ana" href="hesap.html" style="width:100%;">Giriş Yap</a>
+        `;
+        return;
+      }
+      govde.innerHTML = `
+        <textarea id="wl-yk-metin" class="wl-girdi" rows="4" maxlength="2000"
+          placeholder="Öneri, eksik şehir/yer veya şikâyetini buraya yaz…"
+          style="width:100%;resize:vertical;margin-bottom:10px;"></textarea>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="wl-yk-durum" style="font-size:.76rem;color:#8b949e;"></span>
+          <button id="wl-yk-gonder" class="wl-btn wl-btn-altin" type="button">Gönder</button>
+        </div>
+        <p style="margin:10px 0 0;font-size:.72rem;color:#8b949e;">Mesajın doğrudan WorldLaby yöneticisine ulaşır.</p>
+      `;
+      document.getElementById('wl-yk-gonder').onclick = async () => {
+        const inp = document.getElementById('wl-yk-metin');
+        const dur = document.getElementById('wl-yk-durum');
+        const btn = document.getElementById('wl-yk-gonder');
+        const mesaj = (inp.value || '').trim();
+        if (mesaj.length < 3) { dur.style.color = '#fb7185'; dur.textContent = 'En az 3 karakter yaz.'; return; }
+        btn.disabled = true;
+        btn.textContent = 'Gönderiliyor…';
+        try {
+          await api('/api/geri-bildirim', { method: 'POST', body: { mesaj, sayfa: location.pathname + location.search } });
+          inp.value = '';
+          dur.style.color = '#10d97c';
+          dur.textContent = '✓ Teşekkürler! Mesajın iletildi.';
+          toast('💬 Mesajın yöneticiye iletildi!');
+        } catch (e) {
+          dur.style.color = '#fb7185';
+          dur.textContent = e.message || 'Gönderilemedi.';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Gönder';
+        }
+      };
+    }
+
+    fab.onclick = () => {
+      cizGovde();
+      panel.classList.toggle('acik');
+    };
+    document.getElementById('wl-yk-kapat').onclick = () => panel.classList.remove('acik');
+  }
+
   window.WL = {
     REELS_KAYIT_KEY,
     api,
@@ -495,6 +570,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     navKur();
     aiWidgetKur();
+    yorumKutusuKur();
     oturumKontrol();
   });
 })();
