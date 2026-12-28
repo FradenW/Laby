@@ -1,4 +1,4 @@
-// worldlaby/ortak.js — WorldLaby ortak istemci motoru (SSO, Gezdim, SVG Avatar, HD Lightbox, Pro AI)
+// worldlaby/ortak.js — WorldLaby ortak istemci motoru (SSO, Gezdim, SVG Avatar, HD Lightbox, Pro AI, LABY Header & 7-ogeli Kaydirmasiz Alt Bar)
 (function () {
   'use strict';
 
@@ -77,6 +77,11 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function capTr(s) {
+    const t = String(s || '').trim();
+    return t ? t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1) : '';
+  }
+
   function tipEtiket(tip) {
     if (tip === 'kita') return 'Kıta';
     if (tip === 'ulke') return 'Ülke';
@@ -96,15 +101,15 @@
     );
   }
 
-  // ── Kart HTML uretici (Ulke/Kita 0/N ilerleme rozeti + Gezdim rozeti dahil) ──
+  // ── Kart HTML uretici ────────────────────────────────────────────────────
   function kartHtml(o) {
     const gezildi = _gezilenSet.has(o.id);
     const rozet = o.turkiyeIli
       ? `TR · ${String(o.plaka || '').padStart(2, '0')}`
       : (o.kategori || tipEtiket(o.tip));
     const alt = [
-      o.ilAd ? o.ilAd : '',
-      o.ulkeAd && o.tip !== 'ulke' ? o.ulkeAd : '',
+      o.ilAd ? capTr(o.ilAd) : '',
+      o.ulkeAd && o.tip !== 'ulke' ? capTr(o.ulkeAd) : '',
       o.baskent ? 'Başkent: ' + o.baskent : '',
       o.nufus && !o.ilAd && !o.baskent ? sayiBicim(o.nufus) + ' nüfus' : '',
     ].filter(Boolean).slice(0, 2).join(' · ');
@@ -127,7 +132,7 @@
         ${gezildi && !ilerlemeHtml ? `<span class="wl-kart-gezdim-isaret">✓ Gezdim</span>` : ''}
       </div>
       <div class="wl-kart-govde">
-        <div class="wl-kart-ad">${esc(o.ad)}</div>
+        <div class="wl-kart-ad">${esc(capTr(o.ad))}</div>
         ${alt ? `<div class="wl-kart-meta">${esc(alt)}</div>` : ''}
       </div>
     </a>`;
@@ -260,15 +265,16 @@
     document.getElementById('wl-lb-sag').style.display = _lbFotolar.length > 1 ? 'grid' : 'none';
   }
 
-  // ── Simetrik Üst Bar (← LABY + sade WorldLaby) + 8 Öğeli Alt Bar ─────────
+  // ── CineLaby / LABY Ağı Birebir 3 Bölgeli Sabit Header + 7 Öğeli Kaydırmasız Alt Bar ──
   function hesapButonGuncelle() {
     const btn = document.getElementById('wl-hesap-btn');
     if (!btn) return;
+    const c = _kullanici && _kullanici.cinsiyet;
     if (_kullanici && _kullanici.kadi) {
-      const avHtml = window.WLAvatar ? window.WLAvatar.svgHtml(_kullanici.avatar || 'kasif-0', 24) : '';
+      const avHtml = window.WLAvatar ? window.WLAvatar.svgHtml(_kullanici.avatar || 'kasif-0', 26, c) : '';
       btn.innerHTML = `${avHtml}<span>${esc(_kullanici.kadi)}</span>`;
     } else {
-      const avHtml = window.WLAvatar ? window.WLAvatar.svgHtml('kasif-0', 24) : '';
+      const avHtml = window.WLAvatar ? window.WLAvatar.svgHtml('kasif-0', 26) : '';
       btn.innerHTML = `${avHtml}<span>Hesabım</span>`;
     }
   }
@@ -276,53 +282,52 @@
   function navKur() {
     const sayfa = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     const sekme = new URLSearchParams(location.search).get('sekme') || '';
+    const sehirAktif = sayfa === 'kesfet.html' && (sekme === 'sehirler' || sekme === 'eyaletler' || sekme === 'turkiye');
 
-    const nav = document.createElement('header');
-    nav.className = 'wl-nav';
-    nav.innerHTML = `
-      <div class="wl-nav-ic">
-        <div class="wl-nav-sol">
-          <a class="wl-laby-don" href="https://laby-portal.onrender.com" title="LABY Ana Portalına Dön">← LABY</a>
-          <a class="wl-logo" href="index.html">
-            <img src="logo.svg" alt="WorldLaby">
-            <span>WorldLaby</span>
-          </a>
-        </div>
+    const header = document.createElement('header');
+    header.className = 'cm-header';
+    header.innerHTML = `
+      <a class="cm-header-logo" href="index.html" aria-label="WorldLaby ana sayfa">
+        <img src="logo.svg" alt="" width="36" height="36">
+        <span class="cm-header-ad">WorldLaby</span>
+      </a>
 
-        <nav class="wl-nav-orta">
-          <a href="index.html" class="${sayfa === 'index.html' ? 'aktif' : ''}">Ana Sayfa</a>
-          <a href="kesfet.html?sekme=kitalar" class="${sayfa === 'kesfet.html' && sekme === 'kitalar' ? 'aktif' : ''}">Kıtalar</a>
-          <a href="kesfet.html?sekme=ulkeler" class="${sayfa === 'kesfet.html' && sekme === 'ulkeler' ? 'aktif' : ''}">Ülkeler</a>
-          <a href="kesfet.html?sekme=eyaletler" class="${sayfa === 'kesfet.html' && sekme === 'eyaletler' ? 'aktif' : ''}">Eyaletler</a>
-          <a href="kesfet.html?sekme=sehirler" class="${sayfa === 'kesfet.html' && (sekme === 'sehirler' || sekme === 'turkiye') ? 'aktif' : ''}">Şehirler</a>
-          <a href="kesfet.html?sekme=ilceler" class="${sayfa === 'kesfet.html' && sekme === 'ilceler' ? 'aktif' : ''}">İlçeler</a>
-        </nav>
+      <div class="cm-header-arama">
+        <input id="wl-arama" type="search" placeholder="Ülke, şehir, eyalet, ilçe veya yer ara..." autocomplete="off" aria-label="Sitede ara">
+        <div id="wl-arama-sonuc" class="wl-arama-sonuc"></div>
+      </div>
 
-        <div class="wl-nav-sag">
-          <div class="wl-arama-sar">
-            <span class="wl-arama-ikon">🔍</span>
-            <input id="wl-arama" class="wl-arama-girdi" type="search" placeholder="Ülke, şehir, ilçe ara..." autocomplete="off">
-            <div id="wl-arama-sonuc" class="wl-arama-sonuc"></div>
-          </div>
-          <a class="wl-pro-nav-btn" href="pro.html">✦ Pro</a>
-          <a id="wl-hesap-btn" class="wl-hesap-btn" href="hesap.html">Hesabım</a>
-        </div>
+      <div class="cm-header-son">
+        <a class="cm-header-laby" href="https://laby-portal.onrender.com/" aria-label="Laby ana sayfasına dön" title="Laby Ana Sayfa">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+          <span>Laby</span>
+        </a>
+        <a class="cm-header-pro" href="pro.html" aria-label="WorldLaby Pro">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8l4 3.5L12 5l5 6.5L21 8l-1.5 10h-15z"/>
+            <path d="M4 21h16"/>
+          </svg>
+          <span>Pro</span>
+        </a>
+        <a id="wl-hesap-btn" class="wl-hesap-btn" href="hesap.html">Hesabım</a>
       </div>
     `;
-    document.body.prepend(nav);
+    document.body.prepend(header);
 
-    // Mobil Alt Bar — tam istenen sira: Ana Sayfa · Kıtalar · Ülkeler · Eyaletler · Şehirler · İlçeler · Hesabım · Pro
+    // Kaydirmasiz 7 ogeli alt bar (eyaletler Sehirler'in icinde iki secenek olarak yer alir)
     const mbar = document.createElement('nav');
     mbar.className = 'wl-mobil-bar';
+    mbar.setAttribute('aria-label', 'Alt gezinme');
     mbar.innerHTML = `
-      <a href="index.html" class="${sayfa === 'index.html' ? 'aktif' : ''}"><span>🏠</span>Ana Sayfa</a>
-      <a href="kesfet.html?sekme=kitalar" class="${sayfa === 'kesfet.html' && sekme === 'kitalar' ? 'aktif' : ''}"><span>🌐</span>Kıtalar</a>
-      <a href="kesfet.html?sekme=ulkeler" class="${sayfa === 'kesfet.html' && sekme === 'ulkeler' ? 'aktif' : ''}"><span>🚩</span>Ülkeler</a>
-      <a href="kesfet.html?sekme=eyaletler" class="${sayfa === 'kesfet.html' && sekme === 'eyaletler' ? 'aktif' : ''}"><span>🗺️</span>Eyaletler</a>
-      <a href="kesfet.html?sekme=sehirler" class="${sayfa === 'kesfet.html' && sekme === 'sehirler' ? 'aktif' : ''}"><span>🏙️</span>Şehirler</a>
-      <a href="kesfet.html?sekme=ilceler" class="${sayfa === 'kesfet.html' && sekme === 'ilceler' ? 'aktif' : ''}"><span>📍</span>İlçeler</a>
-      <a href="hesap.html" class="${sayfa === 'hesap.html' ? 'aktif' : ''}"><span>🧭</span>Hesabım</a>
-      <a href="pro.html" class="pro-oge ${sayfa === 'pro.html' ? 'aktif' : ''}"><span>✦</span>Pro</a>
+      <a href="index.html" class="${sayfa === 'index.html' ? 'aktif' : ''}"><span>🏠</span><em>Ana Sayfa</em></a>
+      <a href="kesfet.html?sekme=kitalar" class="${sayfa === 'kesfet.html' && sekme === 'kitalar' ? 'aktif' : ''}"><span>🌐</span><em>Kıtalar</em></a>
+      <a href="kesfet.html?sekme=ulkeler" class="${sayfa === 'kesfet.html' && sekme === 'ulkeler' ? 'aktif' : ''}"><span>🚩</span><em>Ülkeler</em></a>
+      <a href="kesfet.html?sekme=sehirler" class="${sehirAktif ? 'aktif' : ''}"><span>🏙️</span><em>Şehirler</em></a>
+      <a href="kesfet.html?sekme=ilceler" class="${sayfa === 'kesfet.html' && sekme === 'ilceler' ? 'aktif' : ''}"><span>📍</span><em>İlçeler</em></a>
+      <a href="hesap.html" class="${sayfa === 'hesap.html' ? 'aktif' : ''}"><span>🧭</span><em>Hesabım</em></a>
+      <a href="pro.html" class="pro-oge ${sayfa === 'pro.html' ? 'aktif' : ''}"><span>✦</span><em>Pro</em></a>
     `;
     document.body.appendChild(mbar);
     hesapButonGuncelle();
@@ -357,7 +362,7 @@
       }, 180);
     });
     document.addEventListener('click', (e) => {
-      if (!nav.contains(e.target)) kutu.classList.remove('acik');
+      if (!header.contains(e.target)) kutu.classList.remove('acik');
     });
   }
 
@@ -452,7 +457,7 @@
       if (panel.classList.contains('acik') && !basladi) {
         basladi = true;
         if (!proMu()) {
-          mesajEkle('robot', '✦ WorldLaby Yapay Zeka Seyahat Rehberi Laby Pro\'ya özeldir. Üst menüden Pro sayfasına göz atabilirsin!');
+          mesajEkle('robot', '✦ WorldLaby Yapay Zeka Seyahat Rehberi Laby Pro\'ya özeldir. Pro sayfasından aktif edebilirsin!');
         } else {
           mesajEkle('robot', 'Merhaba gezgin! Dünya şehirleri, gezi rotaları veya gezdiğin yerlere göre kişilik analizin hakkında sorabilirsin:');
           sorularGoster();
@@ -471,6 +476,7 @@
     REELS_KAYIT_KEY,
     api,
     esc,
+    capTr,
     sayiBicim,
     tipEtiket,
     kartHtml,

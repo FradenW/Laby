@@ -80,15 +80,15 @@ const GUNUN_BILGILERI = [
 
 // ── Gezi Reels Havuzu (4K/HD Gezi Klipleri) ──────────────────────────────
 const REELS_HAVUZU = [
-  { id: 'r-ist', baslik: 'İstanbul 4K — Boğaz & Tarihi Yarımada', konumId: 'tr-istanbul', konum: 'İstanbul, Türkiye', youtubeId: 'K6M2Y5cO_t0', etiket: 'Türkiye' },
-  { id: 'r-kap', baslik: 'Kapadokya — Gün Doğumu & Balonlar', konumId: 'tr-nevsehir', konum: 'Nevşehir, Türkiye', youtubeId: 'mM5_T-F1Yn4', etiket: 'UNESCO' },
+  { id: 'r-ist', baslik: 'İstanbul 4K — Boğaz & Tarihi Yarımada', konumId: 'tr-istanbul', konum: 'İstanbul, Türkiye', youtubeId: 'NMUmVWk-jPE', etiket: 'Türkiye' },
+  { id: 'r-kap', baslik: 'Kapadokya — Gün Doğumu & Balonlar', konumId: 'tr-nevsehir', konum: 'Nevşehir, Türkiye', youtubeId: 'drOB0LS8DYI', etiket: 'UNESCO' },
   { id: 'r-tok', baslik: 'Tokyo Gece Işıkları — Shibuya & Shinjuku', konumId: 'tokyo', konum: 'Tokyo, Japonya', youtubeId: 'n3Dru5y3ROc', etiket: 'Asya' },
   { id: 'r-par', baslik: 'Paris — Eyfel Kulesi & Seine Nehri', konumId: 'paris', konum: 'Paris, Fransa', youtubeId: 'AQ6GmpMu5L8', etiket: 'Avrupa' },
   { id: 'r-rom', baslik: 'Roma — Kolezyum & Antik Sokaklar', konumId: 'roma', konum: 'Roma, İtalya', youtubeId: 'oSexfR0Ubzw', etiket: 'Avrupa' },
-  { id: 'r-san', baslik: 'Santorini — Ege\'nin Beyaz Terasları', konumId: 'santorini', konum: 'Santorini, Yunanistan', youtubeId: 'c3y5f2S5_nI', etiket: 'Akdeniz' },
+  { id: 'r-san', baslik: 'Santorini — Ege\'nin Beyaz Terasları', konumId: 'santorini', konum: 'Santorini, Yunanistan', youtubeId: 'r6TQegzZ4zA', etiket: 'Akdeniz' },
   { id: 'r-ny',  baslik: 'New York — Manhattan & Times Square', konumId: 'new-york', konum: 'New York, ABD', youtubeId: 'MtCMtC50gwY', etiket: 'Amerika' },
-  { id: 'r-kyo', baslik: 'Kyoto — Tapınaklar & Bambu Ormanı', konumId: 'kyoto', konum: 'Kyoto, Japonya', youtubeId: '3g6S5wM7y3U', etiket: 'Asya' },
-  { id: 'r-nor', baslik: 'Norveç Fiyortları — Kuzey Işıkları', konumId: 'bergen', konum: 'Bergen, Norveç', youtubeId: 'CxwJFwdWGkc', etiket: 'Doğa' },
+  { id: 'r-kyo', baslik: 'Kyoto — Tapınaklar & Bambu Ormanı', konumId: 'kyoto', konum: 'Kyoto, Japonya', youtubeId: '3gX-umzVl9s', etiket: 'Asya' },
+  { id: 'r-nor', baslik: 'Norveç Fiyortları — 4K Doğa Turu', konumId: 'bergen', konum: 'Bergen, Norveç', youtubeId: 'crCk4oMJW7c', etiket: 'Doğa' },
   { id: 'r-mp',  baslik: 'Machu Picchu — Bulutların Üstündeki İnka Kenti', konumId: 'cusco', konum: 'Cusco, Peru', youtubeId: 'cnMa-Sm9H4k', etiket: 'Dünya Harikası' },
 ];
 

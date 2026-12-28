@@ -3,10 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>WorldLaby | Keşfet — Kıtalar, Ülkeler, Eyaletler, Şehirler & İlçeler</title>
+  <title>WorldLaby | Keşfet — Kıtalar, Ülkeler, Şehirler, Eyaletler & İlçeler</title>
   <meta name="theme-color" content="#06b6d4">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="stylesheet" href="stiller.css">
+  <style>
+    .wl-alt-secici {
+      display: none; align-items: center; gap: 6px; margin-bottom: 14px;
+      padding: 5px; border-radius: 12px; width: fit-content;
+      background: rgba(11, 22, 34, 0.9); border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .wl-alt-secici.acik { display: inline-flex; }
+    .wl-alt-btn {
+      padding: 8px 16px; border-radius: 9px; border: 0; cursor: pointer;
+      font: inherit; font-size: .84rem; font-weight: 800;
+      background: transparent; color: #94a3b8; transition: all .16s;
+    }
+    .wl-alt-btn:hover { color: #fff; }
+    .wl-alt-btn.aktif {
+      background: linear-gradient(135deg, #06b6d4, #2563eb); color: #04101a;
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+    }
+  </style>
 </head>
 <body>
 <main class="wl-kap">
@@ -21,10 +39,15 @@
   <div class="wl-sekmeler" id="wl-sekmeler">
     <button class="wl-sekme" data-sekme="kitalar">🌐 Kıtalar</button>
     <button class="wl-sekme" data-sekme="ulkeler">🚩 Ülkeler</button>
-    <button class="wl-sekme" data-sekme="eyaletler">🗺️ Eyaletler</button>
     <button class="wl-sekme" data-sekme="sehirler">🏙️ Şehirler</button>
     <button class="wl-sekme" data-sekme="ilceler">📍 İlçeler</button>
     <button class="wl-sekme" data-sekme="yerler">🏛️ Ünlü Yerler</button>
+  </div>
+
+  <!-- Sehirler sekmesinin icinde 2 secenek: Sehirler | Eyaletler -->
+  <div class="wl-alt-secici" id="wl-sehir-alt-secim" role="tablist" aria-label="Şehirler veya Eyaletler">
+    <button class="wl-alt-btn" data-alt="sehirler" type="button">🏙️ Şehirler</button>
+    <button class="wl-alt-btn" data-alt="eyaletler" type="button">🗺️ Eyaletler</button>
   </div>
 
   <div class="wl-filtre-bar">
@@ -70,7 +93,12 @@ document.addEventListener('DOMContentLoaded', function () {
   const WL = window.WL;
   const params = new URLSearchParams(location.search);
   let aktifSekme = params.get('sekme') || 'ulkeler';
-  if (aktifSekme === 'turkiye') { aktifSekme = 'sehirler'; }
+  let sehirAlt = params.get('alt') === 'eyaletler' ? 'eyaletler' : 'sehirler';
+
+  // Eski ?sekme=eyaletler ve ?sekme=turkiye baglantilariyla tam uyum
+  if (aktifSekme === 'eyaletler') { aktifSekme = 'sehirler'; sehirAlt = 'eyaletler'; }
+  if (aktifSekme === 'turkiye') { aktifSekme = 'sehirler'; sehirAlt = 'sehirler'; }
+
   const populerListeId = params.get('liste') || '';
   let sayfa = 1;
   let mevcutListe = [];
@@ -78,6 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const izgara = document.getElementById('wl-izgara');
   const bilgi = document.getElementById('wl-sonuc-bilgi');
   const dahaKap = document.getElementById('wl-daha-kap');
+  const altSecici = document.getElementById('wl-sehir-alt-secim');
   const qInp = document.getElementById('wl-filtre-q');
   const kitaSel = document.getElementById('wl-filtre-kita');
   const ulkeSel = document.getElementById('wl-filtre-ulke');
@@ -97,14 +126,25 @@ document.addEventListener('DOMContentLoaded', function () {
     yerler: '🎲 Rastgele Ünlü Yer Seç',
   };
 
+  function gercekMod() {
+    return aktifSekme === 'sehirler' ? sehirAlt : aktifSekme;
+  }
+
   function sekmeGuncelle() {
     document.querySelectorAll('#wl-sekmeler .wl-sekme').forEach((b) => {
       b.classList.toggle('aktif', b.dataset.sekme === aktifSekme && !populerListeId);
     });
-    rastgeleBtn.textContent = RASTGELE_YAZI[aktifSekme] || '🎲 Rastgele Seç';
-    kitaSel.style.display = aktifSekme !== 'kitalar' ? '' : 'none';
-    ulkeSel.style.display = (aktifSekme === 'sehirler' || aktifSekme === 'ilceler' || aktifSekme === 'eyaletler') ? '' : 'none';
-    siralaSel.style.display = (aktifSekme === 'ulkeler' || aktifSekme === 'sehirler') ? '' : 'none';
+    const sehirModu = aktifSekme === 'sehirler' && !populerListeId;
+    altSecici.classList.toggle('acik', sehirModu);
+    altSecici.querySelectorAll('.wl-alt-btn').forEach((b) => {
+      b.classList.toggle('aktif', b.dataset.alt === sehirAlt);
+    });
+
+    const mod = gercekMod();
+    rastgeleBtn.textContent = RASTGELE_YAZI[mod] || '🎲 Rastgele Seç';
+    kitaSel.style.display = mod !== 'kitalar' ? '' : 'none';
+    ulkeSel.style.display = (mod === 'sehirler' || mod === 'ilceler' || mod === 'eyaletler') ? '' : 'none';
+    siralaSel.style.display = (mod === 'ulkeler' || mod === 'sehirler') ? '' : 'none';
   }
 
   function cizListe(list) {
@@ -135,27 +175,28 @@ document.addEventListener('DOMContentLoaded', function () {
     const kita = kitaSel.value;
     const ulke = ulkeSel.value;
     const sirala = siralaSel.value;
+    const mod = gercekMod();
 
-    if (aktifSekme === 'kitalar') {
+    if (mod === 'kitalar') {
       const r = await WL.api('/api/kitalar');
       let list = r.kitalar || [];
       if (q) list = list.filter((x) => x.ad.toLowerCase().includes(q.toLowerCase()));
       bilgi.textContent = `${list.length} kıta gösteriliyor (Kıtayı tamamlamak için tüm ülkelerini bitirmelisin)`;
       cizListe(list);
-    } else if (aktifSekme === 'ulkeler') {
+    } else if (mod === 'ulkeler') {
       const r = await WL.api(`/api/ulkeler?kita=${encodeURIComponent(kita)}&q=${encodeURIComponent(q)}&sirala=${encodeURIComponent(sirala)}`);
       bilgi.textContent = `${r.toplam} ülke listeleniyor (Ülkeyi tamamlamak için tüm şehirlerini gezmelisin)`;
       cizListe(r.ulkeler || []);
-    } else if (aktifSekme === 'eyaletler') {
+    } else if (mod === 'eyaletler') {
       const r = await WL.api(`/api/eyaletler?kita=${encodeURIComponent(kita)}&ulke=${encodeURIComponent(ulke)}&q=${encodeURIComponent(q)}`);
-      bilgi.textContent = `${r.toplam} eyalet ve bölge listeleniyor`;
+      bilgi.textContent = `${r.toplam} eyalet ve özerk bölge listeleniyor`;
       cizListe(r.eyaletler || []);
-    } else if (aktifSekme === 'sehirler') {
+    } else if (mod === 'sehirler') {
       const r = await WL.api(`/api/sehirler?kita=${encodeURIComponent(kita)}&ulke=${encodeURIComponent(ulke)}&q=${encodeURIComponent(q)}&sirala=${encodeURIComponent(sirala)}`);
       const list = (r.sehirler || []).map((x) => Object.assign({ tip: 'sehir' }, x));
       bilgi.textContent = `${r.toplam} şehir listeleniyor`;
       cizListe(list);
-    } else if (aktifSekme === 'ilceler') {
+    } else if (mod === 'ilceler') {
       const r = await WL.api(`/api/ilceler?kita=${encodeURIComponent(kita)}&ulke=${encodeURIComponent(ulke)}&q=${encodeURIComponent(q)}&sayfa=${sayfa}&limit=60`);
       const yeni = (r.ilceler || []).map((x) => Object.assign({ tip: 'ilce' }, x));
       const tum = sifirla ? yeni : mevcutListe.concat(yeni);
@@ -167,7 +208,7 @@ document.addEventListener('DOMContentLoaded', function () {
       } else {
         dahaKap.innerHTML = '';
       }
-    } else if (aktifSekme === 'yerler') {
+    } else if (mod === 'yerler') {
       const r = await WL.api(`/api/yerler?kita=${encodeURIComponent(kita)}&q=${encodeURIComponent(q)}`);
       const list = (r.yerler || []).map((x) => Object.assign({ tip: 'yer' }, x));
       bilgi.textContent = `${r.toplam} dünyaca ünlü gezilecek yer listeleniyor`;
@@ -175,7 +216,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // Rastgele sec: ekranda SADECE secilen tek kart kalir (sol ustte, yer degistirmez)
   rastgeleBtn.addEventListener('click', () => {
     if (!mevcutListe.length) return;
     const sec = mevcutListe[Math.floor(Math.random() * mevcutListe.length)];
@@ -195,7 +235,19 @@ document.addEventListener('DOMContentLoaded', function () {
     b.addEventListener('click', () => {
       if (populerListeId) { location.href = 'kesfet.html?sekme=' + b.dataset.sekme; return; }
       aktifSekme = b.dataset.sekme;
-      history.replaceState({}, '', 'kesfet.html?sekme=' + aktifSekme);
+      if (aktifSekme === 'sehirler') {
+        history.replaceState({}, '', 'kesfet.html?sekme=sehirler&alt=' + sehirAlt);
+      } else {
+        history.replaceState({}, '', 'kesfet.html?sekme=' + aktifSekme);
+      }
+      yukle(true);
+    });
+  });
+
+  altSecici.querySelectorAll('.wl-alt-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      sehirAlt = b.dataset.alt;
+      history.replaceState({}, '', 'kesfet.html?sekme=sehirler&alt=' + sehirAlt);
       yukle(true);
     });
   });

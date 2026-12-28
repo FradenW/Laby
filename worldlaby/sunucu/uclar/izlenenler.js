@@ -6,16 +6,16 @@ const dunya = require('../dunya');
 
 const AVATAR_ESIKLERI = {
   'kasif-0': 0,
-  'kasif-3': 3,
-  'kasif-10': 10,
-  'kasif-20': 20,
+  'kasif-5': 5,
+  'kasif-15': 15,
   'kasif-35': 35,
-  'kasif-50': 50,
-  'kasif-75': 75,
+  'kasif-60': 60,
   'kasif-100': 100,
   'kasif-150': 150,
-  'kasif-250': 250,
+  'kasif-225': 225,
+  'kasif-300': 300,
   'kasif-400': 400,
+  'kasif-500': 500,
 };
 
 async function kullaniciGezilenSet(kulId) {
