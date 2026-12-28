@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>WorldLaby | 4K Gezi Reels</title>
+  <meta name="theme-color" content="#06b6d4">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="stiller.css">
+  <style>
+    .r-kap { max-width: 560px; margin: 0 auto; padding: 18px 14px 96px; display: flex; flex-direction: column; gap: 18px; }
+    .r-kart {
+      position: relative; border-radius: 20px; overflow: hidden;
+      background: #08131f; border: 1px solid rgba(56,189,248,.28);
+      box-shadow: 0 18px 46px rgba(0,0,0,.55);
+    }
+    .r-video-sar { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #000; }
+    .r-video-sar iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .r-bilgi {
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      transition: opacity 0.35s ease;
+    }
+    .r-bilgi.gizli { opacity: 0.25; }
+    .r-bilgi:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+<main class="r-kap">
+  <div class="wl-bolum-bas" style="margin-bottom:0;">
+    <h1 style="margin:0;font-size:1.5rem;font-weight:900;">🎬 HD Gezi Reels</h1>
+    <span style="font-size:.8rem;color:#8fa6bc;">Dünyadan 4K şehir ve doğa turları</span>
+  </div>
+  <div id="wl-reels-liste" style="display:flex;flex-direction:column;gap:18px;"></div>
+</main>
+
+<script src="ortak.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+  const WL = window.WL;
+  const kap = document.getElementById('wl-reels-liste');
+  let kayitli = [];
+  try { kayitli = JSON.parse(localStorage.getItem(WL.REELS_KAYIT_KEY) || '[]'); } catch (_) {}
+  const kayitSet = new Set(kayitli.map((x) => x.id));
+
+  try {
+    const r = await WL.api('/api/reels');
+    const list = r.reels || [];
+    kap.innerHTML = list.map((item) => `
+      <article class="r-kart">
+        <div class="r-video-sar">
+          <iframe src="https://www.youtube.com/embed/${WL.esc(item.youtubeId)}?rel=0&modestbranding=1"
+                  title="${WL.esc(item.baslik)}" loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="r-bilgi">
+          <div style="min-width:0;">
+            <span style="font-size:.7rem;color:#67e8f9;font-weight:800;">${WL.esc(item.etiket)} · ${WL.esc(item.konum)}</span>
+            <div style="font-size:.98rem;font-weight:800;margin-top:3px;">${WL.esc(item.baslik)}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <a class="wl-btn" href="detay.html?id=${encodeURIComponent(item.konumId)}" style="padding:7px 11px;font-size:.78rem;">📍 Konuma Git</a>
+            <button class="wl-btn wl-reel-kaydet" data-id="${WL.esc(item.id)}" type="button" style="padding:7px 11px;font-size:.78rem;">
+              ${kayitSet.has(item.id) ? '★ Kayıtlı' : '☆ Kaydet'}
+            </button>
+          </div>
+        </div>
+      </article>
+    `).join('');
+
+    kap.querySelectorAll('.wl-reel-kaydet').forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.dataset.id;
+        const item = list.find((x) => x.id === id);
+        if (!item) return;
+        if (kayitSet.has(id)) {
+          kayitSet.delete(id);
+          kayitli = kayitli.filter((x) => x.id !== id);
+          btn.textContent = '☆ Kaydet';
+          WL.toast('Kaydedilenlerden çıkarıldı.');
+        } else {
+          kayitSet.add(id);
+          kayitli.push(item);
+          btn.textContent = '★ Kayıtlı';
+          WL.toast('★ Reels hesabına kaydedildi!');
+        }
+        localStorage.setItem(WL.REELS_KAYIT_KEY, JSON.stringify(kayitli));
+      };
+    });
+  } catch (_) {
+    kap.innerHTML = '<p style="color:#8fa6bc;">Reels yüklenemedi.</p>';
+  }
+});
+</script>
+</body>
+</html>

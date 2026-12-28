@@ -1,0 +1,4 @@
+node_modules/
+.env
+worldlaby-yerel-db.json
+*.log

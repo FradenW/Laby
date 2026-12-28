@@ -1,0 +1,11 @@
+{
+  "name": "WorldLaby — Dünya Gezi & Coğrafya Rehberi",
+  "short_name": "WorldLaby",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060d14",
+  "theme_color": "#06b6d4",
+  "icons": [
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

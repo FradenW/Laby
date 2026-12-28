@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>WorldLaby | Coğrafya, Bayrak & Şehir Quizleri</title>
+  <meta name="theme-color" content="#06b6d4">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="stiller.css">
+  <style>
+    .q-duzen { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; align-items: start; }
+    .q-gorsel { width: 100%; max-height: 310px; object-fit: cover; border-radius: 14px; margin-bottom: 16px; border: 1px solid var(--cizgi); background: #08131f; }
+    .q-gorsel.bayrak { object-fit: contain; max-height: 210px; padding: 14px; background: rgba(255,255,255,0.04); }
+    .q-siklar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .q-sik {
+      padding: 13px 14px; border-radius: 12px; font: inherit; font-size: .92rem; font-weight: 700;
+      text-align: left; color: #f0f7ff; background: rgba(15, 32, 48, 0.9);
+      border: 1px solid var(--cizgi); cursor: pointer; transition: all 0.16s;
+    }
+    .q-sik:hover:not(:disabled) { border-color: #22d3ee; background: rgba(6, 182, 212, 0.18); }
+    .q-sik.dogru { background: rgba(16, 217, 124, 0.25); border-color: #10d97c; color: #a7f3d0; }
+    .q-sik.yanlis { background: rgba(244, 63, 94, 0.25); border-color: #f43f5e; color: #fecdd3; }
+    @media (max-width: 820px) {
+      .q-duzen { grid-template-columns: 1fr; }
+      .q-siklar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<main class="wl-kap">
+  <div class="wl-bolum-bas">
+    <h1 style="margin:0;font-size:1.7rem;font-weight:900;">🧠 Coğrafya & Dünya Quizleri</h1>
+    <div id="wl-q-kul" style="font-size:.86rem;color:#67e8f9;font-weight:800;"></div>
+  </div>
+
+  <div class="wl-sekmeler" id="wl-q-kat">
+    <button class="wl-sekme aktif" data-kat="karisik">🌍 Karışık Dünya</button>
+    <button class="wl-sekme" data-kat="bayrak">🚩 Bayrak Quizi</button>
+    <button class="wl-sekme" data-kat="baskent">🏛️ Başkent Quizi</button>
+    <button class="wl-sekme" data-kat="ulke-kita">🌐 Ülke & Kıta</button>
+    <button class="wl-sekme" data-kat="turkiye">🇹🇷 Türkiye İl & İlçe</button>
+    <button class="wl-sekme" data-kat="unlu-yerler">📸 HD Ünlü Yerler</button>
+  </div>
+
+  <div class="q-duzen">
+    <div class="wl-panel" id="wl-q-alan">
+      <p style="color:#8fa6bc;text-align:center;padding:30px 0;">Sorular hazırlanıyor…</p>
+    </div>
+
+    <div class="wl-panel">
+      <h3>🏆 En İyi Kaşifler (Liderlik Tablosu)</h3>
+      <div id="wl-liderlik"><p style="color:#8fa6bc;font-size:.84rem;">Yükleniyor…</p></div>
+    </div>
+  </div>
+</main>
+
+<script src="ortak.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const WL = window.WL;
+  let kat = 'karisik';
+  let sorular = [];
+  let idx = 0;
+  let dogruSayi = 0;
+
+  const alan = document.getElementById('wl-q-alan');
+  const kulEl = document.getElementById('wl-q-kul');
+
+  async function liderlikYukle() {
+    try {
+      const r = await WL.api('/api/quiz/liderlik');
+      const list = r.liste || [];
+      document.getElementById('wl-liderlik').innerHTML = list.length
+        ? list.map((x) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:6px;font-size:.86rem;">
+            <div><strong style="color:#fde68a;margin-right:8px;">#${x.sira}</strong><strong>${WL.esc(x.kadi)}</strong> <span style="font-size:.74rem;color:#8fa6bc;">· Lv.${x.level} ${WL.esc(x.unvan)}</span></div>
+            <strong style="color:#67e8f9;">${x.xp} XP</strong>
+          </div>`).join('')
+        : '<p style="color:#8fa6bc;font-size:.84rem;">Henüz skor yok. İlk lider sen ol!</p>';
+    } catch (_) {}
+  }
+
+  async function turBaslat() {
+    idx = 0; dogruSayi = 0;
+    alan.innerHTML = '<p style="color:#8fa6bc;text-align:center;padding:30px 0;">Yeni sorular hazırlanıyor…</p>';
+    try {
+      const r = await WL.api('/api/quiz/bugun?kategori=' + encodeURIComponent(kat) + '&adet=8');
+      sorular = r.sorular || [];
+      if (r.kullanici) {
+        kulEl.textContent = `Lv.${r.kullanici.level} ${r.kullanici.unvan} · ${r.kullanici.xp} XP · 🔥 ${r.kullanici.seri} Seri`;
+      }
+      soruCiz();
+    } catch (e) {
+      alan.innerHTML = '<p style="color:#fb7185;">Quiz yüklenemedi.</p>';
+    }
+  }
+
+  function soruCiz() {
+    if (idx >= sorular.length) {
+      alan.innerHTML = `
+        <div style="text-align:center;padding:26px 10px;">
+          <div style="font-size:2.6rem;margin-bottom:8px;">🎉</div>
+          <h2 style="margin:0 0 8px;">Tur Tamamlandı!</h2>
+          <p style="color:#cbd5e1;font-size:1rem;margin:0 0 18px;"><strong>${sorular.length}</strong> sorudan <strong>${dogruSayi}</strong> doğru yaptın!</p>
+          <button id="wl-q-tekrar" class="wl-btn wl-btn-ana" type="button">Yeni Sorularla Tekrar Oyna →</button>
+        </div>`;
+      document.getElementById('wl-q-tekrar').onclick = () => { turBaslat(); liderlikYukle(); };
+      return;
+    }
+
+    const s = sorular[idx];
+    alan.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:.82rem;color:#8fa6bc;">
+        <span>${WL.esc(s.tip)}</span>
+        <strong>Soru ${idx + 1} / ${sorular.length} · Doğru: ${dogruSayi}</strong>
+      </div>
+      ${s.gorsel ? `<img class="q-gorsel ${s.bayrakMi ? 'bayrak' : ''}" src="${WL.esc(s.gorsel)}" alt="" referrerpolicy="no-referrer">` : ''}
+      <h2 style="margin:0 0 6px;font-size:1.18rem;line-height:1.35;">${WL.esc(s.soru)}</h2>
+      <div class="q-siklar" id="wl-q-siklar">
+        ${s.siklar.map((sec) => `<button class="q-sik" type="button" data-val="${WL.esc(sec)}">${WL.esc(sec)}</button>`).join('')}
+      </div>
+      <div id="wl-q-geri" style="margin-top:14px;display:none;"></div>
+    `;
+
+    alan.querySelectorAll('.q-sik').forEach((btn) => {
+      btn.onclick = async () => {
+        alan.querySelectorAll('.q-sik').forEach((b) => (b.disabled = true));
+        try {
+          const res = await WL.api('/api/quiz/cevapla', {
+            method: 'POST',
+            body: { soru_id: s.id, cevap: btn.dataset.val },
+          });
+          if (res.dogru) {
+            dogruSayi++;
+            btn.classList.add('dogru');
+          } else {
+            btn.classList.add('yanlis');
+            alan.querySelectorAll('.q-sik').forEach((b) => {
+              if (b.dataset.val === res.dogruCevap) b.classList.add('dogru');
+            });
+          }
+          if (res.xp !== null && res.xp !== undefined) {
+            kulEl.textContent = `Lv.${res.level} · ${res.xp} XP · 🔥 ${res.seri} Seri`;
+          }
+          const geri = document.getElementById('wl-q-geri');
+          geri.style.display = 'block';
+          geri.innerHTML = `
+            <div style="padding:12px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:10px;font-size:.88rem;line-height:1.5;">
+              <strong style="color:${res.dogru ? '#10d97c' : '#fb7185'};">${res.dogru ? '✓ Doğru!' : '✕ Yanlış!'}</strong>
+              ${res.kazanilanXp ? ` <span style="color:#fde68a;">(+${res.kazanilanXp} XP)</span>` : ''}<br>
+              ${WL.esc(res.aciklama || '')}
+            </div>
+            <button id="wl-q-ileri" class="wl-btn wl-btn-ana" type="button" style="width:100%;">Sonraki Soru →</button>
+          `;
+          document.getElementById('wl-q-ileri').onclick = () => { idx++; soruCiz(); };
+        } catch (_) {
+          idx++; soruCiz();
+        }
+      };
+    });
+  }
+
+  document.querySelectorAll('#wl-q-kat .wl-sekme').forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll('#wl-q-kat .wl-sekme').forEach((x) => x.classList.remove('aktif'));
+      b.classList.add('aktif');
+      kat = b.dataset.kat;
+      turBaslat();
+    };
+  });
+
+  turBaslat();
+  liderlikYukle();
+});
+</script>
+</body>
+</html>

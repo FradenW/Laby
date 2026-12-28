@@ -1,0 +1,404 @@
+'use strict';
+// worldlaby/sunucu/sunucu.js — WorldLaby Uygulama Sunucusu (LABY Agi)
+const path = require('path');
+const express = require('express');
+
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+
+const KOK = path.join(__dirname, '..');
+const PORT = process.env.PORT || 3000;
+
+const app = express();
+app.disable('x-powered-by');
+app.use(express.json({ limit: '64kb' }));
+app.use(express.urlencoded({ extended: false, limit: '64kb' }));
+
+// Guvenlik basliklari
+app.use(function (req, res, next) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=15552000');
+  }
+  next();
+});
+
+// Statik dosya korumasi
+const YASAKLI = [/^\/sunucu(\/|$)/i, /^\/node_modules(\/|$)/i, /^\/\.git(\/|$)/i, /^\/\.env/i, /package(-lock)?\.json$/i];
+app.use(function (req, res, next) {
+  let yol = req.path;
+  try { yol = decodeURIComponent(req.path); } catch (_) {}
+  for (const k of YASAKLI) if (k.test(yol)) return res.status(404).type('text/plain').send('Bulunamadi');
+  next();
+});
+
+const veritabani = require('./veritabani');
+const dunya = require('./dunya');
+const { zorunluKimlik, istegeBagliKimlik } = require('./ara-katman/kimlik');
+const kimlik = require('./uclar/kimlik');
+const listeler = require('./uclar/listeler');
+const puanlar = require('./uclar/puanlar');
+const izlenenler = require('./uclar/izlenenler');
+const geriBildirim = require('./uclar/geri-bildirim');
+const quiz = require('./uclar/quiz');
+const labyOrtak = require('./uclar/laby-ortak');
+const play = require('./play');
+const robot = require('./robot');
+
+app.use(labyOrtak.corsAraKatman);
+
+function sarmala(fn) {
+  return function (req, res, next) {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+}
+
+// ── Gunun Cografya Bilgileri (Pro 10x / Normal 1x) ───────────────────────
+const GUNUN_BILGILERI = [
+  { baslik: 'İki Kıtada Tek Şehir', metin: 'İstanbul, hem Avrupa hem de Asya kıtasında toprağı bulunan dünyanın en kalabalık metropolüdür.' },
+  { baslik: 'En Çok Göl Bulunan Ülke', metin: 'Kanada, dünyadaki tüm diğer ülkelerin toplamından daha fazla doğal göle (879.000+) ev sahipliği yapar.' },
+  { baslik: 'Çölü Olmayan Kıta', metin: 'Avrupa, sıcak çölü bulunmayan tek kıtadır; ancak İspanya\'daki Tabernas Avrupa\'nın tek yarı kurak çöl alanıdır.' },
+  { baslik: 'En Derin Nokta', metin: 'Pasifik Okyanusu\'ndaki Mariana Çukuru yaklaşık 10.984 metre derinliğiyle Everest Dağı\'nı tamamen içine alabilir.' },
+  { baslik: 'Dünyanın En Eski Tapınağı', metin: 'Şanlıurfa\'daki Göbeklitepe yaklaşık 12.000 yıllık geçmişiyle Stonehenge\'den 6.500 yıl daha eskidir.' },
+  { baslik: '11 Saat Dilimli Ülke', metin: 'Rusya, batıdan doğuya tam 11 farklı saat dilimine yayılır; bir ucunda akşam olurken diğer ucunda güneş doğar.' },
+  { baslik: 'En Küçük Ülke', metin: 'Vatikan yalnızca 0,44 km² yüzölçümüyle dünyanın en küçük bağımsız devletidir ve tamamı yürüyerek 30 dakikada gezilebilir.' },
+  { baslik: 'Aynaya Dönüşen Çöl', metin: 'Bolivya\'daki Salar de Uyuni tuz düzlüğü, yağmur mevsiminde dev bir gökyüzü aynasına dönüşür.' },
+  { baslik: 'Yüzyıllardır Bitmeyen Bazilika', metin: 'Barselona\'daki Sagrada Família\'nın inşası 1882\'de başlamıştır ve 140 yılı aşkın süredir devam etmektedir.' },
+  { baslik: 'Deniz Seviyesinin Altındaki Ülke', metin: 'Hollanda topraklarının yaklaşık %26\'sı deniz seviyesinin altındadır ve devasa setlerle korunur.' },
+  { baslik: 'En Çok Ada Sahibi Ülke', metin: 'İsveç 267.000\'den fazla adasıyla dünyanın en çok adaya sahip ülkesidir.' },
+  { baslik: 'Güneşin Batmadığı Yaz', metin: 'Norveç\'in kuzeyindeki Tromsø şehrinde Mayıs sonundan Temmuz sonuna kadar güneş hiç batmaz.' },
+  { baslik: 'En Yüksek Başkent', metin: 'Bolivya\'nın idari başkenti La Paz, deniz seviyesinden yaklaşık 3.640 metre yüksekliktedir.' },
+  { baslik: 'Binlerce Merdivenli Şehir', metin: 'Peru\'daki Machu Picchu, 15. yüzyılda İnkalar tarafından And Dağları\'nda 2.430 metre rakıma harç kullanılmadan inşa edilmiştir.' },
+  { baslik: 'Pamuk Kalesi', metin: 'Denizli\'deki Pamukkale travertenleri, termal suların binlerce yılda bıraktığı kalsiyum karbonat kristallerinden oluşur.' },
+  { baslik: 'Mavi Şehir Şafşavan', metin: 'Fas\'taki Şafşavan kasabasının neredeyse tüm sokakları ve evleri huzur veren mavi tonlarına boyanmıştır.' },
+  { baslik: 'Tek Kıtayı Kaplayan Ülke', metin: 'Avustralya hem bir ülke hem de tek başına bir kıtayı kaplayan yeryüzündeki tek devlettir.' },
+  { baslik: '81 İl, 973 İlçe', metin: 'Türkiye 81 il ve 973 ilçesiyle 7 coğrafi bölgede dört mevsimi aynı anda yaşayabilen nadir ülkelerden biridir.' },
+  { baslik: 'Dünyanın En Uzun Kıyı Şeridi', metin: 'Kanada 202.080 kilometrelik kıyı şeridiyle dünyanın en uzun sahiline sahiptir.' },
+  { baslik: 'Antarktika\'nın Sessizliği', metin: 'Antarktika hiçbir ülkeye ait değildir ve 1959 Antarktika Antlaşması ile yalnızca barışçıl bilimsel araştırmalara ayrılmıştır.' },
+];
+
+// ── Gezi Reels Havuzu (4K/HD Gezi Klipleri) ──────────────────────────────
+const REELS_HAVUZU = [
+  { id: 'r-ist', baslik: 'İstanbul 4K — Boğaz & Tarihi Yarımada', konumId: 'tr-istanbul', konum: 'İstanbul, Türkiye', youtubeId: 'K6M2Y5cO_t0', etiket: 'Türkiye' },
+  { id: 'r-kap', baslik: 'Kapadokya — Gün Doğumu & Balonlar', konumId: 'tr-nevsehir', konum: 'Nevşehir, Türkiye', youtubeId: 'mM5_T-F1Yn4', etiket: 'UNESCO' },
+  { id: 'r-tok', baslik: 'Tokyo Gece Işıkları — Shibuya & Shinjuku', konumId: 'tokyo', konum: 'Tokyo, Japonya', youtubeId: 'n3Dru5y3ROc', etiket: 'Asya' },
+  { id: 'r-par', baslik: 'Paris — Eyfel Kulesi & Seine Nehri', konumId: 'paris', konum: 'Paris, Fransa', youtubeId: 'AQ6GmpMu5L8', etiket: 'Avrupa' },
+  { id: 'r-rom', baslik: 'Roma — Kolezyum & Antik Sokaklar', konumId: 'roma', konum: 'Roma, İtalya', youtubeId: 'oSexfR0Ubzw', etiket: 'Avrupa' },
+  { id: 'r-san', baslik: 'Santorini — Ege\'nin Beyaz Terasları', konumId: 'santorini', konum: 'Santorini, Yunanistan', youtubeId: 'c3y5f2S5_nI', etiket: 'Akdeniz' },
+  { id: 'r-ny',  baslik: 'New York — Manhattan & Times Square', konumId: 'new-york', konum: 'New York, ABD', youtubeId: 'MtCMtC50gwY', etiket: 'Amerika' },
+  { id: 'r-kyo', baslik: 'Kyoto — Tapınaklar & Bambu Ormanı', konumId: 'kyoto', konum: 'Kyoto, Japonya', youtubeId: '3g6S5wM7y3U', etiket: 'Asya' },
+  { id: 'r-nor', baslik: 'Norveç Fiyortları — Kuzey Işıkları', konumId: 'bergen', konum: 'Bergen, Norveç', youtubeId: 'CxwJFwdWGkc', etiket: 'Doğa' },
+  { id: 'r-mp',  baslik: 'Machu Picchu — Bulutların Üstündeki İnka Kenti', konumId: 'cusco', konum: 'Cusco, Peru', youtubeId: 'cnMa-Sm9H4k', etiket: 'Dünya Harikası' },
+];
+
+// ── Saglik ───────────────────────────────────────────────────────────────
+app.get('/api/saglik', sarmala(async function (req, res) {
+  await veritabani.sorgu('SELECT 1');
+  res.json({
+    durum: 'hazir',
+    site: 'worldlaby',
+    kita: dunya.kitalar().length,
+    ulke: dunya.ulkeler().length,
+    sehir: dunya.sehirler().length,
+    ilce: dunya.ilceler().length,
+    yer: dunya.yerler().length,
+  });
+}));
+
+// ── WorldLaby Katalog API'leri ───────────────────────────────────────────
+app.get('/api/vitrin', function (req, res) {
+  const v = dunya.gununVitrini();
+  res.json({
+    sayilar: {
+      kita: dunya.kitalar().length,
+      ulke: dunya.ulkeler().length,
+      sehir: dunya.sehirler().length,
+      ilce: dunya.ilceler().length,
+      yer: dunya.yerler().length,
+    },
+    kitalar: dunya.kitalar(),
+    vitrin: v,
+  });
+});
+
+app.get('/api/kitalar', function (req, res) {
+  const ulk = dunya.ulkeler();
+  const seh = dunya.sehirler();
+  const yer = dunya.yerler();
+  res.json({
+    kitalar: dunya.kitalar().map((k) => Object.assign({}, k, {
+      ulkeSayisi: ulk.filter((u) => u.kita === k.id).length,
+      sehirSayisi: seh.filter((s) => s.kita === k.id).length,
+      yerSayisi: yer.filter((y) => y.kita === k.id).length,
+    })),
+  });
+});
+
+app.get('/api/ulkeler', function (req, res) {
+  const kita = String(req.query.kita || '').trim();
+  const q = dunya.sade(req.query.q || '');
+  const sirala = String(req.query.sirala || 'nufus');
+  let list = dunya.ulkeler();
+  if (kita) list = list.filter((u) => u.kita === kita);
+  if (q) list = list.filter((u) => dunya.sade(u.ad + ' ' + u.en + ' ' + u.baskent).includes(q));
+  if (sirala === 'ad') list = list.slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  else if (sirala === 'alan') list = list.slice().sort((a, b) => (b.alan || 0) - (a.alan || 0));
+  res.json({ toplam: list.length, ulkeler: list });
+});
+
+app.get('/api/sehirler', function (req, res) {
+  const kita = String(req.query.kita || '').trim();
+  const ulke = String(req.query.ulke || '').trim().toUpperCase();
+  const sadeceTr = req.query.turkiye === '1';
+  const sadeceDunya = req.query.dunya === '1';
+  const q = dunya.sade(req.query.q || '');
+  const sirala = String(req.query.sirala || 'nufus');
+  let list = dunya.sehirler();
+  if (kita) list = list.filter((s) => s.kita === kita);
+  if (ulke) list = list.filter((s) => s.ulkeKod === ulke);
+  if (sadeceTr) list = list.filter((s) => s.turkiyeIli);
+  if (sadeceDunya) list = list.filter((s) => !s.turkiyeIli);
+  if (q) list = list.filter((s) => dunya.sade(s.ad + ' ' + s.en + ' ' + s.ulkeAd + ' ' + (s.bolge || '')).includes(q));
+  if (sirala === 'plaka') list = list.slice().sort((a, b) => (a.plaka || 999) - (b.plaka || 999));
+  else if (sirala === 'ad') list = list.slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  else list = list.slice().sort((a, b) => (b.nufus || 0) - (a.nufus || 0));
+  res.json({ toplam: list.length, sehirler: list });
+});
+
+app.get('/api/ilceler', function (req, res) {
+  const il = String(req.query.il || '').trim();
+  const q = dunya.sade(req.query.q || '');
+  const populer = req.query.populer === '1';
+  const sayfa = Math.max(1, parseInt(req.query.sayfa || '1', 10) || 1);
+  const limit = Math.min(200, Math.max(12, parseInt(req.query.limit || '60', 10) || 60));
+
+  let list = dunya.ilceler();
+  if (il) list = list.filter((d) => d.ilId === il || String(d.plaka) === il);
+  if (populer) list = list.filter((d) => d.populer);
+  if (q) list = list.filter((d) => dunya.sade(d.ad + ' ' + d.ilAd).includes(q));
+
+  list = list.slice().sort((a, b) => (b.populer ? 1 : 0) - (a.populer ? 1 : 0) || (b.nufus || 0) - (a.nufus || 0));
+  const toplam = list.length;
+  const bas = (sayfa - 1) * limit;
+  res.json({ toplam, sayfa, limit, ilceler: list.slice(bas, bas + limit) });
+});
+
+app.get('/api/yerler', function (req, res) {
+  const kita = String(req.query.kita || '').trim();
+  const ulke = String(req.query.ulke || '').trim().toUpperCase();
+  const sehir = String(req.query.sehir || '').trim();
+  const kat = dunya.sade(req.query.kategori || '');
+  const q = dunya.sade(req.query.q || '');
+  let list = dunya.yerler();
+  if (kita) list = list.filter((y) => y.kita === kita);
+  if (ulke) list = list.filter((y) => y.ulkeKod === ulke);
+  if (sehir) list = list.filter((y) => y.sehirId === sehir);
+  if (kat) list = list.filter((y) => dunya.sade(y.kategori).includes(kat));
+  if (q) list = list.filter((y) => dunya.sade(y.ad + ' ' + y.sehirAd + ' ' + y.ulkeAd + ' ' + y.kategori).includes(q));
+  res.json({ toplam: list.length, yerler: list });
+});
+
+app.get('/api/ara', function (req, res) {
+  const q = String(req.query.q || '').trim();
+  const tip = req.query.tip ? String(req.query.tip).trim() : null;
+  const limit = Math.min(60, Math.max(5, parseInt(req.query.limit || '24', 10) || 24));
+  res.json({ sonuclar: dunya.ara(q, limit, tip) });
+});
+
+app.get('/api/rastgele', function (req, res) {
+  const tip = String(req.query.tip || 'sehir');
+  let havuz = [];
+  if (tip === 'kita') havuz = dunya.kitalar();
+  else if (tip === 'ulke') havuz = dunya.ulkeler().filter((u) => u.foto);
+  else if (tip === 'ilce') havuz = dunya.ilceler();
+  else if (tip === 'turkiye') havuz = dunya.sehirler().filter((s) => s.turkiyeIli);
+  else if (tip === 'yer') havuz = dunya.yerler();
+  else havuz = dunya.sehirler().filter((s) => s.foto);
+  if (!havuz.length) return res.status(404).json({ hata: 'bulunamadi' });
+  const sec = havuz[Math.floor(Math.random() * havuz.length)];
+  res.json({ oge: Object.assign({ tip: tip === 'turkiye' ? 'sehir' : tip }, sec) });
+});
+
+app.get('/api/detay/:id', function (req, res) {
+  const o = dunya.bul(req.params.id);
+  if (!o) return res.status(404).json({ hata: 'bulunamadi' });
+
+  let altUlkeler = [];
+  let altSehirler = [];
+  let altIlceler = [];
+  let altYerler = [];
+
+  if (o.tip === 'kita') {
+    altUlkeler = dunya.ulkeler().filter((u) => u.kita === o.id).slice(0, 60);
+    altSehirler = dunya.sehirler().filter((s) => s.kita === o.id).slice(0, 32);
+    altYerler = dunya.yerler().filter((y) => y.kita === o.id).slice(0, 24);
+  } else if (o.tip === 'ulke') {
+    altSehirler = dunya.sehirler().filter((s) => s.ulkeKod === o.kod);
+    altYerler = dunya.yerler().filter((y) => y.ulkeKod === o.kod);
+  } else if (o.tip === 'sehir') {
+    if (o.turkiyeIli) {
+      altIlceler = dunya.ilceler().filter((d) => d.ilId === o.id);
+    }
+    altYerler = dunya.yerler().filter((y) => y.sehirId === o.id);
+  } else if (o.tip === 'ilce') {
+    altYerler = dunya.yerler().filter((y) => y.sehirId === o.ilId).slice(0, 12);
+  }
+
+  res.json({
+    oge: o,
+    altUlkeler,
+    altSehirler,
+    altIlceler,
+    altYerler,
+  });
+});
+
+// Canli HD Wikimedia Commons Galeri + Yakindaki Gezilecek Yerler
+app.get('/api/galeri/:id', sarmala(async function (req, res) {
+  const o = dunya.bul(req.params.id);
+  if (!o) return res.status(404).json({ hata: 'bulunamadi' });
+  const veri = await dunya.wikiHdGaleriCek(o);
+  res.json(veri);
+}));
+
+app.get('/api/gunun-bilgisi', function (req, res) {
+  const gunIdx = Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % GUNUN_BILGILERI.length;
+  const sirali = [];
+  for (let i = 0; i < 10; i++) {
+    sirali.push(GUNUN_BILGILERI[(gunIdx + i) % GUNUN_BILGILERI.length]);
+  }
+  res.json({ bilgiler: sirali });
+});
+
+app.get('/api/reels', function (req, res) {
+  res.json({ reels: REELS_HAVUZU });
+});
+
+// ── Populer Kurator Listeleri ────────────────────────────────────────────
+app.get('/api/populer-listeler', function (req, res) {
+  const yerler = dunya.yerler();
+  const sehirler = dunya.sehirler();
+  const ulkeler = dunya.ulkeler();
+  const listeler = [
+    {
+      id: 'dunya-harikalari',
+      ad: 'Dünyanın 7 Yeni Harikası & Efsaneleri',
+      aciklama: 'Ölmeden önce mutlaka görülmesi gereken ikonik yapılar.',
+      ogeler: yerler.filter((y) => /Dünya Harikası|UNESCO/i.test(y.kategori)).slice(0, 16),
+    },
+    {
+      id: 'turkiye-cennetleri',
+      ad: 'Türkiye\'nin Mutlaka Görülmesi Gereken Yerleri',
+      aciklama: 'Kapadokya\'dan Efes\'e, Sümela\'dan Ölüdeniz\'e Anadolu hazineleri.',
+      ogeler: yerler.filter((y) => y.ulkeKod === 'TR').slice(0, 20),
+    },
+    {
+      id: 'avrupa-baskentleri',
+      ad: 'Avrupa\'nın Büyülü Şehirleri',
+      aciklama: 'Tarihi meydanlar, kanallar ve sanat dolu Avrupa rotaları.',
+      ogeler: sehirler.filter((s) => s.kita === 'avrupa' && !s.turkiyeIli).slice(0, 20),
+    },
+    {
+      id: 'asya-kesifleri',
+      ad: 'Asya\'nın Parlayan Metropolleri',
+      aciklama: 'Tokyo\'dan Bali\'ye, Seul\'den Semerkant\'a Asya durakları.',
+      ogeler: sehirler.filter((s) => s.kita === 'asya' && !s.turkiyeIli).slice(0, 20),
+    },
+    {
+      id: 'doga-harikalari',
+      ad: 'Nefes Kesen Doğa Harikaları',
+      aciklama: 'Fiyortlar, şelaleler, kanyonlar ve eşsiz doğal güzellikler.',
+      ogeler: yerler.filter((y) => /Doğa|Fiyort|Plaj|Yayla|Safari/i.test(y.kategori)).slice(0, 18),
+    },
+    {
+      id: 'en-buyuk-ulkeler',
+      ad: 'Dünyanın En Büyük Ülkeleri',
+      aciklama: 'Yüzölçümüne göre yeryüzünün en geniş coğrafyaları.',
+      ogeler: ulkeler.slice().sort((a, b) => (b.alan || 0) - (a.alan || 0)).slice(0, 16),
+    },
+  ];
+  res.json({ listeler });
+});
+
+// ── Kimlik, Hesap, Ortak LABY SSO & Pro ──────────────────────────────────
+app.post('/api/kayit', sarmala(kimlik.kayit));
+app.post('/api/giris', sarmala(kimlik.giris));
+app.get('/api/ben', zorunluKimlik, sarmala(kimlik.ben));
+app.put('/api/ben/rozet', zorunluKimlik, sarmala(kimlik.rozetSec));
+app.post('/api/rozet', zorunluKimlik, sarmala(kimlik.rozetSec));
+app.post('/api/cinsiyet', zorunluKimlik, sarmala(kimlik.cinsiyetSec));
+app.put('/api/cinsiyet', zorunluKimlik, sarmala(kimlik.cinsiyetSec));
+app.put('/api/ben/avatar', zorunluKimlik, sarmala(izlenenler.avatarSec));
+app.post('/api/avatar', zorunluKimlik, sarmala(izlenenler.avatarSec));
+app.delete('/api/hesap', zorunluKimlik, sarmala(kimlik.hesapSil));
+app.get('/api/play/durum', sarmala(play.durum));
+app.post('/api/play/dogrula', zorunluKimlik, sarmala(play.dogrula));
+
+// Ortak LABY SSO + Pro uclari
+app.post('/api/laby/giris', sarmala(labyOrtak.portalGiris));
+app.post('/api/laby/kayit', sarmala(labyOrtak.portalKayit));
+app.get('/api/laby/ben', zorunluKimlik, sarmala(labyOrtak.portalBen));
+app.post('/api/laby/pro', zorunluKimlik, sarmala(labyOrtak.proDurum));
+app.post('/api/laby/sso-olustur', zorunluKimlik, sarmala(labyOrtak.ssoOlustur));
+app.post('/api/laby/sso-bozdur', sarmala(labyOrtak.ssoBozdur));
+
+// Listeler, Puanlar, Yorumlar, Gezdim (izlenenler)
+app.get('/api/listelerim', zorunluKimlik, sarmala(listeler.listelerim));
+app.post('/api/listeler', zorunluKimlik, sarmala(listeler.listeOlustur));
+app.get('/api/listeler/:id', istegeBagliKimlik, sarmala(listeler.listeGetir));
+app.patch('/api/listeler/:id', zorunluKimlik, sarmala(listeler.listeGuncelle));
+app.delete('/api/listeler/:id', zorunluKimlik, sarmala(listeler.listeSil));
+app.post('/api/listeler/:id/filmler', zorunluKimlik, sarmala(listeler.filmEkle));
+app.delete('/api/listeler/:id/filmler/:filmId', zorunluKimlik, sarmala(listeler.filmCikar));
+app.put('/api/listeler/:id/sira', zorunluKimlik, sarmala(listeler.siraGuncelle));
+app.post('/api/listeler/:id/begeni', zorunluKimlik, sarmala(listeler.begeniDegistir));
+app.get('/api/kesfet', istegeBagliKimlik, sarmala(listeler.kesfet));
+
+app.get('/api/filmler/:filmId/puan', istegeBagliKimlik, sarmala(puanlar.puanGetir));
+app.put('/api/filmler/:filmId/puan', zorunluKimlik, sarmala(puanlar.puanVer));
+app.delete('/api/filmler/:filmId/puan', zorunluKimlik, sarmala(puanlar.puanSil));
+app.get('/api/filmler/:filmId/yorumlar', istegeBagliKimlik, sarmala(puanlar.yorumlariGetir));
+app.put('/api/filmler/:filmId/yorum', zorunluKimlik, sarmala(puanlar.yorumYaz));
+app.delete('/api/filmler/:filmId/yorum', zorunluKimlik, sarmala(puanlar.yorumSil));
+app.get('/api/puanladiklarim', zorunluKimlik, sarmala(puanlar.puanladiklarim));
+app.get('/api/yorumlarim', zorunluKimlik, sarmala(puanlar.yorumlarim));
+
+app.get('/api/izlediklerim', zorunluKimlik, sarmala(izlenenler.izlediklerim));
+app.get('/api/izlendi/:filmId', istegeBagliKimlik, sarmala(izlenenler.izlendiDurum));
+app.post('/api/izlendi/:filmId', zorunluKimlik, sarmala(izlenenler.izlendiDegistir));
+
+// Quiz, AI Rehber, Geri Bildirim
+app.get('/api/quiz/bugun', istegeBagliKimlik, sarmala(quiz.bugunSorular));
+app.post('/api/quiz/cevapla', istegeBagliKimlik, sarmala(quiz.cevapla));
+app.get('/api/quiz/liderlik', sarmala(quiz.liderlik));
+
+app.get('/api/robot/durum', robot.durum);
+app.post('/api/robot', istegeBagliKimlik, sarmala(robot.sor));
+app.post('/api/geri-bildirim', zorunluKimlik, sarmala(geriBildirim.gonder));
+
+// Statik dosyalar
+app.use(express.static(KOK, { index: 'index.html' }));
+
+// Hata yakalayici
+app.use(function (err, req, res, next) {
+  console.error('[worldlaby hata]', err && err.message);
+  res.status(500).json({ hata: 'sunucu_hatasi' });
+});
+
+async function baslat() {
+  dunya.yukle();
+  await veritabani.baslat();
+  app.listen(PORT, function () {
+    console.log(`WorldLaby sunucusu hazir: http://localhost:${PORT}`);
+  });
+}
+
+if (require.main === module) {
+  baslat().catch(function (e) {
+    console.error('WorldLaby baslatilamadi:', e);
+    process.exit(1);
+  });
+}
+
+module.exports = { app, baslat };

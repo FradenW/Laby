@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>WorldLaby | Gezgin Hesabım & Avatarlar</title>
+  <meta name="theme-color" content="#06b6d4">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="stiller.css">
+  <style>
+    .av-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+    .av-kart {
+      padding: 12px 10px; border-radius: 14px; text-align: center;
+      background: rgba(15, 30, 46, 0.85); border: 1.5px solid var(--cizgi);
+      cursor: pointer; transition: all 0.16s;
+    }
+    .av-kart:hover { border-color: #22d3ee; transform: translateY(-2px); }
+    .av-kart.secili { border-color: #10d97c; background: rgba(16, 217, 124, 0.14); }
+    .av-kart.kilitli { opacity: 0.48; cursor: not-allowed; }
+    .av-ikon { font-size: 2.1rem; line-height: 1.1; margin-bottom: 6px; }
+    .av-ad { font-size: 0.78rem; font-weight: 800; color: #fff; }
+    .av-esik { font-size: 0.68rem; color: #8fa6bc; margin-top: 3px; }
+  </style>
+</head>
+<body>
+<main class="wl-kap" id="wl-hesap-kok">
+  <p style="text-align:center;color:#8fa6bc;padding:50px 0;">Hesap yükleniyor…</p>
+</main>
+
+<script src="ortak.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const WL = window.WL;
+  const kok = document.getElementById('wl-hesap-kok');
+
+  function girisEkraniCiz() {
+    kok.innerHTML = `
+      <div class="wl-panel" style="max-width:440px;margin:30px auto;">
+        <h2 style="margin:0 0 6px;">🧭 WorldLaby / LABY Hesabı</h2>
+        <p style="margin:0 0 16px;font-size:.85rem;color:#8fa6bc;">Tek LABY hesabınla giriş yap — gezdiğin şehirleri işaretle, avatarlarını aç ve quiz puanlarını biriktir.</p>
+        <div class="wl-sekmeler">
+          <button id="tab-giris" class="wl-sekme aktif" type="button">Giriş Yap</button>
+          <button id="tab-kayit" class="wl-sekme" type="button">Kayıt Ol</button>
+        </div>
+        <form id="wl-auth-form" style="display:flex;flex-direction:column;gap:10px;">
+          <input id="wl-kadi" class="wl-girdi" type="text" placeholder="Kullanıcı adı (örn. Fraden)" required>
+          <input id="wl-sifre" class="wl-girdi" type="password" placeholder="Şifre" required>
+          <div id="wl-auth-hata" style="color:#fb7185;font-size:.82rem;display:none;"></div>
+          <button id="wl-auth-btn" class="wl-btn wl-btn-ana" type="submit">Giriş Yap</button>
+        </form>
+      </div>
+    `;
+    let mod = 'giris';
+    document.getElementById('tab-giris').onclick = () => {
+      mod = 'giris';
+      document.getElementById('tab-giris').classList.add('aktif');
+      document.getElementById('tab-kayit').classList.remove('aktif');
+      document.getElementById('wl-auth-btn').textContent = 'Giriş Yap';
+    };
+    document.getElementById('tab-kayit').onclick = () => {
+      mod = 'kayit';
+      document.getElementById('tab-kayit').classList.add('aktif');
+      document.getElementById('tab-giris').classList.remove('aktif');
+      document.getElementById('wl-auth-btn').textContent = 'Hesap Oluştur';
+    };
+    document.getElementById('wl-auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const hata = document.getElementById('wl-auth-hata');
+      hata.style.display = 'none';
+      try {
+        const res = await WL.api(mod === 'giris' ? '/api/giris' : '/api/kayit', {
+          method: 'POST',
+          body: {
+            kullanici_adi: document.getElementById('wl-kadi').value.trim(),
+            sifre: document.getElementById('wl-sifre').value,
+          },
+        });
+        WL.jetonYaz(res.jeton);
+        WL.kulYaz(res.kullanici);
+        profilYukle();
+      } catch (err) {
+        hata.textContent = err.message || 'Giriş yapılamadı.';
+        hata.style.display = 'block';
+      }
+    });
+  }
+
+  async function profilYukle() {
+    if (!WL.jetonAl()) { girisEkraniCiz(); return; }
+    try {
+      const [benR, izR, lisR] = await Promise.all([
+        WL.api('/api/ben'),
+        WL.api('/api/izlediklerim'),
+        WL.api('/api/listelerim').catch(() => ({ listeler: [] })),
+      ]);
+      const kul = benR.kullanici;
+      WL.kulYaz(kul);
+      const ist = izR.istatistik || {};
+      const gezilenler = izR.filmler || [];
+      const yonetici = !!(kul.yonetici || String(kul.kadi || '').toLowerCase() === 'fraden');
+      const seciliAv = WL.AVATARLAR.find((a) => a.id === kul.avatar) || WL.AVATARLAR[0];
+      let kayitliReels = [];
+      try { kayitliReels = JSON.parse(localStorage.getItem(WL.REELS_KAYIT_KEY) || '[]'); } catch (_) {}
+
+      kok.innerHTML = `
+        <div class="wl-panel" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div style="width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:2.2rem;background:rgba(6,182,212,.18);border:2px solid ${seciliAv.renk};">${seciliAv.ikon}</div>
+            <div>
+              <h1 style="margin:0;font-size:1.5rem;">${WL.esc(kul.kadi)} ${WL.proMu() ? '<span style="font-size:.74rem;padding:3px 9px;border-radius:999px;background:#f59e0b;color:#080c12;vertical-align:middle;">✦ LABY PRO</span>' : ''}</h1>
+              <div style="color:#67e8f9;font-size:.86rem;font-weight:700;margin-top:3px;">${WL.esc(seciliAv.ad)} · Quiz Lv.${(kul.quiz && kul.quiz.level) || 1} (${kul.xp || 0} XP)</div>
+            </div>
+          </div>
+          <button id="wl-cikis" class="wl-btn" type="button" style="border-color:rgba(244,63,94,.5);color:#fda4af;">Çıkış Yap</button>
+        </div>
+
+        <div class="wl-stat-serit" style="margin:0 0 22px;">
+          <span class="wl-stat-hap"><strong>${ist.toplamYer || 0}</strong>Gezilen Konum</span>
+          <span class="wl-stat-hap"><strong>${ist.ulkeSayisi || 0}</strong>Ülke</span>
+          <span class="wl-stat-hap"><strong>${ist.kitaSayisi || 0} / 7</strong>Kıta</span>
+          <span class="wl-stat-hap"><strong>${ist.turkiyeIlSayisi || 0} / 81</strong>Türkiye İli</span>
+        </div>
+
+        <div class="wl-panel">
+          <h3>🎖️ Gezgin Avatarları (Gezdim işaretledikçe açılır)</h3>
+          <div class="av-izgara" id="wl-av-izgara">
+            ${WL.AVATARLAR.map((a) => {
+              const acik = yonetici || (ist.toplamYer || 0) >= a.esik;
+              const sec = seciliAv.id === a.id;
+              return `<div class="av-kart ${sec ? 'secili' : ''} ${acik ? '' : 'kilitli'}" data-av="${a.id}" data-acik="${acik ? '1' : '0'}">
+                <div class="av-ikon">${a.ikon}</div>
+                <div class="av-ad">${WL.esc(a.ad)}</div>
+                <div class="av-esik">${acik ? (sec ? '✓ Seçili' : 'Açık') : `🔒 ${a.esik} yer`}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="wl-panel">
+          <h3>🧭 Gezdiğim Yerler (${gezilenler.length})</h3>
+          <div class="wl-sekmeler" id="wl-gez-filtre">
+            <button class="wl-sekme aktif" data-tip="">Tümü</button>
+            <button class="wl-sekme" data-tip="ulke">Ülkeler</button>
+            <button class="wl-sekme" data-tip="sehir">Şehirler & İller</button>
+            <button class="wl-sekme" data-tip="ilce">İlçeler</button>
+            <button class="wl-sekme" data-tip="yer">Ünlü Yerler</button>
+          </div>
+          <div id="wl-gez-izgara" class="wl-izgara"></div>
+        </div>
+
+        <div class="wl-panel">
+          <h3>📋 Listelerim (${(lisR.listeler || []).length})</h3>
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <input id="wl-yeni-liste-ad" class="wl-girdi" type="text" placeholder="Yeni liste adı (örn. Avrupa Rotam)" style="flex:1;">
+            <button id="wl-yeni-liste-btn" class="wl-btn wl-btn-ana" type="button">+ Oluştur</button>
+          </div>
+          <div id="wl-listelerim">
+            ${(lisR.listeler || []).length
+              ? (lisR.listeler || []).map((l) => `<div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+                  <strong>${WL.esc(l.ad)}</strong>
+                  <span style="font-size:.8rem;color:#67e8f9;">${l.film_sayisi || 0} konum</span>
+                </div>`).join('')
+              : '<p style="color:#8fa6bc;font-size:.84rem;">Henüz liste oluşturmadın.</p>'}
+          </div>
+        </div>
+
+        ${kayitliReels.length ? `
+          <div class="wl-panel">
+            <h3>🎬 Kaydedilen Gezi Reels (${kayitliReels.length})</h3>
+            <div style="display:grid;gap:8px;">
+              ${kayitliReels.map((r) => `<a href="detay.html?id=${encodeURIComponent(r.konumId)}" style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);display:flex;justify-content:space-between;">
+                <strong>${WL.esc(r.baslik)}</strong><span style="color:#67e8f9;font-size:.8rem;">${WL.esc(r.konum)} →</span>
+              </a>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      document.getElementById('wl-cikis').onclick = () => {
+        WL.jetonYaz(''); WL.kulYaz(null); girisEkraniCiz();
+      };
+
+      document.querySelectorAll('#wl-av-izgara .av-kart').forEach((k) => {
+        k.onclick = async () => {
+          if (k.dataset.acik !== '1') { WL.toast('Bu avatar için daha fazla yer gezmelisin!'); return; }
+          try {
+            await WL.api('/api/avatar', { method: 'POST', body: { avatar: k.dataset.av } });
+            WL.toast('Yeni gezgin avatarın seçildi!');
+            profilYukle();
+          } catch (e) { WL.toast(e.message); }
+        };
+      });
+
+      function gezCiz(tip) {
+        const filtreli = tip ? gezilenler.filter((x) => x.tip === tip) : gezilenler;
+        document.getElementById('wl-gez-izgara').innerHTML = filtreli.length
+          ? filtreli.map(WL.kartHtml).join('')
+          : '<p style="grid-column:1/-1;color:#8fa6bc;font-size:.86rem;">Bu kategoride henüz gezdiğin yer yok. Keşfet sayfasından işaretlemeye başla!</p>';
+      }
+      gezCiz('');
+      document.querySelectorAll('#wl-gez-filtre .wl-sekme').forEach((b) => {
+        b.onclick = () => {
+          document.querySelectorAll('#wl-gez-filtre .wl-sekme').forEach((x) => x.classList.remove('aktif'));
+          b.classList.add('aktif');
+          gezCiz(b.dataset.tip);
+        };
+      });
+
+      document.getElementById('wl-yeni-liste-btn').onclick = async () => {
+        const ad = document.getElementById('wl-yeni-liste-ad').value.trim();
+        if (!ad) return;
+        await WL.api('/api/listeler', { method: 'POST', body: { ad, aciklama: '', gizli: false } });
+        WL.toast('Liste oluşturuldu!');
+        profilYukle();
+      };
+    } catch (e) {
+      if (e.status === 401) { WL.jetonYaz(''); WL.kulYaz(null); }
+      girisEkraniCiz();
+    }
+  }
+
+  profilYukle();
+});
+</script>
+</body>
+</html>

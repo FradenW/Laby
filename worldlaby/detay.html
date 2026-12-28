@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>WorldLaby | Gezi Rehberi</title>
+  <meta name="theme-color" content="#06b6d4">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="stiller.css">
+</head>
+<body>
+<main class="wl-kap" id="wl-detay-kok">
+  <p style="text-align:center;color:#8fa6bc;padding:60px 0;">HD gezi rehberi yükleniyor…</p>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="ortak.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+  const WL = window.WL;
+  const kok = document.getElementById('wl-detay-kok');
+  const id = new URLSearchParams(location.search).get('id');
+  if (!id) { kok.innerHTML = '<p style="text-align:center;padding:60px;">Konum bulunamadı.</p>'; return; }
+
+  let veri;
+  try {
+    veri = await WL.api('/api/detay/' + encodeURIComponent(id));
+  } catch (_) {
+    kok.innerHTML = '<p style="text-align:center;padding:60px;color:#fb7185;">Bu konum bulunamadı.</p>';
+    return;
+  }
+
+  const o = veri.oge;
+  document.title = `WorldLaby | ${o.ad}`;
+  const fotoListe = o.foto ? [{ url: o.foto, baslik: o.ad }] : [];
+
+  const crumb = ['<a href="index.html">Dünya</a>'];
+  if (o.kita && o.tip !== 'kita') crumb.push(`<a href="detay.html?id=${encodeURIComponent(o.kita)}">${WL.esc(o.kita.toUpperCase())}</a>`);
+  if (o.ulkeKod && o.tip !== 'ulke') crumb.push(`<a href="detay.html?id=ulke-${o.ulkeKod.toLowerCase()}">${WL.esc(o.ulkeAd || o.ulkeKod)}</a>`);
+  if (o.ilId && o.tip === 'ilce') crumb.push(`<a href="detay.html?id=${encodeURIComponent(o.ilId)}">${WL.esc(o.ilAd)}</a>`);
+  if (o.sehirId && o.tip === 'yer') crumb.push(`<a href="detay.html?id=${encodeURIComponent(o.sehirId)}">${WL.esc(o.sehirAd)}</a>`);
+
+  const mapsUrl = (o.lat && o.lng)
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.lat + ',' + o.lng)}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.ad + ' ' + (o.ulkeAd || ''))}`;
+
+  const bilgiler = [];
+  if (o.baskent) bilgiler.push(['Başkent', o.baskent]);
+  if (o.plaka) bilgiler.push(['Plaka Kodu', String(o.plaka).padStart(2, '0')]);
+  if (o.bolge) bilgiler.push(['Bölge', o.bolge]);
+  if (o.ilAd) bilgiler.push(['Bağlı İl', o.ilAd]);
+  if (o.ulkeAd && o.tip !== 'ulke') bilgiler.push(['Ülke', o.ulkeAd]);
+  if (o.kategori) bilgiler.push(['Kategori', o.kategori]);
+  if (o.nufus) bilgiler.push(['Nüfus', WL.sayiBicim(o.nufus)]);
+  if (o.alan) bilgiler.push(['Yüzölçümü', WL.sayiBicim(o.alan) + ' km²']);
+  if (o.paraBirimi) bilgiler.push(['Para Birimi', o.paraBirimi]);
+  if (o.diller) bilgiler.push(['Diller', o.diller]);
+  if (o.lat && o.lng) bilgiler.push(['Koordinat', `${Number(o.lat).toFixed(4)}, ${Number(o.lng).toFixed(4)}`]);
+
+  kok.innerHTML = `
+    <div class="wl-detay-hero" id="wl-hero-kutu">
+      ${o.foto ? `<img class="wl-detay-hero-img" id="wl-hero-img" src="${WL.esc(o.foto)}" alt="${WL.esc(o.ad)}" referrerpolicy="no-referrer">` : ''}
+      <div class="wl-detay-hero-perde"></div>
+      <span class="wl-hd-etiket">🔍 Tam Ekran HD Gör</span>
+      <div class="wl-detay-hero-ic">
+        <div class="wl-breadcrumb">${crumb.join(' › ')}</div>
+        <h1>
+          ${o.bayrak ? `<img src="${WL.esc(o.bayrak)}" alt="" style="width:44px;height:30px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:10px;border:1px solid rgba(255,255,255,.3);">` : ''}
+          ${WL.esc(o.ad)}
+        </h1>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+          <button id="wl-gezdim-btn" class="wl-btn wl-btn-gezdim" type="button">🧭 Gezdim</button>
+          <a class="wl-btn wl-btn-ana" href="${mapsUrl}" target="_blank" rel="noopener">📍 Google Haritalar</a>
+          <button id="wl-liste-btn" class="wl-btn" type="button">＋ Listeye Ekle</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wl-detay-duzen">
+      <div>
+        <div class="wl-panel">
+          <h3>📖 Gezi Rehberi & Özet</h3>
+          <p id="wl-ozet-metin" style="margin:0;color:#cbd5e1;line-height:1.68;font-size:.94rem;">${WL.esc(o.ozet || o.aciklama || 'Bilgiler yükleniyor...')}</p>
+        </div>
+
+        <div class="wl-panel">
+          <h3>📸 HD Fotoğraf Galerisi <span id="wl-galeri-durum" style="font-size:.76rem;color:#8fa6bc;font-weight:600;">(HD yükleniyor…)</span></h3>
+          <div id="wl-galeri" class="wl-galeri-izgara">
+            ${o.foto ? `<img class="wl-galeri-foto" src="${WL.esc(o.foto)}" alt="${WL.esc(o.ad)}" referrerpolicy="no-referrer">` : ''}
+          </div>
+        </div>
+
+        ${veri.altYerler && veri.altYerler.length ? `
+          <div class="wl-panel">
+            <h3>🏛️ Gezilecek Ünlü Yerler (${veri.altYerler.length})</h3>
+            <div class="wl-izgara-3">${veri.altYerler.map((y) => WL.kartHtml(Object.assign({ tip: 'yer' }, y))).join('')}</div>
+          </div>
+        ` : ''}
+
+        <div class="wl-panel" id="wl-yakin-panel" style="display:none;">
+          <h3>📍 Çevredeki Gezilecek Yerler & Anıtlar (Canlı HD)</h3>
+          <div id="wl-yakin-izgara" class="wl-izgara-3"></div>
+        </div>
+
+        ${veri.altSehirler && veri.altSehirler.length ? `
+          <div class="wl-panel">
+            <h3>🏙️ Şehirler & İller (${veri.altSehirler.length})</h3>
+            <div class="wl-izgara-3">${veri.altSehirler.map((s) => WL.kartHtml(Object.assign({ tip: 'sehir' }, s))).join('')}</div>
+          </div>
+        ` : ''}
+
+        ${veri.altIlceler && veri.altIlceler.length ? `
+          <div class="wl-panel">
+            <h3>📍 Tüm İlçeler (${veri.altIlceler.length})</h3>
+            <div class="wl-izgara-3">${veri.altIlceler.map((d) => WL.kartHtml(Object.assign({ tip: 'ilce' }, d))).join('')}</div>
+          </div>
+        ` : ''}
+
+        ${veri.altUlkeler && veri.altUlkeler.length ? `
+          <div class="wl-panel">
+            <h3>🚩 Kıtadaki Ülkeler (${veri.altUlkeler.length})</h3>
+            <div class="wl-izgara-3">${veri.altUlkeler.map((u) => WL.kartHtml(Object.assign({ tip: 'ulke' }, u))).join('')}</div>
+          </div>
+        ` : ''}
+      </div>
+
+      <div>
+        ${o.lat && o.lng ? `
+          <div class="wl-panel">
+            <h3>🗺️ Konum & İnteraktif Harita</h3>
+            <div id="wl-harita" class="wl-harita"></div>
+          </div>
+        ` : ''}
+
+        ${bilgiler.length ? `
+          <div class="wl-panel">
+            <h3>ℹ️ Temel Bilgiler</h3>
+            <div class="wl-bilgi-grid">
+              ${bilgiler.map(([k, v]) => `<div class="wl-bilgi-oge"><span>${WL.esc(k)}</span><strong>${WL.esc(v)}</strong></div>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="wl-panel">
+          <h3>⭐ Keşif Puanın (1–10)</h3>
+          <div id="wl-puan-bar" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+          <div id="wl-puan-ozet" style="font-size:.82rem;color:#8fa6bc;"></div>
+        </div>
+
+        <div class="wl-panel">
+          <h3>💬 Gezgin Yorumları</h3>
+          <textarea id="wl-yorum-girdi" class="wl-girdi" rows="3" placeholder="Bu yer hakkında ipucu veya deneyimini yaz..." style="width:100%;resize:vertical;margin-bottom:8px;"></textarea>
+          <button id="wl-yorum-gonder" class="wl-btn wl-btn-ana" type="button" style="width:100%;margin-bottom:14px;">Yorumu Kaydet</button>
+          <div id="wl-yorumlar"></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Hero tikla -> HD Lightbox
+  document.getElementById('wl-hero-kutu').addEventListener('click', (e) => {
+    if (e.target.closest('button, a')) return;
+    WL.lightboxAc(fotoListe, 0);
+  });
+
+  // Gezdim butonu
+  const gezBtn = document.getElementById('wl-gezdim-btn');
+  function gezBtnCiz(durum) {
+    gezBtn.classList.toggle('aktif', !!durum);
+    gezBtn.textContent = durum ? '✓ Gezdim (İşaretli)' : '🧭 Gezdim Olarak İşaretle';
+  }
+  gezBtnCiz(WL.gezildiMi(o.id));
+  WL.api('/api/izlendi/' + encodeURIComponent(o.id)).then((r) => gezBtnCiz(r.gezildi)).catch(() => {});
+  gezBtn.onclick = async () => {
+    const r = await WL.gezdimDegistir(o.id);
+    if (r) gezBtnCiz(r.gezildi);
+  };
+
+  // Listeye ekle
+  document.getElementById('wl-liste-btn').onclick = async () => {
+    if (!WL.jetonAl()) { WL.toast('Liste için giriş yapmalısın.'); location.href = 'hesap.html'; return; }
+    try {
+      const lr = await WL.api('/api/listelerim');
+      let listeler = lr.listeler || [];
+      if (!listeler.length) {
+        const yeni = await WL.api('/api/listeler', { method: 'POST', body: { ad: 'Gitmek İstediğim Yerler', aciklama: 'WorldLaby gezi rotam', gizli: false } });
+        listeler = [yeni.liste || yeni];
+      }
+      const hedef = listeler[0];
+      await WL.api(`/api/listeler/${hedef.id}/filmler`, { method: 'POST', body: { film_id: o.id } });
+      WL.toast(`"${hedef.ad}" listesine eklendi!`);
+    } catch (e) {
+      WL.toast(e.message || 'Eklenemedi.');
+    }
+  };
+
+  // Puanlama
+  const puanBar = document.getElementById('wl-puan-bar');
+  const puanOzet = document.getElementById('wl-puan-ozet');
+  async function puanYukle() {
+    let benim = 0, ort = null, adet = 0;
+    try {
+      const p = await WL.api('/api/filmler/' + encodeURIComponent(o.id) + '/puan');
+      benim = p.benim || 0; ort = p.ortalama; adet = p.adet || 0;
+    } catch (_) {}
+    puanBar.innerHTML = '';
+    for (let i = 1; i <= 10; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'wl-sekme' + (i === benim ? ' aktif' : '');
+      b.textContent = String(i);
+      b.style.padding = '6px 10px';
+      b.onclick = async () => {
+        if (!WL.jetonAl()) { WL.toast('Puan vermek için giriş yap.'); return; }
+        await WL.api('/api/filmler/' + encodeURIComponent(o.id) + '/puan', { method: 'PUT', body: { puan: i } });
+        WL.toast(`★ ${i}/10 puanın kaydedildi!`);
+        puanYukle();
+      };
+      puanBar.appendChild(b);
+    }
+    puanOzet.textContent = adet ? `Ortalama: ★ ${Number(ort).toFixed(1)}/10 (${adet} gezgin)` : 'Henüz puan verilmemiş. İlk puanı sen ver!';
+  }
+  puanYukle();
+
+  // Yorumlar
+  async function yorumYukle() {
+    const kap = document.getElementById('wl-yorumlar');
+    try {
+      const r = await WL.api('/api/filmler/' + encodeURIComponent(o.id) + '/yorumlar');
+      const list = r.yorumlar || [];
+      kap.innerHTML = list.length
+        ? list.map((y) => `<div style="padding:10px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:8px;">
+            <div style="font-size:.8rem;font-weight:800;color:#67e8f9;margin-bottom:4px;">${WL.esc(y.kadi)}</div>
+            <div style="font-size:.86rem;color:#e2e8f0;line-height:1.5;">${WL.esc(y.metin)}</div>
+          </div>`).join('')
+        : '<div style="font-size:.82rem;color:#8fa6bc;">Henüz yorum yok.</div>';
+    } catch (_) {}
+  }
+  yorumYukle();
+  document.getElementById('wl-yorum-gonder').onclick = async () => {
+    if (!WL.jetonAl()) { WL.toast('Yorum için giriş yap.'); return; }
+    const metin = document.getElementById('wl-yorum-girdi').value.trim();
+    if (!metin) return;
+    try {
+      await WL.api('/api/filmler/' + encodeURIComponent(o.id) + '/yorum', { method: 'PUT', body: { metin } });
+      document.getElementById('wl-yorum-girdi').value = '';
+      WL.toast('Yorumun kaydedildi!');
+      yorumYukle();
+    } catch (e) { WL.toast(e.message); }
+  };
+
+  // Interaktif Leaflet Harita
+  let harita = null;
+  if (o.lat && o.lng && window.L) {
+    const zoom = o.tip === 'kita' ? 3 : (o.tip === 'ulke' ? 5 : (o.tip === 'yer' ? 14 : 11));
+    harita = L.map('wl-harita').setView([o.lat, o.lng], zoom);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      maxZoom: 19,
+    }).addTo(harita);
+    L.marker([o.lat, o.lng]).addTo(harita).bindPopup(`<strong>${WL.esc(o.ad)}</strong>`).openPopup();
+
+    // Alt unlu yerleri haritaya pinle
+    (veri.altYerler || []).forEach((y) => {
+      if (y.lat && y.lng) {
+        L.circleMarker([y.lat, y.lng], { radius: 7, color: '#f59e0b', fillColor: '#fbbf24', fillOpacity: 0.9 })
+          .addTo(harita)
+          .bindPopup(`<a href="detay.html?id=${encodeURIComponent(y.id)}" style="color:#0284c7;font-weight:700;">${WL.esc(y.ad)}</a>`);
+      }
+    });
+  }
+
+  // Canli HD Wikimedia Commons Galeri + Yakindaki Yerler
+  try {
+    const g = await WL.api('/api/galeri/' + encodeURIComponent(o.id));
+    if (g.detayOzet && g.detayOzet.length > (o.ozet || '').length) {
+      document.getElementById('wl-ozet-metin').textContent = g.detayOzet;
+    }
+    const hdFotolar = g.fotolar || [];
+    if (hdFotolar.length) {
+      fotoListe.length = 0;
+      hdFotolar.forEach((f) => fotoListe.push(f));
+      const heroImg = document.getElementById('wl-hero-img');
+      if (heroImg && !o.foto && hdFotolar[0]) heroImg.src = hdFotolar[0].url;
+
+      const galKap = document.getElementById('wl-galeri');
+      galKap.innerHTML = hdFotolar.map((f, idx) =>
+        `<img class="wl-galeri-foto" src="${WL.esc(f.url)}" alt="${WL.esc(f.baslik)}" data-idx="${idx}" loading="lazy" referrerpolicy="no-referrer">`
+      ).join('');
+      galKap.querySelectorAll('img').forEach((im) => {
+        im.onclick = () => WL.lightboxAc(fotoListe, Number(im.dataset.idx) || 0);
+      });
+      document.getElementById('wl-galeri-durum').textContent = `(${hdFotolar.length} HD fotoğraf — büyütmek için tıkla)`;
+    } else {
+      document.getElementById('wl-galeri-durum').textContent = '';
+    }
+
+    // Cevredeki canli Wikipedia yerleri
+    if (g.yakindakiYerler && g.yakindakiYerler.length) {
+      const yPanel = document.getElementById('wl-yakin-panel');
+      const yIzgara = document.getElementById('wl-yakin-izgara');
+      yPanel.style.display = 'block';
+      yIzgara.innerHTML = g.yakindakiYerler.map((y) => {
+        const gUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(y.lat + ',' + y.lng)}`;
+        if (harita && y.lat && y.lng) {
+          L.circleMarker([y.lat, y.lng], { radius: 6, color: '#06b6d4', fillColor: '#22d3ee', fillOpacity: 0.85 })
+            .addTo(harita)
+            .bindPopup(`<strong>${WL.esc(y.ad)}</strong><br><a href="${gUrl}" target="_blank" style="color:#0284c7;">Google Haritalar ↗</a>`);
+        }
+        return `<a class="wl-kart" href="${gUrl}" target="_blank" rel="noopener">
+          <div class="wl-kart-foto-sar">
+            <img class="wl-kart-foto" src="${WL.esc(y.foto)}" alt="${WL.esc(y.ad)}" loading="lazy" referrerpolicy="no-referrer">
+            <span class="wl-kart-rozet">📍 Haritada Gör</span>
+          </div>
+          <div class="wl-kart-govde">
+            <div class="wl-kart-ad">${WL.esc(y.ad)}</div>
+            <div class="wl-kart-meta">${WL.esc(y.ozet || 'Konumu Google Haritalar\'da aç')}</div>
+          </div>
+        </a>`;
+      }).join('');
+    }
+  } catch (_) {
+    document.getElementById('wl-galeri-durum').textContent = '';
+  }
+});
+</script>
+</body>
+</html>

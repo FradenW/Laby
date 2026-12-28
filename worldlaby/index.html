@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>WorldLaby — Dünya Gezi & Coğrafya Rehberi</title>
+  <meta name="description" content="Dünyadaki tüm kıtalar, 250 ülke, şehirler, Türkiye'nin 81 ili ve 973 ilçesi, HD fotoğraflar, gezilecek ünlü yerler, haritalar ve coğrafya quizleri.">
+  <meta name="theme-color" content="#06b6d4">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="stiller.css">
+</head>
+<body>
+<main class="wl-kap">
+  <section class="wl-hero">
+    <div class="wl-hero-rozet">🌍 LABY AĞI · DÜNYA GEZİ REHBERİ</div>
+    <h1>Dünyayı <span>HD Keşfet</span>, Gezdiğin Yerleri İşaretle</h1>
+    <p>7 kıta, 250 ülke, dünyanın en güzel şehirleri, Türkiye'nin 81 ili ve 973 ilçesi — hepsi HD fotoğraflar, gezilecek ünlü yerler, harita konumları, avatar seviyeleri ve coğrafya quizleriyle tek arşivde.</p>
+    <div class="wl-hero-aksiyon">
+      <a class="wl-btn wl-btn-ana" href="kesfet.html?sekme=ulkeler">🌍 Ülkeleri Keşfet</a>
+      <a class="wl-btn" href="kesfet.html?sekme=turkiye">🇹🇷 Türkiye 81 İl & 973 İlçe</a>
+      <button id="wl-rastgele-hero" class="wl-btn wl-btn-altin" type="button">🎲 Rastgele Rota Seç</button>
+      <a class="wl-btn" href="quiz.html">🧠 Coğrafya Quizi</a>
+      <a class="wl-btn" href="reels.html">🎬 Gezi Reels</a>
+    </div>
+    <div id="wl-sayilar" class="wl-stat-serit"></div>
+  </section>
+
+  <!-- Gunun Cografya Bilgisi -->
+  <section id="wl-bilgi-alani" class="wl-bilgi-kutu" style="display:none;">
+    <div>
+      <div class="wl-bilgi-etiket">✦ GÜNÜN COĞRAFYA BİLGİSİ <span id="wl-bilgi-sayac"></span></div>
+      <div id="wl-bilgi-baslik" class="wl-bilgi-baslik"></div>
+      <p id="wl-bilgi-metin" class="wl-bilgi-metin"></p>
+    </div>
+    <button id="wl-bilgi-sonraki" class="wl-btn" type="button" style="flex-shrink:0;">Sonraki Bilgi →</button>
+  </section>
+
+  <!-- 7 Kita -->
+  <section class="wl-bolum">
+    <div class="wl-bolum-bas">
+      <h2>🌐 Dünyanın 7 Kıtası</h2>
+      <a class="wl-tumu-link" href="kesfet.html?sekme=kitalar">Tüm Kıtalar →</a>
+    </div>
+    <div id="wl-kitalar" class="wl-izgara-kitalar"></div>
+  </section>
+
+  <!-- Gunun Sehirleri -->
+  <section class="wl-bolum">
+    <div class="wl-bolum-bas">
+      <h2>🏙️ Günün Dünya Şehirleri</h2>
+      <a class="wl-tumu-link" href="kesfet.html?sekme=sehirler">Tüm Şehirler →</a>
+    </div>
+    <div id="wl-gun-sehirler" class="wl-izgara-3"></div>
+  </section>
+
+  <!-- Gunun Turkiye Illeri & Ilceleri -->
+  <section class="wl-bolum">
+    <div class="wl-bolum-bas">
+      <h2>🇹🇷 Günün Türkiye İlleri ve İlçeleri</h2>
+      <a class="wl-tumu-link" href="kesfet.html?sekme=ilceler">973 İlçenin Tamamı →</a>
+    </div>
+    <div id="wl-gun-ilceler" class="wl-izgara"></div>
+  </section>
+
+  <!-- Gunun Gezilecek Unlu Yerleri -->
+  <section class="wl-bolum">
+    <div class="wl-bolum-bas">
+      <h2>🏛️ Günün Gezilecek Ünlü Yerleri</h2>
+      <a class="wl-tumu-link" href="kesfet.html?sekme=yerler">Tüm Ünlü Yerler →</a>
+    </div>
+    <div id="wl-gun-yerler" class="wl-izgara-3"></div>
+  </section>
+
+  <!-- Gunun Ulkeleri -->
+  <section class="wl-bolum">
+    <div class="wl-bolum-bas">
+      <h2>🚩 Günün Ülkeleri</h2>
+      <a class="wl-tumu-link" href="kesfet.html?sekme=ulkeler">250 Ülkenin Tamamı →</a>
+    </div>
+    <div id="wl-gun-ulkeler" class="wl-izgara"></div>
+  </section>
+
+  <!-- Populer Gezi Listeleri -->
+  <section class="wl-bolum">
+    <div class="wl-bolum-bas">
+      <h2>📌 Popüler Gezi Listeleri</h2>
+    </div>
+    <div id="wl-populer-listeler" class="wl-izgara-3"></div>
+  </section>
+</main>
+
+<script src="ortak.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+  const WL = window.WL;
+
+  // Rastgele rota butonu
+  document.getElementById('wl-rastgele-hero').addEventListener('click', async () => {
+    try {
+      const tipler = ['sehir', 'ulke', 'yer', 'turkiye', 'ilce'];
+      const tip = tipler[Math.floor(Math.random() * tipler.length)];
+      const r = await WL.api('/api/rastgele?tip=' + tip);
+      if (r.oge && r.oge.id) location.href = 'detay.html?id=' + encodeURIComponent(r.oge.id);
+    } catch (_) {}
+  });
+
+  // Vitrin verisini yukle
+  try {
+    const data = await WL.api('/api/vitrin');
+    const s = data.sayilar || {};
+    document.getElementById('wl-sayilar').innerHTML = [
+      `<span class="wl-stat-hap"><strong>${s.kita || 7}</strong>Kıta</span>`,
+      `<span class="wl-stat-hap"><strong>${s.ulke || 250}</strong>Ülke</span>`,
+      `<span class="wl-stat-hap"><strong>${s.sehir || 242}</strong>Şehir & İl</span>`,
+      `<span class="wl-stat-hap"><strong>${s.ilce || 973}</strong>Türkiye İlçesi</span>`,
+      `<span class="wl-stat-hap"><strong>${s.yer || 113}+</strong>Ünlü Yer</span>`,
+    ].join('');
+
+    document.getElementById('wl-kitalar').innerHTML = (data.kitalar || []).map((k) =>
+      WL.kartHtml(Object.assign({ tip: 'kita' }, k))
+    ).join('');
+
+    const v = data.vitrin || {};
+    document.getElementById('wl-gun-sehirler').innerHTML = (v.sehirler || []).map((x) =>
+      WL.kartHtml(Object.assign({ tip: 'sehir' }, x))
+    ).join('');
+
+    const trKarma = (v.turkiyeIller || []).slice(0, 4).map((x) => Object.assign({ tip: 'sehir' }, x))
+      .concat((v.ilceler || []).slice(0, 4).map((x) => Object.assign({ tip: 'ilce' }, x)));
+    document.getElementById('wl-gun-ilceler').innerHTML = trKarma.map(WL.kartHtml).join('');
+
+    document.getElementById('wl-gun-yerler').innerHTML = (v.yerler || []).map((x) =>
+      WL.kartHtml(Object.assign({ tip: 'yer' }, x))
+    ).join('');
+
+    document.getElementById('wl-gun-ulkeler').innerHTML = (v.ulkeler || []).map((x) =>
+      WL.kartHtml(Object.assign({ tip: 'ulke' }, x))
+    ).join('');
+  } catch (e) {
+    console.error(e);
+  }
+
+  // Gunun bilgisi (Normal 1x / Pro 10x)
+  try {
+    const bData = await WL.api('/api/gunun-bilgisi');
+    const bilgiler = bData.bilgiler || [];
+    if (bilgiler.length) {
+      let idx = 0;
+      const kutu = document.getElementById('wl-bilgi-alani');
+      const btn = document.getElementById('wl-bilgi-sonraki');
+      function ciz() {
+        const maks = WL.proMu() ? Math.min(10, bilgiler.length) : 1;
+        const cur = bilgiler[idx % maks];
+        document.getElementById('wl-bilgi-baslik').textContent = cur.baslik;
+        document.getElementById('wl-bilgi-metin').textContent = cur.metin;
+        document.getElementById('wl-bilgi-sayac').textContent = maks > 1 ? `(${(idx % maks) + 1}/${maks} · PRO)` : '';
+        btn.style.display = maks > 1 ? 'inline-flex' : 'none';
+        kutu.style.display = 'flex';
+      }
+      btn.onclick = () => { idx++; ciz(); };
+      WL.kullaniciDinle(ciz);
+      ciz();
+    }
+  } catch (_) {}
+
+  // Populer listeler
+  try {
+    const pData = await WL.api('/api/populer-listeler');
+    const kap = document.getElementById('wl-populer-listeler');
+    kap.innerHTML = (pData.listeler || []).map((l) => {
+      const kapak = (l.ogeler && l.ogeler[0] && l.ogeler[0].foto) || '';
+      const ilkId = (l.ogeler && l.ogeler[0] && l.ogeler[0].id) || '';
+      return `<a class="wl-kart" href="kesfet.html?liste=${encodeURIComponent(l.id)}">
+        <div class="wl-kart-foto-sar">
+          ${kapak ? `<img class="wl-kart-foto" src="${WL.esc(kapak)}" alt="${WL.esc(l.ad)}" loading="lazy" referrerpolicy="no-referrer">` : ''}
+          <span class="wl-kart-rozet">${(l.ogeler || []).length} konum</span>
+        </div>
+        <div class="wl-kart-govde">
+          <div class="wl-kart-ad">${WL.esc(l.ad)}</div>
+          <div class="wl-kart-meta">${WL.esc(l.aciklama)}</div>
+        </div>
+      </a>`;
+    }).join('');
+  } catch (_) {}
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+});
+</script>
+</body>
+</html>

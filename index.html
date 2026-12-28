@@ -46,6 +46,8 @@
             --dizi-rgb: 255, 71, 105;
             --muzik: #10d97c;
             --muzik-rgb: 16, 217, 124;
+            --dunya: #06b6d4;
+            --dunya-rgb: 6, 182, 212;
 
             --labirent: #7c5cff;
         }
@@ -293,6 +295,16 @@
             box-shadow: 0 14px 40px -14px rgba(var(--muzik-rgb), 0.48);
         }
 
+        .site-kart.laby-dunya::before { background: linear-gradient(90deg, transparent, var(--dunya), transparent); }
+        .site-kart.laby-dunya::after  {
+            background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(var(--dunya-rgb), 0.18), transparent 70%);
+        }
+        .site-kart.laby-dunya:hover,
+        .site-kart.laby-dunya:focus-visible {
+            border-color: rgba(var(--dunya-rgb), 0.48);
+            box-shadow: 0 14px 40px -14px rgba(var(--dunya-rgb), 0.48);
+        }
+
         .site-ust {
             display: flex;
             align-items: center;
@@ -313,6 +325,7 @@
         .laby-oyun   .site-ikon { background: rgba(var(--oyun-rgb), 0.10);   color: var(--oyun); }
         .laby-dizi   .site-ikon { background: rgba(var(--dizi-rgb), 0.12);   color: var(--dizi); }
         .laby-muzik  .site-ikon { background: rgba(var(--muzik-rgb), 0.12);  color: var(--muzik); }
+        .laby-dunya  .site-ikon { background: rgba(var(--dunya-rgb), 0.12);  color: var(--dunya); }
 
         .site-ikon svg { width: 30px; height: 30px; }
 
@@ -878,6 +891,63 @@
 
             <div class="site-alt">
                 <span class="site-sayi">15.000+ albüm · 20.000+ sanatçı · 10.000+ grup</span>
+                <span class="site-gir">
+                    Arşive gir
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </span>
+            </div>
+        </a>
+
+        <!-- WorldLaby -->
+        <a class="site-kart laby-dunya" id="kart-worldlaby"
+           href="https://worldlaby.onrender.com" target="_blank" rel="noopener">
+            <div class="site-ust">
+                <span class="site-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="wl-p-t" x1="10" y1="22" x2="64" y2="106" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#99f6e4"/>
+                                <stop offset="50%" stop-color="#06b6d4"/>
+                                <stop offset="100%" stop-color="#0e7490"/>
+                            </linearGradient>
+                            <linearGradient id="wl-p-o" x1="36" y1="16" x2="92" y2="112" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#bae6fd"/>
+                                <stop offset="50%" stop-color="#2563eb"/>
+                                <stop offset="100%" stop-color="#1e3a8a"/>
+                            </linearGradient>
+                            <linearGradient id="wl-p-g" x1="66" y1="24" x2="120" y2="104" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fef08a"/>
+                                <stop offset="50%" stop-color="#f59e0b"/>
+                                <stop offset="100%" stop-color="#b45309"/>
+                            </linearGradient>
+                            <clipPath id="wl-p-cl"><circle cx="38" cy="64" r="30"/></clipPath>
+                            <clipPath id="wl-p-cr"><circle cx="90" cy="64" r="30"/></clipPath>
+                        </defs>
+                        <circle cx="38" cy="64" r="30" fill="url(#wl-p-t)"/>
+                        <circle cx="64" cy="64" r="37" fill="url(#wl-p-o)"/>
+                        <circle cx="90" cy="64" r="30" fill="url(#wl-p-g)"/>
+                        <g clip-path="url(#wl-p-cl)"><circle cx="64" cy="64" r="37" fill="#ecfeff" fill-opacity="0.88"/></g>
+                        <g clip-path="url(#wl-p-cr)"><circle cx="64" cy="64" r="37" fill="#fffbeb" fill-opacity="0.88"/></g>
+                        <path d="M64 38 L70 58 L90 64 L70 70 L64 90 L58 70 L38 64 L58 58 Z" fill="#06121c" fill-opacity="0.86"/>
+                        <circle cx="64" cy="64" r="5.5" fill="#22d3ee"/>
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="site-ad">WorldLaby</h2>
+                    <span class="site-tur">Gezi &amp; Coğrafya</span>
+                </div>
+            </div>
+
+            <p class="site-aciklama">
+                7 kıta, 250 ülke, dünya şehirleri, Türkiye'nin 81 ili ve 973 ilçesi —
+                HD fotoğraflar, gezilecek ünlü yerler, haritalar ve coğrafya quizleri.
+            </p>
+
+            <div class="site-alt">
+                <span class="site-sayi">250 ülke · 81 il &amp; 973 ilçe · HD galeri</span>
                 <span class="site-gir">
                     Arşive gir
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"

@@ -1,0 +1,30 @@
+<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WorldLaby">
+  <title>WorldLaby</title>
+  <defs>
+    <linearGradient id="wl-teal" x1="10" y1="22" x2="64" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#99f6e4"/>
+      <stop offset="48%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#0e7490"/>
+    </linearGradient>
+    <linearGradient id="wl-ocean" x1="36" y1="16" x2="92" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="50%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="wl-gold" x1="66" y1="24" x2="120" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <clipPath id="wl-cl"><circle cx="38" cy="64" r="30"/></clipPath>
+    <clipPath id="wl-cr"><circle cx="90" cy="64" r="30"/></clipPath>
+  </defs>
+  <circle cx="38" cy="64" r="30" fill="url(#wl-teal)"/>
+  <circle cx="64" cy="64" r="37" fill="url(#wl-ocean)"/>
+  <circle cx="90" cy="64" r="30" fill="url(#wl-gold)"/>
+  <g clip-path="url(#wl-cl)"><circle cx="64" cy="64" r="37" fill="#ecfeff" fill-opacity="0.88"/></g>
+  <g clip-path="url(#wl-cr)"><circle cx="64" cy="64" r="37" fill="#fffbeb" fill-opacity="0.88"/></g>
+  <!-- Pusula yildizi -->
+  <path d="M64 38 L70 58 L90 64 L70 70 L64 90 L58 70 L38 64 L58 58 Z" fill="#06121c" fill-opacity="0.86"/>
+  <circle cx="64" cy="64" r="5.5" fill="#22d3ee"/>
+</svg>

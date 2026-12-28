@@ -1,0 +1,331 @@
+'use strict';
+// worldlaby/sunucu/dunya.js
+// WorldLaby veri motoru: kitalar, ulkeler, sehirler, 81 il + 973 ilce ve unlu yerler.
+// Turkce/aksan duyarli arama + gunun secimleri + canli Wikimedia Commons HD galeri zenginlestirici.
+
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+
+const VERI_YOL = path.join(__dirname, 'dunya-veri.json.gz');
+const UA = 'WorldLaby/1.0 (https://worldlaby.onrender.com; contact@laby.app)';
+
+let _veri = null;
+let _hepsi = null;
+let _byId = null;
+
+function sade(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+    .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function yukle() {
+  if (_veri) return _veri;
+  const raw = zlib.gunzipSync(fs.readFileSync(VERI_YOL));
+  _veri = JSON.parse(raw.toString('utf8'));
+
+  _byId = new Map();
+  _hepsi = [];
+
+  for (const k of _veri.kitalar) {
+    const o = Object.assign({ tip: 'kita', afis: k.foto }, k);
+    _byId.set(o.id, o);
+    _hepsi.push(o);
+  }
+  for (const u of _veri.ulkeler) {
+    const o = Object.assign({ tip: 'ulke', afis: u.foto }, u);
+    _byId.set(o.id, o);
+    _hepsi.push(o);
+  }
+  for (const s of _veri.sehirler) {
+    const o = Object.assign({ tip: 'sehir', afis: s.foto }, s);
+    _byId.set(o.id, o);
+    _hepsi.push(o);
+  }
+  for (const d of _veri.ilceler) {
+    const o = Object.assign({ tip: 'ilce', afis: d.foto }, d);
+    _byId.set(o.id, o);
+    _hepsi.push(o);
+  }
+  for (const y of _veri.yerler) {
+    const o = Object.assign({ tip: 'yer', afis: y.foto }, y);
+    _byId.set(o.id, o);
+    _hepsi.push(o);
+  }
+
+  console.log(
+    `  worldlaby: ${_veri.kitalar.length} kita, ${_veri.ulkeler.length} ulke, ` +
+    `${_veri.sehirler.length} sehir/il, ${_veri.ilceler.length} ilce, ${_veri.yerler.length} unlu yer yuklendi.`
+  );
+  return _veri;
+}
+
+function kitalar() { return yukle().kitalar; }
+function ulkeler() { return yukle().ulkeler; }
+function sehirler() { return yukle().sehirler; }
+function ilceler() { return yukle().ilceler; }
+function yerler() { return yukle().yerler; }
+function hepsi() { yukle(); return _hepsi; }
+function bul(id) { yukle(); return _byId.get(String(id || '')) || null; }
+
+function ara(q, limit = 24, tipFiltre = null) {
+  const sq = sade(q);
+  if (!sq) return [];
+  const kelimeler = sq.split(' ').filter(Boolean);
+  const havuz = hepsi();
+  const sonuclar = [];
+
+  for (const o of havuz) {
+    if (tipFiltre && o.tip !== tipFiltre) continue;
+    const adS = sade(o.ad);
+    const enS = sade(o.en || '');
+    const ekstraS = sade([o.baskent, o.ulkeAd, o.ilAd, o.sehirAd, o.bolge, o.kategori].filter(Boolean).join(' '));
+    let puan = 0;
+
+    if (adS === sq || enS === sq) puan += 120;
+    else if (adS.startsWith(sq) || enS.startsWith(sq)) puan += 80;
+    else if (adS.includes(sq) || enS.includes(sq)) puan += 50;
+    else if (ekstraS.includes(sq)) puan += 20;
+
+    if (puan === 0 && kelimeler.length > 1) {
+      let hepsiVar = true;
+      const tum = adS + ' ' + enS + ' ' + ekstraS;
+      for (const k of kelimeler) {
+        if (!tum.includes(k)) { hepsiVar = false; break; }
+      }
+      if (hepsiVar) puan += 35;
+    }
+
+    if (puan > 0) {
+      // Ulke/sehir/yer onceligi
+      if (o.tip === 'ulke') puan += 8;
+      else if (o.tip === 'sehir') puan += 6;
+      else if (o.tip === 'yer') puan += 5;
+      sonuclar.push({ oge: o, puan });
+    }
+  }
+
+  sonuclar.sort((a, b) => b.puan - a.puan || (b.oge.nufus || 0) - (a.oge.nufus || 0));
+  return sonuclar.slice(0, limit).map((x) => x.oge);
+}
+
+// Gunluk deterministik hash secici (Istanbul saatine gore her gun 00:00'da degisir)
+function gunSeed(ek = '') {
+  let tarih;
+  try {
+    tarih = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+  } catch (_) {
+    tarih = new Date().toISOString().slice(0, 10);
+  }
+  const s = tarih + ':' + ek;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function gunlukSec(liste, adet, ek) {
+  if (!liste.length) return [];
+  const kopya = liste.slice();
+  let seed = gunSeed(ek);
+  const sonuc = [];
+  for (let i = 0; i < Math.min(adet, kopya.length); i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const idx = seed % kopya.length;
+    sonuc.push(kopya.splice(idx, 1)[0]);
+  }
+  return sonuc;
+}
+
+function gununVitrini() {
+  yukle();
+  const kaliteliUlkeler = _veri.ulkeler.filter((u) => u.foto && !/flagcdn/i.test(u.foto) && (u.nufus || 0) > 500000);
+  const kaliteliSehirler = _veri.sehirler.filter((s) => s.foto && !s.turkiyeIli);
+  const kaliteliTrIller = _veri.sehirler.filter((s) => s.foto && s.turkiyeIli);
+  const kaliteliIlceler = _veri.ilceler.filter((d) => d.populer && d.foto);
+  const kaliteliYerler = _veri.yerler.filter((y) => y.foto);
+
+  return {
+    ulkeler: gunlukSec(kaliteliUlkeler, 4, 'ulkeler'),
+    sehirler: gunlukSec(kaliteliSehirler, 6, 'sehirler'),
+    turkiyeIller: gunlukSec(kaliteliTrIller, 4, 'tr-iller'),
+    ilceler: gunlukSec(kaliteliIlceler, 6, 'ilceler'),
+    yerler: gunlukSec(kaliteliYerler, 6, 'yerler'),
+  };
+}
+
+// ── Canli HD Wikimedia Commons Galeri & Yakindaki Gezilecek Yerler Onbellegi ──
+const wikiOnbellek = new Map();
+const WIKI_TTL_MS = 24 * 60 * 60 * 1000;
+
+function hdYukselt(url) {
+  if (!url) return '';
+  if (url.includes('/thumb/') && /\/\d+px-/.test(url)) {
+    return url.replace(/\/(\d+)px-/, (_, w) => `/${Math.max(Number(w), 1400)}px-`);
+  }
+  return url;
+}
+
+async function wikiHdGaleriCek(oge) {
+  const key = oge.id;
+  const cached = wikiOnbellek.get(key);
+  if (cached && Date.now() - cached.t < WIKI_TTL_MS) return cached.v;
+
+  const fotolar = [];
+  const seen = new Set();
+  function fotoEkle(u, baslik) {
+    if (!u) return;
+    if (/\.svg(\.png)?$/i.test(u) || /Flag_of_|Coat_of_arms|Locator_map|Map_of_|location_map|Commons-logo|Wikipedia-logo|Wiki_letter/i.test(u)) return;
+    const hd = hdYukselt(u);
+    if (seen.has(hd)) return;
+    seen.add(hd);
+    fotolar.push({ url: hd, baslik: baslik || oge.ad });
+  }
+
+  if (oge.foto) fotoEkle(oge.foto, oge.ad);
+
+  const aramaTerimi = oge.tip === 'ilce'
+    ? `${oge.ad} ${oge.ilAd}`
+    : (oge.en && oge.en !== oge.ad ? oge.en : oge.ad);
+
+  // 1) Wikimedia Commons HD fotograf aramasi (1400px genislik, gercek yuksek cozunurluk!)
+  try {
+    const p = new URLSearchParams({
+      action: 'query',
+      format: 'json',
+      formatversion: '2',
+      generator: 'search',
+      gsrnamespace: '6',
+      gsrsearch: aramaTerimi,
+      gsrlimit: '12',
+      prop: 'imageinfo',
+      iiprop: 'url|size|mime',
+      iiurlwidth: '1400',
+    });
+    const r = await fetch(`https://commons.wikimedia.org/w/api.php?${p.toString()}`, {
+      headers: { 'User-Agent': UA },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (r.ok) {
+      const j = await r.json();
+      const pages = (j.query && j.query.pages) || [];
+      for (const pg of pages) {
+        const ii = pg.imageinfo && pg.imageinfo[0];
+        if (!ii) continue;
+        if (!/^image\/(jpeg|webp|png)$/i.test(ii.mime || '')) continue;
+        if ((ii.width || 0) < 800 || (ii.height || 0) < 500) continue;
+        const temizAd = String(pg.title || '').replace(/^File:/i, '').replace(/\.[^.]+$/, '').replace(/_/g, ' ');
+        fotoEkle(ii.thumburl || ii.url, temizAd);
+        if (fotolar.length >= 8) break;
+      }
+    }
+  } catch (_) {}
+
+  // 2) Wikipedia detayli Turkce ozet + yakindaki gezilecek yerler (koordinat varsa)
+  let detayOzet = oge.ozet || '';
+  const yakindakiYerler = [];
+
+  try {
+    const lang = (oge.ulkeKod === 'TR' || oge.tip === 'ilce') ? 'tr' : 'tr';
+    const baslik = oge.tip === 'ilce' ? oge.ad : oge.ad;
+    const p2 = new URLSearchParams({
+      action: 'query',
+      format: 'json',
+      formatversion: '2',
+      redirects: '1',
+      prop: 'extracts|pageimages',
+      exintro: '1',
+      explaintext: '1',
+      exsentences: '5',
+      piprop: 'thumbnail',
+      pithumbsize: '1400',
+      titles: baslik,
+    });
+    const r2 = await fetch(`https://${lang}.wikipedia.org/w/api.php?${p2.toString()}`, {
+      headers: { 'User-Agent': UA },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (r2.ok) {
+      const j2 = await r2.json();
+      const pg = j2.query && j2.query.pages && j2.query.pages[0];
+      if (pg && !pg.missing) {
+        if (pg.extract && pg.extract.length > detayOzet.length) detayOzet = pg.extract.trim();
+        if (pg.thumbnail && pg.thumbnail.source) fotoEkle(pg.thumbnail.source, oge.ad);
+      }
+    }
+  } catch (_) {}
+
+  // 3) Koordinat bazli yakindaki Wikipedia turistik yerleri (geosearch!)
+  if (oge.lat && oge.lng && (oge.tip === 'sehir' || oge.tip === 'ilce')) {
+    try {
+      const langGeo = oge.ulkeKod === 'TR' ? 'tr' : 'en';
+      const p3 = new URLSearchParams({
+        action: 'query',
+        format: 'json',
+        formatversion: '2',
+        generator: 'geosearch',
+        ggscoord: `${oge.lat}|${oge.lng}`,
+        ggsradius: '10000',
+        ggslimit: '12',
+        prop: 'pageimages|coordinates|extracts',
+        piprop: 'thumbnail',
+        pithumbsize: '900',
+        exintro: '1',
+        explaintext: '1',
+        exsentences: '2',
+      });
+      const r3 = await fetch(`https://${langGeo}.wikipedia.org/w/api.php?${p3.toString()}`, {
+        headers: { 'User-Agent': UA },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (r3.ok) {
+        const j3 = await r3.json();
+        const pages = (j3.query && j3.query.pages) || [];
+        for (const pg of pages) {
+          if (!pg.title || sade(pg.title) === sade(oge.ad)) continue;
+          const img = pg.thumbnail && pg.thumbnail.source ? hdYukselt(pg.thumbnail.source) : '';
+          if (!img || /\.svg/i.test(img)) continue;
+          const co = pg.coordinates && pg.coordinates[0];
+          yakindakiYerler.push({
+            ad: pg.title,
+            foto: img,
+            lat: co ? co.lat : oge.lat,
+            lng: co ? co.lon : oge.lng,
+            ozet: (pg.extract || '').replace(/\s+/g, ' ').trim().slice(0, 180),
+          });
+          if (yakindakiYerler.length >= 8) break;
+        }
+      }
+    } catch (_) {}
+  }
+
+  const sonuc = { fotolar: fotolar.slice(0, 8), detayOzet, yakindakiYerler };
+  if (wikiOnbellek.size > 400) {
+    const ilk = wikiOnbellek.keys().next().value;
+    if (ilk !== undefined) wikiOnbellek.delete(ilk);
+  }
+  wikiOnbellek.set(key, { t: Date.now(), v: sonuc });
+  return sonuc;
+}
+
+module.exports = {
+  yukle,
+  sade,
+  kitalar,
+  ulkeler,
+  sehirler,
+  ilceler,
+  yerler,
+  hepsi,
+  bul,
+  ara,
+  gununVitrini,
+  wikiHdGaleriCek,
+};
