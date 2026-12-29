@@ -15,6 +15,7 @@
 //     /oyuncular/* istekleri Referer basligi veya laby_aktif_site cereziyle
 //     otomatik olarak ilgili alt sunucuya yonlendirilir (tek satir on yuz kirilmaz!).
 
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 
@@ -156,6 +157,11 @@ const PORTAL_DOSYALAR = new Set([
 app.get(Array.from(PORTAL_DOSYALAR), function (req, res) {
   const dosya = req.path === '/' ? 'index.html' : req.path.slice(1);
   res.setHeader('Cache-Control', /\.html$/i.test(dosya) ? 'no-cache' : 'public, max-age=86400');
+  if (dosya === 'index.html') {
+    const html = fs.readFileSync(path.join(KOK, 'index.html'), 'utf8')
+      .replace('</head>', '<script>window.__LABY_BIRLESIK=1;</script></head>');
+    return res.type('html').send(html);
+  }
   res.sendFile(path.join(KOK, dosya));
 });
 

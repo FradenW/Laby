@@ -1028,7 +1028,7 @@
     var JETON_KEY = 'laby_ortak_jeton';
     var TABAN_KEY = 'laby_ortak_taban';
     var HESAP_ONBELLEK_KEY = 'laby_ortak_hesap_onbellek';
-    var BIRLESIK_MI = location.protocol !== 'file:' && location.hostname !== 'laby-portal.onrender.com';
+    var BIRLESIK_MI = !!window.__LABY_BIRLESIK || (location.protocol !== 'file:' && location.hostname !== 'laby-portal.onrender.com');
     var API_TABANLAR = BIRLESIK_MI
         ? [location.origin]
         : (location.protocol === 'file:'
