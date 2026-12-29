@@ -1,9 +1,9 @@
-name: Render Servislerini Uyanik Tut
+name: Render Servislerini Manuel Uyandir
 
 on:
-  schedule:
-    # Her 5 dakikada bir tum LABY Render servislerini pingler (GitHub cron gecikmesinde bile 15 dk uyku esiginin altinda kalir)
-    - cron: '*/5 * * * *'
+  # NOT: 5 ucretsiz Render servisi tek hesapta 750 saatlik aylik havuzu paylasir.
+  # 7/24 otomatik ping kotayi ~6 gunde bitirdigi icin zamanlanmis cron kapatildi;
+  # istendiginde Actions sekmesinden elle calistirilabilir.
   workflow_dispatch:
 
 jobs:
@@ -11,21 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Tum LABY & WorldLaby servislerini ping atarak uyanik tut
+      - name: LABY servislerini kontrol et
         run: |
-          URLS=(
-            "https://worldlaby.onrender.com/api/saglik"
-            "https://laby-portal.onrender.com/"
-            "https://cinemaze.onrender.com/api/saglik"
-            "https://tvlaby.onrender.com/api/saglik"
-            "https://gamelaby.onrender.com/api/saglik"
-            "https://musiclaby.onrender.com/api/saglik"
-          )
-
-          for url in "${URLS[@]}"; do
-            (
-              code=$(curl -sS -o /dev/null -w "%{http_code} (%{time_total}s)" --max-time 45 "$url" || echo "ERR")
-              echo "PING $url -> $code"
-            ) &
+          for url in \
+            "https://laby-portal.onrender.com/" \
+            "https://worldlaby.onrender.com/api/saglik" \
+            "https://cinemaze.onrender.com/api/saglik" \
+            "https://tvlaby.onrender.com/api/saglik" \
+            "https://gamelaby.onrender.com/api/saglik" \
+            "https://musiclaby.onrender.com/api/saglik"; do
+            code=$(curl -sS -o /dev/null -w "%{http_code} (%{time_total}s)" --max-time 30 "$url" || echo "ERR")
+            echo "PING $url -> $code"
           done
-          wait

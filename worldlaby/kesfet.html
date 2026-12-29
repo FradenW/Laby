@@ -123,6 +123,7 @@ document.addEventListener('DOMContentLoaded', function () {
     sehirler: '🏙️ Şehirler',
     ilceler: '📍 İlçeler',
     yerler: '🏛️ Ünlü Gezilecek Yerler',
+    'populer-listeler': '📚 Popüler Gezi Listeleri',
   };
 
   const RASTGELE_YAZI = {
@@ -194,6 +195,32 @@ document.addEventListener('DOMContentLoaded', function () {
     const ulke = ulkeSel.value;
     const sirala = siralaSel.value;
     const mod = gercekMod();
+
+    if (mod === 'populer-listeler') {
+      kitaSel.style.display = 'none';
+      ulkeSel.style.display = 'none';
+      siralaSel.style.display = 'none';
+      const r = await WL.api('/api/populer-listeler');
+      let list = r.listeler || [];
+      if (q) list = list.filter((l) => (l.ad + ' ' + l.aciklama).toLowerCase().includes(q.toLowerCase()));
+      bilgi.textContent = `${list.length} tematik popüler gezi listesi`;
+      izgara.innerHTML = list.map((l) => {
+        const fotolar = (l.ogeler || []).map((x) => x.foto).filter(Boolean).slice(0, 3);
+        return `<a class="liste-kart" href="kesfet.html?liste=${encodeURIComponent(l.id)}">
+          <div class="liste-kapak">
+            ${[0, 1, 2].map((i) => fotolar[i]
+              ? `<img class="kolaj-${i + 1}" src="${WL.esc(fotolar[i])}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+              : `<div class="bos-kare kolaj-${i + 1}"></div>`).join('')}
+            <span class="liste-sayi">${(l.ogeler || []).length} yer</span>
+          </div>
+          <div class="liste-bilgi">
+            <h3>${WL.esc(l.ad)}</h3>
+            <p>${WL.esc(l.aciklama)}</p>
+          </div>
+        </a>`;
+      }).join('');
+      return;
+    }
 
     if (mod === 'kitalar') {
       const r = await WL.api(`/api/kitalar?q=${encodeURIComponent(q)}&sirala=${encodeURIComponent(sirala)}`);

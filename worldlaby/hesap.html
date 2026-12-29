@@ -442,8 +442,27 @@ document.addEventListener('DOMContentLoaded', function () {
       });
       sekmeCiz(aktifTab);
     } catch (e) {
-      if (e.status === 401) { WL.jetonYaz(''); WL.kulYaz(null); }
-      girisEkraniCiz();
+      if (e.status === 401) {
+        WL.jetonYaz('');
+        WL.kulYaz(null);
+        girisEkraniCiz();
+      } else {
+        kok.innerHTML = `
+          <div class="wl-panel" style="max-width:460px;margin:30px auto;text-align:center;">
+            <h2 style="margin:0 0 8px;">⚠️ Sunucuya Bağlanılamadı</h2>
+            <p style="margin:0 0 16px;color:#8b949e;font-size:.86rem;">
+              ${e.status === 429 ? 'Çok sık istek gönderildi, lütfen biraz bekleyip tekrar dene.' : 'Oturumun korunuyor ancak sunucu şu an geçici olarak yanıt vermiyor.'}
+            </p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button class="wl-btn wl-btn-ana" type="button" onclick="location.reload()">Tekrar Dene</button>
+              <button id="wl-hata-cikis" class="wl-btn" type="button">Farklı Hesapla Gir</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('wl-hata-cikis').onclick = () => {
+          WL.jetonYaz(''); WL.kulYaz(null); girisEkraniCiz();
+        };
+      }
     }
   }
 

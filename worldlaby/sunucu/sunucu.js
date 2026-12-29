@@ -373,6 +373,11 @@ app.get('/api/detay/:id', istegeBagliKimlik, sarmala(async function (req, res) {
       .map((d) => Object.assign({ tip: 'ilce' }, d));
     altYerler = dunya.yerler()
       .filter((y) => y.sehirId === o.id)
+      .sort((a, b) => {
+        const oa = a.kategori && a.kategori !== 'Gezilecek Yer' ? 1 : 0;
+        const ob = b.kategori && b.kategori !== 'Gezilecek Yer' ? 1 : 0;
+        return ob - oa;
+      })
       .map((y) => Object.assign({ tip: 'yer' }, y));
   } else if (o.tip === 'ilce') {
     altYerler = dunya.yerler()
@@ -421,47 +426,58 @@ app.get('/api/reels', function (req, res) {
   res.json({ reels: sirali });
 });
 
-// ── Populer Kurator Listeleri ────────────────────────────────────────────
+// ── Tematik Populer Gezi Listeleri (Gotik Mimari, Dogal Guzellikler, Balkanlar, Iskandinavya vb.) ──
 app.get('/api/populer-listeler', function (req, res) {
   const yerler = dunya.yerler();
   const sehirler = dunya.sehirler();
-  const ulkeler = dunya.ulkeler();
   const listeler = [
     {
-      id: 'dunya-harikalari',
-      ad: 'Dünyanın 7 Yeni Harikası & Efsaneleri',
-      aciklama: 'Ölmeden önce mutlaka görülmesi gereken ikonik yapılar.',
-      ogeler: yerler.filter((y) => /Dünya Harikası|UNESCO/i.test(y.kategori)).slice(0, 16),
+      id: 'gotik-mimari',
+      ad: '🏰 Gotik Mimari Şaheserleri',
+      aciklama: 'Notre-Dame\'dan Köln Katedrali\'ne, Prag\'dan Neuschwanstein\'a Avrupa\'nın en büyüleyici Gotik yapıları.',
+      ogeler: yerler.filter((y) => /Gotik Mimari/i.test(y.kategori || '')).slice(0, 18),
+    },
+    {
+      id: 'dogal-guzellikler',
+      ad: '🌿 Nefes Kesen Doğal Güzellikler',
+      aciklama: 'Matka Kanyonu, Plitvice, Trolltunga, Grand Canyon, Salar de Uyuni ve yeryüzünün eşsiz doğa harikaları.',
+      ogeler: yerler.filter((y) => /Doğal Güzellik|Fiyort|Plaj|Yayla|Safari/i.test(y.kategori || '')).slice(0, 24),
+    },
+    {
+      id: 'balkanlar-rotasi',
+      ad: '🏔️ Balkanların Büyülü Durakları',
+      aciklama: 'Üsküp Matka Kanyonu, Belgrad Kalesi, Saraybosna Latin Köprüsü, Mostar, Ohri, Kotor ve Dubrovnik.',
+      ogeler: yerler.filter((y) => /Balkanlar/i.test(y.kategori || '')).slice(0, 24),
+    },
+    {
+      id: 'iskandinavya',
+      ad: '❄️ İskandinavya & Kuzey Işıkları',
+      aciklama: 'Norveç fiyortları, Lofoten Adaları, İzlanda şelaleleri, Stockholm ve Kopenhag rotası.',
+      ogeler: yerler.filter((y) => /İskandinavya/i.test(y.kategori || '') || ['NO','SE','DK','IS','FI'].includes(y.ulkeKod)).slice(0, 20),
+    },
+    {
+      id: 'unesco-harikalari',
+      ad: '🏛️ UNESCO & Antik Dünya Harikaları',
+      aciklama: 'İnsanlık tarihinin izlerini taşıyan ölmeden önce görülmesi gereken simge yapılar.',
+      ogeler: yerler.filter((y) => /Dünya Harikası|UNESCO|Tarihi/i.test(y.kategori || '')).slice(0, 20),
     },
     {
       id: 'turkiye-cennetleri',
-      ad: 'Türkiye\'nin Mutlaka Görülmesi Gereken Yerleri',
-      aciklama: 'Kapadokya\'dan Efes\'e, Sümela\'dan Ölüdeniz\'e Anadolu hazineleri.',
-      ogeler: yerler.filter((y) => y.ulkeKod === 'TR').slice(0, 20),
+      ad: '🇹🇷 Türkiye\'nin Eşsiz Rotaları',
+      aciklama: 'İstanbul, Kapadokya, Efes, Pamukkale, Sümela ve Anadolu\'nun mutlaka görülmesi gereken hazineleri.',
+      ogeler: yerler.filter((y) => y.ulkeKod === 'TR').slice(0, 24),
     },
     {
-      id: 'avrupa-baskentleri',
-      ad: 'Avrupa\'nın Büyülü Şehirleri',
-      aciklama: 'Tarihi meydanlar, kanallar ve sanat dolu Avrupa rotaları.',
-      ogeler: sehirler.filter((s) => s.kita === 'avrupa' && !s.turkiyeIli).slice(0, 20),
+      id: 'avrupa-sehirleri',
+      ad: '🇪🇺 Masalsı Avrupa Şehirleri',
+      aciklama: 'Tarihi meydanlar, kanallar ve mimari şölen sunan Avrupa\'nın en güzel şehirleri.',
+      ogeler: sehirler.filter((s) => s.kita === 'avrupa' && !s.turkiyeIli && s.foto).slice(0, 24),
     },
     {
       id: 'asya-kesifleri',
-      ad: 'Asya\'nın Parlayan Metropolleri',
-      aciklama: 'Tokyo\'dan Bali\'ye, Seul\'den Semerkant\'a Asya durakları.',
-      ogeler: sehirler.filter((s) => s.kita === 'asya' && !s.turkiyeIli).slice(0, 20),
-    },
-    {
-      id: 'doga-harikalari',
-      ad: 'Nefes Kesen Doğa Harikaları',
-      aciklama: 'Fiyortlar, şelaleler, kanyonlar ve eşsiz doğal güzellikler.',
-      ogeler: yerler.filter((y) => /Doğa|Fiyort|Plaj|Yayla|Safari/i.test(y.kategori)).slice(0, 18),
-    },
-    {
-      id: 'en-buyuk-ulkeler',
-      ad: 'Dünyanın En Büyük Ülkeleri',
-      aciklama: 'Yüzölçümüne göre yeryüzünün en geniş coğrafyaları.',
-      ogeler: ulkeler.slice().sort((a, b) => (b.alan || 0) - (a.alan || 0)).slice(0, 16),
+      ad: '⛩️ Uzak Doğu & Asya Metropolleri',
+      aciklama: 'Tokyo\'dan Kyoto\'ya, Seul\'den Bali\'ye, Ha Long\'dan Zhangjiajie\'ye Asya durakları.',
+      ogeler: sehirler.filter((s) => s.kita === 'asya' && !s.turkiyeIli && s.foto).slice(0, 24),
     },
   ];
   res.json({ listeler });
@@ -546,22 +562,6 @@ async function baslat() {
   app.listen(PORT, function () {
     console.log(`WorldLaby sunucusu hazir: http://localhost:${PORT}`);
 
-    // LABY agi capraz uyanik tutma: her 8 dk'da diger 4 Render servisinin /api/saglik ucunu pingler
-    if (process.env.RENDER || process.env.NODE_ENV === 'production') {
-      const DIGER_SITELER = [
-        'https://cinemaze.onrender.com/api/saglik',
-        'https://tvlaby.onrender.com/api/saglik',
-        'https://gamelaby.onrender.com/api/saglik',
-        'https://musiclaby.onrender.com/api/saglik',
-      ];
-      const agiUyanikTut = function () {
-        DIGER_SITELER.forEach(function (u) {
-          try { fetch(u, { signal: AbortSignal.timeout(15000) }).catch(function () {}); } catch (_) {}
-        });
-      };
-      setTimeout(agiUyanikTut, 25000).unref();
-      setInterval(agiUyanikTut, 8 * 60 * 1000).unref();
-    }
   });
 }
 

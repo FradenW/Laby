@@ -112,7 +112,7 @@
     </div>
   </div>
 
-  <!-- 3) Kaydırmalı Şerit 1: Kıtalar & Eyaletler (CineLaby Yeni Filmler şeridi şablonu) -->
+  <!-- 3) Kaydırmalı Şerit: Kıtalar & Eyaletler -->
   <section class="wl-serit-bolum" aria-label="Kıtalar ve Eyaletler">
     <div class="wl-serit-bas">
       <h2>🌐 Kıtalar &amp; Günün Eyaletleri</h2>
@@ -124,46 +124,7 @@
     <div class="wl-serit" id="wl-serit-kita-eyalet"></div>
   </section>
 
-  <!-- 4) Kaydırmalı Şerit 2: Ünlü Gezilecek Yerler (CineLaby Platformlar şeridi şablonu) -->
-  <section class="wl-serit-bolum" aria-label="Ünlü Gezilecek Yerler">
-    <div class="wl-serit-bas">
-      <h2>🏛️ Ünlü Gezilecek Yerler</h2>
-      <div class="wl-oklar">
-        <button class="wl-ok" id="serit2-geri" type="button" aria-label="Geri kaydır">‹</button>
-        <button class="wl-ok" id="serit2-ileri" type="button" aria-label="İleri kaydır">›</button>
-      </div>
-    </div>
-    <div class="wl-serit" id="wl-serit-yerler"></div>
-  </section>
-
-  <!-- 5) Alt Navigasyon 3 Kutu (CineLaby .bottom-navigation-layout birebir) -->
-  <div class="bottom-navigation-layout">
-    <div class="sidebar-box">
-      <h3>🌐 Dünya Arşivi</h3>
-      <ul class="sidebar-links">
-        <li><a href="kesfet.html?sekme=kitalar" id="wl-link-kita">→ Tüm Kıtalar</a></li>
-        <li><a href="kesfet.html?sekme=ulkeler" id="wl-link-ulke">→ Tüm Ülkeler</a></li>
-      </ul>
-    </div>
-
-    <div class="sidebar-box">
-      <h3>🏙️ Şehirler &amp; Bölgeler</h3>
-      <ul class="sidebar-links">
-        <li><a href="kesfet.html?sekme=sehirler&alt=sehirler" id="wl-link-sehir">→ Tüm Şehirler</a></li>
-        <li><a href="kesfet.html?sekme=sehirler&alt=eyaletler" id="wl-link-eyalet">→ Tüm Eyaletler</a></li>
-      </ul>
-    </div>
-
-    <div class="sidebar-box">
-      <h3>📍 Derin Keşif</h3>
-      <ul class="sidebar-links">
-        <li><a href="kesfet.html?sekme=ilceler" id="wl-link-ilce">→ Tüm İlçeler</a></li>
-        <li><a href="kesfet.html?sekme=yerler" id="wl-link-yer">→ Ünlü Gezilecek Yerler</a></li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- 6) Yan Yana Günün Bilgisi + Günün Gezi Kesidi/Reels (CineLaby .gunun-vitrini-duzen birebir) -->
+  <!-- 4) Yan Yana Günün Bilgisi + Kaydırılabilir Günün Gezi Reels'leri (CineLaby .gunun-vitrini-duzen birebir) -->
   <div class="gunun-vitrini-duzen">
     <section id="gunluk-bilgi-bolumu" aria-label="Günün bilgisi">
       <div class="gb-bas">
@@ -234,14 +195,14 @@
     </a>
   </section>
 
-  <!-- 8) Yan Yana Popüler Listeler & Kullanıcı Listeleri (CineLaby .listeler-duzen + dikey ayraç birebir) -->
+  <!-- 6) Yan Yana Popüler Listeler & Kullanıcı Listeleri (CineLaby .listeler-duzen + dikey ayraç birebir) -->
   <div class="listeler-duzen">
     <section class="listeler-bolumu" id="kurator-bolumu">
       <div class="listeler-bas">
         <h2>📚 Popüler Listeler</h2>
-        <a class="listeler-tumu" href="kesfet.html?sekme=yerler">Tümü →</a>
+        <a class="listeler-tumu" href="kesfet.html?sekme=populer-listeler">Tümü →</a>
       </div>
-      <p class="listeler-alt-yazi">Dünya coğrafyasının öne çıkan küratörlü gezi listeleri.</p>
+      <p class="listeler-alt-yazi">Gotik mimari, doğal güzellikler, Balkanlar ve öne çıkan gezi listeleri.</p>
       <div class="liste-izgara" id="kurator-izgara"></div>
     </section>
 
@@ -269,22 +230,11 @@ document.addEventListener('DOMContentLoaded', async function () {
     document.getElementById(ileriId).onclick = () => s.scrollBy({ left: 460, behavior: 'smooth' });
   }
   okBagla('serit1-geri', 'serit1-ileri', 'wl-serit-kita-eyalet');
-  okBagla('serit2-geri', 'serit2-ileri', 'wl-serit-yerler');
 
-  // 1) Ana Vitrin: Sol Günün Şehirleri (3) + Sağ Günün Ülkeleri (3) & Günün İlçeleri (3) + Şeritler
+  // 1) Ana Vitrin: Sol Günün Şehirleri (3) + Sağ Günün Ülkeleri (3) & Günün İlçeleri (3) + Kıtalar & Eyaletler Şeridi
   try {
-    const [data, yerR] = await Promise.all([
-      WL.api('/api/vitrin'),
-      WL.api('/api/yerler').catch(() => ({ yerler: [] })),
-    ]);
+    const data = await WL.api('/api/vitrin');
     const v = data.vitrin || {};
-    const say = data.sayilar || {};
-    if (say.kita) document.getElementById('wl-link-kita').textContent = `→ Tüm Kıtalar (${WL.sayiBicim(say.kita)})`;
-    if (say.ulke) document.getElementById('wl-link-ulke').textContent = `→ Tüm Ülkeler (${WL.sayiBicim(say.ulke)})`;
-    if (say.sehir) document.getElementById('wl-link-sehir').textContent = `→ Tüm Şehirler (${WL.sayiBicim(say.sehir)})`;
-    if (say.eyalet) document.getElementById('wl-link-eyalet').textContent = `→ Tüm Eyaletler (${WL.sayiBicim(say.eyalet)})`;
-    if (say.ilce) document.getElementById('wl-link-ilce').textContent = `→ Tüm İlçeler (${WL.sayiBicim(say.ilce)})`;
-    if (say.yer) document.getElementById('wl-link-yer').textContent = `→ Ünlü Gezilecek Yerler (${WL.sayiBicim(say.yer)})`;
 
     // Sol: Gunun Sehirleri (3 kart)
     document.getElementById('wl-gun-sehirler').innerHTML =
@@ -316,17 +266,12 @@ document.addEventListener('DOMContentLoaded', async function () {
       </li>
     `).join('');
 
-    // Serit 1: 7 Kita + Ayrac + Gunun Eyaletleri
+    // Serit: 7 Kita + Ayrac + Gunun Eyaletleri
     const kitaKartlar = (data.kitalar || []).map(WL.kartHtml).join('');
     const eyaletKartlar = (v.eyaletler || []).map((e) => WL.kartHtml(Object.assign({ tip: 'eyalet' }, e))).join('');
     document.getElementById('wl-serit-kita-eyalet').innerHTML =
       kitaKartlar +
       (eyaletKartlar ? '<div class="wl-serit-ayrac">EYALETLER</div>' + eyaletKartlar : '');
-
-    // Serit 2: Unlu Gezilecek Yerler
-    const yerler = (yerR.yerler || v.yerler || []).slice(0, 14);
-    document.getElementById('wl-serit-yerler').innerHTML =
-      yerler.map((y) => WL.kartHtml(Object.assign({ tip: 'yer' }, y))).join('');
   } catch (e) { console.error(e); }
 
   // 2) Günün Bilgisi (Normal 1/1, Pro 1/10)
@@ -400,6 +345,21 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
     document.getElementById('wl-r-onceki').onclick = () => { rIdx--; cizReel(); };
     document.getElementById('wl-r-sonraki').onclick = () => { rIdx++; cizReel(); };
+    // Ana sayfa Reels karti uzerinde parmakla saga/sola veya yukari/asagi kaydirma!
+    const reelsBolum = document.getElementById('gunluk-kesit-bolumu');
+    let rx0 = 0, ry0 = 0;
+    reelsBolum.addEventListener('touchstart', (e) => {
+      rx0 = e.touches[0].clientX;
+      ry0 = e.touches[0].clientY;
+    }, { passive: true });
+    reelsBolum.addEventListener('touchend', (e) => {
+      const dx = rx0 - e.changedTouches[0].clientX;
+      const dy = ry0 - e.changedTouches[0].clientY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        rIdx += dx > 0 ? 1 : -1;
+        cizReel();
+      }
+    }, { passive: true });
     document.getElementById('wl-r-kaydet').onclick = () => {
       const pro = WL.proMu();
       const maks = pro ? Math.min(10, tumReels.length) : Math.min(3, tumReels.length);

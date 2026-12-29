@@ -46,7 +46,7 @@ function kadiGecerliMi(ad) {
 // Redis gibi ortak bir depo gerekir; su anki olcek icin Map yeterli.
 const denemeler = new Map();     // ip -> {sayi, pencereBasi}
 const PENCERE_MS = 15 * 60 * 1000;
-const EN_COK_DENEME = 20;
+const EN_COK_DENEME = 60;
 
 function hizSiniriAsildi(ip) {
   const simdi = Date.now();
