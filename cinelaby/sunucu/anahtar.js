@@ -28,7 +28,7 @@
 //
 // EKLENDIGI TARIH: 22 Eylul 2026
 
-const ANAHTAR = 'AQ.Ab8RN6LVUEKtPGWxgQ6L_qcU-twt-qed--rGE7hEtWAGBD5n6Q';
+const ANAHTAR = '';
 
 // Sunucunun her yerinden cagrilan tek nokta. Ortam degiskeni bos dize ise
 // (Render bazen tanimsiz degiskeni '' olarak verir) yedek anahtara duser —

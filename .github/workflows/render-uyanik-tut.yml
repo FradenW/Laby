@@ -1,25 +1,19 @@
-name: Render Servislerini Manuel Uyandir
+name: LABY Tek Sunucuyu 7/24 Uyanik Tut
 
 on:
-  # NOT: 5 ucretsiz Render servisi tek hesapta 750 saatlik aylik havuzu paylasir.
-  # 7/24 otomatik ping kotayi ~6 gunde bitirdigi icin zamanlanmis cron kapatildi;
-  # istendiginde Actions sekmesinden elle calistirilabilir.
+  schedule:
+    # Tek Render servisi = max 720 saat/ay < 750 saat/ay ucretsiz kota.
+    # Her 10 dakikada bir hafif /api/saglik pingi ile 5 site birden 7/24 uyanik kalir.
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 3
     steps:
-      - name: LABY servislerini kontrol et
+      - name: LABY birlesik sunucuyu uyanik tut
         run: |
-          for url in \
-            "https://laby-portal.onrender.com/" \
-            "https://worldlaby.onrender.com/api/saglik" \
-            "https://cinemaze.onrender.com/api/saglik" \
-            "https://tvlaby.onrender.com/api/saglik" \
-            "https://gamelaby.onrender.com/api/saglik" \
-            "https://musiclaby.onrender.com/api/saglik"; do
-            code=$(curl -sS -o /dev/null -w "%{http_code} (%{time_total}s)" --max-time 30 "$url" || echo "ERR")
-            echo "PING $url -> $code"
-          done
+          url="https://laby-iogb.onrender.com/api/saglik"
+          code=$(curl -sS -o /dev/null -w "%{http_code} (%{time_total}s)" --max-time 30 "$url" || echo "ERR")
+          echo "PING $url -> $code"
