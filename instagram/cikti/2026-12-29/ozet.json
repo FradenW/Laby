@@ -1,0 +1,89 @@
+{
+  "tarih": "2026-12-29",
+  "tarihEtiket": "29 Ara 2026",
+  "secimler": {
+    "cinelaby": {
+      "id": "wildwood",
+      "ad": "Wildwood",
+      "yil": 2026,
+      "puan": "8.2",
+      "oy": 601,
+      "yaratici": "Travis Knight",
+      "turler": [
+        "Animasyon",
+        "Fantastik",
+        "Macera"
+      ],
+      "ozet": "Prue McKeel isimli bir çocuk, küçük erkek kardeşi bir karga sürüsü tarafından kaçırıldıktan sonra Oregon'un hemen ötesindeki gizli ve büyülü vahşi ormanda umutsuz bir arama çalışmasına girişir. Talihsiz ama sadık sınıf a",
+      "afis": "https://image.tmdb.org/t/p/w500/lRzszeQzp1sLEsVMdvHFKsdorcI.jpg"
+    },
+    "gamelaby": {
+      "id": "poco",
+      "ad": "Poco",
+      "yil": 2025,
+      "puan": "99",
+      "oy": 10607,
+      "yaratici": "Whalefall",
+      "turler": [
+        "Ücretsiz"
+      ],
+      "ozet": "Poco is the story of the world's smallest clown, who is banished from the circus and finds themself in a mysterious undergrowth full of lost and broken things. Explore, meet strange creatures, solve puzzles, and help Poc",
+      "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3454610/cc7637115ec1325d626c274a28996fe1d09c8e40/library_600x900_2x.jpg?t=1773943099"
+    },
+    "tvlaby": {
+      "id": "futurama",
+      "ad": "Futurama",
+      "yil": 1999,
+      "puan": "8.6",
+      "oy": 120000,
+      "yaratici": "Matt Groening",
+      "turler": [
+        "Komedi",
+        "Macera",
+        "Bilim Kurgu"
+      ],
+      "ozet": "Futurama, kriyonik laboratuvar kazasından sonra 31. yüzyıl New New York'unda yeniden uyanan pizzacı Philip J. Fry'ı konu alıyor. Artık Planet Express teslimat ekibinin bir parçası olan Fry, robot arkadaşı Bender ve siklo",
+      "afis": "https://static.tvmaze.com/uploads/images/medium_portrait/633/1584696.jpg"
+    },
+    "musiclaby": {
+      "id": "ed-sheeran-x-deluxe-edition",
+      "ad": "x (Deluxe Edition)",
+      "yil": 2014,
+      "puan": "9.8",
+      "yaratici": "Ed Sheeran",
+      "turler": [
+        "Pop"
+      ],
+      "sarkiSayisi": 0,
+      "ozet": "Ed Sheeran imzalı \"x (Deluxe Edition)\", 2014 yılında Atlantic Records UK etiketiyle yayımlanan 16 parçalık (65 dk) bir Pop stüdyo albümüdür.",
+      "afis": "https://cdn-images.dzcdn.net/images/cover/b1d763da698c38bde6a526c8220ca0ea/500x500-000000-80-0-0.jpg"
+    }
+  },
+  "dosyalar": [
+    {
+      "hesap": "laby",
+      "gorsel": "laby.jpg",
+      "metin": "laby.txt"
+    },
+    {
+      "hesap": "cinelaby",
+      "gorsel": "cinelaby.jpg",
+      "metin": "cinelaby.txt"
+    },
+    {
+      "hesap": "gamelaby",
+      "gorsel": "gamelaby.jpg",
+      "metin": "gamelaby.txt"
+    },
+    {
+      "hesap": "tvlaby",
+      "gorsel": "tvlaby.jpg",
+      "metin": "tvlaby.txt"
+    },
+    {
+      "hesap": "musiclaby",
+      "gorsel": "musiclaby.jpg",
+      "metin": "musiclaby.txt"
+    }
+  ]
+}

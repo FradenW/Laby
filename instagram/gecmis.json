@@ -1,15 +1,19 @@
 {
   "cinelaby": [
-    "song-of-the-sea"
+    "song-of-the-sea",
+    "wildwood"
   ],
   "gamelaby": [
-    "psycutlery"
+    "psycutlery",
+    "poco"
   ],
   "tvlaby": [
-    "the-sopranos"
+    "the-sopranos",
+    "futurama"
   ],
   "musiclaby": [
-    "taylor-swift-reputation"
+    "taylor-swift-reputation",
+    "ed-sheeran-x-deluxe-edition"
   ],
-  "sonTarih": "2026-12-28"
+  "sonTarih": "2026-12-29"
 }
