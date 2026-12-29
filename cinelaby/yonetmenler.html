@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Yaratıcılar Odası | CineLaby</title>
+    <meta name="description" content="CineLaby Yaratıcılar Odası: dünya sinemasının usta yönetmenleri ve efsane film stüdyoları.">
+    <link rel="canonical" href="https://cinemaze.onrender.com/yonetmenler.html">
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <script src="rozet.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        body { background-color: #0c1116; color: #f0f3f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px 80px; }
+        .back-nav { padding-bottom: 20px; border-bottom: 1px solid #21262d; margin-bottom: 34px; }
+        .back-nav a { color: var(--aksan); text-decoration: none; font-weight: bold; }
+        .back-nav a:hover { color: var(--aksan-2); }
+        .page-header h1 { color: #fff; font-size: 2rem; margin: 0 0 10px 0; }
+        .page-header p  { color: #8b949e; margin: 0; font-size: 1rem; }
+
+        /* ── İki Sekmeli Seçici: Yönetmenler / Stüdyolar ── */
+        .yaratici-sekme { white-space: nowrap; }
+        .yaratici-sekme-sayi { white-space: nowrap; }
+        .yaratici-sekmeler {
+            display: inline-flex;
+            gap: 8px;
+            margin-top: 24px;
+            padding: 5px;
+            background: rgba(22, 27, 34, 0.92);
+            border: 1px solid #30363d;
+            border-radius: 14px;
+        }
+        .yaratici-sekme {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: #9aa4b2;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+        }
+        .yaratici-sekme:hover { color: #ffffff; background: rgba(255,255,255,0.06); }
+        .yaratici-sekme.aktif {
+            background: linear-gradient(135deg, var(--aksan), var(--aksan-2));
+            color: #090d14;
+            box-shadow: 0 4px 16px rgba(var(--aksan-rgb), 0.35);
+        }
+        .yaratici-sekme-sayi {
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.22);
+            color: inherit;
+        }
+        .yaratici-sekme:not(.aktif) .yaratici-sekme-sayi {
+            background: rgba(255, 255, 255, 0.08);
+            color: #8b949e;
+        }
+
+        .page-search-container { margin-top: 18px; }
+        .page-search-container input {
+            width: 100%; max-width: 420px; padding: 11px 16px;
+            background-color: #161b22; border: 1px solid #30363d;
+            border-radius: 20px; color: #fff; font-size: 0.9rem;
+            outline: none; transition: border-color 0.2s; box-sizing: border-box;
+        }
+        .page-search-container input:focus { border-color: var(--aksan); }
+
+        .directors-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 22px; margin-top: 30px;
+        }
+        .director-card {
+            background-color: #161b22; border: 1px solid #30363d; border-radius: 12px;
+            overflow: hidden; display: flex; flex-direction: column;
+            transition: all 0.25s; text-decoration: none; color: inherit;
+        }
+        .director-card:hover { transform: translateY(-4px); border-color: var(--aksan); box-shadow: 0 8px 25px rgba(var(--aksan-rgb), 0.16); }
+        .director-img-wrapper {
+            width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
+            background-color: #0d1117; position: relative;
+        }
+        .director-img {
+            width: 100%; height: 100%; object-fit: cover; object-position: center 18%;
+            transition: transform 0.35s ease, opacity 0.25s ease;
+            position: absolute; top: 0; left: 0;
+            opacity: 0;
+        }
+        .director-card:hover .director-img { transform: scale(1.04); }
+        .director-fallback {
+            width: 100%; height: 100%; display: flex; align-items: center;
+            justify-content: center; font-size: 3.8rem; font-weight: bold;
+            color: #3a424d; background: linear-gradient(135deg, #161b22, #21262d);
+            user-select: none;
+        }
+        .director-info { padding: 11px 13px 13px; display: flex; flex-direction: column; gap: 3px; }
+        .director-name { color: #fff; font-size: 0.98rem; margin: 0; font-weight: 700; line-height: 1.3; }
+        .director-sub  { color: #8b949e; font-size: 0.76rem; margin: 0; }
+
+        /* ── Stüdyo Kartları (HD Amblem / Logo) ── */
+        .studio-card .director-img-wrapper {
+            background: radial-gradient(circle at 50% 40%, #151c28 0%, #090d14 100%);
+            display: flex; align-items: center; justify-content: center;
+            padding: 0; box-sizing: border-box;
+        }
+        .studio-logo-img {
+            width: 100%; height: 100%; object-fit: contain;
+            display: block; border-radius: 14px;
+            transition: transform 0.3s ease;
+        }
+        .studio-card:hover .studio-logo-img { transform: scale(1.05); }
+        .studio-meta {
+            display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+            margin-top: 4px;
+        }
+        .studio-count {
+            font-size: 0.74rem; font-weight: 700; color: var(--aksan-2);
+            background: rgba(var(--aksan-rgb), 0.14);
+            border: 1px solid rgba(var(--aksan-rgb), 0.32);
+            padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+        }
+        .studio-country { font-size: 0.74rem; color: #8b949e; white-space: nowrap; writing-mode: horizontal-tb; }
+
+        .empty-msg { color: #8b949e; font-style: italic; grid-column: 1/-1; padding: 20px 0; }
+
+        @media (max-width: 640px) {
+            .container { padding: 24px 14px 80px; }
+            .page-header h1 { font-size: 1.55rem; }
+            .yaratici-sekmeler { display: flex; width: 100%; box-sizing: border-box; }
+            .yaratici-sekme { flex: 1; justify-content: center; padding: 9px 8px; font-size: 0.78rem; white-space: nowrap; gap: 5px; }
+            .yaratici-sekme-sayi { padding: 2px 6px; font-size: 0.7rem; white-space: nowrap; }
+            .directors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+            .director-info { padding: 9px 10px 11px; }
+            .director-name { font-size: 0.88rem; }
+            .studio-card .director-img-wrapper { padding: 0; }
+        }
+    </style>
+
+    <link rel="stylesheet" href="sinema-efekt.css">
+    <link rel="stylesheet" href="kullanici.css">
+    <link rel="preload" href="yazilar/sg-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="yazilar/sg-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="mobil.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+    <link rel="stylesheet" href="ikonlar.css">
+    <link rel="stylesheet" href="dehliz-robot.css">
+</head>
+<body>
+    <div class="container">
+        <div class="back-nav"><a href="index.html">← CineLaby ANA SAYFA</a></div>
+        <div class="page-header">
+            <h1><span class="cm-ikonli"><span data-ikon="kamera"></span>Yaratıcılar Odası</span></h1>
+            <p>Sinema tarihine yön veren usta yönetmenler ve efsane film stüdyoları.</p>
+        </div>
+
+        <div class="yaratici-sekmeler" role="tablist" aria-label="Yaratıcı türü">
+            <button type="button" class="yaratici-sekme aktif" id="tabYonetmenler" role="tab" aria-selected="true">
+                <span>Yönetmenler</span>
+                <span class="yaratici-sekme-sayi" id="sayYonetmen">…</span>
+            </button>
+            <button type="button" class="yaratici-sekme" id="tabStudyolar" role="tab" aria-selected="false">
+                <span>Stüdyolar</span>
+                <span class="yaratici-sekme-sayi" id="sayStudyo">…</span>
+            </button>
+        </div>
+
+        <div class="page-search-container">
+            <input type="text" id="directorSearch" placeholder="Yönetmen adı ara...">
+        </div>
+        <div class="directors-grid" id="directorsGrid">
+            <p class="empty-msg">Yükleniyor...</p>
+        </div>
+    </div>
+
+    <script src="veriler-yonetmen.js"></script>
+    <script src="veriler-studyo.js"></script>
+    <script src="ikonlar.js"></script>
+    <script src="harf-filtre.js"></script>
+    <script>
+function __labyHarfNorm(s) {
+  return String(s || '')
+    .replace(/[İIı]/g, 'i').replace(/[Ğğ]/g, 'g').replace(/[Üü]/g, 'u')
+    .replace(/[Şş]/g, 's').replace(/[Öö]/g, 'o').replace(/[Çç]/g, 'c')
+    .replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/ß/g, 'ss')
+    .replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+    (function () {
+        var ESER_TEKIL = 'film';
+        var grid      = document.getElementById('directorsGrid');
+        var searchBox = document.getElementById('directorSearch');
+        var tabYon    = document.getElementById('tabYonetmenler');
+        var tabStu    = document.getElementById('tabStudyolar');
+        var sayYon    = document.getElementById('sayYonetmen');
+        var sayStu    = document.getElementById('sayStudyo');
+
+        var harfSecici = (window.CMHarfFiltre && searchBox)
+            ? CMHarfFiltre.bagla(searchBox, function () {
+                if (aktifSekme === 'studyolar') renderStudios(searchBox.value);
+                else renderDirectors(searchBox.value);
+            })
+            : null;
+        var params = new URLSearchParams(location.search);
+        var aktifSekme = params.get('sekme') === 'studyolar' ? 'studyolar' : 'yonetmenler';
+
+        function kacis(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        async function wikiGorselGetir(imgEl, fallbackEl, isim) {
+            var isimHarita = {
+                'Ethan & Joel Coen': 'Coen brothers',
+                'Richard Kelly': 'Richard Kelly (filmmaker)',
+                'Park Chan-wook': 'Park Chan-wook',
+                'Bong Joon-ho': 'Bong Joon-ho',
+            };
+            var adaylar = [isimHarita[isim] || isim];
+            if (!isimHarita[isim]) adaylar.push(isim + ' (filmmaker)', isim + ' (director)', isim + ' (television producer)');
+            for (var i = 0; i < adaylar.length; i++) {
+                try {
+                    var resp = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(adaylar[i]));
+                    if (!resp.ok) continue;
+                    var data = await resp.json();
+                    var wikiUrl = data && data.thumbnail && data.thumbnail.source;
+                    if (!wikiUrl) continue;
+                    imgEl.onload = function () {
+                        this.style.opacity = '1';
+                        if (fallbackEl) fallbackEl.style.display = 'none';
+                    };
+                    imgEl.onerror = function () {};
+                    imgEl.src = wikiUrl;
+                    return;
+                } catch (_) {}
+            }
+        }
+
+        var yonetmenVerisi = null;
+        function buildDirectorsData() {
+            if (yonetmenVerisi) return yonetmenVerisi;
+            var trKars = new Intl.Collator('tr').compare;
+            var kaynak = (typeof YONETMEN_KUTUPHANESI !== 'undefined' && Array.isArray(YONETMEN_KUTUPHANESI)) ? YONETMEN_KUTUPHANESI : [];
+            yonetmenVerisi = kaynak.map(function (y) {
+                return {
+                    name: y.ad,
+                    nameKucuk: __labyHarfNorm(y.ad),
+                    img: y.gorsel || '',
+                    filmSayisi: Number(y.adet) || 0,
+                };
+            }).sort(function (a, b) { return trKars(a.name, b.name); });
+            return yonetmenVerisi;
+        }
+
+        var studyoVerisi = null;
+        function buildStudiosData() {
+            if (studyoVerisi) return studyoVerisi;
+            var kaynak = (typeof STUDYO_KUTUPHANESI !== 'undefined' && Array.isArray(STUDYO_KUTUPHANESI)) ? STUDYO_KUTUPHANESI : [];
+            studyoVerisi = kaynak
+                .filter(function (s) { return s && s.ad && Array.isArray(s.filmler) && s.filmler.length > 0; })
+                .map(function (s) {
+                    return {
+                        id: s.id,
+                        ad: s.ad,
+                        adKucuk: __labyHarfNorm(s.ad),
+                        logo: s.logo || '',
+                        ulke: s.ulke || '',
+                        kurulus: s.kurulus || '',
+                        adet: s.filmler.length,
+                    };
+                })
+                .sort(function (a, b) { return b.adet - a.adet; });
+            return studyoVerisi;
+        }
+
+        
+        var gozlemci = ('IntersectionObserver' in window)
+            ? new IntersectionObserver(function (girisler) {
+                girisler.forEach(function (g) {
+                    if (!g.isIntersecting) return;
+                    var img = g.target;
+                    gozlemci.unobserve(img);
+                    if (img.dataset.src) {
+                        img.src = img.dataset.src;
+                    } else if (img.dataset.wiki && !img.dataset.wikiTried) {
+                        img.dataset.wikiTried = '1';
+                        var fb = document.getElementById(img.dataset.fbId || '');
+                        wikiGorselGetir(img, fb, img.dataset.wiki);
+                    }
+                });
+            }, { rootMargin: '250px' })
+            : null;
+
+        var dirSayfaListe = [];
+        var dirGorunen = 0;
+        var DIR_ADIM = 60;
+
+        function dirDahaButonGuncelle() {
+            var btn = document.getElementById('dirDahaFazlaBtn');
+            if (!btn) {
+                btn = document.createElement('button');
+                btn.id = 'dirDahaFazlaBtn';
+                btn.type = 'button';
+                btn.style.cssText = 'display:none;margin:24px auto 0;padding:11px 24px;border-radius:999px;border:1px solid rgba(var(--aksan-rgb,217,164,65),0.45);background:rgba(var(--aksan-rgb,217,164,65),0.14);color:var(--aksan,#d9a441);font-weight:800;font-size:0.88rem;cursor:pointer;font-family:inherit;';
+                btn.addEventListener('click', function () { dirParcaCiz(); });
+                grid.insertAdjacentElement('afterend', btn);
+            }
+            if (aktifSekme === 'yonetmenler' && dirGorunen < dirSayfaListe.length) {
+                btn.style.display = 'block';
+                btn.textContent = 'Daha Fazla Göster (' + dirGorunen + ' / ' + dirSayfaListe.length + ')';
+            } else {
+                btn.style.display = 'none';
+            }
+        }
+
+        function dirParcaCiz() {
+            var bas = dirGorunen;
+            var son = Math.min(dirSayfaListe.length, bas + DIR_ADIM);
+            if (bas >= son) { dirDahaButonGuncelle(); return; }
+            var parca = dirSayfaListe.slice(bas, son);
+            var frag = document.createDocumentFragment();
+            parca.forEach(function (dir, idx) {
+                var i = bas + idx;
+                var fbId = 'dfb' + i;
+                var imgId = 'dimg' + i;
+                var a = document.createElement('a');
+                a.href = 'profil.html?isim=' + encodeURIComponent(dir.name) + '&rol=yonetmen';
+                a.className = 'director-card';
+                var adetYazi = dir.filmSayisi > 0 ? '<p class="director-sub">' + dir.filmSayisi + ' ' + ESER_TEKIL + '</p>' : '';
+                a.innerHTML =
+                    '<div class="director-img-wrapper">' +
+                        '<div class="director-fallback" id="' + fbId + '" style="display:flex;">' + kacis(dir.name.charAt(0)) + '</div>' +
+                        '<img id="' + imgId + '" data-src="' + kacis(dir.img) + '" data-wiki="' + (dir.img ? '' : kacis(dir.name)) + '" data-fb-id="' + fbId + '" alt="' + kacis(dir.name) + '" class="director-img">' +
+                    '</div>' +
+                    '<div class="director-info">' +
+                        '<h3 class="director-name">' + kacis(dir.name) + '</h3>' +
+                        adetYazi +
+                    '</div>';
+                frag.appendChild(a);
+            });
+            grid.appendChild(frag);
+            for (var i = bas; i < son; i++) {
+                var img = document.getElementById('dimg' + i);
+                if (!img) continue;
+                var fb = document.getElementById('dfb' + i);
+                img.onload = function () {
+                    this.style.opacity = '1';
+                    var f = document.getElementById(this.dataset.fbId || '');
+                    if (f) f.style.display = 'none';
+                };
+                img.onerror = function () {
+                    if (this.dataset.tried) return;
+                    this.dataset.tried = '1';
+                    if (this.dataset.wiki && !this.dataset.wikiTried) {
+                        this.dataset.wikiTried = '1';
+                        var f = document.getElementById(this.dataset.fbId || '');
+                        wikiGorselGetir(this, f, this.dataset.wiki);
+                    }
+                };
+                if (gozlemci) gozlemci.observe(img);
+                else if (img.dataset.src) img.src = img.dataset.src;
+            }
+            dirGorunen = son;
+            dirDahaButonGuncelle();
+        }
+
+        function renderDirectors(q) {
+            grid.innerHTML = '';
+            dirGorunen = 0;
+            var kucuk = __labyHarfNorm((q || '').trim());
+            var liste = buildDirectorsData().filter(function (d) {
+                return !kucuk || d.nameKucuk.includes(kucuk);
+            });
+            if (harfSecici && harfSecici.deger()) {
+                liste = harfSecici.uygula(liste, function (d) { return d.name; });
+            }
+            dirSayfaListe = liste;
+            if (!liste.length) {
+                grid.innerHTML = '<p class="empty-msg">Aradığınız kriterde ' + "yönetmen" + ' bulunamadı.</p>';
+                dirDahaButonGuncelle();
+                return;
+            }
+            dirParcaCiz();
+        }
+
+        function renderStudios(q) {
+            var db = document.getElementById('dirDahaFazlaBtn'); if (db) db.style.display = 'none';
+            grid.innerHTML = '';
+            var kucuk = __labyHarfNorm((q || '').trim());
+            var liste = buildStudiosData().filter(function (s) {
+                return !kucuk || s.adKucuk.includes(kucuk) || (s.ulke && __labyHarfNorm(s.ulke).includes(kucuk));
+            });
+            if (harfSecici && harfSecici.deger()) {
+                liste = harfSecici.uygula(liste, function (s) { return s.ad; });
+            }
+            if (!liste.length) {
+                grid.innerHTML = '<p class="empty-msg">Aradığınız kriterde stüdyo bulunamadı.</p>';
+                return;
+            }
+            grid.innerHTML = liste.map(function (st) {
+                return (
+                    '<a href="profil.html?studyo=' + encodeURIComponent(st.id) + '" class="director-card studio-card">' +
+                        '<div class="director-img-wrapper">' +
+                            '<img src="' + kacis(st.logo) + '" alt="' + kacis(st.ad) + '" class="studio-logo-img" loading="lazy">' +
+                        '</div>' +
+                        '<div class="director-info">' +
+                            '<h3 class="director-name">' + kacis(st.ad) + '</h3>' +
+                            '<div class="studio-meta">' +
+                                '<span class="studio-country">' + kacis(st.ulke || '') + '</span>' +
+                                '<span class="studio-count">' + st.adet + ' ' + ESER_TEKIL + '</span>' +
+                            '</div>' +
+                        '</div>' +
+                    '</a>'
+                );
+            }).join('');
+        }
+
+        function sekmeDegistir(yeni, urlYaz) {
+            aktifSekme = yeni === 'studyolar' ? 'studyolar' : 'yonetmenler';
+            var stuMu = aktifSekme === 'studyolar';
+            tabYon.classList.toggle('aktif', !stuMu);
+            tabStu.classList.toggle('aktif', stuMu);
+            tabYon.setAttribute('aria-selected', String(!stuMu));
+            tabStu.setAttribute('aria-selected', String(stuMu));
+            searchBox.placeholder = stuMu ? 'Stüdyo adı ara...' : 'Yönetmen adı ara...';
+            if (urlYaz && history.replaceState) {
+                var u = stuMu ? 'yonetmenler.html?sekme=studyolar' : 'yonetmenler.html';
+                history.replaceState(null, '', u);
+            }
+            if (stuMu) renderStudios(searchBox.value);
+            else renderDirectors(searchBox.value);
+        }
+
+        sayYon.textContent = String(buildDirectorsData().length);
+        sayStu.textContent = String(buildStudiosData().length);
+
+        tabYon.addEventListener('click', function () { sekmeDegistir('yonetmenler', true); });
+        tabStu.addEventListener('click', function () { sekmeDegistir('studyolar', true); });
+
+        var aramaZamani = null;
+        searchBox.addEventListener('input', function (e) {
+            var deger = e.target.value;
+            if (aramaZamani) clearTimeout(aramaZamani);
+            aramaZamani = setTimeout(function () {
+                if (aktifSekme === 'studyolar') renderStudios(deger);
+                else renderDirectors(deger);
+            }, 160);
+        });
+
+        sekmeDegistir(aktifSekme, false);
+    })();
+    </script>
+    <script src="sinema-efekt.js" defer></script>
+    <script src="kullanici.js" defer></script>
+    <script src="dehliz-robot.js" defer></script>
+    <script src="yorum-kutusu.js" defer></script>
+    <script src="basa-don.js" defer></script>
+</body>
+</html>

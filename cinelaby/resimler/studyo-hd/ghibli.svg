@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#0d5f9e"/>
+      <stop offset="100%" stop-color="#07355c"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <circle cx="256" cy="256" r="240" fill="none" stroke="url(#rim)" stroke-width="5"/>
+  
+    <ellipse cx="256" cy="212" rx="74" ry="86" fill="#ffffff" fill-opacity="0.92"/>
+    <polygon points="208,144 222,94 242,140" fill="#ffffff" fill-opacity="0.92"/>
+    <polygon points="304,144 290,94 270,140" fill="#ffffff" fill-opacity="0.92"/>
+    <circle cx="228" cy="196" r="10" fill="#07355c"/><circle cx="284" cy="196" r="10" fill="#07355c"/>
+    <ellipse cx="256" cy="216" rx="14" ry="8" fill="#07355c"/>
+    <text x="256" y="352" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-weight="800" font-size="44" letter-spacing="5">STUDIO GHIBLI</text>
+    <text x="256" y="388" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, sans-serif" font-weight="600" font-size="20" letter-spacing="4">スタジオジブリ</text>
+  
+</svg>

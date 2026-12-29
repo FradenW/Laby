@@ -67,7 +67,7 @@ function testHavuzu() {
 // ── Gercek mod: pg havuzu ────────────────────────────────────────────────
 function gercekHavuz() {
   const { Pool } = require('pg');
-  const baglanti = process.env.DATABASE_URL;
+  const baglanti = (process.env.DATABASE_URL_GAMELABY || process.env.DATABASE_URL);
 
   // Neon ve benzeri bulut servisleri SSL ister. Yerel PostgreSQL istemez.
   const yerelMi = /localhost|127\.0\.0\.1/.test(baglanti);
@@ -75,7 +75,7 @@ function gercekHavuz() {
   const havuz = new Pool({
     connectionString: baglanti,
     ssl: yerelMi ? false : { rejectUnauthorized: false },
-    max: 10,
+    max: process.env.LABY_BIRLESIK === '1' ? 4 : 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 25000,
   });
@@ -104,7 +104,7 @@ let testModu = false;
 function baslat() {
   if (soz) return soz;
 
-  testModu = process.env.GAMELABY_TEST === '1' || !process.env.DATABASE_URL;
+  testModu = process.env.GAMELABY_TEST === '1' || !(process.env.DATABASE_URL_GAMELABY || process.env.DATABASE_URL);
 
   if (testModu) {
     console.log('  NOT: DATABASE_URL yok veya GAMELABY_TEST=1 -> bellek-ici test veritabani.');

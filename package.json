@@ -1,0 +1,21 @@
+{
+  "name": "laby-birlesik",
+  "version": "1.0.0",
+  "description": "LABY Birlesik Sunucu — Tek Node.js servisinde Portal + CineLaby + TVLaby + GameLaby + MusicLaby + WorldLaby",
+  "private": true,
+  "main": "laby-sunucu.js",
+  "scripts": {
+    "start": "node laby-sunucu.js",
+    "basla": "node laby-sunucu.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "pg-mem": "^3.0.14",
+    "ws": "^8.22.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

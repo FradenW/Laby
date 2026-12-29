@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.25" y2="1">
+<stop offset="0" stop-color="#2b2515"/><stop offset="1" stop-color="#0c0904"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.5" r="0.62">
+<stop offset="0" stop-color="#ffd166" stop-opacity="0.30"/>
+<stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.76">
+<stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+</radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#z)"/>
+<rect width="600" height="800" fill="url(#h)"/>
+<path d="M300 208 C214 208 174 270 174 356 C174 456 224 562 300 600 C376 562 426 456 426 356 C426 270 386 208 300 208 Z"
+      fill="#ffd166" opacity="0.92"/>
+<ellipse cx="248" cy="336" rx="31" ry="23" fill="#04060a"/>
+<ellipse cx="352" cy="336" rx="31" ry="23" fill="#04060a"/>
+<path d="M240 466 Q300 520 360 466" fill="none" stroke="#04060a" stroke-width="16" stroke-linecap="round"/>
+<g opacity="0.85">
+<rect x="118" y="268" width="16" height="16" fill="#ffd166" transform="rotate(24 126 276)"/>
+<rect x="466" y="322" width="16" height="16" fill="#ffd166" transform="rotate(-18 474 330)"/>
+<rect x="132" y="470" width="16" height="16" fill="#ffd166" transform="rotate(42 140 478)"/>
+<rect x="452" y="500" width="16" height="16" fill="#ffd166" transform="rotate(-34 460 508)"/>
+<circle cx="486" cy="252" r="9" fill="#ffd166"/>
+<circle cx="112" cy="382" r="8" fill="#ffd166"/>
+<circle cx="510" cy="424" r="7" fill="#ffd166"/>
+</g>
+<rect width="600" height="800" fill="url(#v)"/>
+</svg>

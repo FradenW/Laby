@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="0.25" y2="1">
+<stop offset="0" stop-color="#13202b"/><stop offset="1" stop-color="#04090e"/>
+</linearGradient>
+<radialGradient id="h" cx="0.5" cy="0.5" r="0.62">
+<stop offset="0" stop-color="#8fd4ff" stop-opacity="0.30"/>
+<stop offset="1" stop-color="#8fd4ff" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.5" r="0.76">
+<stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity="0.62"/>
+</radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#z)"/>
+<rect width="600" height="800" fill="url(#h)"/>
+<circle cx="278" cy="350" r="118" fill="none" stroke="#8fd4ff" stroke-width="24" opacity="0.94"/>
+<circle cx="278" cy="350" r="104" fill="#8fd4ff" opacity="0.13"/>
+<g stroke="#8fd4ff" stroke-width="4" opacity="0.62" fill="none" stroke-linecap="round">
+<path d="M230 318 q48 -24 96 0"/>
+<path d="M222 350 q56 -28 112 0"/>
+<path d="M230 382 q48 -24 96 0"/>
+<path d="M246 412 q32 -16 64 0"/>
+</g>
+<line x1="364" y1="436" x2="484" y2="558" stroke="#8fd4ff" stroke-width="34" stroke-linecap="round" opacity="0.94"/>
+<line x1="364" y1="436" x2="484" y2="558" stroke="#04060a" stroke-width="7" stroke-linecap="round" opacity="0.35"/>
+<rect width="600" height="800" fill="url(#v)"/>
+</svg>

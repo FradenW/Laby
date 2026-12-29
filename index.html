@@ -1028,11 +1028,25 @@
     var JETON_KEY = 'laby_ortak_jeton';
     var TABAN_KEY = 'laby_ortak_taban';
     var HESAP_ONBELLEK_KEY = 'laby_ortak_hesap_onbellek';
-    var API_TABANLAR = (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
-        ? ['http://localhost:3000', 'https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com', 'https://musiclaby.onrender.com', 'https://worldlaby.onrender.com']
-        : ['https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com', 'https://musiclaby.onrender.com', 'https://worldlaby.onrender.com'];
+    var BIRLESIK_MI = location.protocol !== 'file:' && location.hostname !== 'laby-portal.onrender.com';
+    var API_TABANLAR = BIRLESIK_MI
+        ? [location.origin]
+        : (location.protocol === 'file:'
+            ? ['http://localhost:3000', 'https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com', 'https://musiclaby.onrender.com', 'https://worldlaby.onrender.com']
+            : ['https://tvlaby.onrender.com', 'https://cinemaze.onrender.com', 'https://gamelaby.onrender.com', 'https://musiclaby.onrender.com', 'https://worldlaby.onrender.com']);
 
-    if (location.protocol === 'file:') {
+    if (BIRLESIK_MI) {
+        [
+            ['kart-cinelaby', '/cinelaby/'],
+            ['kart-tvlaby', '/tvlaby/'],
+            ['kart-gamelaby', '/gamelaby/'],
+            ['kart-musiclaby', '/musiclaby/'],
+            ['kart-worldlaby', '/worldlaby/'],
+        ].forEach(function (p) {
+            var k = document.getElementById(p[0]);
+            if (k) { k.href = p[1]; k.removeAttribute('target'); }
+        });
+    } else if (location.protocol === 'file:') {
         var gl = document.getElementById('kart-gamelaby');
         if (gl) { gl.href = 'http://localhost:3000/index.html'; gl.removeAttribute('target'); }
     }

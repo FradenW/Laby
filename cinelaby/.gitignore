@@ -1,0 +1,137 @@
+# ── Bağımlılıklar ───────────────────────────────────────────────────────
+node_modules/
+package-lock.json
+
+# ── Ortam değişkenleri (SIR — asla repoya girmemeli) ────────────────────
+.env
+.env.local
+*.env
+
+# ── Yardımcı araçlar ────────────────────────────────────────────────────
+# Kök dizindeki alt çizgiyle başlayan dosyalar, kare üretme/tarama
+# araçlarıdır (_kare_uret.js, _kare_denetle.js, _hd_fragman_bul.js ...).
+# Bunlar geliştirme aracı; siteye dahil değil ve sunucu bunları 404 ile
+# engeller. Repoya girmelerine gerek yok.
+_*.js
+_*.txt
+_*.json
+_*.sh
+_*.html
+_*.md
+# IMDb resmi puan tablosu (datasets.imdbws.com, ~29 MB). `_imdb_puan_duzelt.js`
+# indirir ve önbelleğe alır; repoya gerek yok (yeniden indirilebilir).
+_*.tsv
+_*.tsv.gz
+# NOT: `_GECE_DURUMU.md` bu kuraldan ÖNCE takip edilmişti; zaten izlenen
+# bir dosyayı gitignore dışlamaz (git yalnızca YENİ dosyalara uygular),
+# o yüzden geçmişi korunur. Kural yalnızca yeni araç notlarını dışlar.
+# ── İSTİSNA: üretici araç ───────────────────────────────────────────────
+# _liste_uret.js, veriler-liste.js ve veriler-cerceve.js dosyalarını
+# veriler.js'ten ÜRETİR. Yukarıdaki `_*.js` kuralı onu da dışarıda
+# bırakıyordu; ama bu dosya diğer araçlardan farklıdır: ÇIKTISI SİTEDE.
+# Betik repoda olmazsa üretilen dosyalar "sihirli" kalır — bir alan
+# eklenince/çıkınca yeniden üretmenin yolu kalmaz. Bu yüzden takip edilir.
+!_liste_uret.js
+# _yeni_filmler.js, ana sayfadaki "Yeni Filmler" şeridinin verisini
+# (veriler-vizyon.js) ÜRETİR — _liste_uret.js ile AYNI gerekçe: çıktısı
+# sitede olduğu için betik repoda olmalı, yoksa pencere günü ya da oy
+# eşiği değiştiğinde yeniden üretmenin yolu kalmaz.
+!_yeni_filmler.js
+# _vizyon_ayar.json: serit pencere sureleri (vizyonda kac gun kalir,
+# platformda kac gun kalir). AYAR dosyasi — `_*.json` kurali dislamamali,
+# yoksa ayarlar her klonda kaybolur ve varsayilanlara doner.
+!_vizyon_ayar.json
+# _vizyon_guncelle.js: seridi TEK KOMUTLA tazeler (veriyi ceker + eksik
+# filmleri ekler + liste dosyalarini uretir). Cikitsi sitede oldugu icin
+# _yeni_filmler.js ile ayni gerekceyle repoda tutulur.
+!_vizyon_guncelle.js
+# PowerShell araçları (_afis_kucult.ps1 gibi). NEDEN AYRICA: yukarıdaki
+# liste uzantı uzantı sayılıyor; yeni bir uzantı eklendiğinde buraya da
+# yazılması gerekiyor, yoksa araç dosyası sessizce repoya girer.
+_*.ps1
+# Kare karşılaştırma/teşhis çıktıları (geçici görseller)
+_*.jpg
+_*.png
+# Geçici UI ekran görüntüsü klasörleri
+_ui_profil_*/
+_ui_ekran/
+
+# ── Yedekler ────────────────────────────────────────────────────────────
+# veriler.js ve sinema-efekt.* yedekleri. Elle alınan anlık kopyalar;
+# kalıcı geçmiş artık git ile takip edilecek.
+*.yedek-*
+*.yedek
+
+# Büyütülmüş afişlerin yedeği (resimler/_afis_yedek/).
+# NEDEN AYRICA YAZILDI: klasör adı `_` ile başlıyor ama yukarıdaki
+# `_*.jpg` kuralı YALNIZCA kök dizini kapsıyor, alt klasörü yakalamıyor.
+# (Aynı tuzak `_kontakt/` için de yaşanmıştı.) Bu klasör ~9 MB
+# orijinal görsel tutuyor; repoya girerse push'u gereksiz şişirir.
+# Küçültme sonrası görseller doğru görünüyorsa bu klasör silinebilir.
+resimler/_afis_yedek/
+
+# ── AFİŞLER ARTIK R2'de (20 Ekim 2026) ──────────────────────────────────
+# `resimler/*.jpg` (919 MB) + `resimler/w200/*.jpg` (300 MB) git'ten
+# çıkarıldı; Cloudflare R2'de `afis/` altında durur. Sunucu vekili
+# `sunucu/afis.js` bu yolları R2'den aktarır — sayfalar hâlâ
+# `resimler/<id>.jpg` ister, istemci kodu değişmedi.
+# ⚠️ Yalnız KÖK ve w200: oyuncu/tür/kare alt klasörleri git'te KALIR,
+#    bu yüzden `resimler/**` gibi geniş bir kural KULLANILMAZ.
+/resimler/*.jpg
+/resimler/*.jpeg
+/resimler/w200/
+
+# ── Geçici klasörler ────────────────────────────────────────────────────
+_kare_gecici/
+_denetim_gecici/
+_kare_ornek/
+# Kontakt sayfası çıktıları: _kontakt_sayfasi.js fragmandan 36'lık önizleme
+# ızgarası üretir (kareleri gözle seçmek için). Geçici çalışma malzemesi.
+# TUZAK: klasör adı `_` ile başlasa da İÇİNDEKİ dosyalar başlamıyor
+# (001.jpg, 002.jpg...) — yukarıdaki `_*.jpg` kuralı onları yakalamıyor,
+# bu yüzden klasörün kendisi ayrıca yazılmalı.
+_kontakt/
+
+# _kare_oto.js'in indirdigi backdrop ADAYLARI (film basina ~31 gorsel, w300).
+# Yalnizca Gemini'nin kontakt sayfasini uretmek icin gerekli; kareler
+# secildikten sonra tamamen atil malzeme. NEDEN AYRICA YAZILDI: klasor adi
+# `_` ile basliyor ama yukaridaki `_*.jpg` kurali YALNIZCA KOK dizini
+# kapsiyor, alt klasordeki fNNN.jpg dosyalarini yakalayamaz.
+# YASANAN: 15 MB / 121 gorsel yanlislikla repoya girmisti.
+_kare_oto_gecici/
+
+# Ayni tuzak: aday haritalari ve kontakt ciktilari.
+_aday_gecici/
+
+# ── Eski / terk edilmiş kopyalar ────────────────────────────────────────
+# Cinemaze (büyük C ile) eski bir sürüm; cinamaze2 de öyle.
+Cinemaze/
+cinamaze2/
+
+# ── Editör ve işletim sistemi ───────────────────────────────────────────
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ── VS Code Live Server uzantısı ────────────────────────────────────────
+# Depoya gömülü gelmiş uzantı dosyaları (node_modules dahil).
+extensions/
+
+# ── Geçici metin çıktıları ──────────────────────────────────────────────
+*.log
+_nav_test.txt
+
+# ── Yerel yardımcı betikler ─────────────────────────────────────────────
+# push-et.bat: Windows'ta çift tıklayarak commit+push yapmak için.
+# Yalnızca bu bilgisayarda işe yarar, sitenin parçası değil.
+push-et.bat
+
+# ── Film kareleri ARTIK R2'DE, git'te DEGIL (11 Ekim 2026) ──────────────
+# 3.1 GB'lik kareler depoyu 3.6 GB'a sisirip Render deploy'larini ~10 dk
+# bekletiyordu. Kareler Cloudflare R2'ye tasindi; sayfalar sunucu vekili
+# (sunucu/kare.js -> /kare/<film>/k1.jpg) uzerinden gosteriyor.
+# r2.dev genel URL'i Turkiye'de bloklu oldugu icin vekil sart.
+resimler/kare/
+_iyzipay-sdk/

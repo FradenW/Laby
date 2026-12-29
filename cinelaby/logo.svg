@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="CineLaby">
+  <title>CineLaby</title>
+  <defs>
+    <linearGradient id="cl-blue" x1="6" y1="28" x2="54" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7ed5ff"/>
+      <stop offset="48%" stop-color="#2b8aff"/>
+      <stop offset="100%" stop-color="#154ec0"/>
+    </linearGradient>
+    <linearGradient id="cl-amber" x1="40" y1="22" x2="88" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe79e"/>
+      <stop offset="50%" stop-color="#ffaa30"/>
+      <stop offset="100%" stop-color="#d6680f"/>
+    </linearGradient>
+    <linearGradient id="cl-cyan" x1="74" y1="28" x2="122" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#92fff7"/>
+      <stop offset="50%" stop-color="#1cd4d4"/>
+      <stop offset="100%" stop-color="#0b7c9c"/>
+    </linearGradient>
+    <linearGradient id="cl-mix1" x1="41" y1="30" x2="53" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#edf7ff"/>
+      <stop offset="100%" stop-color="#d4e9ff"/>
+    </linearGradient>
+    <linearGradient id="cl-mix2" x1="75" y1="30" x2="87" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#eefff9"/>
+      <stop offset="100%" stop-color="#d4f9ee"/>
+    </linearGradient>
+    <linearGradient id="cl-shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cl-clip-left">
+      <rect x="6" y="30" width="47" height="68" rx="10"/>
+    </clipPath>
+    <clipPath id="cl-clip-right">
+      <rect x="75" y="30" width="47" height="68" rx="10"/>
+    </clipPath>
+    <filter id="cl-aura" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.4"/>
+    </filter>
+  </defs>
+
+  <g opacity="0.32" filter="url(#cl-aura)">
+    <rect x="6" y="30" width="47" height="68" rx="10" fill="#3b9aff"/>
+    <rect x="41" y="24" width="46" height="80" rx="10" fill="#ffad38"/>
+    <rect x="75" y="30" width="47" height="68" rx="10" fill="#22dbdb"/>
+  </g>
+
+  <g>
+    <rect x="6" y="30" width="47" height="68" rx="10" fill="url(#cl-blue)"/>
+    <rect x="41" y="24" width="46" height="80" rx="10" fill="url(#cl-amber)"/>
+    <rect x="75" y="30" width="47" height="68" rx="10" fill="url(#cl-cyan)"/>
+
+    <rect x="12.5" y="36.5" width="34" height="55" rx="5" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+    <rect x="47.5" y="30.5" width="33" height="67" rx="5" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.2"/>
+    <rect x="81.5" y="36.5" width="34" height="55" rx="5" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+
+    <g clip-path="url(#cl-clip-left)">
+      <rect x="41" y="24" width="46" height="80" rx="10" fill="url(#cl-mix1)"/>
+    </g>
+    <g clip-path="url(#cl-clip-right)">
+      <rect x="41" y="24" width="46" height="80" rx="10" fill="url(#cl-mix2)"/>
+    </g>
+
+    <rect x="7" y="31" width="45" height="66" rx="9" fill="none" stroke="url(#cl-shine)" stroke-width="1.5"/>
+    <rect x="42" y="25" width="44" height="78" rx="9" fill="none" stroke="url(#cl-shine)" stroke-width="1.6"/>
+    <rect x="76" y="31" width="45" height="66" rx="9" fill="none" stroke="url(#cl-shine)" stroke-width="1.5"/>
+  </g>
+</svg>

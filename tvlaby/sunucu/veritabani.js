@@ -91,7 +91,7 @@ function gercekHavuz() {
   const havuz = new Pool({
     connectionString: baglanti,
     ssl: yerelMi ? false : { rejectUnauthorized: false },
-    max: 10,
+    max: process.env.LABY_BIRLESIK === '1' ? 4 : 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 25000,
   });

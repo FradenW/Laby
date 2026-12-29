@@ -1,0 +1,22 @@
+{
+  "_aciklama": "Ana sayfa 'Yeni Filmler' seridinin pencere ayarlari. _yeni_filmler.js bu dosyayi okur; komut satiri bayraklari bunlari EZER.",
+  "_kullanim": "node _yeni_filmler.js --yaz      (asagidaki degerlerle)",
+  "_bayraklar": "--gun N (vizyon penceresi), --akis-gun N (platform penceresi), --en-az-oy N (oy esigi)",
+
+  "_gunNedir": "Bir filmin seritte KALMA SURESI. Film bu pencerenin disina ciktiginda listeden otomatik DUSER, yerine yeni girenler gelir. Yani guncelleme icin yalnizca araci tekrar calistirmak yeterlidir; elle silme gerekmez.",
+
+  "gun": 14,
+  "akisGun": 7,
+  "enAzOy": 20,
+  "akisAltSinir": 6,
+  "akisUstSinir": 21,
+  "onVizyonGun": 7,
+  "_onVizyonGun": "YAKIN GELECEK penceresi. Bugunden bu kadar gun SONRASINA kadar vizyona girecek filmler de seride gosterilir. Sebep (kullanici, 1 Ekim 2026): 'yeni film geldigi gibi oraya eklenmeli' — cuma cikacak filmi carsamba gunu arayan bulmali.",
+  "_akisAltSinir": "Platform grubunda en az bu kadar film olmali. Yetmezse pencere 2'ser gun otomatik genisler (en fazla akisUstSinir'a kadar). Sebep: 7 gun kurali seridi cok seyreltiyordu (11 film -> 2 film).",
+
+  "_notlar": {
+    "gun": "Vizyon penceresi. now_playing zaten sinemada olanlari verir; 14 gun 'bu hafta + gecen hafta' demek. Kucultursen serit daha taze ama daha kisa olur.",
+    "akisGun": "Platform penceresi. KULLANICI ISTEGI (30 Eylul 2026): 'platformlar icin 1 haftasi dolan film kalksin, yerine yeni gelenler eklensin' -> 7 gun.",
+    "enAzOy": "TMDB oy sayisi esigi. Dusuk tutulursa stand-up ozel icerikleri ve tanitim videolari listeye dolar."
+  }
+}

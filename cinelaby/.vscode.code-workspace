@@ -1,0 +1,25 @@
+{
+	"folders": [
+		{
+			"path": "../../.vscode"
+		},
+		{
+			"path": "../cinamaze2/oyuncular"
+		},
+		{
+			"path": "../cinamaze2/resimler"
+		},
+		{
+			"path": "../cinamaze2/cli"
+		},
+		{
+			"path": "../cinamaze2/extensions"
+		},
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": ".vscode"
+	}
+}

@@ -1,0 +1,199 @@
+/* poster-sec.css — Pro Alternatif Poster Degistirme (Letterboxd tarzi) */
+.ps-degistir-btn {
+    margin-top: 10px;
+    width: 100%;
+    max-width: 240px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(var(--aksan-rgb, 88, 166, 255), 0.38);
+    background: rgba(var(--aksan-rgb, 88, 166, 255), 0.11);
+    color: #f0f3f6;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    transition: background 0.16s, border-color 0.16s, transform 0.14s;
+}
+
+.ps-degistir-btn:hover {
+    background: rgba(var(--aksan-rgb, 88, 166, 255), 0.22);
+    border-color: var(--aksan, #58a6ff);
+    transform: translateY(-1px);
+}
+
+.ps-pro-etiket {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ffd166, #ff9f1c);
+    color: #090d13;
+    font-size: 0.63rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+}
+
+.ps-modal-arka {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    background: rgba(6, 9, 14, 0.84);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.ps-modal {
+    width: 100%;
+    max-width: 780px;
+    max-height: 88dvh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #141a24, #0b0e14);
+    border: 1px solid rgba(var(--aksan-rgb, 88, 166, 255), 0.36);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    overflow: hidden;
+    color: #f0f3f6;
+}
+
+.ps-modal-ust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ps-modal-ust h3 {
+    margin: 0;
+    font-size: 1.06rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ps-kapat {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e6edf3;
+    font-size: 1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.ps-pro-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 11px 20px;
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.14), rgba(var(--aksan-rgb, 88, 166, 255), 0.12));
+    border-bottom: 1px solid rgba(255, 209, 102, 0.32);
+    font-size: 0.82rem;
+    color: #ffe7a8;
+}
+
+.ps-pro-banner a {
+    padding: 6px 13px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #ffd166, #ff9f1c);
+    color: #090d13;
+    font-weight: 900;
+    font-size: 0.78rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ps-govde {
+    padding: 18px 20px 22px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.ps-izgara {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.ps-oge {
+    position: relative;
+    padding: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    background: #161b22;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.ps-oge:hover {
+    transform: translateY(-2px);
+    border-color: var(--aksan, #58a6ff);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.ps-oge.secili {
+    border-color: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
+}
+
+.ps-oge img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    display: block;
+    background: #1c222d;
+}
+
+.ps-oge-etiket {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: rgba(9, 12, 18, 0.82);
+    color: #e6edf3;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ps-oge.secili .ps-oge-etiket {
+    background: rgba(16, 185, 129, 0.92);
+    color: #052e1f;
+}
+
+@media screen and (max-width: 720px) {
+    .ps-degistir-btn {
+        max-width: 96px;
+        padding: 5px 6px;
+        font-size: 0.62rem;
+        margin-top: 6px;
+        flex-wrap: wrap;
+        gap: 3px;
+    }
+    .ps-izgara {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .ps-modal-ust { padding: 13px 14px; }
+    .ps-govde { padding: 14px; }
+}

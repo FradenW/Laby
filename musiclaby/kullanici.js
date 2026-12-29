@@ -1692,3 +1692,13 @@
         hazir();
     }
 })();
+
+// Birlesik LABY sunucusunda (/musiclaby/) Laby ana sayfa dugmesini kok '/' adresine bagla
+(function __labyBirlesikDonus() {
+  if (!/^\/musiclaby(\/|$)/i.test(location.pathname)) return;
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('a.cm-header-laby, a[href*="laby-portal.onrender.com"]').forEach(function (a) {
+      a.href = '/';
+    });
+  });
+})();

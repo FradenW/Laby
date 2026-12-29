@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#1d1833"/>
+      <stop offset="100%" stop-color="#090714"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <circle cx="256" cy="256" r="240" fill="none" stroke="url(#rim)" stroke-width="5"/>
+  
+    <path d="M292 126 A76 76 0 1 0 292 268 A58 58 0 1 1 292 126 Z" fill="#e9d5ff"/>
+    <text x="256" y="346" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-weight="900" font-size="54" letter-spacing="5">AY YAPIM</text>
+    <text x="256" y="384" text-anchor="middle" fill="#c084fc" font-family="Segoe UI, sans-serif" font-weight="700" font-size="18" letter-spacing="8">TÜRKİYE</text>
+  
+</svg>

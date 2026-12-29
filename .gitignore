@@ -5,10 +5,10 @@ _portal_dist/
 
 # Sirlar ve yerel veritabani
 .env
-gamelaby/.env
+*/.env
 gamelaby/gamelaby-yerel-db.json
 
 # Bagimliliklar ve loglar
 node_modules/
-gamelaby/node_modules/
+*/node_modules/
 *.log

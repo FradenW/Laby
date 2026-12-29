@@ -528,16 +528,23 @@ app.use(function (err, req, res, next) {
   res.status(500).json({ hata: 'sunucu_hatasi' });
 });
 
-async function baslat() {
+async function hazirla() {
   filmler.hepsi();
   filmler.tumSanatcilar();
+}
+
+async function baslat() {
+  await hazirla();
   app.listen(PORT, '0.0.0.0', function () {
     console.log('MusicLaby sunucusu hazir: http://localhost:' + PORT);
-
   });
 }
 
-baslat().catch(function (e) {
-  console.error('MusicLaby baslatilamadi:', e);
-  process.exit(1);
-});
+if (require.main === module) {
+  baslat().catch(function (e) {
+    console.error('MusicLaby baslatilamadi:', e);
+    process.exit(1);
+  });
+}
+
+module.exports = { app, baslat, hazirla };

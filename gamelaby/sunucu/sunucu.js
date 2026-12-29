@@ -649,6 +649,7 @@ process.on('unhandledRejection', function (sebep) {
 });
 
 // ── Baslat ───────────────────────────────────────────────────────────────
+if (require.main === module) {
 app.listen(PORT, '0.0.0.0', function () {
   console.log('GameLaby sunucusu calisiyor: http://localhost:' + PORT);
   console.log('  statik kok : ' + KOK);
@@ -679,3 +680,6 @@ app.listen(PORT, '0.0.0.0', function () {
   }
 
 });
+}
+
+module.exports = { app };

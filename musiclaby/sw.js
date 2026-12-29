@@ -1,7 +1,9 @@
 // sw.js — MusicLaby Servis Iscisi (Siyah Ekran Korumali + Cold-Start Uyanma Ekrani + SWR)
-const SURUM = 'musiclaby-v44';
+const SURUM = 'musiclaby-v45';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
+var TABAN = new URL('./', self.location.href).pathname.replace(/\/$/, '');
+function yol(u) { return TABAN + u; }
 
 // Yalnizca hafif cekirdek dosyalar kurulumda onbellege alinir (uyanan sunucuyu 45 paralel istekle bogmaz)
 const CEKIRDEK_DOSYALAR = [
@@ -68,8 +70,9 @@ self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(KABUK).then(function (c) {
       return Promise.all(CEKIRDEK_DOSYALAR.map(function (u) {
-        return zamanAsimliFetch(new Request(u, { cache: 'reload' }), 8000).then(function (r) {
-          if (r && r.status === 200) return c.put(u, r);
+        var tu = yol(u);
+        return zamanAsimliFetch(new Request(tu, { cache: 'reload' }), 8000).then(function (r) {
+          if (r && r.status === 200) return c.put(tu, r);
         }).catch(function () {});
       }));
     }).then(function () { return self.skipWaiting(); })
@@ -81,7 +84,7 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.open(KABUK).then(function (yeniKabuk) {
-      return Promise.all([yeniKabuk.match('/'), yeniKabuk.match('/index.html')]).then(function (esles) {
+      return Promise.all([yeniKabuk.match(yol('/')), yeniKabuk.match(yol('/index.html'))]).then(function (esles) {
         var yeniHazir = !!(esles[0] || esles[1]);
         return caches.keys().then(function (adlar) {
           return Promise.all(adlar.map(function (a) {
@@ -148,7 +151,7 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== self.location.origin) return;
 
   // 1) API: SADECE AG
-  if (url.pathname.indexOf('/api/') === 0) {
+  if (url.pathname.indexOf('/api/') === 0 || url.pathname.indexOf(TABAN + '/api/') === 0) {
     e.respondWith(
       fetch(req).catch(function () {
         return new Response(JSON.stringify({ hata: 'cevrimdisi' }), {
@@ -190,9 +193,9 @@ self.addEventListener('fetch', function (e) {
     (req.headers.get('accept') || '').indexOf('text/html') >= 0 ||
     /\.html($|\?)/.test(url.pathname) || url.pathname === '/';
   if (htmlMi) {
-    var htmlAnahtar = url.pathname === '/' ? '/index.html' : url.pathname;
+    var htmlAnahtar = (url.pathname === '/' || url.pathname === TABAN || url.pathname === TABAN + '/') ? yol('/index.html') : url.pathname;
     hizliSun(e, KABUK, req, htmlAnahtar, true, function () {
-      return caches.match('/offline.html');
+      return caches.match(yol('/offline.html'));
     });
     return;
   }

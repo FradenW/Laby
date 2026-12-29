@@ -552,13 +552,17 @@ app.use(function (err, req, res, next) {
   res.status(500).json({ hata: 'sunucu_hatasi' });
 });
 
-async function baslat() {
+async function hazirla() {
   dunya.yukle();
   await veritabani.baslat();
   try {
     const cy = await veritabani.sorgu('SELECT * FROM canli_yerler ORDER BY olusturma DESC LIMIT 5000');
     dunya.canliYerleriYukle(cy.rows || []);
   } catch (_) {}
+}
+
+async function baslat() {
+  await hazirla();
   app.listen(PORT, function () {
     console.log(`WorldLaby sunucusu hazir: http://localhost:${PORT}`);
 
@@ -572,4 +576,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, baslat };
+module.exports = { app, baslat, hazirla };

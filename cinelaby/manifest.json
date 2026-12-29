@@ -1,0 +1,25 @@
+{
+  "name": "CineLaby — Sinematik Keşif Dehlizi",
+  "short_name": "CineLaby",
+  "description": "Film analizleri, sinematik keşifler ve kişisel film listeleri. 5000+ film arşivi.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "/index.html?kaynak=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1116",
+  "theme_color": "#0c1116",
+  "categories": ["entertainment", "education"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Film Ara", "short_name": "Ara", "url": "/tumdehlizler.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Listeler", "short_name": "Listeler", "url": "/listeler.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

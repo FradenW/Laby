@@ -1,108 +1,38 @@
-# render.yaml — LABY + GameLaby Render.com Blueprint
+# render.yaml — LABY Birlesik Tek Node.js Servisi (Render.com Blueprint)
 #
-# Tek repo (FradenW/Laby) ile iki servisi birlikte canliya alir:
-#   1) laby-portal (Static Site, ucretsiz) -> https://laby-portal.onrender.com
-#   2) gamelaby    (Node Web Service, ucretsiz) -> https://gamelaby.onrender.com
+# Tek bir ucretsiz Render Web Service uzerinde tum LABY agi calisir:
+#   /            -> LABY Portal
+#   /cinelaby/   -> CineLaby
+#   /tvlaby/     -> TVLaby
+#   /gamelaby/   -> GameLaby
+#   /musiclaby/  -> MusicLaby
+#   /worldlaby/  -> WorldLaby
 #
-# ORTAM DEGISKENLERI (gamelaby):
-#   JWT_SECRET     -> Render otomatik uretir
-#   DATABASE_URL   -> Neon PostgreSQL adresi (Render panelinden girilir)
-#   GEMINI_API_KEY -> Yapay zeka rehberi anahtari (Render panelinden girilir)
+# NEDEN TEK SERVIS:
+#   Render ucretsiz planda hesap basina aylik 750 saat verir.
+#   Tek servis = en fazla 720 saat/ay < 750 saat/ay -> 7/24 ucretsiz ve askiya alinmaz!
 
 services:
   - type: web
-    name: gamelaby
+    name: laby
     runtime: node
     plan: free
     region: frankfurt
-    rootDir: gamelaby
     buildCommand: npm install
-    startCommand: npm run basla
+    startCommand: node laby-sunucu.js
     healthCheckPath: /api/saglik
     envVars:
       - key: NODE_VERSION
         value: "22"
       - key: NODE_ENV
         value: production
+      - key: NODE_OPTIONS
+        value: "--max-old-space-size=384"
       - key: JWT_SECRET
-        generateValue: true
+        sync: false
       - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_GAMELABY
         sync: false
       - key: GEMINI_API_KEY
         sync: false
-
-  - type: web
-    name: tvlaby
-    runtime: node
-    plan: free
-    region: frankfurt
-    rootDir: tvlaby
-    buildCommand: npm install
-    startCommand: npm run basla
-    healthCheckPath: /api/saglik
-    envVars:
-      - key: NODE_VERSION
-        value: "22"
-      - key: NODE_ENV
-        value: production
-      - key: JWT_SECRET
-        generateValue: true
-      - key: DATABASE_URL
-        sync: false
-      - key: GEMINI_API_KEY
-        sync: false
-
-  - type: web
-    name: musiclaby
-    runtime: node
-    plan: free
-    region: frankfurt
-    rootDir: musiclaby
-    buildCommand: npm install
-    startCommand: npm run basla
-    healthCheckPath: /api/saglik
-    envVars:
-      - key: NODE_VERSION
-        value: "22"
-      - key: NODE_ENV
-        value: production
-      - key: JWT_SECRET
-        generateValue: true
-      - key: DATABASE_URL
-        sync: false
-      - key: GEMINI_API_KEY
-        sync: false
-
-  - type: web
-    name: worldlaby
-    runtime: node
-    plan: free
-    region: frankfurt
-    rootDir: worldlaby
-    buildCommand: npm install
-    startCommand: npm run basla
-    healthCheckPath: /api/saglik
-    envVars:
-      - key: NODE_VERSION
-        value: "22"
-      - key: NODE_ENV
-        value: production
-      - key: JWT_SECRET
-        generateValue: true
-      - key: DATABASE_URL
-        sync: false
-      - key: GEMINI_API_KEY
-        sync: false
-
-  - type: web
-    name: laby-portal
-    runtime: static
-    buildCommand: mkdir -p _portal_dist && cp index.html gizlilik.html kosullar.html logo.svg apple-touch-icon.png _portal_dist/
-    staticPublishPath: _portal_dist
-    headers:
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
-      - path: /*
-        name: Referrer-Policy
-        value: strict-origin-when-cross-origin

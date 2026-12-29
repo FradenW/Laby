@@ -303,6 +303,7 @@
 
     const header = document.createElement('header');
     header.className = 'cm-header';
+    const labyUrl = /^\/worldlaby(\/|$)/i.test(location.pathname) ? '/' : 'https://laby-portal.onrender.com/';
     header.innerHTML = `
       <a class="cm-header-logo" href="index.html" aria-label="WorldLaby ana sayfa">
         <img src="logo.svg" alt="" width="36" height="36">
@@ -315,7 +316,7 @@
       </div>
 
       <div class="cm-header-son">
-        <a class="cm-header-laby" href="https://laby-portal.onrender.com/" aria-label="Laby ana sayfasına dön" title="Laby Ana Sayfa">
+        <a class="cm-header-laby" href="${labyUrl}" aria-label="Laby ana sayfasına dön" title="Laby Ana Sayfa">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 18l-6-6 6-6"/>
           </svg>

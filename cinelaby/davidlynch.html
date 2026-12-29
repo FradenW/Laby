@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>David Lynch - CineLaby</title>
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+<script src="oy-bicim.js"></script>
+</head>
+<body data-yonetmen-id="david-lynch">
+
+    <h1>David Lynch Filmleri</h1>
+    <p>Aşağıdaki filmler veritabanından otomatik çekilmektedir:</p>
+
+    <div id="yonetmen-filmleri-kutusu" style="display: flex; flex-wrap: wrap; gap: 20px;"></div>
+
+    <!-- IKI DOSYA: yonetmen-filtrele.js, yonetmen adini id ile bulmak icin
+     YONETMEN_KUTUPHANESI kullanir (yonetmen-filtrele.js:21) ve film
+     listesini FILM_KUTUPHANESI nden suzer; hafif liste dosyasi yeterlidir. -->
+    <script src="veriler-yonetmen.js"></script>
+    <script src="veriler-liste.js"></script>
+    <script src="yonetmen-filtrele.js" defer></script>
+<script src="basa-don.js" defer></script>
+</body>
+</html>

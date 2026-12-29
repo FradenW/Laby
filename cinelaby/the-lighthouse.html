@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>The Lighthouse | CineLaby Dehlizleri</title>
+    <!-- Pro tema motoru: :root degiskenlerini boya ONCESI yazar -->
+    <script src="pro-onizleme.js"></script>
+    <script src="pro-tema.js"></script>
+    <script src="pro-uygula.js"></script>
+    <link rel="stylesheet" href="index.css">
+
+    <!-- Stil yukarısıyla birebir aynı, tasarımı koruyoruz -->
+    <style>
+        body { background-color: #0c1116 !important; color: #f0f3f6 !important; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+        .nav-bar { padding: 20px; background-color: #161b22; border-bottom: 1px solid #30363d; }
+        .nav-link { color: var(--aksan); text-decoration: none; font-weight: bold; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .movie-detail-container { display: flex; gap: 40px; background-color: #161b22 !important; padding: 40px; border-radius: 12px; border: 1px solid #30363d; margin-top: 30px; }
+        .detail-poster { flex: 0 0 240px; }
+        .detail-poster img { width: 100%; height: auto; border-radius: 6px; border: 1px solid #30363d; }
+        .detail-content { flex: 1; }
+        .director-text { color: #8b949e; font-style: italic; }
+        .tag-container { margin-top: 15px; display: flex; gap: 10px; }
+        .tag { background-color: #21262d !important; color: #c9d1d9 !important; padding: 6px 14px !important; border-radius: 20px !important; font-size: 0.8rem !important; text-decoration: none !important; border: 1px solid #30363d !important; display: inline-block !important; font-weight: 500 !important; transition: all 0.2s ease-in-out !important; }
+        .tag:hover { background-color: #282e38 !important; color: var(--aksan) !important; border-color: var(--aksan) !important; transform: translateY(-2px) !important; }
+    </style>
+    <!-- Dolu (filled) SVG ikon seti: emoji yerine. Bkz. ikonlar.js basligi. -->
+    <link rel="stylesheet" href="ikonlar.css">
+    <!-- Yapay zeka rehberi (sag altta yuzen dugme + sohbet paneli) -->
+    <link rel="stylesheet" href="dehliz-robot.css">
+    <link rel="stylesheet" href="pro-uygula.css">
+<script src="oy-bicim.js"></script>
+</head>
+<body>
+
+    <nav class="nav-bar">
+        <a href="index.html" class="nav-link">← CineLaby'E GERİ DÖN</a>
+    </nav>
+
+    <div class="container">
+        <div class="movie-detail-container">
+            <div class="detail-poster">
+                <!-- Buraya ana sayfada kullandığın The Lighthouse afiş linkini yapıştır -->
+                <img src="resimler/the-lighthouse.jpg" alt="The Lighthouse">
+            </div>
+            <div class="detail-content">
+                <h1>The Lighthouse (2019)</h1>
+                <div class="movie-meta-bar">
+    <span class="imdb-rating">IMDb 7.4 · 310B oy</span>
+    <span class="meta-info-text"><span class="cm-ikon-metin" data-ikon="saat"></span> 1sa 49dk</span>
+    <span class="meta-info-text"><span class="cm-ikon-metin" data-ikon="takvim"></span> 2019</span>
+    <span class="meta-info-text"><span class="cm-ikon-metin" data-ikon="maske"></span> Korku / Psikolojik Fantezi</span>
+</div>
+
+<div class="cast-section">
+    <div class="cast-title">Başrol Oyuncuları:</div>
+    <p style="margin: 0; color: #8b949e;">Robert Pattinson, Willem Dafoe, Valeriia Karaman</p>
+</div>
+                <p class="director-text">Yönetmen: Robert Eggers</p>
+                <hr style="border: 0; border-top: 1px solid #21262d; margin: 20px 0;">
+                
+                <h3>Dehliz Analizi</h3>
+                <p style="line-height: 1.6; color: #c9d1d9; margin: 0;">
+                    Zamanın ve mekanın anlamını yitirdiği tekinsiz bir ada, iki adam ve çıldırtan bir deniz feneri ışığı... Robert Eggers, izleyiciyi 1.19:1 dar ekran formatıyla o küçücük adaya ve kulübeye hapsederek fiziksel bir izolasyon yaşatırken, harika gölgeler barındıran siyah-beyaz sinematografisiyle de zihinsel bir çöküşü resmeder. Mitoloji ile deliliğin birleştiği o tepe noktasıdır.
+                </p>
+                
+                <hr style="border: 0; border-top: 1px solid #21262d; margin: 20px 0;">
+                <h3>Bu Filmi Bağlayan Anahtarlar</h3>
+                <div class="tag-container">
+                    <a href="izolasyon.html" class="tag">#İzolasyon</a>
+                    <a href="siyah-beyaz.html" class="tag">#Siyah-Beyaz</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="ikonlar.js"></script>
+    <script src="dehliz-robot.js"></script>
+    <script src="yorum-kutusu.js"></script>
+</body>
+</html>
