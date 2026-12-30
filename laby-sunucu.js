@@ -8,12 +8,15 @@
 //   /musiclaby/  -> MusicLaby
 //   /worldlaby/  -> WorldLaby
 //
-// MIMARI:
-//   - Her alt site ilk istek geldiginde (lazy) bellege alinir -> acilis < 1 sn,
-//     Render saglik kontrolu (/api/saglik) aninda 200 doner.
-//   - Alt sitelerin on yuzunden gelen kok /api/*, /resimler/*, /afis/*, /kare/*,
-//     /oyuncular/* istekleri Referer basligi veya laby_aktif_site cereziyle
-//     otomatik olarak ilgili alt sunucuya yonlendirilir (tek satir on yuz kirilmaz!).
+// IZOLASYON MIMARISI:
+//   - Her alt sitenin HTML sayfalarina <head> icine senkron izolasyon kancasi eklenir:
+//       1) fetch(), XHR, <img src="/..."> ve MutationObserver ile tum site-ici
+//          /api/*, /resimler/*, /afis/*, /kare/*, /oyuncular/*, /sanatci-foto/*,
+//          /yazilar/* istekleri OTOMATIK olarak /<site>/... altina yazilir.
+//          Boylece CineLaby ve GameLaby verileri ASLA birbirine karismaz!
+//       2) localStorage anahtarlari (ortak LABY SSO/Pro anahtarlari haric)
+//          otomatik olarak __laby_<site>__ onekiyle site bazinda izole edilir.
+//   - Yedek olarak kok /api/*, /resimler/* vb. istekler Referer/cerez ile de yonlenir.
 
 const fs = require('fs');
 const path = require('path');
@@ -60,7 +63,95 @@ function altUygulamaYukle(ad) {
   return soz;
 }
 
-// ── Yardimcilar: Cerez ve Referer'dan Aktif Site Tespiti ─────────────────
+// ── Alt-Site Izolasyon Kancasi (HTML <head> basina enjekte edilir) ───────
+function izolasyonScriptiUret(site) {
+  return `<script data-laby-izole="${site}">(function(){` +
+    `var S=${JSON.stringify(site)},P='/'+S;` +
+    `function ck(){try{document.cookie='laby_aktif_site='+S+'; Path=/; SameSite=Lax; Max-Age=86400';}catch(_){}}` +
+    `ck();window.addEventListener('pageshow',ck);window.addEventListener('focus',ck);` +
+    `document.addEventListener('visibilitychange',function(){if(!document.hidden)ck();});` +
+    // Site-ici kok yollari /<site>/... altina cevir (ortak /api/saglik ve /api/laby/hesap|giris|kayit|cinsiyet kokte kalir)
+    `var KOK_RE=/^\\/(?:api\\/|resimler\\/|afis\\/|kare\\/|oyuncular\\/|sanatci-foto\\/|yazilar\\/|\\.well-known\\/)/;` +
+    `var ORTAK_API_RE=/^\\/api\\/(?:saglik(?:\\?|$)|laby\\/(?:hesap|giris|kayit|cinsiyet)(?:\\?|$))/;` +
+    `function rw(u){` +
+      `if(typeof u!=='string')return u;` +
+      `if(u.indexOf(P+'/')===0)return u;` +
+      `if(u.charAt(0)==='/'&&u.charAt(1)!=='/'){` +
+        `if(ORTAK_API_RE.test(u))return u;` +
+        `if(KOK_RE.test(u))return P+u;` +
+        `return u;` +
+      `}` +
+      `try{` +
+        `if(u.indexOf(location.origin+'/')===0){` +
+          `var rel=u.slice(location.origin.length);` +
+          `if(rel.indexOf(P+'/')===0||ORTAK_API_RE.test(rel))return u;` +
+          `if(KOK_RE.test(rel))return location.origin+P+rel;` +
+        `}` +
+      `}catch(_){}` +
+      `return u;` +
+    `}` +
+    // fetch() kancasi
+    `if(window.fetch){var _f=window.fetch;window.fetch=function(i,o){` +
+      `try{` +
+        `if(typeof i==='string'){i=rw(i);}` +
+        `else if(i&&typeof i.url==='string'){var nu=rw(i.url);if(nu!==i.url)i=new Request(nu,i);}` +
+      `}catch(_){}` +
+      `return _f.call(this,i,o);` +
+    `};}` +
+    // XMLHttpRequest kancasi
+    `if(window.XMLHttpRequest){var _xo=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){` +
+      `if(typeof u==='string')arguments[1]=rw(u);` +
+      `return _xo.apply(this,arguments);` +
+    `};}` +
+    // <img src="/..."> ve setAttribute('src', ...) kancasi
+    `try{` +
+      `var _sa=Element.prototype.setAttribute;` +
+      `Element.prototype.setAttribute=function(n,v){` +
+        `if((n==='src'||n==='data-src')&&typeof v==='string')v=rw(v);` +
+        `return _sa.call(this,n,v);` +
+      `};` +
+      `var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');` +
+      `if(d&&d.set){Object.defineProperty(HTMLImageElement.prototype,'src',{` +
+        `get:d.get,set:function(v){d.set.call(this,typeof v==='string'?rw(v):v);},configurable:true` +
+      `});}` +
+    `}catch(_){}` +
+    // innerHTML ile eklenen <img src="/..."> elemanlarini da duzelt
+    `function imgFix(el){` +
+      `if(!el||el.nodeType!==1)return;` +
+      `if(el.tagName==='IMG'||el.tagName==='SOURCE'){` +
+        `var a=el.getAttribute('src');if(a){var na=rw(a);if(na!==a)el.setAttribute('src',na);}` +
+      `}` +
+      `if(el.querySelectorAll){var ls=el.querySelectorAll('img[src^="/"],source[src^="/"]');` +
+        `for(var k=0;k<ls.length;k++){var x=ls[k].getAttribute('src'),nx=rw(x);if(nx!==x)ls[k].setAttribute('src',nx);}` +
+      `}` +
+    `}` +
+    `try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ns=ms[i].addedNodes;for(var j=0;j<ns.length;j++)imgFix(ns[j]);}}).observe(document.documentElement,{childList:true,subtree:true});}catch(_){}` +
+    // localStorage site-bazli izolasyon (ortak LABY SSO / Pro / cinsiyet haric)
+    `try{` +
+      `var ORTAK={laby_ortak_jeton:1,laby_ortak_taban:1,laby_ortak_hesap_onbellek:1,laby_cinsiyet:1,cinelaby_pro:1,cinelaby_yonetici:1,cinelaby_onizleme:1,cinelaby_pro_kapali:1};` +
+      `var KP='__laby_'+S+'__';` +
+      `var sp=Storage.prototype,og=sp.getItem,os=sp.setItem,or=sp.removeItem;` +
+      `function mk(k){k=String(k);if(ORTAK[k]||k.indexOf('__laby_')===0)return k;return KP+k;}` +
+      `sp.getItem=function(k){return this===localStorage?og.call(this,mk(k)):og.call(this,k);};` +
+      `sp.setItem=function(k,v){return this===localStorage?os.call(this,mk(k),v):os.call(this,k,v);};` +
+      `sp.removeItem=function(k){return this===localStorage?or.call(this,mk(k)):or.call(this,k);};` +
+    `}catch(_){}` +
+  `})();</script>`;
+}
+
+const IZOLASYON_SCRIPTLER = {};
+for (const s of SITELER) IZOLASYON_SCRIPTLER[s] = izolasyonScriptiUret(s);
+
+function htmlEnjekteEt(html, site) {
+  const kod = IZOLASYON_SCRIPTLER[site];
+  if (!kod) return html;
+  if (/<head[^>]*>/i.test(html)) {
+    return html.replace(/<head[^>]*>/i, function (m) { return m + kod; });
+  }
+  return kod + html;
+}
+
+// ── Yardimcilar: Cerez ve Referer'dan Aktif Site Tespiti (yedek) ─────────
 function cerezOku(req, ad) {
   const raw = req.headers && req.headers.cookie;
   if (!raw) return '';
@@ -88,19 +179,21 @@ app.get('/api/saglik', function (req, res) {
   });
 });
 
-// ── Ortak LABY Portal Kimlik / SSO / Pro / Toplam XP Uclari (/api/laby/*) ──
+// ── Ortak LABY Portal Kimlik / Pro / Toplam XP Uclari (/api/laby/*) ──────
+// Daima ortak DATABASE_URL'deki `laby_ortak` semasina bagli tvlaby motorunu kullanir.
+// Alt sitelerin SSO uclari (/<site>/api/laby/sso-*) kendi alt uygulamalarindan gecer.
 app.use('/api/laby', function (req, res, next) {
-  // Referer'dan gelen site varsa onu, yoksa tvlaby ortak motorunu kullan
-  const hedef = sitedenRefererBul(req) || 'tvlaby';
   const orjUrl = req.url;
   req.url = '/api/laby' + orjUrl;
-  altUygulamaYukle(hedef).then(function (subApp) {
+  altUygulamaYukle('tvlaby').then(function (subApp) {
     subApp(req, res, next);
   }).catch(next);
 });
 
 // ── 5 Alt Siteyi /<site>/ Altina Bagla ───────────────────────────────────
 for (const site of SITELER) {
+  const siteKok = path.join(KOK, site);
+
   app.use('/' + site, function (req, res, next) {
     // YALNIZCA sondaki '/' eksikse (/worldlaby -> /worldlaby/) yonlendir!
     const temizUrl = req.originalUrl.split('?')[0];
@@ -108,19 +201,28 @@ for (const site of SITELER) {
       const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
       return res.redirect(301, '/' + site + '/' + qs);
     }
-    // Kullanicinin son girdigi siteyi cereze yaz (kok /api/* cagrilari icin yedek yonlendirme)
+
+    // HTML sayfalarina <head> basina senkron site-izolasyon kancasini ekle
     if (req.method === 'GET' && (req.path === '/' || /\.html$/i.test(req.path))) {
       res.setHeader('Set-Cookie', `laby_aktif_site=${site}; Path=/; SameSite=Lax; Max-Age=86400`);
+      const goreli = req.path === '/' ? 'index.html' : req.path.replace(/^\/+/, '');
+      const tam = path.resolve(siteKok, goreli);
+      if (tam.startsWith(siteKok + path.sep) && fs.existsSync(tam) && fs.statSync(tam).isFile()) {
+        // Alt uygulamayi arka planda isitirken HTML'i aninda gonder
+        altUygulamaYukle(site).catch(function () {});
+        res.setHeader('Cache-Control', 'no-cache');
+        const ham = fs.readFileSync(tam, 'utf8');
+        return res.type('html').send(htmlEnjekteEt(ham, site));
+      }
     }
+
     altUygulamaYukle(site).then(function (subApp) {
       subApp(req, res, next);
     }).catch(next);
   });
 }
 
-// ── Seffaf Kok Yolu Yonlendirici (/api/*, /resimler/*, /afis/*, /kare/*, /oyuncular/*) ──
-// Alt sitelerin mevcut on yuz kodlari `fetch('/api/...')` veya `/resimler/...` cagirdiginda
-// Referer / cerez uzerinden otomatik olarak dogru alt siteye yonlendirir.
+// ── Seffaf Kok Yolu Yonlendirici (yedek: eski onbellekli istemciler icin) ─
 const KOK_DEVIR_ONEKLER = [
   '/api',
   '/resimler',

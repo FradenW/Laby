@@ -1,5 +1,5 @@
 // sw.js — WorldLaby Servis Iscisi (Siyah Ekran Korumali + Aninda Onbellek SWR + Uyanma Ekrani)
-const SURUM = 'worldlaby-v11';
+const SURUM = 'worldlaby-v12';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 var TABAN = new URL('./', self.location.href).pathname.replace(/\/$/, '');
@@ -78,6 +78,7 @@ self.addEventListener('activate', function (e) {
         return caches.keys().then(function (adlar) {
           return Promise.all(adlar.map(function (a) {
             if (a === KABUK || a === GORSEL) return;
+            if (a.indexOf('worldlaby-') !== 0) return;
             if (!yeniHazir && a.indexOf('-kabuk') >= 0) return;
             return caches.delete(a);
           }));

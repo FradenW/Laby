@@ -41,7 +41,7 @@ function envAl(ad) {
 const HESAP = envAl('R2_ACCOUNT_ID');
 const ERISIM = envAl('R2_ACCESS_KEY');
 const GIZLI = envAl('R2_SECRET_KEY');
-const KOVA = envAl('R2_BUCKET') || 'cinelaby-kare';
+const KOVA = envAl('R2_BUCKET_GAMELABY') || 'cinelaby-kare';
 
 // R2 yapilandirilmamissa vekil devre disi kalir (eski yerel kareler servis edilir).
 const HAZIR = !!(HESAP && ERISIM && GIZLI);

@@ -36,7 +36,7 @@ function envAl(ad) {
 const HESAP = envAl('R2_ACCOUNT_ID');
 const ERISIM = envAl('R2_ACCESS_KEY');
 const GIZLI = envAl('R2_SECRET_KEY');
-const KOVA = envAl('R2_BUCKET') || 'tvlaby-kare';
+const KOVA = envAl('R2_BUCKET_TVLABY') || 'tvlaby-kare';
 const HAZIR = !!(HESAP && ERISIM && GIZLI);
 
 function hmac(anahtar, veri) { return crypto.createHmac('sha256', anahtar).update(veri).digest(); }

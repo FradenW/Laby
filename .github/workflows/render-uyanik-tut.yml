@@ -3,8 +3,9 @@ name: LABY Tek Sunucuyu 7/24 Uyanik Tut
 on:
   schedule:
     # Tek Render servisi = max 720 saat/ay < 750 saat/ay ucretsiz kota.
-    # Her 10 dakikada bir hafif /api/saglik pingi ile 5 site birden 7/24 uyanik kalir.
-    - cron: '*/10 * * * *'
+    # GitHub Actions gecikmelerini (5-8 dk) tolere etmek icin 5 dakikada bir ping atar;
+    # Render 15 dk uyku esigine asla dusmez.
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:
@@ -15,5 +16,5 @@ jobs:
       - name: LABY birlesik sunucuyu uyanik tut
         run: |
           url="https://laby-iogb.onrender.com/api/saglik"
-          code=$(curl -sS -o /dev/null -w "%{http_code} (%{time_total}s)" --max-time 30 "$url" || echo "ERR")
+          code=$(curl -sS -o /dev/null -w "%{http_code} (%{time_total}s)" --max-time 45 "$url" || echo "ERR")
           echo "PING $url -> $code"

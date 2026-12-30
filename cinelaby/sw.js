@@ -1,5 +1,5 @@
 // sw.js — CineLaby Servis Iscisi (Siyah Ekran Korumali + Cold-Start Uyanma Ekrani + SWR)
-const SURUM = 'cinelaby-v103';
+const SURUM = 'cinelaby-v104';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 var TABAN = new URL('./', self.location.href).pathname.replace(/\/$/, '');
@@ -91,6 +91,7 @@ self.addEventListener('activate', function (e) {
         return caches.keys().then(function (adlar) {
           return Promise.all(adlar.map(function (a) {
             if (a === KABUK || a === GORSEL) return;
+            if (a.indexOf('cinelaby-') !== 0) return;
             if (!yeniHazir && a.indexOf('-kabuk') >= 0) return; // eski calisan kabugu koru!
             return caches.delete(a);
           }));

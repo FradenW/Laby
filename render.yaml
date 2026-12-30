@@ -32,7 +32,13 @@ services:
         sync: false
       - key: DATABASE_URL
         sync: false
-      - key: DATABASE_URL_GAMELABY
+      - key: DATABASE_URL_CINELABY
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY
+        sync: false
+      - key: R2_SECRET_KEY
         sync: false
       - key: GEMINI_API_KEY
         sync: false

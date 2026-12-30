@@ -52,14 +52,37 @@ function corsAraKatman(req, res, next) {
   next();
 }
 
+// ── Ortak veritabani havuzu (DATABASE_URL_CINELABY ayriysa laby_ortak ortak DATABASE_URL'de kalir) ──
+let ortakHavuz = null;
+function ortakSorgu(sql, params) {
+  const cineUrl = process.env.DATABASE_URL_CINELABY;
+  const ortakUrl = process.env.DATABASE_URL;
+  if (cineUrl && ortakUrl && cineUrl !== ortakUrl && process.env.CINEMAZE_TEST !== '1') {
+    if (!ortakHavuz) {
+      const { Pool } = require('pg');
+      const yerelMi = /localhost|127\.0\.0\.1/.test(ortakUrl);
+      ortakHavuz = new Pool({
+        connectionString: ortakUrl,
+        ssl: yerelMi ? false : { rejectUnauthorized: false },
+        max: 2,
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 25000,
+      });
+      ortakHavuz.on('error', function (e) { console.error('[laby-ortak havuz]', e.message); });
+    }
+    return ortakHavuz.query(sql, params);
+  }
+  return veritabani.sorgu(sql, params);
+}
+
 // ── Ortak sema (idempotent, ilk istekte bir kez kurulur) ─────────────────
 let ortakHazirSoz = null;
 
 function ortakSemaHazirla() {
   if (ortakHazirSoz) return ortakHazirSoz;
   ortakHazirSoz = (async function () {
-    await veritabani.sorgu('CREATE SCHEMA IF NOT EXISTS laby_ortak');
-    await veritabani.sorgu(`
+    await ortakSorgu('CREATE SCHEMA IF NOT EXISTS laby_ortak');
+    await ortakSorgu(`
       CREATE TABLE IF NOT EXISTS laby_ortak.hesaplar (
         id             SERIAL PRIMARY KEY,
         kadi           TEXT NOT NULL,
@@ -70,10 +93,10 @@ function ortakSemaHazirla() {
         olusturma      TIMESTAMPTZ NOT NULL DEFAULT now()
       )
     `);
-    await veritabani.sorgu(`
+    await ortakSorgu(`
       ALTER TABLE laby_ortak.hesaplar ADD COLUMN IF NOT EXISTS cinsiyet TEXT NOT NULL DEFAULT 'notr'
     `);
-    await veritabani.sorgu(`
+    await ortakSorgu(`
       CREATE TABLE IF NOT EXISTS laby_ortak.site_xp (
         kadi_normal TEXT NOT NULL,
         site        TEXT NOT NULL,
@@ -84,7 +107,7 @@ function ortakSemaHazirla() {
         PRIMARY KEY (kadi_normal, site)
       )
     `);
-    await veritabani.sorgu(`
+    await ortakSorgu(`
       CREATE TABLE IF NOT EXISTS laby_ortak.sso_jetonlar (
         kod          TEXT PRIMARY KEY,
         kadi         TEXT NOT NULL,
@@ -103,7 +126,7 @@ function ortakSemaHazirla() {
 async function hesapSenkronla(kadi, kadiNormal, sifreHash, cinsiyet) {
   try {
     await ortakSemaHazirla();
-    await veritabani.sorgu(
+    await ortakSorgu(
       `INSERT INTO laby_ortak.hesaplar (kadi, kadi_normal, sifre_hash, cinsiyet)
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (kadi_normal) DO NOTHING`,
@@ -117,7 +140,7 @@ async function hesapSenkronla(kadi, kadiNormal, sifreHash, cinsiyet) {
 async function ortakHesapBul(kadiNormal) {
   try {
     await ortakSemaHazirla();
-    const r = await veritabani.sorgu(
+    const r = await ortakSorgu(
       'SELECT id, kadi, kadi_normal, sifre_hash, laby_pro, laby_pro_bitis, COALESCE(cinsiyet, \'notr\') AS cinsiyet FROM laby_ortak.hesaplar WHERE kadi_normal = $1',
       [kadiNormal]
     );
@@ -135,7 +158,7 @@ async function labyProAktifMi(kadiNormal) {
   if (cached && Date.now() - cached.t < PRO_ONBELLEK_MS) return cached.d;
   try {
     await ortakSemaHazirla();
-    const r = await veritabani.sorgu(
+    const r = await ortakSorgu(
       'SELECT laby_pro, laby_pro_bitis FROM laby_ortak.hesaplar WHERE kadi_normal = $1',
       [kadiNormal]
     );
@@ -152,7 +175,7 @@ async function siteXpYaz(kadiNormal, siteKey, xp, level, seri) {
   if (!kadiNormal || !siteKey) return;
   try {
     await ortakSemaHazirla();
-    await veritabani.sorgu(
+    await ortakSorgu(
       `INSERT INTO laby_ortak.site_xp (kadi_normal, site, xp, level, quiz_seri, guncelleme)
        VALUES ($1, $2, $3, $4, $5, now())
        ON CONFLICT (kadi_normal, site)
@@ -188,7 +211,7 @@ async function cinsiyetGuncelle(kadiNormal, cinsiyet) {
   const c = cinsiyetNorm(cinsiyet);
   try {
     await ortakSemaHazirla();
-    await veritabani.sorgu('UPDATE laby_ortak.hesaplar SET cinsiyet = $1 WHERE kadi_normal = $2', [c, kadiNormal]);
+    await ortakSorgu('UPDATE laby_ortak.hesaplar SET cinsiyet = $1 WHERE kadi_normal = $2', [c, kadiNormal]);
   } catch (e) {
     console.warn('[laby-ortak] cinsiyetGuncelle uyari:', e.message);
   }
@@ -211,11 +234,11 @@ async function toplamProfilOlustur(kadi, kadiNormal) {
   } catch (_) {}
 
   const [hesapR, xpR] = await Promise.all([
-    veritabani.sorgu(
+    ortakSorgu(
       'SELECT kadi, laby_pro, laby_pro_bitis, COALESCE(cinsiyet, \'notr\') AS cinsiyet, olusturma FROM laby_ortak.hesaplar WHERE kadi_normal = $1',
       [kadiNormal]
     ),
-    veritabani.sorgu(
+    ortakSorgu(
       'SELECT site, xp, level, quiz_seri FROM laby_ortak.site_xp WHERE kadi_normal = $1',
       [kadiNormal]
     ),
@@ -308,7 +331,7 @@ async function labyKayit(req, res) {
 
   const kadiNormal = normalle(kadi);
   const [ortakVar, yerelVar] = await Promise.all([
-    veritabani.sorgu('SELECT id FROM laby_ortak.hesaplar WHERE kadi_normal = $1', [kadiNormal]),
+    ortakSorgu('SELECT id FROM laby_ortak.hesaplar WHERE kadi_normal = $1', [kadiNormal]),
     veritabani.sorgu('SELECT id FROM kullanicilar WHERE kadi_normal = $1', [kadiNormal]),
   ]);
   if (ortakVar.rows.length || yerelVar.rows.length) {
@@ -317,7 +340,7 @@ async function labyKayit(req, res) {
 
   const cinsiyet = cinsiyetNorm(govde.cinsiyet);
   const hash = await sifre.hashle(sif);
-  await veritabani.sorgu(
+  await ortakSorgu(
     'INSERT INTO laby_ortak.hesaplar (kadi, kadi_normal, sifre_hash, cinsiyet) VALUES ($1, $2, $3, $4)',
     [kadi, kadiNormal, hash, cinsiyet]
   );
@@ -379,12 +402,12 @@ async function ssoOlustur(req, res) {
 
   const kod = crypto.randomBytes(24).toString('base64url');
   const son = new Date(Date.now() + 90 * 1000); // 90 saniye gecerli, tek kullanimlik
-  await veritabani.sorgu(
+  await ortakSorgu(
     'INSERT INTO laby_ortak.sso_jetonlar (kod, kadi, kadi_normal, son_kullanma) VALUES ($1, $2, $3, $4)',
     [kod, r.kadi, r.kadi_normal, son]
   );
   // Suresi dolan eski jetonlari sessizce temizle
-  veritabani.sorgu('DELETE FROM laby_ortak.sso_jetonlar WHERE son_kullanma < now()').catch(function () {});
+  ortakSorgu('DELETE FROM laby_ortak.sso_jetonlar WHERE son_kullanma < now()').catch(function () {});
   return res.json({ kod: kod });
 }
 
@@ -394,7 +417,7 @@ async function ssoGiris(req, res) {
   const kod = req.body && typeof req.body.kod === 'string' ? req.body.kod.trim() : '';
   if (!kod || kod.length < 16) return res.status(400).json({ hata: 'gecersiz_sso' });
 
-  const r = await veritabani.sorgu(
+  const r = await ortakSorgu(
     'DELETE FROM laby_ortak.sso_jetonlar WHERE kod = $1 AND son_kullanma > now() RETURNING kadi, kadi_normal',
     [kod]
   );
