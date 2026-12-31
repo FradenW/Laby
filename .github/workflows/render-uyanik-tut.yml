@@ -15,6 +15,6 @@ jobs:
     steps:
       - name: LABY birlesik sunucuyu uyanik tut
         run: |
-          url="https://laby-iogb.onrender.com/api/saglik"
+          url="https://laby-hub.onrender.com/api/saglik"
           code=$(curl -sS -o /dev/null -w "%{http_code} (%{time_total}s)" --max-time 45 "$url" || echo "ERR")
           echo "PING $url -> $code"
