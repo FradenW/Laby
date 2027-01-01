@@ -57,7 +57,7 @@
     // sayisi azdir, buyuk margin gereksiz yuk bindirir.
     var mobilMi = window.matchMedia &&
         window.matchMedia('(max-width: 900px)').matches;
-    var yuklemeMarji = mobilMi ? '350px' : '600px';
+    var yuklemeMarji = mobilMi ? '900px 0px' : '1200px 0px';
 
     var gozlemci = ('IntersectionObserver' in window)
         ? new IntersectionObserver(function (girisler) {

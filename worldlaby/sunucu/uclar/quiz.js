@@ -439,11 +439,13 @@ async function liderlik(req, res) {
   res.json({ liderler: liste, liste });
 }
 
+function siteAnahtari() { return 'worldlaby'; }
 function levelHesapla(xp) { return seviyeBilgi(xp).level; }
 function unvanHesapla(xp, cinsiyet) { return seviyeBilgi(xp, cinsiyet).levelAd; }
 function seviyeHesapla(xp, site, cinsiyet) { return seviyeBilgi(xp, cinsiyet); }
 
 module.exports = {
+  siteAnahtari,
   levelHesapla,
   unvanHesapla,
   seviyeHesapla,

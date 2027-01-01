@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <div>
               <h1 style="margin:0;font-size:1.4rem;">${WL.esc(kul.kadi)} ${WL.proMu() ? '<span style="font-size:.7rem;padding:3px 8px;border-radius:999px;background:#f59e0b;color:#080c12;vertical-align:middle;">✦ LABY PRO</span>' : ''}</h1>
               <div style="color:#67e8f9;font-size:.84rem;font-weight:700;margin-top:3px;">
-                ${WL.esc(window.WLAvatar.adAl(seciliAv, kul.cinsiyet))} · ${toplamYer} yer gezildi · Quiz Lv.${(kul.quiz && kul.quiz.level) || 1} (${kul.xp || 0} XP)
+                ${WL.esc(window.WLAvatar.adAl(seciliAv, kul.cinsiyet))} · ${toplamYer} yer gezildi · Quiz Lv.${kul.level || (kul.quiz && kul.quiz.level) || 1} (${kul.xp || 0} XP)
               </div>
             </div>
           </div>

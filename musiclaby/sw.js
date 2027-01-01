@@ -1,5 +1,5 @@
 // sw.js — MusicLaby Servis Iscisi (Siyah Ekran Korumali + Cold-Start Uyanma Ekrani + SWR)
-const SURUM = 'musiclaby-v46';
+const SURUM = 'musiclaby-v47';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 var TABAN = new URL('./', self.location.href).pathname.replace(/\/$/, '');

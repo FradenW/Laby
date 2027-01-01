@@ -67,7 +67,11 @@
                     try { sessionStorage.setItem(SIRA_ANAHTAR, aktifSira); } catch (_) {}
                     var serit = document.getElementById('yf-serit');
                     if (serit) serit.scrollLeft = 0;
-                    ciz();
+                    if (s.id === 'devameden' && typeof FILM_KUTUPHANESI === 'undefined' && window.TembelVeri && typeof window.TembelVeri.yukle === 'function') {
+                        window.TembelVeri.yukle('veriler-liste.js', function () { ciz(); });
+                    } else {
+                        ciz();
+                    }
                 });
                 grup.appendChild(b);
             });
@@ -249,8 +253,10 @@
                 : (typeof VITRIN_FILMLERI !== 'undefined' ? VITRIN_FILMLERI : []);
             var devamListe = kaynak.filter(function (f) {
                 if (!f || !f.id) return false;
-                var y = Number(f.yil) || 0;
-                return y >= 2022 || /devam|ongoing|günümüz/i.test(String(f.sure || '') + ' ' + String(f.durum || ''));
+                if ((f.temalar || []).indexOf('#Tamamlandı') >= 0) return false;
+                var devamTemali = (f.temalar || []).indexOf('#Devam Ediyor') >= 0;
+                var devamMetin = /devam|ongoing|günümüz/i.test(String(f.sure || '') + ' ' + String(f.durum || ''));
+                return devamTemali || devamMetin;
             }).sort(function (a, b) {
                 return (Number(b.imdb_oy) || 0) - (Number(a.imdb_oy) || 0) ||
                        (parseFloat(b.imdb) || 0) - (parseFloat(a.imdb) || 0);
@@ -258,14 +264,21 @@
 
             devamListe.forEach(function (film) {
                 var sMatch = String(film.sure || '').match(/(\d+)\s*Sezon/i);
-                var sezonNo = sMatch ? sMatch[1] : '1';
-                var etiket = film.sonBolum
-                    ? (sezonNo + '. Sezon · ' + film.sonBolum + '. Bölüm · Devam Ediyor')
-                    : (sezonNo + '. Sezon · Devam Ediyor');
+                var bMatch = String(film.sure || '').match(/(\d+)\s*Bölüm/i);
+                var sezonNo = Number(film.sezonNo) || (sMatch ? Number(sMatch[1]) : 0);
+                var bolumNo = Number(film.sonBolum) || (bMatch ? Number(bMatch[1]) : 0);
+                var etiket;
+                if (sezonNo && bolumNo) {
+                    etiket = sezonNo + '. Sezon · ' + bolumNo + '. Bölüm';
+                } else if (sezonNo) {
+                    etiket = sezonNo + '. Sezon · Devam Ediyor';
+                } else {
+                    etiket = 'Devam Ediyor';
+                }
                 html += '<div class="yf-hucre">' + CMKart.html(film, {
                     sinif: 'yf-kart yf-kart-vizyon',
                     etiketler: false,
-                    icerikHtml: '<span class="yf-rozet yf-rozet-vizyon">DEVAM EDİYOR</span><div class="movie-info"><h3 class="movie-title">' + CMKart.kacis(film.ad) + '</h3></div>'
+                    icerikHtml: '<span class="yf-rozet yf-rozet-vizyon">' + (sezonNo ? ('S' + sezonNo + (bolumNo ? '·B' + bolumNo : '')) : 'DEVAM') + '</span><div class="movie-info"><h3 class="movie-title">' + CMKart.kacis(film.ad) + '</h3></div>'
                 }) + '<p class="yf-hucre-alt">' + CMKart.kacis(etiket) + '</p></div>';
             });
             if (!html) { bolum.hidden = true; return; }
@@ -309,8 +322,19 @@
                 var alt = (tur === 'yakinda-vizyon' || tur === 'yakinda-platform')
                     ? yakindaAltMetni(gun, k, tur)
                     : (tur === 'vizyon' ? gunMetni(gun, k) : platformMetni(k.platform));
-                var bolumEt = k.bolum ? k.bolum : (k.sezon ? k.sezon + ' · 1. Bölüm' : (tur === 'vizyon' ? '1. Bölüm' : ''));
-                if (bolumEt && alt.indexOf('Bölüm') < 0) alt = bolumEt + ' · ' + alt;
+                var bolumEt = '';
+                if (k.bolum) {
+                    bolumEt = k.bolum;
+                } else if (k.sezonNo && k.bolumNo) {
+                    bolumEt = k.sezonNo + '. Sezon · ' + k.bolumNo + '. Bölüm';
+                } else if (k.bolumBilgi) {
+                    bolumEt = k.bolumBilgi;
+                } else if (film && film.sezonNo && film.sonBolum) {
+                    bolumEt = film.sezonNo + '. Sezon · ' + film.sonBolum + '. Bölüm';
+                } else if (film && film.sure && /\d+\s*Sezon/i.test(film.sure)) {
+                    bolumEt = film.sure;
+                }
+                if (bolumEt && alt.indexOf('Sezon') < 0 && alt.indexOf('Bölüm') < 0) alt = bolumEt + ' · ' + alt;
 
                 html += '<div class="yf-hucre">' + kartHtml(film, k, tur) +
                         '<p class="yf-hucre-alt">' + CMKart.kacis(alt) + '</p></div>';
@@ -332,17 +356,24 @@
                     return (gunHesapla(b) - gunHesapla(a)) || ((Number(b.skor) || 0) - (Number(a.skor) || 0));
                 });
             };
-            grup(suzGelecek(VIZYON_VERISI.yakindaVizyon), 'yakinda-vizyon');
+            grup(suzGelecek(VIZYON_VERISI.yakindaVizyon || VIZYON_VERISI.yakinda), 'yakinda-vizyon');
             grup(suzGelecek(VIZYON_VERISI.yakindaPlatform), 'yakinda-platform');
             if (!vSayi && !ySayi) {
                 html = '<div class="yf-bos">Önümüzdeki 30 gün içinde planlanan yeni çıkış bulunmuyor.</div>';
             }
         } else {
-            var anaListe = aktifSira === 'tarih'
+            var yakindaCikan = (VIZYON_VERISI.yakindaVizyon || VIZYON_VERISI.yakinda || []).filter(function (k) {
+                var g = gunHesapla(k);
+                return typeof g === 'number' && g >= 0 && g <= 30;
+            });
+            var hamAna = aktifSira === 'tarih'
                 ? (Array.isArray(VIZYON_VERISI.vizyondaTarih) && VIZYON_VERISI.vizyondaTarih.length
                     ? VIZYON_VERISI.vizyondaTarih
                     : tariheGoreSirala(VIZYON_VERISI.vizyonda))
                 : (VIZYON_VERISI.vizyonda || []);
+            var anaListe = yakindaCikan.length
+                ? (aktifSira === 'tarih' ? tariheGoreSirala(yakindaCikan.concat(hamAna)) : yakindaCikan.concat(hamAna))
+                : hamAna;
             var ekListe = aktifSira === 'tarih'
                 ? (Array.isArray(VIZYON_VERISI.yeniTarih) && VIZYON_VERISI.yeniTarih.length
                     ? VIZYON_VERISI.yeniTarih

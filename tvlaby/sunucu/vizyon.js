@@ -125,6 +125,11 @@ async function canliCek() {
       const tarih = ep.airdate || sh.premiered || isoTarih(new Date());
       const gun = Math.max(0, gunFarki(tarih));
       const net = (sh.webChannel && sh.webChannel.name) || (sh.network && sh.network.name) || 'Dijital';
+      const sezonNo = Number(ep.season) > 0 ? Number(ep.season) : null;
+      const bolumNo = Number(ep.number) > 0 ? Number(ep.number) : null;
+      const bolumEtiket = (sezonNo && bolumNo)
+        ? (sezonNo + '. Sezon · ' + bolumNo + '. Bölüm')
+        : (sezonNo ? (sezonNo + '. Sezon') : '');
       yeniListe.push(yerel ? {
         id: yerel.id,
         ad: yerel.ad,
@@ -132,6 +137,8 @@ async function canliCek() {
         imdb: yerel.imdb,
         afis: yerel.afis,
         tarih, gun,
+        sezonNo, bolumNo,
+        bolum: bolumEtiket,
         platform: net,
         skor: (sh.weight || 50) + ((sh.rating && sh.rating.average) || 7) * 5,
       } : {
@@ -141,6 +148,8 @@ async function canliCek() {
         imdb: sh.rating && sh.rating.average ? sh.rating.average.toFixed(1) : null,
         afis: sh.image.medium || sh.image.original,
         tarih, gun,
+        sezonNo, bolumNo,
+        bolum: bolumEtiket,
         platform: net,
         skor: (sh.weight || 50) + ((sh.rating && sh.rating.average) || 7) * 5,
       });
@@ -162,6 +171,11 @@ async function canliCek() {
       const gun = gunFarki(tarih); // negatif = gelecek
       if (gun >= 0) continue;
       const net = (sh.webChannel && sh.webChannel.name) || (sh.network && sh.network.name) || 'Dijital';
+      const sezonNo = Number(ep.season) > 0 ? Number(ep.season) : null;
+      const bolumNo = Number(ep.number) > 0 ? Number(ep.number) : null;
+      const bolumEtiket = (sezonNo && bolumNo)
+        ? (sezonNo + '. Sezon · ' + bolumNo + '. Bölüm')
+        : (sezonNo ? (sezonNo + '. Sezon') : '');
       yakindaListe.push({
         id: yerel ? yerel.id : ('tvmaze-' + sh.id),
         ad: yerel ? yerel.ad : sh.name,
@@ -169,6 +183,8 @@ async function canliCek() {
         imdb: (yerel && yerel.imdb) || (sh.rating && sh.rating.average ? sh.rating.average.toFixed(1) : null),
         afis: (yerel && yerel.afis) || sh.image.medium || sh.image.original,
         tarih, gun,
+        sezonNo, bolumNo,
+        bolum: bolumEtiket,
         platform: net,
         skor: (sh.weight || 50) + ((sh.rating && sh.rating.average) || 7) * 5,
       });

@@ -14,18 +14,44 @@
 
     function turVar(f, t) { return (f.turler || []).indexOf(t) >= 0; }
     function temaVar(f, t) { return (f.temalar || []).indexOf(t) >= 0; }
+
+    // IMDb Agirlikli Bayes Puani: WR = (v/(v+m))*R + (m/(v+m))*C
+    // Az oylu (orn. 5 oylu 9.8) bilinmedik kayitlarin gercek basyapitlarin onune gecmesini engeller.
+    function agirlikliPuan(f, mEsik) {
+        var r = puanCevir(f.imdb);
+        if (r === null) return -1;
+        var v = Number(f.imdb_oy) || 0;
+        var m = mEsik || 25000;
+        var C = 7.2;
+        return (v / (v + m)) * r + (m / (v + m)) * C;
+    }
+
     function puanSirala(a, b) {
-        return (puanCevir(b.imdb) || 0) - (puanCevir(a.imdb) || 0) || (b.imdb_oy || 0) - (a.imdb_oy || 0);
+        var wb = agirlikliPuan(b, 25000);
+        var wa = agirlikliPuan(a, 25000);
+        if (Math.abs(wb - wa) > 0.0001) return wb - wa;
+        return (Number(b.imdb_oy) || 0) - (Number(a.imdb_oy) || 0);
+    }
+
+    function nisPuanSirala(a, b) {
+        var wb = agirlikliPuan(b, 8000);
+        var wa = agirlikliPuan(a, 8000);
+        if (Math.abs(wb - wa) > 0.0001) return wb - wa;
+        return (Number(b.imdb_oy) || 0) - (Number(a.imdb_oy) || 0);
+    }
+
+    function yeterliOy(f, alt) {
+        return (Number(f.imdb_oy) || 0) >= (alt || 500);
     }
 
     var TANIMLAR = [
         {
             id: 'imdb-zirvesi-diziler',
             ad: 'IMDb Zirvesi Diziler',
-            aciklama: 'Televizyon tarihinin en yüksek puanlı başyapıt dizileri (8.3+).',
+            aciklama: 'Yüksek puan ve yüksek oy oranıyla televizyon tarihinin en güçlü başyapıt dizileri.',
             ikon: 'kupa',
             renk: '#f5c451',
-            sec: function (f) { var p = puanCevir(f.imdb); return p !== null && p >= 8.3; },
+            sec: function (f) { var p = puanCevir(f.imdb); return p !== null && p >= 8.2 && yeterliOy(f, 5000); },
             sirala: puanSirala,
             enCok: 200
         },
@@ -35,8 +61,8 @@
             aciklama: 'Kurtlar Vadisi\'nden Behzat Ç.\'ye, Ezel\'den Gibi\'ye unutulmaz yerli diziler.',
             ikon: 'yildiz',
             renk: '#ff4d6d',
-            sec: function (f) { return turVar(f, 'Türk Dizisi') || temaVar(f, '#Türk Dizisi'); },
-            sirala: puanSirala,
+            sec: function (f) { return (turVar(f, 'Türk Dizisi') || temaVar(f, '#Türk Dizisi')) && yeterliOy(f, 300); },
+            sirala: nisPuanSirala,
             enCok: 150
         },
         {

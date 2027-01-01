@@ -115,17 +115,20 @@ function izolasyonScriptiUret(site) {
         `get:d.get,set:function(v){d.set.call(this,typeof v==='string'?rw(v):v);},configurable:true` +
       `});}` +
     `}catch(_){}` +
-    // innerHTML ile eklenen <img src="/..."> elemanlarini da duzelt
+    // innerHTML ile eklenen <img src="/..."> elemanlarini hafif sekilde duzelt (sifir kaydirma takilmasi)
     `function imgFix(el){` +
       `if(!el||el.nodeType!==1)return;` +
-      `if(el.tagName==='IMG'||el.tagName==='SOURCE'){` +
-        `var a=el.getAttribute('src');if(a){var na=rw(a);if(na!==a)el.setAttribute('src',na);}` +
+      `var tn=el.tagName;` +
+      `if(tn==='IMG'||tn==='SOURCE'){` +
+        `var a=el.getAttribute('src');if(a&&a.charAt(0)==='/'){var na=rw(a);if(na!==a)el.setAttribute('src',na);}` +
+        `return;` +
       `}` +
-      `if(el.querySelectorAll){var ls=el.querySelectorAll('img[src^="/"],source[src^="/"]');` +
-        `for(var k=0;k<ls.length;k++){var x=ls[k].getAttribute('src'),nx=rw(x);if(nx!==x)ls[k].setAttribute('src',nx);}` +
+      `if(el.firstElementChild&&el.getElementsByTagName){` +
+        `var imgs=el.getElementsByTagName('img');` +
+        `for(var k=0;k<imgs.length;k++){var x=imgs[k].getAttribute('src');if(x&&x.charAt(0)==='/'){var nx=rw(x);if(nx!==x)imgs[k].setAttribute('src',nx);}}` +
       `}` +
     `}` +
-    `try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ns=ms[i].addedNodes;for(var j=0;j<ns.length;j++)imgFix(ns[j]);}}).observe(document.documentElement,{childList:true,subtree:true});}catch(_){}` +
+    `try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ns=ms[i].addedNodes;for(var j=0;j<ns.length;j++){if(ns[j].nodeType===1)imgFix(ns[j]);}}}).observe(document.documentElement,{childList:true,subtree:true});}catch(_){}` +
     // localStorage site-bazli izolasyon (ortak LABY SSO / Pro / cinsiyet haric)
     `try{` +
       `var ORTAK={laby_ortak_jeton:1,laby_ortak_taban:1,laby_ortak_hesap_onbellek:1,laby_cinsiyet:1,cinelaby_pro:1,cinelaby_yonetici:1,cinelaby_onizleme:1,cinelaby_pro_kapali:1};` +
@@ -140,7 +143,10 @@ function izolasyonScriptiUret(site) {
 }
 
 const IZOLASYON_SCRIPTLER = {};
-for (const s of SITELER) IZOLASYON_SCRIPTLER[s] = izolasyonScriptiUret(s);
+const AKICI_CSS = '<style>.movie-card,.director-card,.wl-kart,.album-kart{content-visibility:auto;contain-intrinsic-size:180px 280px;}</style>';
+for (const s of SITELER) IZOLASYON_SCRIPTLER[s] = izolasyonScriptiUret(s) + AKICI_CSS;
+
+const HTML_ONBELLEK = new Map();
 
 function htmlEnjekteEt(html, site) {
   const kod = IZOLASYON_SCRIPTLER[site];
@@ -149,6 +155,17 @@ function htmlEnjekteEt(html, site) {
     return html.replace(/<head[^>]*>/i, function (m) { return m + kod; });
   }
   return kod + html;
+}
+
+function htmlOnbellektenOku(tam, site) {
+  const st = fs.statSync(tam);
+  if (!st.isFile()) return null;
+  const key = site + ':' + tam;
+  const eski = HTML_ONBELLEK.get(key);
+  if (eski && eski.mtime === st.mtimeMs) return eski.html;
+  const html = htmlEnjekteEt(fs.readFileSync(tam, 'utf8'), site);
+  HTML_ONBELLEK.set(key, { mtime: st.mtimeMs, html });
+  return html;
 }
 
 // ── Yardimcilar: Cerez ve Referer'dan Aktif Site Tespiti (yedek) ─────────
@@ -207,12 +224,13 @@ for (const site of SITELER) {
       res.setHeader('Set-Cookie', `laby_aktif_site=${site}; Path=/; SameSite=Lax; Max-Age=86400`);
       const goreli = req.path === '/' ? 'index.html' : req.path.replace(/^\/+/, '');
       const tam = path.resolve(siteKok, goreli);
-      if (tam.startsWith(siteKok + path.sep) && fs.existsSync(tam) && fs.statSync(tam).isFile()) {
-        // Alt uygulamayi arka planda isitirken HTML'i aninda gonder
-        altUygulamaYukle(site).catch(function () {});
-        res.setHeader('Cache-Control', 'no-cache');
-        const ham = fs.readFileSync(tam, 'utf8');
-        return res.type('html').send(htmlEnjekteEt(ham, site));
+      if (tam.startsWith(siteKok + path.sep) && fs.existsSync(tam)) {
+        const html = htmlOnbellektenOku(tam, site);
+        if (html !== null) {
+          altUygulamaYukle(site).catch(function () {});
+          res.setHeader('Cache-Control', 'no-cache');
+          return res.type('html').send(html);
+        }
       }
     }
 

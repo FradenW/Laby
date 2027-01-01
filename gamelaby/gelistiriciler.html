@@ -234,7 +234,7 @@
                 gozlemci.unobserve(img);
                 if (img.dataset.src) img.src = img.dataset.src;
             });
-        }, { rootMargin: '350px' })
+        }, { rootMargin: '1200px 0px' })
         : null;
 
     var harfSecici = (window.CMHarfFiltre && searchBox)
@@ -269,7 +269,7 @@
                 <a href="profil.html?isim=${encodeURIComponent(dir.name)}" class="director-card">
                     <div class="director-img-wrapper">
                         <div class="director-fallback" id="${fbId}">${dir.name.charAt(0)}</div>
-                        <img id="${imgId}" data-src="${dir.img}" alt="${dir.name}" class="director-img">
+                        <img id="${imgId}" data-src="${dir.img}" alt="${dir.name}" decoding="async" class="director-img" style="${/^https?:\/\//.test(dir.img) ? 'object-fit:cover;' : ''}">
                     </div>
                     <div class="director-info">
                         <h3 class="director-name">${dir.name}</h3>

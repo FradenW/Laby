@@ -7,11 +7,22 @@
         return FILM_KUTUPHANESI;
     }
 
+    function agirlikliSkor(a) {
+        var r = parseFloat(String(a.imdb || a.puan || '0').replace(',', '.')) || 0;
+        var v = Number(a.imdb_oy) || 0;
+        if (r > 0 && v > 0) {
+            var m = 25000, C = 7.5;
+            var wr = (v / (v + m)) * r + (m / (v + m)) * C;
+            return wr * Math.log10(v + 10);
+        }
+        return v;
+    }
+
     function benzersizSec(filtre, limit) {
         var gor = {};
         var res = [];
         var list = albumlerAl().filter(filtre).sort(function (a, b) {
-            return (b.imdb_oy || 0) - (a.imdb_oy || 0);
+            return agirlikliSkor(b) - agirlikliSkor(a) || (b.imdb_oy || 0) - (a.imdb_oy || 0);
         });
         for (var i = 0; i < list.length && res.length < limit; i++) {
             if (gor[list[i].sanatciId]) continue;

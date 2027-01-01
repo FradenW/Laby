@@ -77,6 +77,25 @@
         return Number.isFinite(n) ? n : null;
     }
 
+    // IMDb Agirlikli Bayes Puani: WR = (v/(v+m))*R + (m/(v+m))*C
+    // Cok oy alip yuksek puan alan gercek basyapitlar onde olur; az oylu
+    // bilinmedik filmler sadece yuksek puanla ust siralara cikamaz.
+    function agirlikliPuan(f, mEsik) {
+        var r = puanCevir(f.imdb);
+        if (r === null) return -1;
+        var v = Number(f.imdb_oy) || 0;
+        var m = mEsik || 50000;
+        var C = 7.0;
+        return (v / (v + m)) * r + (m / (v + m)) * C;
+    }
+
+    function puanOySirala(a, b) {
+        var wb = agirlikliPuan(b, 50000);
+        var wa = agirlikliPuan(a, 50000);
+        if (Math.abs(wb - wa) > 0.0001) return wb - wa;
+        return (Number(b.imdb_oy) || 0) - (Number(a.imdb_oy) || 0);
+    }
+
     // OSCAR TESPİTİ — Türkçe etiketlerde Akademi Ödülleri "Akademi Ödülü"
     // içerir ("En İyi Film Akademi Ödülü"). DİKKAT: "Saturn Ödülü",
     // "Hugo Ödülü", "Altın Küre Ödülü" de "Ödülü" içerir ama Oscar DEĞİL.
@@ -200,7 +219,7 @@
                 return p !== null && p >= 8.0;
             },
             sirala: function (a, b) {
-                return puanCevir(b.imdb) - puanCevir(a.imdb);
+                return puanOySirala(a, b);
             },
             enCok: 250,
         },
@@ -348,7 +367,7 @@
                 var p = puanCevir(f.imdb);
                 return (f.turler || []).indexOf('Korku') >= 0 && p !== null && p >= 7.0;
             },
-            sirala: function (a, b) { return puanCevir(b.imdb) - puanCevir(a.imdb); },
+            sirala: function (a, b) { return puanOySirala(a, b); },
             enCok: 250,
         },
         {
@@ -361,7 +380,7 @@
                 var p = puanCevir(f.imdb);
                 return (f.turler || []).indexOf('Bilim Kurgu') >= 0 && p !== null && p >= 7.8;
             },
-            sirala: function (a, b) { return puanCevir(b.imdb) - puanCevir(a.imdb); },
+            sirala: function (a, b) { return puanOySirala(a, b); },
             enCok: 250,
         },
         {
@@ -374,7 +393,7 @@
                 var p = puanCevir(f.imdb);
                 return (f.turler || []).indexOf('Suç') >= 0 && p !== null && p >= 7.8;
             },
-            sirala: function (a, b) { return puanCevir(b.imdb) - puanCevir(a.imdb); },
+            sirala: function (a, b) { return puanOySirala(a, b); },
             enCok: 250,
         },
         {
@@ -387,7 +406,7 @@
                 var p = puanCevir(f.imdb);
                 return (f.turler || []).indexOf('Animasyon') >= 0 && p !== null && p >= 7.8;
             },
-            sirala: function (a, b) { return puanCevir(b.imdb) - puanCevir(a.imdb); },
+            sirala: function (a, b) { return puanOySirala(a, b); },
             enCok: 250,
         },
         {
@@ -400,7 +419,7 @@
                 var p = puanCevir(f.imdb);
                 return (f.turler || []).indexOf('Western') >= 0 && p !== null && p >= 7.0;
             },
-            sirala: function (a, b) { return puanCevir(b.imdb) - puanCevir(a.imdb); },
+            sirala: function (a, b) { return puanOySirala(a, b); },
             enCok: 250,
         },
         {
@@ -413,7 +432,7 @@
                 var p = puanCevir(f.imdb);
                 return (f.turler || []).indexOf('Savaş') >= 0 && p !== null && p >= 7.5;
             },
-            sirala: function (a, b) { return puanCevir(b.imdb) - puanCevir(a.imdb); },
+            sirala: function (a, b) { return puanOySirala(a, b); },
             enCok: 250,
         },
 
@@ -460,7 +479,7 @@
                 if ((f.turler || []).indexOf('Animasyon') < 0) return false;
                 return /Miyazaki|Satoshi Kon|Shinkai|Takahata|Mamoru Oshii|Otomo|Anno|Hosoda|Yoshiaki|Masaaki|Katsuhiro|Isao|Makoto|Hayao|Satoshi|Şinkay/i.test(f.yonetmen_adi || '');
             },
-            sirala: function (a, b) { return puanCevir(b.imdb) - puanCevir(a.imdb); },
+            sirala: function (a, b) { return puanOySirala(a, b); },
             enCok: 250,
         },
         {
@@ -472,7 +491,7 @@
             sec: function (f) {
                 return /Ceylan|Demirkubuz|Kaplanoğlu|Özpetek|Yılmaz Erdoğan|Yılmaz Güney|Emin Alper|Ömer Kavur|Atıf Yılmaz|Kartal Tibet|Reha Erdem|Zeki Ökten|Metin Erksan|Lütfi Akad|Yavuz Turgul|Çağan Irmak|Can Ulkay|Ferzan|Onur Ünlü|Tolga Karaçelik/i.test(f.yonetmen_adi || '');
             },
-            sirala: function (a, b) { return puanCevir(b.imdb) - puanCevir(a.imdb); },
+            sirala: function (a, b) { return puanOySirala(a, b); },
             enCok: 250,
         },
         {
@@ -495,7 +514,7 @@
                 var p = puanCevir(f.imdb);
                 return (f.turler || []).indexOf('Belgesel') >= 0 && p !== null && p >= 7.0;
             },
-            sirala: function (a, b) { return puanCevir(b.imdb) - puanCevir(a.imdb); },
+            sirala: function (a, b) { return puanOySirala(a, b); },
             enCok: 250,
         },
     ];
