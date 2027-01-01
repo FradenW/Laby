@@ -83,7 +83,7 @@ function temizBaglanti(ham) {
 
 function gercekHavuz() {
   const { Pool } = require('pg');
-  const baglanti = temizBaglanti(process.env.DATABASE_URL);
+  const baglanti = temizBaglanti(process.env.DATABASE_URL_MUSICLABY || process.env.DATABASE_URL_CINELABY || process.env.DATABASE_URL);
 
   // Neon ve benzeri bulut servisleri SSL ister. Yerel PostgreSQL istemez.
   const yerelMi = /localhost|127\.0\.0\.1/.test(baglanti);
@@ -120,7 +120,7 @@ let soz = null;
 function baslat() {
   if (soz) return soz;
 
-  const testModu = process.env.CINEMAZE_TEST === '1' || !process.env.DATABASE_URL;
+  const testModu = process.env.CINEMAZE_TEST === '1' || !(process.env.DATABASE_URL_MUSICLABY || process.env.DATABASE_URL_CINELABY || process.env.DATABASE_URL);
 
   if (testModu) {
     console.log('  NOT: DATABASE_URL yok veya CINEMAZE_TEST=1 -> bellek-ici test veritabani.');

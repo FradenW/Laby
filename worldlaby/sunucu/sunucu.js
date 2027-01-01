@@ -503,7 +503,8 @@ app.post('/api/laby/kayit', sarmala(labyOrtak.portalKayit));
 app.get('/api/laby/ben', zorunluKimlik, sarmala(labyOrtak.portalBen));
 app.post('/api/laby/pro', zorunluKimlik, sarmala(labyOrtak.proDurum));
 app.post('/api/laby/sso-olustur', zorunluKimlik, sarmala(labyOrtak.ssoOlustur));
-app.post('/api/laby/sso-bozdur', sarmala(labyOrtak.ssoBozdur));
+app.post('/api/laby/sso-giris', sarmala(labyOrtak.ssoGiris));
+app.post('/api/laby/sso-bozdur', sarmala(labyOrtak.ssoGiris));
 
 // Listeler, Puanlar, Yorumlar, Gezdim (izlenenler)
 app.get('/api/listelerim', zorunluKimlik, sarmala(listeler.listelerim));

@@ -146,12 +146,13 @@
   // ── SSO & Oturum senkronu ────────────────────────────────────────────────
   async function oturumKontrol() {
     const params = new URLSearchParams(location.search);
-    const sso = params.get('sso');
+    const sso = params.get('laby_sso') || params.get('sso');
     if (sso) {
       try {
-        const res = await api('/api/laby/sso-bozdur', { method: 'POST', body: { kod: sso } });
+        const res = await api('/api/laby/sso-giris', { method: 'POST', body: { kod: sso } });
         if (res.jeton) jetonYaz(res.jeton);
         if (res.kullanici) kulYaz(res.kullanici);
+        params.delete('laby_sso');
         params.delete('sso');
         const yeniUrl = location.pathname + (params.toString() ? '?' + params.toString() : '');
         history.replaceState({}, '', yeniUrl);

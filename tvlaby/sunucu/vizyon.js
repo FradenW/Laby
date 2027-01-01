@@ -181,15 +181,33 @@ async function canliCek() {
 
   if (!popSirali.length) return statikYedekOku();
 
+  // Statik verideki one cikan dijital platform dizilerini (orn. Blade Runner 2099) koru
+  const statik = statikYedekOku();
+  const sabitYeni = ((statik && statik.yeni) || []).filter((x) => x && x.populer && gunFarki(x.tarih) <= 60);
+  const yeniBirlesik = [];
+  const gorYeniId = new Set();
+  for (const x of [...sabitYeni, ...popSirali]) {
+    if (!x || !x.id || gorYeniId.has(x.id)) continue;
+    gorYeniId.add(x.id);
+    yeniBirlesik.push(x);
+  }
+  const yeniTarihBirlesik = [];
+  const gorTarihId = new Set();
+  for (const x of [...sabitYeni, ...tarihSirali]) {
+    if (!x || !x.id || gorTarihId.has(x.id)) continue;
+    gorTarihId.add(x.id);
+    yeniTarihBirlesik.push(x);
+  }
+
   return {
     uretim: isoTarih(new Date()),
     canli: true,
     bolge: 'TR',
     pencereGun: 30,
     vizyonda: popSirali,
-    yeni: popSirali.slice(0, 10),
+    yeni: yeniBirlesik.slice(0, 12),
     vizyondaTarih: tarihSirali,
-    yeniTarih: tarihSirali.slice(0, 10),
+    yeniTarih: yeniTarihBirlesik.slice(0, 12),
     yakinda: yakindaSirali,
     baslik: 'Yeni Diziler',
     vizyonEtiket: 'Yayındaki Yeni Diziler',

@@ -867,6 +867,8 @@ async function tmdbFilmDetay(tmdbId) {
   const havuz = [
     ...((statik && statik.vizyonda) || []),
     ...((statik && statik.yeni) || []),
+    ...((statik && statik.yakindaVizyon) || []),
+    ...((statik && statik.yakindaPlatform) || []),
     ...arsivOku(),
   ];
   const temel = havuz.find((x) => x && (x.id === 'tmdb-' + tid || Number(x.tmdbId) === tid));
@@ -918,6 +920,8 @@ async function statikUret() {
     ...(kopya.yeni || []),
     ...(kopya.vizyondaTarih || []),
     ...(kopya.yeniTarih || []),
+    ...(kopya.yakindaVizyon || []),
+    ...(kopya.yakindaPlatform || []),
   ].filter((k) => k && String(k.id).startsWith('tmdb-') && k.tmdbId);
   const tekilDinamik = [...new Map(dinamikler.map((k) => [k.id, k])).values()];
   await topluIsle(tekilDinamik, 5, async (k) => {

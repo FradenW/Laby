@@ -295,16 +295,31 @@
                 html = '<div class="yf-bos">Önümüzdeki 30 gün içinde planlanan yeni çıkış bulunmuyor.</div>';
             }
         } else {
-            var anaListe = aktifSira === 'tarih'
+            var yakindaCikanViz = (VIZYON_VERISI.yakindaVizyon || []).filter(function (k) {
+                var g = gunHesapla(k);
+                return typeof g === 'number' && g >= 0 && g <= 30;
+            });
+            var yakindaCikanPlat = (VIZYON_VERISI.yakindaPlatform || []).filter(function (k) {
+                var g = gunHesapla(k);
+                return typeof g === 'number' && g >= 0 && g <= 30;
+            });
+            var hamAna = (aktifSira === 'tarih'
                 ? (Array.isArray(VIZYON_VERISI.vizyondaTarih) && VIZYON_VERISI.vizyondaTarih.length
                     ? VIZYON_VERISI.vizyondaTarih
                     : tariheGoreSirala(VIZYON_VERISI.vizyonda))
-                : (VIZYON_VERISI.vizyonda || []);
-            var ekListe = aktifSira === 'tarih'
+                : (VIZYON_VERISI.vizyonda || []));
+            var hamEk = (aktifSira === 'tarih'
                 ? (Array.isArray(VIZYON_VERISI.yeniTarih) && VIZYON_VERISI.yeniTarih.length
                     ? VIZYON_VERISI.yeniTarih
                     : tariheGoreSirala(VIZYON_VERISI.yeni))
-                : (VIZYON_VERISI.yeni || []);
+                : (VIZYON_VERISI.yeni || []));
+
+            var anaListe = yakindaCikanViz.length
+                ? (aktifSira === 'tarih' ? tariheGoreSirala(yakindaCikanViz.concat(hamAna)) : yakindaCikanViz.concat(hamAna))
+                : hamAna;
+            var ekListe = yakindaCikanPlat.length
+                ? (aktifSira === 'tarih' ? tariheGoreSirala(yakindaCikanPlat.concat(hamEk)) : yakindaCikanPlat.concat(hamEk))
+                : hamEk;
 
             grup(anaListe, 'vizyon');
             grup(ekListe, 'akis');

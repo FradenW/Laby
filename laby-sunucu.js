@@ -185,7 +185,7 @@ app.get('/api/saglik', function (req, res) {
 app.use('/api/laby', function (req, res, next) {
   const orjUrl = req.url;
   req.url = '/api/laby' + orjUrl;
-  altUygulamaYukle('tvlaby').then(function (subApp) {
+  altUygulamaYukle('gamelaby').then(function (subApp) {
     subApp(req, res, next);
   }).catch(next);
 });

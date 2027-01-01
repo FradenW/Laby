@@ -532,5 +532,104 @@
     "turler": [],
     "temalar": [],
     "tarih": "2026-12-04"
+  },
+  {
+    "id": "tmdb-1421903",
+    "tmdbId": 1421903,
+    "ad": "Werwulf",
+    "yil": 2027,
+    "imdb": "7.4",
+    "afis": "https://image.tmdb.org/t/p/w500/a8WhTnXf1i6SjydX609WMZeMYyj.jpg",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2027-01-01"
+  },
+  {
+    "id": "tmdb-1532610",
+    "tmdbId": 1532610,
+    "ad": "INK",
+    "yil": 2027,
+    "imdb": "6.3",
+    "afis": "https://image.tmdb.org/t/p/w500/aZECpoGsveEXtxogaz0GMiyVB6n.jpg",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2027-01-01"
+  },
+  {
+    "id": "tmdb-1473148",
+    "tmdbId": 1473148,
+    "ad": "Gentle Monster",
+    "yil": 2027,
+    "imdb": "6.7",
+    "afis": "https://image.tmdb.org/t/p/w500/cUI8TzEqtXvbOJhSDSZeeFfqExn.jpg",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2027-01-01"
+  },
+  {
+    "id": "tmdb-1620334",
+    "tmdbId": 1620334,
+    "ad": "Revenge",
+    "yil": 2026,
+    "imdb": "5.9",
+    "afis": "https://image.tmdb.org/t/p/w500/cDe7DC3qKEiEAcYhx5bEugXl7oO.jpg",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2026-12-23"
+  },
+  {
+    "id": "tmdb-1579433",
+    "tmdbId": 1579433,
+    "ad": "Mission: Cross 2",
+    "yil": 2026,
+    "imdb": "6.9",
+    "afis": "https://image.tmdb.org/t/p/w500/ym2DZMaUA9slGG18LGN7OfvbXeV.jpg",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2026-12-25"
+  },
+  {
+    "id": "tmdb-1417487",
+    "tmdbId": 1417487,
+    "ad": "Chor Nikal Ke Bhaga 2",
+    "yil": 2026,
+    "imdb": "4.8",
+    "afis": "https://image.tmdb.org/t/p/w500/9SmqfBuxlnybVeeV0IziY4N2rCv.jpg",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2026-12-16"
+  },
+  {
+    "id": "tmdb-1216452",
+    "tmdbId": 1216452,
+    "ad": "Lucky Winners",
+    "yil": 2027,
+    "imdb": "5.9",
+    "afis": "https://image.tmdb.org/t/p/w500/bkhbJUiOrkdNE58uWltqjXcrZKu.jpg",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2027-01-01"
+  },
+  {
+    "id": "tmdb-1764175",
+    "tmdbId": 1764175,
+    "ad": "Kazım: The Voice of Rebellion",
+    "yil": 2027,
+    "imdb": null,
+    "afis": "https://image.tmdb.org/t/p/w500/sFBSDqozjMNP81MByJKpZIPql3Q.jpg",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2027-01-01"
+  },
+  {
+    "id": "tmdb-1680366",
+    "tmdbId": 1680366,
+    "ad": "Cerrahpaşalılar",
+    "yil": 2027,
+    "imdb": null,
+    "afis": "https://image.tmdb.org/t/p/w500/qe7mu8XzctDvOLtYjkcg5MyCtu5.jpg",
+    "turler": [],
+    "temalar": [],
+    "tarih": "2027-01-01"
   }
 ]

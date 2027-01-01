@@ -273,7 +273,10 @@
         siralaSecenekKur(bolum);
 
         if (aktifSira === 'yakinda') {
-            var yakListe = (VIZYON_VERISI.yakinda || []).slice().sort(function (a, b) {
+            var yakListe = (VIZYON_VERISI.yakinda || []).filter(function (k) {
+                var g = gunHesapla(k);
+                return typeof g !== 'number' || (g <= -1 && g >= -30);
+            }).sort(function (a, b) {
                 return (gunHesapla(b) - gunHesapla(a)) || ((Number(b.skor) || 0) - (Number(a.skor) || 0));
             });
             grup(yakListe, 'yakinda');
@@ -281,11 +284,18 @@
                 html = '<div class="yf-bos">Önümüzdeki 30 gün içinde planlanan yeni oyun çıkışı bulunmuyor.</div>';
             }
         } else {
-            var anaListe = aktifSira === 'tarih'
+            var yakindaCikan = (VIZYON_VERISI.yakinda || []).filter(function (k) {
+                var g = gunHesapla(k);
+                return typeof g === 'number' && g >= 0 && g <= 30;
+            });
+            var hamAna = aktifSira === 'tarih'
                 ? (Array.isArray(VIZYON_VERISI.vizyondaTarih) && VIZYON_VERISI.vizyondaTarih.length
                     ? VIZYON_VERISI.vizyondaTarih
                     : tariheGoreSirala(VIZYON_VERISI.vizyonda))
                 : (VIZYON_VERISI.vizyonda || []);
+            var anaListe = yakindaCikan.length
+                ? (aktifSira === 'tarih' ? tariheGoreSirala(yakindaCikan.concat(hamAna)) : yakindaCikan.concat(hamAna))
+                : hamAna;
             var ekListe = aktifSira === 'tarih'
                 ? (Array.isArray(VIZYON_VERISI.yeniTarih) && VIZYON_VERISI.yeniTarih.length
                     ? VIZYON_VERISI.yeniTarih
