@@ -1,0 +1,90 @@
+{
+  "tarih": "2027-01-02",
+  "tarihEtiket": "2 Oca 2027",
+  "secimler": {
+    "cinelaby": {
+      "id": "tad-in-sihirli-lambasi",
+      "ad": "Tad'ın Sihirli Lambası",
+      "yil": 2026,
+      "puan": "8.2",
+      "oy": 126,
+      "yaratici": "Enrique Gato",
+      "turler": [
+        "Animasyon",
+        "Komedi",
+        "Aile"
+      ],
+      "ozet": "Oli, Tad’in gözü pek iki yaşındaki kızı, onu aşırı korumacı bir babaya dönüştürmüş ve Mummy, onun gördüğü ilgiden dolayı kendini geri planda kalmış hisseder. Buckingham Sarayı’nda sihirli lambayı bulduklarında, Mummy lam",
+      "afis": "https://image.tmdb.org/t/p/w500/h1o41jo5iNvuyQLw5m1ZWGXJ9bj.jpg"
+    },
+    "gamelaby": {
+      "id": "strawberry-flavor-sci-fi",
+      "ad": "草莓味儿Strawberry Flavor Sci-Fi",
+      "yil": 2026,
+      "puan": "100",
+      "oy": 103,
+      "yaratici": "忘机工作室",
+      "turler": [
+        "Aksiyon",
+        "Macera"
+      ],
+      "ozet": "Like strawberries? If they went extinct, how would we find their taste again? This fundamentalist suspense & sci-fi visual novel lets you step into the shoes of an Ocular to unravel a series of conspiracies woven from te",
+      "afis": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3837160/eb0ca2b865e056e3ad4645753d1ce54a3e1456bf/library_capsule_2x.jpg?t=1796614003"
+    },
+    "tvlaby": {
+      "id": "stargate-sg-1",
+      "ad": "Stargate SG·1",
+      "yil": 1997,
+      "puan": "8.8",
+      "oy": 120000,
+      "yaratici": "Jonathan Glassner",
+      "turler": [
+        "Aksiyon",
+        "Macera",
+        "Bilim Kurgu"
+      ],
+      "ozet": "Stargate SG-1, orijinal Stargate filmine dayanan bir bilim kurgu dizisidir. SG-1 ekibinin Yıldız Geçitleri aracılığıyla farklı yabancı dünyalara çeşitli maceralara çıkmasını içeriyor. Dizi boyunca Goa'uld ve Asgard dahil",
+      "afis": "https://static.tvmaze.com/uploads/images/medium_portrait/1/3027.jpg"
+    },
+    "musiclaby": {
+      "id": "kendrick-lamar-good-kid-m-a-a-d-city-deluxe",
+      "ad": "good kid, m.A.A.d city (Deluxe)",
+      "yil": 2013,
+      "puan": "9.7",
+      "yaratici": "Kendrick Lamar",
+      "turler": [
+        "Hip-Hop / Rap"
+      ],
+      "sarkiSayisi": 0,
+      "ozet": "Kendrick Lamar imzalı \"good kid, m.A.A.d city (Deluxe)\", 2013 yılında Aftermath etiketiyle yayımlanan 17 parçalık (92 dk) bir Hip-Hop / Rap stüdyo albümüdür.",
+      "afis": "https://cdn-images.dzcdn.net/images/cover/b5be27644d505bad7bdb516fe4165475/500x500-000000-80-0-0.jpg"
+    }
+  },
+  "dosyalar": [
+    {
+      "hesap": "laby",
+      "gorsel": "laby.jpg",
+      "metin": "laby.txt"
+    },
+    {
+      "hesap": "cinelaby",
+      "gorsel": "cinelaby.jpg",
+      "metin": "cinelaby.txt"
+    },
+    {
+      "hesap": "gamelaby",
+      "gorsel": "gamelaby.jpg",
+      "metin": "gamelaby.txt"
+    },
+    {
+      "hesap": "tvlaby",
+      "gorsel": "tvlaby.jpg",
+      "metin": "tvlaby.txt"
+    },
+    {
+      "hesap": "musiclaby",
+      "gorsel": "musiclaby.jpg",
+      "metin": "musiclaby.txt"
+    }
+  ]
+}
