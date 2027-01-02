@@ -157,16 +157,16 @@ document.addEventListener('DOMContentLoaded', function () {
       try { kayitliReels = JSON.parse(localStorage.getItem(WL.REELS_KAYIT_KEY) || '[]'); } catch (_) {}
 
       const sekmeler = [
-        { id: 'listelerim', ad: `📋 Listelerim (${listeler.length})` },
+        { id: 'avatarlar', ad: '🎖️ Avatarlar' },
         { id: 'gezdiklerim', ad: `🧭 Gezdiklerim (${gezilenler.length})` },
+        { id: 'listelerim', ad: `📋 Listelerim (${listeler.length})` },
         { id: 'puanladiklarim', ad: `⭐ Puanladıklarım (${puanlar.length})` },
         { id: 'yorumlarim', ad: `💬 Yorumlarım (${yorumlar.length})` },
-        { id: 'avatarlar', ad: '🎖️ Avatarlar' },
-        { id: 'unvanlar', ad: `🏆 Unvanlar (${tamUlkeler.length + tamKitalar.length})` },
         { id: 'reels', ad: `🎬 Reels (${kayitliReels.length})` },
+        { id: 'unvanlar', ad: `🏆 Unvanlar (${tamUlkeler.length + tamKitalar.length})` },
       ];
       if (yonetici) sekmeler.push({ id: 'gelen', ad: '📥 Yorum Kutusu' });
-      if (!sekmeler.some((s) => s.id === aktifTab)) aktifTab = 'listelerim';
+      if (!sekmeler.some((s) => s.id === aktifTab)) aktifTab = 'avatarlar';
 
       kok.innerHTML = `
         <!-- Profil Üst Kartı -->
@@ -344,9 +344,13 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
           `;
         } else if (tabId === 'avatarlar') {
+          const otoSec = !kul.avatar || kul.avatar === 'otomatik';
           ic.innerHTML = `
             <div class="wl-panel">
-              <h3>🎖️ WorldLaby Gezgin Avatarları</h3>
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+                <h3 style="margin:0;">🎖️ WorldLaby Gezgin Avatarları</h3>
+                <button id="wl-av-oto" class="wl-sekme ${otoSec ? 'aktif' : ''}" type="button" style="font-size:.78rem;">✦ Otomatik (En Yüksek)</button>
+              </div>
               <div class="av-ilerleme-kutu">
                 <div class="av-ilerleme-ust">
                   <span>Aktif Avatar: <strong style="color:#67e8f9;">${WL.esc(window.WLAvatar.adAl(seciliAv, kul.cinsiyet))}</strong></span>
@@ -367,6 +371,16 @@ document.addEventListener('DOMContentLoaded', function () {
               </div>
             </div>
           `;
+          const otoBtn = document.getElementById('wl-av-oto');
+          if (otoBtn) {
+            otoBtn.onclick = async () => {
+              try {
+                await WL.api('/api/avatar', { method: 'POST', body: { avatar: 'otomatik' } });
+                WL.toast('Avatar otomatik moda alındı!');
+                profilYukle();
+              } catch (e) { WL.toast(e.message); }
+            };
+          }
           document.querySelectorAll('#wl-av-izgara .av-kart').forEach((k) => {
             k.onclick = async () => {
               if (k.dataset.acik !== '1') { WL.toast('Bu avatarı açmak için daha fazla yer gezmelisin!'); return; }

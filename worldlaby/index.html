@@ -328,9 +328,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       };
       kpk.src = `https://i.ytimg.com/vi/${cur.youtubeId}/oar2.jpg`;
       oyn.onclick = () => {
-        oyn.style.display = 'none';
-        ifr.style.display = 'block';
-        ifr.src = `https://www.youtube.com/embed/${cur.youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+        location.href = 'reels.html?id=' + encodeURIComponent(cur.id);
       };
       document.getElementById('wl-r-etiket').textContent = `${cur.etiket} · ${cur.konum}`;
       document.getElementById('wl-r-baslik').textContent = cur.baslik;
