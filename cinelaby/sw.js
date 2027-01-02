@@ -1,5 +1,5 @@
 // sw.js — CineLaby Servis Iscisi (Siyah Ekran Korumali + Cold-Start Uyanma Ekrani + SWR)
-const SURUM = 'cinelaby-v106';
+const SURUM = 'cinelaby-v107';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 var TABAN = new URL('./', self.location.href).pathname.replace(/\/$/, '');

@@ -220,6 +220,39 @@
       btn.setAttribute('aria-expanded', 'false');
     }
 
+    var kayitAnahtar = 'cm_harf_' + ((typeof location !== 'undefined' && location.pathname) || '');
+    var kaliciAnahtar = kayitAnahtar + '_kalici';
+    var GECERLIK_MS = 6 * 60 * 60 * 1000;
+
+    function harfiKaydet(h) {
+      if (opt.kalici === false) return;
+      try {
+        if (!h) {
+          sessionStorage.removeItem(kayitAnahtar);
+          localStorage.removeItem(kaliciAnahtar);
+        } else {
+          var veri = JSON.stringify({ h: h, t: Date.now() });
+          sessionStorage.setItem(kayitAnahtar, veri);
+          localStorage.setItem(kaliciAnahtar, veri);
+        }
+      } catch (_) {}
+    }
+
+    function kayitliHarfiOku() {
+      if (opt.kalici === false) return '';
+      var veri = null;
+      try { veri = JSON.parse(sessionStorage.getItem(kayitAnahtar) || 'null'); } catch (_) {}
+      if (!veri || !veri.h) {
+        try { veri = JSON.parse(localStorage.getItem(kaliciAnahtar) || 'null'); } catch (_) {}
+      }
+      if (!veri || !veri.h) return '';
+      if (veri.t && (Date.now() - veri.t) > GECERLIK_MS) {
+        try { localStorage.removeItem(kaliciAnahtar); } catch (_) {}
+        return '';
+      }
+      return SIRA[veri.h] !== undefined ? veri.h : '';
+    }
+
     function sec(yeniHarf, sessiz) {
       secili = yeniHarf || '';
       btn.classList.toggle('secili', !!secili);
@@ -233,6 +266,7 @@
         ogeler[j].classList.toggle('aktif', aktif);
         ogeler[j].setAttribute('aria-selected', aktif ? 'true' : 'false');
       }
+      harfiKaydet(secili);
       if (!sessiz && typeof onDegis === 'function') onDegis(secili);
     }
 
@@ -248,6 +282,10 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !menu.hidden) kapat();
     });
+
+    // Onceki secili harfi sayfa donusunde otomatik geri yukle
+    var oncekiHarf = kayitliHarfiOku();
+    if (oncekiHarf) sec(oncekiHarf, true);
 
     return {
       deger: function () { return secili; },

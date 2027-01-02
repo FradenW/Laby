@@ -180,16 +180,145 @@ function __labyHarfNorm(s) {
         ciz(true);
     }
 
-    var t = null;
-    aramaEl.addEventListener('input', function () { clearTimeout(t); t = setTimeout(uygula, 120); });
-    harfEl.addEventListener('change', uygula);
-    turEl.addEventListener('change', uygula);
-    ulkeEl.addEventListener('change', uygula);
-    siraEl.addEventListener('change', uygula);
-    dahaBtn.addEventListener('click', function () { ciz(false); });
+    var KAYIT_ANAHTAR = 'musiclaby_tumalbumler_kayit';
+    var KALICI_ANAHTAR = KAYIT_ANAHTAR + '_kalici';
+    var KAYIT_GECERLIK_MS = 6 * 60 * 60 * 1000;
+    var sonTiklananId = '';
+    var geriYuklemeSuruyor = false;
 
-    uygula();
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (_) {}
+
+    function konumuKaydet() {
+        var veri = {
+            q: aramaEl.value || '',
+            h: harfEl.value || '',
+            tur: turEl.value || '',
+            ulke: ulkeEl.value || '',
+            sira: siraEl.value || 'pop',
+            g: gorunen,
+            y: window.scrollY || document.documentElement.scrollTop || 0,
+            sid: sonTiklananId || '',
+            t: Date.now()
+        };
+        var metin = JSON.stringify(veri);
+        try { sessionStorage.setItem(KAYIT_ANAHTAR, metin); } catch (_) {}
+        try { localStorage.setItem(KALICI_ANAHTAR, metin); } catch (_) {}
+    }
+
+    var kayitT = null;
+    function gecikmeliKaydet() {
+        if (geriYuklemeSuruyor) return;
+        clearTimeout(kayitT);
+        kayitT = setTimeout(konumuKaydet, 150);
+    }
+
+    function kartSeciminiKaydet(ev) {
+        var kart = ev.target && ev.target.closest ? ev.target.closest('[data-film-id]') : null;
+        if (kart) {
+            sonTiklananId = kart.getAttribute('data-film-id') || '';
+            konumuKaydet();
+        }
+    }
+    izgara.addEventListener('pointerdown', kartSeciminiKaydet, { passive: true });
+    izgara.addEventListener('click', kartSeciminiKaydet);
+    window.addEventListener('scroll', gecikmeliKaydet, { passive: true });
+    window.addEventListener('pagehide', konumuKaydet);
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') konumuKaydet();
+    });
+
+    function filtreDegisti() {
+        sonTiklananId = '';
+        uygula();
+        konumuKaydet();
+    }
+
+    var t = null;
+    aramaEl.addEventListener('input', function () { clearTimeout(t); t = setTimeout(filtreDegisti, 120); });
+    harfEl.addEventListener('change', filtreDegisti);
+    turEl.addEventListener('change', filtreDegisti);
+    ulkeEl.addEventListener('change', filtreDegisti);
+    siraEl.addEventListener('change', filtreDegisti);
+    dahaBtn.addEventListener('click', function () { ciz(false); konumuKaydet(); });
+
+    // Onceki konum ve filtreleri geri yukle (URL parametresi yoksa)
+    var urlParamVar = !!(params.get('tur') || params.get('sira') || params.get('q'));
+    var kayit = null;
+    if (!urlParamVar) {
+        try { kayit = JSON.parse(sessionStorage.getItem(KAYIT_ANAHTAR) || 'null'); } catch (_) {}
+        if (!kayit) {
+            try { kayit = JSON.parse(localStorage.getItem(KALICI_ANAHTAR) || 'null'); } catch (_) {}
+        }
+        if (kayit && kayit.t && (Date.now() - kayit.t) > KAYIT_GECERLIK_MS) {
+            kayit = null;
+            try { localStorage.removeItem(KALICI_ANAHTAR); } catch (_) {}
+        }
+    }
+
+    if (kayit) {
+        geriYuklemeSuruyor = true;
+        if (kayit.q) aramaEl.value = kayit.q;
+        if (kayit.h) harfEl.value = kayit.h;
+        if (kayit.tur) turEl.value = kayit.tur;
+        if (kayit.ulke) ulkeEl.value = kayit.ulke;
+        if (kayit.sira) siraEl.value = kayit.sira;
+        if (kayit.sid) sonTiklananId = kayit.sid;
+        uygula();
+
+        var hedefG = kayit.g || ADIM;
+        if (kayit.sid) {
+            for (var si = 0; si < suzulen.length; si++) {
+                if (suzulen[si] && suzulen[si].id === kayit.sid) {
+                    hedefG = Math.max(hedefG, si + ADIM);
+                    break;
+                }
+            }
+        }
+        while (gorunen < hedefG && gorunen < suzulen.length) {
+            ciz(false);
+        }
+
+        var kullaniciDokundu = false;
+        function dokunmaDurdur() {
+            kullaniciDokundu = true;
+            geriYuklemeSuruyor = false;
+            sonTiklananId = '';
+        }
+        window.addEventListener('touchstart', dokunmaDurdur, { passive: true, once: true });
+        window.addEventListener('wheel', dokunmaDurdur, { passive: true, once: true });
+
+        function hedefYBul() {
+            if (kayit.sid) {
+                var kartEl = izgara.querySelector('[data-film-id="' + String(kayit.sid).replace(/"/g, '') + '"]');
+                if (kartEl) {
+                    var rect = kartEl.getBoundingClientRect();
+                    if (rect.height > 0) return Math.max(0, Math.round(rect.top + window.scrollY - 120));
+                }
+            }
+            return kayit.y || 0;
+        }
+        var kon = function () {
+            if (kullaniciDokundu) return true;
+            var hedefY = hedefYBul();
+            if (Math.abs(window.scrollY - hedefY) <= 40) return true;
+            try { window.scrollTo({ top: hedefY, left: 0, behavior: 'instant' }); }
+            catch (_) { window.scrollTo(0, hedefY); }
+            return Math.abs(window.scrollY - hedefY) <= 40;
+        };
+        requestAnimationFrame(function () { kon(); requestAnimationFrame(kon); });
+        window.addEventListener('load', kon, { once: true });
+        var bas = Date.now();
+        var z = setInterval(function () {
+            if (kullaniciDokundu || kon() || Date.now() - bas > 3000) {
+                clearInterval(z);
+                geriYuklemeSuruyor = false;
+            }
+        }, 120);
+    } else {
+        uygula();
+    }
 })();
 </script>
+<script src="basa-don.js" defer></script>
 </body>
 </html>

@@ -379,7 +379,11 @@ function __labyHarfNorm(s) {
     }
 
     var harfSecici = (window.CMHarfFiltre && searchBox)
-        ? CMHarfFiltre.bagla(searchBox, function () { renderMovies(searchBox.value); })
+        ? CMHarfFiltre.bagla(searchBox, function () {
+            sonTiklananId = '';
+            renderMovies(searchBox.value);
+            konumuKaydet();
+        })
         : null;
 
     // Listeyi bastan cizer (ilk yukleme ve her arama degisikligi).
@@ -431,14 +435,15 @@ function __labyHarfNorm(s) {
         var deger = e.target.value;
         if (aramaZamani) clearTimeout(aramaZamani);
         aramaZamani = setTimeout(function() {
+            sonTiklananId = '';
             renderMovies(deger);
+            konumuKaydet();
         }, 180);
     });
 
     renderMovies();
 
-    // Yeni Filmler seridinde kesfedilip arsivlenen filmleri "Tum Dehlizler"e kat:
-    // boylece seritten kalkan filmler arsivde kalmaya devam eder.
+    // Yeni Diziler seridinde kesfedilip arsivlenen dizileri kat (scroll konumunu bozmadan)
     if (typeof fetch === 'function' && location.protocol !== 'file:') {
         fetch('/api/arsiv-filmler', { credentials: 'same-origin' })
             .then(function (r) { return r.ok ? r.json() : null; })
@@ -468,6 +473,9 @@ function __labyHarfNorm(s) {
                     eklendi = true;
                 });
                 if (!eklendi) return;
+                var oncekiIndeks = suAnkiIndeks;
+                var oncekiY = window.scrollY || document.documentElement.scrollTop || 0;
+                var oncekiSid = sonTiklananId;
                 siraliVeri = [].concat(moviesData).sort(function (a, b) {
                     return trKarsilastir(a.name, b.name);
                 });
@@ -475,65 +483,66 @@ function __labyHarfNorm(s) {
                     return { ad: aramaHazirla(m.name), tr: aramaHazirla(m.nameTr) };
                 });
                 renderMovies(searchBox ? searchBox.value : '');
+                var hedefI = oncekiIndeks;
+                if (oncekiSid) {
+                    for (var si = 0; si < suAnkiListe.length; si++) {
+                        if (suAnkiListe[si] && suAnkiListe[si].id === oncekiSid) {
+                            hedefI = Math.max(hedefI, si + SAYFA_BOYU);
+                            break;
+                        }
+                    }
+                }
+                if (hedefI > suAnkiIndeks) {
+                    var ekParca = [];
+                    var guv = 0;
+                    while (suAnkiIndeks < hedefI && suAnkiIndeks < suAnkiListe.length && guv < 5000) {
+                        var bts = Math.min(suAnkiIndeks + SAYFA_BOYU, suAnkiListe.length);
+                        ekParca.push(partiHtml(suAnkiIndeks, bts, true));
+                        suAnkiIndeks = bts;
+                        guv++;
+                    }
+                    if (ekParca.length) {
+                        var gec = document.createElement('div');
+                        gec.innerHTML = ekParca.join('');
+                        while (gec.firstChild) grid.appendChild(gec.firstChild);
+                        CMKart.bagla(grid, { tembel: true, ayracsiz: true });
+                        if (suAnkiIndeks < suAnkiListe.length) nobetiKur(); else nobetiKapat();
+                    }
+                }
+                var yeniY = oncekiY;
+                if (oncekiSid) {
+                    var kEl = grid.querySelector('[data-film-id="' + String(oncekiSid).replace(/"/g, '') + '"]');
+                    if (kEl) {
+                        var rc = kEl.getBoundingClientRect();
+                        if (rc.height > 0) yeniY = Math.max(0, Math.round(rc.top + window.scrollY - 120));
+                    }
+                }
+                if (yeniY > 0) {
+                    try { window.scrollTo({ top: yeniY, left: 0, behavior: 'instant' }); }
+                    catch (_) { window.scrollTo(0, yeniY); }
+                }
             })
             .catch(function () {});
     }
 
-    // ════════════════════════════════════════════════════════════════════
-    //  GERİ DÖNÜŞTE AYNI YERDE KAL (16 Ekim 2026 — kullanıcı hatası)
-    //
-    //  SORUN: filme tıkla → film detayı → geri gel → sayfa BAŞTAN
-    //  render edilir (yalnız ilk parti basılır) ve kaydırma 0'a düşer.
-    //  Kullanıcı: "B harfine gelmiştim, geri dönünce A harfinde/başta
-    //  uyanıyorum." Sayfa sonsuz kaydırmalı olduğu için kaybolan şey
-    //  yalnız kaydırma DEĞİL, ayrıca basılmış partilerdir (suAnkiIndeks=0).
-    //
-    //  ÇÖZÜM: pagehide'da {parti, kaydırma, arama} sessionStorage'a yazılır;
-    //  dönüşte önce liste KAYITLI PARTİYE kadar senkron yeniden basılır,
-    //  sonra kaydırma geri konur. Kart yükseklikleri aspect-ratio ile
-    //  rezerve edildiği için lazy görseller konumu oynatmaz.
-    // ════════════════════════════════════════════════════════════════════
     var KAYIT_ANAHTAR = 'tvlaby_tumdehlizler_kayit';
 
-    // ⚠️ TARAYICININ KENDİ KAYDIRMA GERİ YÜKLEMESİ KAPATILIR (16 Ekim 2026).
-    // Mobil Chrome/Safari geri dönüşte kaydırmayı KENDİSİ geri koymaya
-    // çalışır (`history.scrollRestoration = 'auto'`). Sayfa sonsuz
-    // kaydırmalı olduğundan içerik henüz yeniden basılmamışken bunu dener;
-    // sayfa KISA olduğu için 0'a (veya en alta) düşürür. Bizim `geriYukle`
-    // ile İKİSİ AYNI ANDA yarışınca sonuç öngörülemez oluyordu. Kontrol
-    // bizde olsun: kapat, konumu yalnızca `geriYukle` koysun.
     try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
 
-    // ⚠️ ASIL ÇÖZÜM: KONUM KAYDIRMA SIRASINDA SÜREKLİ KAYDEDİLİR (16 Ekim 2026).
-    //
-    // NEDEN DEĞİŞTİ: ÖNCEKİ sürüm konumu yalnızca sayfadan AYRILIRKEN
-    // (`pagehide` / `visibilitychange`) yazıyordu. MOBİLDE bunlar güvenilir
-    // DEĞİLDİR: link yeni sekmede/uygulamada açılınca, tarayıcı sekmeyi
-    // dondurunca ya da sayfa anında değişince olay hiç tetiklenmeyebilir —
-    // o zaman kayıt BOŞ kalır ve geri dönüşte konum geri konmaz (kullanıcı
-    // "B harfindeydim, A'da uyandım" der).
-    //
-    // YENİ: kullanıcı kaydırdıkça (150 ms debounce ile) konum sürekli
-    // yazılır. Böylece kullanıcı nerede durursa dursun, ayrılma anındaki
-    // kayıt ZATEN oradadır — hiçbir olaya bağımlı değildir. Ayrılma
-    // olayları da YEDEK olarak durur (daha taze veri için).
-    // ⚠️⚠️ ASIL ÇÖZÜM — `sessionStorage` YETMİYOR (16 Ekim 2026, ölçüldü).
-    //
-    // KANIT: Mobil "kenardan kaydırma geri" hareketini taklit eden YENİDEN
-    // YÜKLEME testinde derin konumda (3654 kart) sayfa BOŞ dönüyordu:
-    // `kart=0, indeks=undefined, scroll=0`. Sığ konumda (168 kart) ise
-    // çalışıyordu. Sebep: kenardan-kaydırma, mobil tarayıcıda gerçek bir
-    // geri sayılmaz; bazı tarayıcılar YENİ gezinme gibi ele alıp
-    // `sessionStorage`'ı TEMİZLER. Kayıt silinince `geriYukle()` boş döner
-    // ve kullanıcı listenin başında uyanır. (Gizli sekmede ilk açılış
-    // "yeni" olduğu için belirti görünmüyordu.)
-    //
-    // ÇÖZÜM: kayıt `localStorage`'a da yazılır (oturum silinse bile kalır).
-    // localStorage KALICI olduğu için zaman damgası (`t`) eklenir; 6 saatten
-    // eski kayıt yok sayılır — günler sonra siteyi açan biri eski listenin
-    // ortasında uyanmasın.
     var KALICI_ANAHTAR = KAYIT_ANAHTAR + '_kalici';
     var KAYIT_GECERLIK_MS = 6 * 60 * 60 * 1000;   // 6 saat
+    var sonTiklananId = '';
+    var geriYuklemeSuruyor = false;
+
+    function kartSeciminiKaydet(ev) {
+        var kart = ev.target && ev.target.closest ? ev.target.closest('[data-film-id]') : null;
+        if (kart) {
+            sonTiklananId = kart.getAttribute('data-film-id') || '';
+            konumuKaydet();
+        }
+    }
+    grid.addEventListener('pointerdown', kartSeciminiKaydet, { passive: true });
+    grid.addEventListener('click', kartSeciminiKaydet);
 
     var kayitZamani = null;
     function konumuKaydet() {
@@ -541,6 +550,8 @@ function __labyHarfNorm(s) {
             i: suAnkiIndeks,
             y: window.scrollY || document.documentElement.scrollTop || 0,
             q: searchBox.value || '',
+            h: harfSecici ? harfSecici.deger() : '',
+            sid: sonTiklananId || '',
             t: Date.now()
         };
         var metin = JSON.stringify(veri);
@@ -548,60 +559,67 @@ function __labyHarfNorm(s) {
         try { localStorage.setItem(KALICI_ANAHTAR, metin); } catch (e) {}
     }
     function gecikmeliKaydet() {
+        if (geriYuklemeSuruyor) return;
         if (kayitZamani) clearTimeout(kayitZamani);
         kayitZamani = setTimeout(konumuKaydet, 150);
     }
     window.addEventListener('scroll', gecikmeliKaydet, { passive: true });
     window.addEventListener('pagehide', konumuKaydet);
-    // ⚠️ `beforeunload` KALDIRILDI (16 Ekim 2026). Kaydı tetikleyen bir
-    // `beforeunload` dinleyicisi olmasının KENDİSİ Chrome'un bfcache'ini
-    // DEVRE DIŞI BIRAKIR ("back/forward cache" engelleyici). bfcache
-    // sayesinde geri dönüş ANINDA olur ve sayfa (kaydırma dahil) BİREBİR
-    // korunur — bu, tüm JS tabanlı geri yüklemeden daha güvenilirdir,
-    // özellikle mobilde. Kayıt zaten `scroll` (sürekli) + `pagehide` ile
-    // yapılıyor; beforeunload'a gerek yok.
     document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'hidden') gecikmeliKaydet();
+        if (document.visibilityState === 'hidden') konumuKaydet();
     });
 
-    // Kaydırmayı anlık zenginleştir: mobil dokunmatik kısayolunda tarayıcı
-    // adres çubuğunu gizleyip sayfayı kaydırabilir; dar ekranda arama
-    // kutusuna odaklanınca klavye açılıp görünür alan küçülür. İkisi de
-    // scrollY'yi kaydırabilir — bu yüzden `kon` hedefi tutturana kadar
-    // ısrar eder (aşağıda).
+    document.addEventListener('click', function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('#basa-don-dugme')) {
+            sonTiklananId = '';
+            geriYuklemeSuruyor = false;
+            setTimeout(konumuKaydet, 120);
+        }
+    });
+
     function geriYukle() {
-        // Önce oturum kaydı (varsa en taze). Yoksa KALICI kaydı kullan:
-        // kenardan-kaydırma bazı tarayıcılarda sessionStorage'ı temizler,
-        // bu yüzden localStorage yedeği şart (bkz. konumuKaydet notu).
         var kayit = null;
         try { kayit = JSON.parse(sessionStorage.getItem(KAYIT_ANAHTAR) || 'null'); } catch (e) {}
         if (!kayit || !kayit.i) {
             try { kayit = JSON.parse(localStorage.getItem(KALICI_ANAHTAR) || 'null'); } catch (e) {}
         }
-        if (!kayit || !kayit.i) return;
-        // Eski kayıt (6 saatten fazla) yok sayılır: günler sonra siteyi açan
-        // biri geçen sefer bıraktığı listenin ortasında uyanmasın.
+        if (!kayit || (!kayit.i && !kayit.h && !kayit.q)) return;
         if (kayit.t && (Date.now() - kayit.t) > KAYIT_GECERLIK_MS) {
             try { localStorage.removeItem(KALICI_ANAHTAR); } catch (e) {}
             return;
         }
 
-        // 1) Arama sorgusu geri uygulanır (filtre liste uzunluğunu ve
-        //    yüksekliği belirler — kayıpsız devam için şart).
-        if (kayit.q) {
-            searchBox.value = kayit.q;
-            renderMovies(kayit.q);
+        if (typeof history !== 'undefined' && 'scrollRestoration' in history) {
+            try { history.scrollRestoration = 'manual'; } catch (_) {}
         }
 
-        // 2) Kayıtlı partiye kadar TÜM partiler senkron basılır.
-        //    ⚠️ MOBİL HIZI (16 Ekim 2026): partiEkle() her çağrıda
-        //    CMKart.bagla() yapar; mobilde 87 parti (3654 kart) tek tek
-        //    bağlanınca bu döngü saniyeler sürüyor ve bu sırada ana iş
-        //    parçacığı kilitleniyor. Kart üretimi artık TEK innerHTML
-        //    dizesiyle yapılır, `bagla` SONUNDA BİR KEZ çağrılır.
+        geriYuklemeSuruyor = true;
+
+        // 1) Harf filtresi ve arama sorgusu geri uygulanir
+        if (harfSecici && typeof kayit.h === 'string') {
+            harfSecici.sec(kayit.h, true);
+        }
+        if (kayit.q) {
+            searchBox.value = kayit.q;
+        }
+        if (kayit.h || kayit.q) {
+            renderMovies(kayit.q || '');
+        }
+        if (kayit.sid) sonTiklananId = kayit.sid;
+
+        // 2) Kayitli partiye (ve tiklanan karta) kadar TUM partiler senkron basilir.
+        var hedefIndeks = kayit.i || 0;
+        if (kayit.sid) {
+            for (var si = 0; si < suAnkiListe.length; si++) {
+                if (suAnkiListe[si] && suAnkiListe[si].id === kayit.sid) {
+                    hedefIndeks = Math.max(hedefIndeks, si + SAYFA_BOYU);
+                    break;
+                }
+            }
+        }
         var parcalar = [];
         var guvenlik = 0;
-        while (suAnkiIndeks < kayit.i && suAnkiIndeks < suAnkiListe.length && guvenlik < 5000) {
+        while (suAnkiIndeks < hedefIndeks && suAnkiIndeks < suAnkiListe.length && guvenlik < 5000) {
             var bitis = Math.min(suAnkiIndeks + SAYFA_BOYU, suAnkiListe.length);
             parcalar.push(partiHtml(suAnkiIndeks, bitis, true));
             suAnkiIndeks = bitis;
@@ -615,56 +633,54 @@ function __labyHarfNorm(s) {
             if (suAnkiIndeks < suAnkiListe.length) nobetiKur(); else nobetiKapat();
         }
 
-        // 3) Kaydırma geri konur.
-        //
-        // ⚠️ TEK SEFERLİK DEGIL, HEDEFE OTURANA KADAR DENENIR (16 Ekim 2026).
-        // ESKI HATA: konum yalnizca rAF ile 1-2 kez ve 'load' aninda
-        // atiliyordu. YAVAS baglantida CSS (aspect-ratio) veya font
-        // gecikince o an sayfa KISA olur; scrollTo(hedef) sessizce sayfanin
-        // ALT SINIRINA KIRPILIR ve kullanici listenin basinda uyanir.
-        // Artik: hedefe 60px yaklasana kadar (ya da en fazla 8 sn boyunca)
-        // yeniden denenir; her denemede sayfa biraz daha uzuyorsa konum
-        // otomatik duzelir. Kaydirma ZATEN hedefteyse hic dokunulmaz (titreme
-        // olmaz).
-        // ⚠️ MOBİL: sayfa aşağı kaydırılabilir olana kadar bekle. Kayıtlı
-        // parti basılsa bile kart resimleri (aspect-ratio) henüz yerleşmemiş
-        // olabilir; o an `scrollTo(hedef)` çağrılırsa konum KIRPILIR.
-        // Bu yüzden: hedefe varılana kadar dene; sayaç yerine GERÇEK SÜRE
-        // sınırı (12 sn) ve her denemede biraz daha uzun aralık kullan.
-        // ⚠️ `scrollTo` ANLIK MODA zorlanır (16 Ekim 2026). Kullanıcı
-        // teşhisinde "KAYIT parti=1302, SIMDI parti=1302" ama konum 0
-        // çıktı: yani kayıt doğru, yeniden basma doğru, AMA `scrollTo`
-        // konumu oturtamıyor. En olası sebep yumuşak kaydırma (`smooth`):
-        // çok uzak bir hedefe (yüz binlerce px) yumuşak kaydırma tarayıcı
-        // tarafından iptal edilip 0'da bırakılabiliyor. `behavior:'instant'`
-        // ile animasyon devre dışı kalır ve anında konumlanır. Ayrıca
-        // `documentElement` VE `body` ayrı ayrı denenir: bazı mobil
-        // tarayıcılarda kaydırma `body` üzerindedir, `window.scrollTo` tek
-        // başına yetmez.
+        var kullaniciDokundu = false;
+        function dokunmaDurdur() {
+            kullaniciDokundu = true;
+            geriYuklemeSuruyor = false;
+            sonTiklananId = '';
+        }
+        window.addEventListener('touchstart', dokunmaDurdur, { passive: true, once: true });
+        window.addEventListener('wheel', dokunmaDurdur, { passive: true, once: true });
+
+        function hedefYBul() {
+            if (kayit.sid) {
+                var kartEl = grid.querySelector('[data-film-id="' + String(kayit.sid).replace(/"/g, '') + '"]');
+                if (kartEl) {
+                    var rect = kartEl.getBoundingClientRect();
+                    if (rect.height > 0) {
+                        return Math.max(0, Math.round(rect.top + window.scrollY - 120));
+                    }
+                }
+            }
+            return kayit.y || 0;
+        }
+
         var kon = function () {
-            if (Math.abs(window.scrollY - kayit.y) <= 60) return true;   // oturdu
+            if (kullaniciDokundu) return true;
+            var hedefY = hedefYBul();
+            if (Math.abs(window.scrollY - hedefY) <= 40) return true;
             try {
-                window.scrollTo({ top: kayit.y, left: 0, behavior: 'instant' });
+                window.scrollTo({ top: hedefY, left: 0, behavior: 'instant' });
             } catch (e) {
-                window.scrollTo(0, kayit.y);
+                window.scrollTo(0, hedefY);
             }
-            // Yedek: bazı mobil tarayıcılarda kaydırma body üzerindedir.
-            if (Math.abs(window.scrollY - kayit.y) > 60) {
-                document.documentElement.scrollTop = kayit.y;
-                document.body.scrollTop = kayit.y;
+            if (Math.abs(window.scrollY - hedefY) > 40) {
+                document.documentElement.scrollTop = hedefY;
+                document.body.scrollTop = hedefY;
             }
-            return Math.abs(window.scrollY - kayit.y) <= 60;
+            return Math.abs(window.scrollY - hedefY) <= 40;
         };
         requestAnimationFrame(function () { kon(); requestAnimationFrame(kon); });
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(kon).catch(function () {});
         window.addEventListener('load', kon, { once: true });
-        window.addEventListener('pageshow', function (e) { if (e.persisted) kon(); });
-        // Israrcı duzeltme: sayfa uzadikca tekrar dene. Hedefe varinca ya da
-        // 12 sn dolunca kendini kapatir (mobilde geciken yerlesim icin pay).
+        window.addEventListener('pageshow', function (e) { if (e.persisted && !kullaniciDokundu) kon(); });
         var baslangic = Date.now();
         var zamanlayici = setInterval(function () {
-            if (kon() || Date.now() - baslangic > 12000) clearInterval(zamanlayici);
-        }, 150);
+            if (kullaniciDokundu || kon() || Date.now() - baslangic > 3500) {
+                clearInterval(zamanlayici);
+                geriYuklemeSuruyor = false;
+            }
+        }, 120);
     }
     geriYukle();
     </script>

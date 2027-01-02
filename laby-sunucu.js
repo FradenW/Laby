@@ -143,8 +143,7 @@ function izolasyonScriptiUret(site) {
 }
 
 const IZOLASYON_SCRIPTLER = {};
-const AKICI_CSS = '<style>.movie-card,.director-card,.wl-kart,.album-kart{content-visibility:auto;contain-intrinsic-size:180px 280px;}</style>';
-for (const s of SITELER) IZOLASYON_SCRIPTLER[s] = izolasyonScriptiUret(s) + AKICI_CSS;
+for (const s of SITELER) IZOLASYON_SCRIPTLER[s] = izolasyonScriptiUret(s);
 
 const HTML_ONBELLEK = new Map();
 
