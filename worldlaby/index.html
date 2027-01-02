@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="stiller.css">
+  <link rel="stylesheet" href="gunluk-kesit.css">
   <style>
     /* CineLaby birebir kompakt Quiz giris karti */
     .gq-giris-kart {
@@ -147,33 +148,9 @@
 
     <section id="gunluk-kesit-bolumu" aria-label="Günün gezi reelsi">
       <div class="gb-bas">
-        <h2>🎬 Günün Gezi Reels'leri</h2>
-        <a class="listeler-tumu" href="reels.html">Tam Ekran Reels →</a>
+        <h2>🎬 Günün Gezi Reels'i</h2>
       </div>
-      <div class="gb-kutu">
-        <div class="ana-reels-duzen">
-          <div class="ana-reels-dikey" id="wl-r-kapak-kutu" title="Oynat">
-            <img id="wl-r-kapak" src="" alt="" loading="lazy">
-            <div class="ana-reels-oynat" id="wl-r-oynat-btn"><span>▶</span></div>
-            <iframe id="wl-r-iframe" src="" style="display:none;" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-          </div>
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-              <span id="wl-r-etiket" class="gb-etiket"></span>
-              <span id="wl-reels-sayac" style="font-size:.74rem;color:#67e8f9;font-weight:800;"></span>
-            </div>
-            <div id="wl-r-baslik" class="gb-baslik" style="font-size:.98rem;margin-bottom:10px;"></div>
-            <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <button id="wl-r-onceki" class="wl-btn" type="button" style="padding:7px 11px;">‹</button>
-              <button id="wl-r-sonraki" class="wl-btn wl-btn-ana" type="button" style="padding:7px 12px;">Sonraki ›</button>
-              <a id="wl-r-tamekran" class="wl-btn wl-btn-altin" href="reels.html" style="padding:7px 12px;">▶ Reels Aç</a>
-              <a id="wl-r-konum" class="wl-btn" href="#" style="padding:7px 11px;">📍 İncele</a>
-              <button id="wl-r-kaydet" class="wl-btn" type="button" style="padding:7px 11px;">☆ Kaydet</button>
-            </div>
-            <div id="wl-r-pro-not" style="font-size:.75rem;color:#e8c660;margin-top:9px;"></div>
-          </div>
-        </div>
-      </div>
+      <div id="gunluk-kesit-kutu"></div>
     </section>
   </div>
 
@@ -220,6 +197,8 @@
 
 <script src="avatar.js" defer></script>
 <script src="ortak.js" defer></script>
+<script src="veriler-kesit.js" defer></script>
+<script src="gunluk-kesit.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
   const WL = window.WL;
@@ -302,80 +281,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
   } catch (_) {}
 
-  // 3) Günün Gezi Kesidi / Reels (Normal 1/3, Pro 1/10)
-  try {
-    const rData = await WL.api('/api/reels');
-    const tumReels = rData.reels || [];
-    let rIdx = 0;
-    let kayitli = [];
-    try { kayitli = JSON.parse(localStorage.getItem(WL.REELS_KAYIT_KEY) || '[]'); } catch (_) {}
-
-    function cizReel() {
-      if (!tumReels.length) return;
-      const pro = WL.proMu();
-      const maks = pro ? Math.min(10, tumReels.length) : Math.min(3, tumReels.length);
-      rIdx = ((rIdx % maks) + maks) % maks;
-      const cur = tumReels[rIdx];
-      document.getElementById('wl-reels-sayac').textContent = pro ? `${rIdx + 1}/${maks} · PRO 10x` : `${rIdx + 1}/${maks} · Normal`;
-      const ifr = document.getElementById('wl-r-iframe');
-      const kpk = document.getElementById('wl-r-kapak');
-      const oyn = document.getElementById('wl-r-oynat-btn');
-      ifr.style.display = 'none';
-      ifr.src = '';
-      oyn.style.display = 'grid';
-      kpk.onerror = function () {
-        if (this.src.includes('oar2')) this.src = `https://i.ytimg.com/vi/${cur.youtubeId}/hqdefault.jpg`;
-      };
-      kpk.src = `https://i.ytimg.com/vi/${cur.youtubeId}/oar2.jpg`;
-      oyn.onclick = () => {
-        location.href = 'reels.html?id=' + encodeURIComponent(cur.id);
-      };
-      document.getElementById('wl-r-etiket').textContent = `${cur.etiket} · ${cur.konum}`;
-      document.getElementById('wl-r-baslik').textContent = cur.baslik;
-      document.getElementById('wl-r-konum').href = 'detay.html?id=' + encodeURIComponent(cur.konumId);
-      const teBtn = document.getElementById('wl-r-tamekran');
-      if (teBtn) teBtn.href = 'reels.html?id=' + encodeURIComponent(cur.id);
-      const varMi = kayitli.some((x) => x.id === cur.id);
-      document.getElementById('wl-r-kaydet').textContent = varMi ? '★ Kayıtlı' : '☆ Kaydet';
-      document.getElementById('wl-r-pro-not').innerHTML = pro
-        ? '✦ Laby Pro aktif: Günde 10 HD Gezi Kesidi izlenebilir.'
-        : 'Normal modda 3 Kesit · <a href="pro.html" style="text-decoration:underline;color:#e8c660;">Pro ile 10 Kesit aç →</a>';
-    }
-    document.getElementById('wl-r-onceki').onclick = () => { rIdx--; cizReel(); };
-    document.getElementById('wl-r-sonraki').onclick = () => { rIdx++; cizReel(); };
-    // Ana sayfa Reels karti uzerinde parmakla saga/sola veya yukari/asagi kaydirma!
-    const reelsBolum = document.getElementById('gunluk-kesit-bolumu');
-    let rx0 = 0, ry0 = 0;
-    reelsBolum.addEventListener('touchstart', (e) => {
-      rx0 = e.touches[0].clientX;
-      ry0 = e.touches[0].clientY;
-    }, { passive: true });
-    reelsBolum.addEventListener('touchend', (e) => {
-      const dx = rx0 - e.changedTouches[0].clientX;
-      const dy = ry0 - e.changedTouches[0].clientY;
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-        rIdx += dx > 0 ? 1 : -1;
-        cizReel();
-      }
-    }, { passive: true });
-    document.getElementById('wl-r-kaydet').onclick = () => {
-      const pro = WL.proMu();
-      const maks = pro ? Math.min(10, tumReels.length) : Math.min(3, tumReels.length);
-      const cur = tumReels[rIdx % maks];
-      if (!cur) return;
-      if (kayitli.some((x) => x.id === cur.id)) {
-        kayitli = kayitli.filter((x) => x.id !== cur.id);
-        WL.toast('Kaydedilenlerden çıkarıldı.');
-      } else {
-        kayitli.push(cur);
-        WL.toast('★ Reels hesabına kaydedildi!');
-      }
-      localStorage.setItem(WL.REELS_KAYIT_KEY, JSON.stringify(kayitli));
-      cizReel();
-    };
-    WL.kullaniciDinle(cizReel);
-    cizReel();
-  } catch (_) {}
+  // 3) Günün Gezi Reels'i — CineLaby/TVLaby/GameLaby ile birebir gunluk-kesit.js motoru tarafından çizilir.
 
   // 4) Günün 5 Soruluk Coğrafya Quizi (CineLaby kompakt giriş kartı durumu)
   async function quizDurumGuncelle() {

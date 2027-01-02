@@ -1,5 +1,5 @@
 // sw.js — WorldLaby Servis Iscisi (Siyah Ekran Korumali + Aninda Onbellek SWR + Uyanma Ekrani)
-const SURUM = 'worldlaby-v15';
+const SURUM = 'worldlaby-v16';
 const KABUK = SURUM + '-kabuk';
 const GORSEL = SURUM + '-gorsel';
 var TABAN = new URL('./', self.location.href).pathname.replace(/\/$/, '');
@@ -15,6 +15,9 @@ const CEKIRDEK_DOSYALAR = [
   '/quiz.html',
   '/reels.html',
   '/stiller.css',
+  '/gunluk-kesit.css',
+  '/veriler-kesit.js',
+  '/gunluk-kesit.js',
   '/avatar.js',
   '/ortak.js',
   '/logo.svg',
