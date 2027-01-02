@@ -258,27 +258,33 @@
                 var devamMetin = /devam|ongoing|günümüz/i.test(String(f.sure || '') + ' ' + String(f.durum || ''));
                 return devamTemali || devamMetin;
             }).sort(function (a, b) {
+                var aBilgi = (a.sezonNo && a.sonBolum) ? 1 : 0;
+                var bBilgi = (b.sezonNo && b.sonBolum) ? 1 : 0;
+                if (bBilgi !== aBilgi) return bBilgi - aBilgi;
                 return (Number(b.imdb_oy) || 0) - (Number(a.imdb_oy) || 0) ||
                        (parseFloat(b.imdb) || 0) - (parseFloat(a.imdb) || 0);
             }).slice(0, 60);
 
             devamListe.forEach(function (film) {
                 var sMatch = String(film.sure || '').match(/(\d+)\s*Sezon/i);
-                var bMatch = String(film.sure || '').match(/(\d+)\s*Bölüm/i);
+                var bMatch = String(film.sure || '').match(/(?:S\d+B|·\s*)(\d+)\s*(?:Bölüm|$)/i);
                 var sezonNo = Number(film.sezonNo) || (sMatch ? Number(sMatch[1]) : 0);
                 var bolumNo = Number(film.sonBolum) || (bMatch ? Number(bMatch[1]) : 0);
                 var etiket;
                 if (sezonNo && bolumNo) {
-                    etiket = sezonNo + '. Sezon · ' + bolumNo + '. Bölüm';
+                    etiket = sezonNo + '. Sezon · ' + bolumNo + '. Bölüm · Devam Ediyor';
                 } else if (sezonNo) {
                     etiket = sezonNo + '. Sezon · Devam Ediyor';
                 } else {
                     etiket = 'Devam Ediyor';
                 }
+                var rozetTxt = sezonNo
+                    ? (bolumNo ? (sezonNo + '. Sezon · ' + bolumNo + '. Bölüm') : (sezonNo + '. Sezon'))
+                    : 'DEVAM EDİYOR';
                 html += '<div class="yf-hucre">' + CMKart.html(film, {
                     sinif: 'yf-kart yf-kart-vizyon',
                     etiketler: false,
-                    icerikHtml: '<span class="yf-rozet yf-rozet-vizyon">' + (sezonNo ? ('S' + sezonNo + (bolumNo ? '·B' + bolumNo : '')) : 'DEVAM') + '</span><div class="movie-info"><h3 class="movie-title">' + CMKart.kacis(film.ad) + '</h3></div>'
+                    icerikHtml: '<span class="yf-rozet yf-rozet-vizyon">' + CMKart.kacis(rozetTxt) + '</span><div class="movie-info"><h3 class="movie-title">' + CMKart.kacis(film.ad) + '</h3></div>'
                 }) + '<p class="yf-hucre-alt">' + CMKart.kacis(etiket) + '</p></div>';
             });
             if (!html) { bolum.hidden = true; return; }
@@ -427,6 +433,12 @@
     }
 
     function basla() {
+        if (aktifSira === 'devameden' && typeof FILM_KUTUPHANESI === 'undefined' && window.TembelVeri && typeof window.TembelVeri.yukle === 'function') {
+            ciz();
+            window.TembelVeri.yukle('veriler-liste.js', function () { ciz(); });
+            canliTazele();
+            return;
+        }
         if (typeof VITRIN_FILMLERI !== 'undefined' || typeof FILM_KUTUPHANESI !== 'undefined') {
             ciz();
             canliTazele();

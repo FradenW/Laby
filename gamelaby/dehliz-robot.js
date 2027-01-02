@@ -39,7 +39,7 @@
     }
 
     function jetonAl() {
-        try { return localStorage.getItem('cinemaze_jeton') || ''; } catch (_) { return ''; }
+        try { return localStorage.getItem('gamelaby_jeton') || localStorage.getItem('cinemaze_jeton') || ''; } catch (_) { return ''; }
     }
 
     function kullaniciAl() {
